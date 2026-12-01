@@ -13,6 +13,7 @@ function indexMathCollection(node, parent = null, family = 0, branch = null) {
   node.parent = parent;
   node.family = family;
   node.branch = parent ? (branch || node) : null;
+  node.ancestors = parent ? [...parent.ancestors, node] : [node];
   node.path = parent ? [...parent.path, node.name] : [node.name];
   node.depth = parent ? parent.depth + 1 : 0;
   node.count = 0;
@@ -33,6 +34,37 @@ function indexMathCollection(node, parent = null, family = 0, branch = null) {
   }
 }
 indexMathCollection(MATH_COLLECTION);
+
+function mathName(node, lang = typeof uiLanguage === 'string' ? uiLanguage : 'en') {
+  if (!node) return '';
+  if (lang === 'es' && typeof MATH_COLLECTION_ES !== 'undefined' && MATH_COLLECTION_ES[node.id]?.name) {
+    return MATH_COLLECTION_ES[node.id].name;
+  }
+  return node.name;
+}
+function mathScope(node, lang = typeof uiLanguage === 'string' ? uiLanguage : 'en') {
+  if (!node) return '';
+  if (lang === 'es' && typeof MATH_COLLECTION_ES !== 'undefined' && MATH_COLLECTION_ES[node.id]?.scope) {
+    return MATH_COLLECTION_ES[node.id].scope;
+  }
+  return node.scope || '';
+}
+function mathPath(node, lang = typeof uiLanguage === 'string' ? uiLanguage : 'en') {
+  if (!node) return [];
+  return (node.ancestors || [node]).map(item => mathName(item, lang));
+}
+function mathAllNames(node) {
+  if (!node) return [];
+  const names = [node.name];
+  const esName = typeof MATH_COLLECTION_ES !== 'undefined' ? MATH_COLLECTION_ES[node.id]?.name : null;
+  if (esName && !names.includes(esName)) names.push(esName);
+  return names;
+}
+function mathMatchesName(node, value) {
+  const target = String(value || '').trim().toLowerCase();
+  if (!node || !target) return false;
+  return mathAllNames(node).some(name => name.trim().toLowerCase() === target);
+}
 
 // Build reverse prerequisite links (leadsInto) and 1-10 difficulty ratings across the collection.
 for (const leaf of MATH_COLLECTION.leaves) {
@@ -294,9 +326,11 @@ function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, 
   if (subFocus) classes.push('explorer-subfocus');
 
   const diffTitle = difficultyLabel(leaf);
+  const leafName = mathName(leaf);
+  const branchName = mathName(leaf.branch);
   const branchTag = external || showBranchTag;
   const metaLeft = branchTag
-    ? `<span class="explorer-node-branch-tag"><span class="explorer-branch-dot" style="background:${color}"></span>${svEsc(leaf.branch.name)}</span>`
+    ? `<span class="explorer-node-branch-tag"><span class="explorer-branch-dot" style="background:${color}"></span>${svEsc(branchName)}</span>`
     : `<span class="explorer-diff" title="${svEsc(diffTitle)}">${renderDifficultyBars(leaf.difficulty)}<span class="explorer-diff-num">${leaf.difficulty}</span></span>`;
 
   const badges = [];
@@ -306,13 +340,13 @@ function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, 
   if (extCount > 0) badges.push(`<span class="explorer-node-ext-badge" title="${svEsc(t('{n} cross-branch links', { n: extCount }))}">+${extCount}</span>`);
 
   const ariaLabel = branchTag
-    ? `${leaf.name}, ${leaf.branch.name}, ${diffTitle}`
-    : `${leaf.name}, ${diffTitle}`;
+    ? `${leafName}, ${branchName}, ${diffTitle}`
+    : `${leafName}, ${diffTitle}`;
 
   return `<button class="${classes.join(' ')}" data-math-id="${leaf.id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="${svEsc(ariaLabel)}"${selected ? ' aria-current="true"' : ''}>
     <span class="explorer-node-top">
       <span class="explorer-node-dot" style="background:${color}" aria-hidden="true"></span>
-      <span class="explorer-node-title">${svEsc(leaf.name)}</span>
+      <span class="explorer-node-title">${svEsc(leafName)}</span>
     </span>
     <span class="explorer-node-meta">
       ${metaLeft}
@@ -379,7 +413,7 @@ function renderBranchRail() {
     const color = MATH_COLORS[branch.family];
     parts.push(`<button class="explorer-branch-btn${dim ? ' explorer-dim' : ''}" data-math-id="${branch.id}" aria-current="${active ? 'true' : 'false'}">
       <span class="explorer-branch-dot" style="background:${color}" aria-hidden="true"></span>
-      <span class="explorer-branch-name">${svEsc(branch.name)}</span>
+      <span class="explorer-branch-name">${svEsc(mathName(branch))}</span>
       <span class="explorer-branch-count">${mathAtlas.stage ? matching : branch.count}</span>
     </button>`);
   }
@@ -410,7 +444,7 @@ function renderGraphBar() {
     const matching = branch.leaves.filter(mathMatchesStage).length;
     bar.innerHTML = `<div class="explorer-bar-left">
       <span class="explorer-branch-dot" style="background:${MATH_COLORS[branch.family]}" aria-hidden="true"></span>
-      <span class="explorer-bar-title">${svEsc(branch.name)}</span>
+      <span class="explorer-bar-title">${svEsc(mathName(branch))}</span>
       <span class="explorer-bar-hint">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : branch.count })} · ${uiHTML('Click any tree to see its prerequisites and what it unlocks')}</span>
     </div>`;
     return;
@@ -421,7 +455,7 @@ function renderGraphBar() {
   const isNeighbors = mathAtlas.mode !== 'path';
   const backBtn = mini && mini.leafSet.has(node.id)
     ? `<button id="explorer-back-branch" class="btn explorer-back-btn" data-mini-id="${mini.id}">← ${uiHTML(mini.name)}</button>`
-    : `<button id="explorer-back-branch" class="btn explorer-back-btn" data-math-id="${home.id}">← ${svEsc(home.name)}</button>`;
+    : `<button id="explorer-back-branch" class="btn explorer-back-btn" data-math-id="${home.id}">← ${svEsc(mathName(home))}</button>`;
   bar.innerHTML = `<div class="explorer-bar-left">
       ${backBtn}
     </div>
@@ -741,7 +775,7 @@ function renderMathDetail() {
     detail.innerHTML = `<div class="explorer-detail-main">
       <div class="explorer-detail-head">
         <span class="explorer-branch-dot" style="background:${MATH_COLORS[branch.family]}" aria-hidden="true"></span>
-        <h3 id="explorer-detail-title" tabindex="-1">${svEsc(branch.name)}</h3>
+        <h3 id="explorer-detail-title" tabindex="-1">${svEsc(mathName(branch))}</h3>
         <span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : branch.count })}</span>
       </div>
       <p class="explorer-note">${uiHTML('Suggestions, not requirements. You can start any tree.')}</p>
@@ -755,20 +789,21 @@ function renderMathDetail() {
   const built = entry?.[1].data?.nodes?.length > 0;
   const hasBuiltin = !!builtin;
   const lessonCount = hasBuiltin ? builtinLessonCountFor(node.id) : null;
+  const builtinLangNote = hasBuiltin && uiLanguage !== 'en' && (typeof catalogLocaleFor === 'function' ? catalogLocaleFor(builtin) : 'en') === 'en' ? ' (EN)' : '';
   const readyBadge = hasBuiltin
-    ? `<span class="explorer-ready-badge">${lessonCount > 1 ? uiHTML('{n} lessons ready', { n: lessonCount }) : lessonCount === 1 ? uiHTML('1 lesson ready') : uiHTML('Ready to open')}</span>`
+    ? `<span class="explorer-ready-badge">${lessonCount > 1 ? uiHTML('{n} lessons ready', { n: lessonCount }) : lessonCount === 1 ? uiHTML('1 lesson ready') : uiHTML('Ready to open')}${builtinLangNote}</span>`
     : '';
   const primaryLabel = mathAtlas.busy ? 'Saving…' : (built || hasBuiltin) ? 'Open tree' : 'Build tree';
 
   detail.innerHTML = `<div class="explorer-detail-main">
       <div class="explorer-detail-head">
-        <h3 id="explorer-detail-title" tabindex="-1">${svEsc(node.name)}</h3>
+        <h3 id="explorer-detail-title" tabindex="-1">${svEsc(mathName(node))}</h3>
         <span class="explorer-stage-badge" title="${svEsc(difficultyLabel(node))}">${renderDifficultyBars(node.difficulty, { compact: true })}<span>${node.difficulty}/10 · ${uiHTML(MATH_BANDS[node.stage])}</span></span>
         ${readyBadge}
         ${entry ? `<span class="explorer-saved-label">${uiHTML('✓ In My Trees')}</span>` : ''}
       </div>
-      <p class="explorer-detail-path">${svEsc(node.path.slice(0, -1).join(' › '))}</p>
-      <p class="explorer-description">${svEsc(node.scope)}</p>
+      <p class="explorer-detail-path">${svEsc(mathPath(node).slice(0, -1).join(' › '))}</p>
+      <p class="explorer-description">${svEsc(mathScope(node))}</p>
       <p class="explorer-note">${node.recommendedPreparation.length
         ? uiHTML('Suggestions, not requirements. You can start any tree.')
         : uiHTML('No preparation trees recommended. Start here.')}</p>
@@ -832,7 +867,7 @@ function renderMathExplorer() {
 
 // ── Navigation & Link Sync ───────────────────────────────────
 function updateMathLink() {
-  if (!mathIsOpen()) return;
+  if (!mathIsOpen() || state.tutorialActive) return;
   const url = new URL(location.href);
   url.hash = 'explore=' + (mathAtlas.selectedId || mathAtlas.miniId || mathAtlas.branchId);
   history.replaceState(history.state, '', url);
@@ -925,19 +960,30 @@ function searchMathCollection() {
   });
   const found = [...mathItems.values()].filter(node => {
     if (node.depth === 0) return false;
-    const text = mathNormalize(node.path.join(' ') + ' ' + (node.scope || ''));
+    const text = mathNormalize([
+      ...node.path,
+      ...mathPath(node, 'es'),
+      node.scope || '',
+      mathScope(node, 'es')
+    ].join(' '));
     return mathMatchesStage(node) && words.every(word => text.includes(word));
-  }).sort((a, b) =>
-    Number(mathNormalize(b.name) === query) - Number(mathNormalize(a.name) === query) ||
-    Number(mathNormalize(b.name).startsWith(query)) - Number(mathNormalize(a.name).startsWith(query)) ||
-    Number(!!a.children) - Number(!!b.children) ||
-    a.depth - b.depth
-  );
+  }).sort((a, b) => {
+    const aName = mathNormalize(mathName(a)), bName = mathNormalize(mathName(b));
+    const aEn = mathNormalize(a.name), bEn = mathNormalize(b.name);
+    const aExact = aName === query || aEn === query;
+    const bExact = bName === query || bEn === query;
+    const aPrefix = aName.startsWith(query) || aEn.startsWith(query);
+    const bPrefix = bName.startsWith(query) || bEn.startsWith(query);
+    return Number(bExact) - Number(aExact) ||
+      Number(bPrefix) - Number(aPrefix) ||
+      Number(!!a.children) - Number(!!b.children) ||
+      a.depth - b.depth;
+  });
   const miniMarkup = foundMinis.map(mini =>
     `<button class="explorer-result" data-mini-id="${mini.id}"><strong>◈ ${uiHTML(mini.name)}</strong><span>${uiHTML('Selected collection')}</span><span class="explorer-result-meta">${uiHTML('{n} learning trees', { n: mini.count })}</span></button>`
   ).join('');
   const itemMarkup = found.map(node =>
-    `<button class="explorer-result" data-math-id="${node.id}"><strong>${svEsc(node.name)}</strong><span>${svEsc(node.path.slice(0, -1).join(' › '))}</span><span class="explorer-result-meta">${node.children ? uiHTML('{n} learning trees', { n: node.count }) : `${renderDifficultyBars(node.difficulty, { compact: true })}<span>${node.difficulty}/10 · ${uiHTML(MATH_BANDS[node.stage])}</span>`}</span></button>`
+    `<button class="explorer-result" data-math-id="${node.id}"><strong>${svEsc(mathName(node))}</strong><span>${svEsc(mathPath(node).slice(0, -1).join(' › '))}</span><span class="explorer-result-meta">${node.children ? uiHTML('{n} learning trees', { n: node.count }) : `${renderDifficultyBars(node.difficulty, { compact: true })}<span>${node.difficulty}/10 · ${uiHTML(MATH_BANDS[node.stage])}</span>`}</span></button>`
   ).join('');
   results.innerHTML = (foundMinis.length || found.length)
     ? miniMarkup + itemMarkup
@@ -952,19 +998,21 @@ async function addMathTreeToLibrary(id) {
   mathAtlas.busy = true;
   renderMathDetail();
   try {
+    if (typeof loadCatalogIndex === 'function') await loadCatalogIndex();
     if (!libraryReady) await refreshLibraryFromSource();
     if (!libraryReady) return null;
     const existing = mathEntry(id);
     if (existing) return existing[0];
     const cache = libraryCache, owner = mathOwner(), libraryId = genLibraryId();
     const hasBuiltin = typeof getCatalogEntry === 'function' && !!getCatalogEntry(id);
+    const label = mathName(node);
     cache[libraryId] = hasBuiltin
-      ? { name: node.name, savedAt: Date.now(), builtinId: id, data: { topic: node.name, collectionId: id } }
-      : { name: node.name, savedAt: Date.now(), data: { topic: node.name, collectionId: id, nodes: [] } };
+      ? { name: label, savedAt: Date.now(), builtinId: id, data: { topic: label, collectionId: id } }
+      : { name: label, savedAt: Date.now(), data: { topic: label, collectionId: id, nodes: [] } };
     const saved = await persistLibraryEntry(libraryId, cache[libraryId]);
     if (!saved) { delete cache[libraryId]; return null; }
     if (cache !== libraryCache || owner !== mathOwner()) return null;
-    showToast(t('Added "{name}" to My Trees.', { name: node.name }));
+    showToast(t('Added "{name}" to My Trees.', { name: label }));
     renderLibraryGrid();
     return libraryId;
   } finally {
@@ -994,9 +1042,10 @@ async function addMiniCollectionToLibrary(miniId) {
     missing.forEach((leaf, i) => {
       const libraryId = genLibraryId();
       const hasBuiltin = typeof getCatalogEntry === 'function' && !!getCatalogEntry(leaf.id);
+      const label = mathName(leaf);
       const entry = hasBuiltin
-        ? { name: leaf.name, savedAt: now + i, builtinId: leaf.id, data: { topic: leaf.name, collectionId: leaf.id } }
-        : { name: leaf.name, savedAt: now + i, data: { topic: leaf.name, collectionId: leaf.id, nodes: [] } };
+        ? { name: label, savedAt: now + i, builtinId: leaf.id, data: { topic: label, collectionId: leaf.id } }
+        : { name: label, savedAt: now + i, data: { topic: label, collectionId: leaf.id, nodes: [] } };
       cache[libraryId] = entry;
       added[libraryId] = entry;
       addedIds.push(libraryId);
@@ -1047,24 +1096,24 @@ function openMathTreeBuilder(id, libraryId, returnTo = 'library') {
   if (!node || node.children) return;
   openTreeModal();
   mathBuilderSelection = { id, libraryId, owner: mathOwner(), returnTo };
-  mathEl('tree-topic-input').value = node.name;
-  mathEl('tree-collection-description').textContent = node.scope;
+  mathEl('tree-topic-input').value = mathName(node);
+  mathEl('tree-collection-description').textContent = mathScope(node);
   mathEl('tree-collection-scope').classList.remove('hidden');
   updateTreePromptPreview();
 }
 
 function mathCollectionPrompt(topic) {
   const node = mathItems.get(mathBuilderSelection?.id);
-  if (!node || node.name !== topic) return '';
-  return `\n\nMATHEMATICS COLLECTION SCOPE\nSubject path: ${node.path.join(' > ')}\nIntended stage: ${MATH_STAGES[node.stage]}\nScope: ${node.scope}\n\nRECOMMENDED PREPARATION (OPTIONAL)\n${node.recommendedPreparation.length ? node.recommendedPreparation.map(id => { const tree = mathItems.get(id); return '- ' + tree.name + ' — ' + tree.scope; }).join('\n') : 'No preparation trees recommended; this is a starting tree.'}\nThese are suggestions, not requirements or evidence of completing specific collection trees. Do not assume the learner has completed them. Use the suggested scopes to clarify likely background at the collection-defined entry level, following the main prompt’s entry-knowledge guidance. Do not add these collection links as mandatory learning-node dependencies or require completing entire preparation trees.\n\nDesign only this focused learning block, roughly 4–6 weeks at the stated level, rather than its parent subject. The collection fixes the destination and starting level. Assume the standard entry knowledge for this bounded subject at the stated stage has been learned in other trees. Work out the specific prerequisite abilities from this scope and level, and state them explicitly in the relevant root teaching briefs so later lesson writers receive them. Keep prerequisite subjects outside this tree; explain small local conventions where needed without expanding the destination. The surrounding subject hierarchy is organizational, not a prerequisite chain.\nKeep the top-level topic exactly ${JSON.stringify(node.name)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved collection tree.\n`;
+  if (!node || !mathMatchesName(node, topic)) return '';
+  return `\n\nMATHEMATICS COLLECTION SCOPE\nSubject path: ${node.path.join(' > ')}\nIntended stage: ${MATH_STAGES[node.stage]}\nScope: ${node.scope}\n\nRECOMMENDED PREPARATION (OPTIONAL)\n${node.recommendedPreparation.length ? node.recommendedPreparation.map(id => { const tree = mathItems.get(id); return '- ' + tree.name + ' — ' + tree.scope; }).join('\n') : 'No preparation trees recommended; this is a starting tree.'}\nThese are suggestions, not requirements or evidence of completing specific collection trees. Do not assume the learner has completed them. Use the suggested scopes to clarify likely background at the collection-defined entry level, following the main prompt’s entry-knowledge guidance. Do not add these collection links as mandatory learning-node dependencies or require completing entire preparation trees.\n\nDesign only this focused learning block, roughly 4–6 weeks at the stated level, rather than its parent subject. The collection fixes the destination and starting level. Assume the standard entry knowledge for this bounded subject at the stated stage has been learned in other trees. Work out the specific prerequisite abilities from this scope and level, and state them explicitly in the relevant root teaching briefs so later lesson writers receive them. Keep prerequisite subjects outside this tree; explain small local conventions where needed without expanding the destination. The surrounding subject hierarchy is organizational, not a prerequisite chain.\nKeep the top-level topic exactly ${JSON.stringify(topic)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved collection tree.\n`;
 }
 
 function resolveMathCollectionImport(obj) {
   const candidate = mathItems.get(mathBuilderSelection?.id);
-  const selected = candidate && mathBuilderSelection.owner === mathOwner() && mathEl('tree-topic-input').value.trim() === candidate.name && !mathEl('tree-mode-topic-panel').classList.contains('hidden') ? candidate : null;
+  const selected = candidate && mathBuilderSelection.owner === mathOwner() && mathMatchesName(candidate, mathEl('tree-topic-input').value) && !mathEl('tree-mode-topic-panel').classList.contains('hidden') ? candidate : null;
   const supplied = mathItems.get(obj.collectionId);
   const node = supplied && !supplied.children ? supplied : selected;
-  return node && node.name === String(obj.topic || '').trim() ? node.id : null;
+  return node && mathMatchesName(node, obj.topic) ? node.id : null;
 }
 
 document.addEventListener('tree-loaded', () => {
@@ -1090,9 +1139,11 @@ function showMathCollections() {
   mathEl('explorer-collection-picker').hidden = false;
   mathEl('explorer-collections').hidden = true;
   uiText(mathEl('explorer-shell').querySelector('.explorer-eyebrow'), 'Collections');
-  const url = new URL(location.href);
-  url.hash = 'explore=collections';
-  history.replaceState(history.state, '', url);
+  if (!state.tutorialActive) {
+    const url = new URL(location.href);
+    url.hash = 'explore=collections';
+    history.replaceState(history.state, '', url);
+  }
   mathEl('explorer-open-math').focus();
 }
 
@@ -1126,9 +1177,11 @@ function closeMathAtlas(restore = true) {
   if (!mathIsOpen()) return;
   mathEl('explorer-backdrop').classList.remove('open');
   mathEl('explorer-results').hidden = true;
-  const url = new URL(location.href);
-  url.hash = mathAtlas.returnHash;
-  history.replaceState(history.state, '', url);
+  if (!state.tutorialActive) {
+    const url = new URL(location.href);
+    url.hash = mathAtlas.returnHash;
+    history.replaceState(history.state, '', url);
+  }
   if (restore && mathAtlas.returnTo === 'library') void openLibraryModal();
 }
 
@@ -1253,6 +1306,15 @@ document.addEventListener('ui-language-change', () => {
     renderMathExplorer();
     if (mathEl('explorer-shell').classList.contains('explorer-picking')) renderCollectionPicker();
     searchMathCollection();
+  }
+  if (mathBuilderSelection && mathEl('tree-modal-backdrop')?.classList.contains('open')) {
+    const node = mathItems.get(mathBuilderSelection.id);
+    const topicInput = mathEl('tree-topic-input');
+    if (node && topicInput && mathMatchesName(node, topicInput.value)) {
+      topicInput.value = mathName(node);
+      mathEl('tree-collection-description').textContent = mathScope(node);
+      updateTreePromptPreview();
+    }
   }
 });
 document.addEventListener('library-updated', () => { if (mathIsOpen()) renderMathExplorer(); });

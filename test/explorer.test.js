@@ -216,16 +216,53 @@ test('returning to My Trees and reopening preserves atlas selection and mode', a
   } finally {app.dom.window.close();}
 });
 
-test('collection chrome switches language without changing collection scope content', () => {
+test('Explore trees localizes branches, cards, paths, scopes, search, and tree building cleanly in Spanish', async () => {
   const app=loadApp();
   try {
+    // Every node in MATH_COLLECTION has a Spanish name, and every leaf has a Spanish scope
+    assert.equal(app.ev('[...mathItems.values()].every(n => !!MATH_COLLECTION_ES[n.id]?.name && (n.children || !!MATH_COLLECTION_ES[n.id]?.scope))'), true);
+
     app.ev(`openMathAtlas({target:'${integration}'}); setUILanguage('es',false)`);
     assert.equal(el(app,'explorer-title').textContent,'Explorar árboles');
     assert.equal(el(app,'explorer-tree-action').textContent,'Crear el árbol');
     assert.equal(el(app,'explorer-tree-save').textContent,'Añadir a mis árboles');
     assert.match(el(app,'explorer-detail').textContent,/5\/10 · Base universitaria/);
-    assert.equal(el(app,'explorer-detail-title').textContent,'Integration Techniques');
-    assert.match(el(app,'explorer-detail').textContent,/partial fractions/);
+    assert.equal(el(app,'explorer-detail-title').textContent,'Técnicas de integración');
+    assert.match(el(app,'explorer-detail').querySelector('.explorer-detail-path').textContent,/Matemáticas › Cálculo y análisis/);
+    assert.match(el(app,'explorer-detail').textContent,/fracciones parciales/i);
+    assert.equal(el(app,'explorer-rail').querySelector('[data-math-id="math_calculus_and_analysis"] .explorer-branch-name').textContent,'Cálculo y análisis');
+    assert.equal(el(app,'explorer-back-branch').textContent,'← Cálculo y análisis');
+
+    // Spanish search finds subjects by Spanish name and scope (with or without accents), while English queries still work
+    el(app,'explorer-search').value='fracciones parciales';
+    el(app,'explorer-search').dispatchEvent(new app.window.Event('input'));
+    assert.equal(el(app,'explorer-results').querySelectorAll('button').length,1);
+    assert.equal(el(app,'explorer-results').querySelector('button').dataset.mathId,integration);
+    assert.equal(el(app,'explorer-results').querySelector('button strong').textContent,'Técnicas de integración');
+
+    el(app,'explorer-search').value='numeros complejos';
+    el(app,'explorer-search').dispatchEvent(new app.window.Event('input'));
+    assert.ok(el(app,'explorer-results').querySelector('[data-math-id="math_complex_numbers"]'));
+
+    el(app,'explorer-search').value='partial fractions';
+    el(app,'explorer-search').dispatchEvent(new app.window.Event('input'));
+    assert.ok(el(app,'explorer-results').querySelector(`[data-math-id="${integration}"]`));
+
+    // Building an unbuilt tree in Spanish prefills the Spanish topic & scope and accepts the Spanish JSON back
+    const libId = await app.ev(`addMathTreeToLibrary('${integration}')`);
+    assert.ok(libId);
+    app.window.__libId = libId;
+    app.ev('openLibraryEntry(__libId)');
+    assert.equal(el(app,'tree-topic-input').value,'Técnicas de integración');
+    assert.match(el(app,'tree-collection-description').textContent,/fracciones parciales/i);
+    assert.match(el(app,'tree-prompt-box').value,/MATHEMATICS COLLECTION SCOPE/);
+    assert.match(el(app,'tree-prompt-box').value,/"Técnicas de integración"/);
+    assert.match(el(app,'tree-prompt-box').value,/"collectionId": "math_integration_techniques"/);
+    app.ev(`loadFromJSON({topic:'Técnicas de integración',language:'Español',collectionId:'${integration}',nodes:[{id:'sustitucion',label:'Sustitución'}]}); closeTreeModal()`);
+    await tick();
+    assert.equal(app.ev('state.collectionId'),integration);
+    assert.equal(app.ev('state.libraryId'),libId);
+    assert.equal(app.ev('libraryCache[__libId].data.nodes.length'),1);
   } finally {app.dom.window.close();}
 });
 

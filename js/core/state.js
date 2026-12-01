@@ -19,6 +19,7 @@ const state = {
   libraryId:  null, // "My Trees" entry the current tree was opened from (library.js); reset by clearMap(), re-linked by openLibraryEntry()
   collectionId: null, // optional mathematics collection scope; organizational, not a lesson prerequisite
   builtinId: null, // catalog/ built-in tree id when the canvas holds a static catalog tree (catalog.js)
+  builtinLocale: null, // active locale ('en', 'es', ...) for the loaded built-in tree
   builtinVersion: null,
   builtinBaseKey: '',
   accountUser: null, // { uid, email, username } when signed in (account.js), else null; set only by applyAccountUser()

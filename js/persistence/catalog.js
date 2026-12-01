@@ -31,10 +31,19 @@ function catalogVersionSuffix(meta) {
   return meta && meta.v != null ? `?v=${encodeURIComponent(meta.v)}` : '';
 }
 
+function catalogHasLocale(meta, lang) {
+  return !!(lang && lang !== 'en' && meta?.locales && Object.hasOwn(meta.locales, lang));
+}
+
 function catalogLocaleFor(meta) {
   const lang = typeof uiLanguage === 'string' ? uiLanguage : 'en';
-  if (lang !== 'en' && meta?.locales && Object.hasOwn(meta.locales, lang)) return lang;
+  if (catalogHasLocale(meta, lang)) return lang;
   return 'en';
+}
+
+function catalogLessonSetFor(meta, locale) {
+  const raw = locale !== 'en' ? meta?.locales?.[locale]?.lessons : meta?.lessons;
+  return new Set(Array.isArray(raw) ? raw : []);
 }
 
 function getCatalogSignature(meta) {
@@ -95,7 +104,8 @@ function fetchBuiltinTree(id, locale) {
     catalogTreeCache.set(cacheKey, p);
   }
   return catalogTreeCache.get(cacheKey).then(raw => {
-    const subjectName = typeof mathItems !== 'undefined' ? mathItems.get(id)?.name : null;
+    const item = typeof mathItems !== 'undefined' ? mathItems.get(id) : null;
+    const subjectName = item ? (typeof mathName === 'function' ? mathName(item, loc) : item.name) : null;
     return {
       ...raw,
       topic: raw.topic || subjectName || '',
@@ -173,12 +183,13 @@ async function openBuiltinTree(id, libraryId = null) {
   }
   if (typeof preserveCurrentTreeBeforeReplace === 'function') preserveCurrentTreeBeforeReplace();
   if (!loadFromJSON(treeData)) return false;
-  const rawLessons = locale !== 'en' ? meta.locales?.[locale]?.lessons : meta.lessons;
-  const lessonSet = new Set(Array.isArray(rawLessons) ? rawLessons : []);
+  const lessonSet = catalogLessonSetFor(meta, locale);
   state.collectionId = id;
   state.builtinId = id;
+  state.builtinLocale = locale;
   state.builtinVersion = meta.v ?? 1;
   state.builtinBaseKey = builtinStructureKey(buildTreeJSON(false));
+  if (typeof autoRestoreProgress === 'function') autoRestoreProgress(false);
   state.nodes.forEach(node => {
     if (lessonSet.has(node.slug) && !node._sessionTxt) {
       node._builtinLesson = { builtinId: id, slug: node.slug, locale, loadedTxt: null };
@@ -188,6 +199,114 @@ async function openBuiltinTree(id, libraryId = null) {
   if (libraryId) state.libraryId = libraryId;
   return true;
 }
+
+let catalogSwapSeq = 0;
+
+// When the user switches the interface language while viewing an unmodified
+// bilingual built-in tree, swap the tree labels/explanations, lazy lesson
+// pointers, and any open built-in lesson viewer in place without losing
+// progress, quiz answers, notes, sketches, or library linkage.
+async function swapActiveBuiltinTreeLanguage() {
+  if (state.tutorialActive || !state.builtinId) return false;
+  const id = state.builtinId;
+  const meta = getCatalogEntry(id);
+  if (!meta) return false;
+  const targetLocale = catalogLocaleFor(meta);
+  if (targetLocale === state.builtinLocale) return false;
+  if (!isUnmodifiedBuiltinTree()) return false;
+
+  const seq = ++catalogSwapSeq;
+  let treeData;
+  try {
+    treeData = await fetchBuiltinTree(id, targetLocale);
+  } catch (e) {
+    console.error('Could not switch built-in tree language:', e);
+    return false;
+  }
+  if (seq !== catalogSwapSeq || state.tutorialActive || state.builtinId !== id) return false;
+  if (catalogLocaleFor(meta) !== targetLocale || !isUnmodifiedBuiltinTree()) return false;
+
+  const bySlug = new Map((treeData.nodes || []).map(n => [String(n.id), n]));
+  const lessonSet = catalogLessonSetFor(meta, targetLocale);
+
+  const viewerEl = document.getElementById('session-viewer');
+  const viewerOpen = !!viewerEl?.classList.contains('sv-open');
+  const activeViewerNodeId = viewerOpen && typeof viewer !== 'undefined' ? viewer.nodeId : null;
+  const openScrollTop = viewerOpen ? document.getElementById('sv-body')?.scrollTop : null;
+
+  state.topic = typeof treeData.topic === 'string' ? treeData.topic.trim() : state.topic;
+  state.language = typeof treeData.language === 'string' ? treeData.language.trim() : '';
+  state.builtinLocale = targetLocale;
+
+  state.nodes.forEach(node => {
+    const raw = bySlug.get(node.slug);
+    if (raw) {
+      node.label = String(raw.label ?? node.label);
+      node.explanation = typeof raw.explanation === 'string' ? raw.explanation.trim() : '';
+      const textEl = node.el?.querySelector('.node-text');
+      if (textEl) textEl.textContent = node.label;
+      const explTa = node.el?.querySelector('.node-explanation-ta');
+      if (explTa) explTa.value = node.explanation;
+    }
+    if (node._builtinLesson && node._sessionTxt === node._builtinLesson.loadedTxt) {
+      delete node._sessionTxt;
+    }
+    if (lessonSet.has(node.slug)) {
+      node._builtinLesson = { builtinId: id, slug: node.slug, locale: targetLocale, loadedTxt: null };
+    } else {
+      delete node._builtinLesson;
+    }
+    refreshNodeLessonIndicator(node);
+  });
+
+  state.builtinBaseKey = builtinStructureKey(buildTreeJSON(false));
+  layout();
+  updateAllStatuses();
+
+  if (typeof _modalNodeId === 'number' && state.nodes.has(_modalNodeId) && document.getElementById('modal-backdrop')?.classList.contains('open')) {
+    const modalNode = state.nodes.get(_modalNodeId);
+    const titleEl = document.getElementById('modal-title');
+    if (titleEl) titleEl.textContent = modalNode.label;
+    const langInput = document.getElementById('node-language-input');
+    if (langInput && typeof _languagePrefill === 'string' && (!langInput.value.trim() || langInput.value.trim() === _languagePrefill)) {
+      langInput.value = state.language || '';
+      _languagePrefill = state.language || '';
+    }
+    const promptBox = document.getElementById('prompt-box');
+    if (promptBox && typeof buildPrompt === 'function') {
+      promptBox.value = buildPrompt(_modalNodeId, langInput ? langInput.value.trim() : '');
+    }
+  }
+
+  if (!viewerOpen) {
+    if (typeof viewer !== 'undefined') viewer.nodeId = null;
+    return true;
+  }
+
+  const openNode = state.nodes.get(activeViewerNodeId);
+  if (openNode?._builtinLesson) {
+    if (openScrollTop != null) openNode._scrollTop = openScrollTop;
+    try {
+      const txt = await fetchBuiltinLesson(id, openNode.slug, targetLocale);
+      if (seq !== catalogSwapSeq || state.tutorialActive || state.builtinId !== id) return false;
+      if (!viewerEl?.classList.contains('sv-open') || viewer.nodeId !== activeViewerNodeId) return true;
+      if (state.nodes.get(activeViewerNodeId) !== openNode || !openNode._builtinLesson) return true;
+      openNode._builtinLesson.loadedTxt = txt;
+      openNode._sessionTxt = txt;
+      openViewer(txt, activeViewerNodeId);
+    } catch (e) {
+      console.error('Could not switch built-in lesson language:', e);
+      showToast("Couldn't load this lesson — check your connection and try again.");
+    }
+  } else if (openNode) {
+    userText(document.getElementById('sv-topic'), openNode.label);
+  }
+  return true;
+}
+
+document.addEventListener('ui-language-change', () => {
+  void swapActiveBuiltinTreeLanguage();
+});
 
 function prefetchBuiltinNodeLesson(node) {
   if (!node?._builtinLesson || node._sessionTxt) return;

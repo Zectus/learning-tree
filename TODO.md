@@ -1,13 +1,6 @@
 # Remaining Work & Handoff Notes
 
-## 1. Update the Interactive Tutorial
-- Update `js/core/tutorial.js`, `js/i18n/es.js`, and `test/tutorial.test.js` to match the redesigned flows:
-  - **Single-lesson modal:** hidden prompt (`View prompt` `<details>`), side-by-side **Paste from clipboard** and **Upload `.txt` file**, hidden manual paste (`Paste manually` `<details>`).
-  - **Design a new tree modal:** same hidden-prompt + clipboard/upload `.json` + manual-paste layout. (Once updated, the compatibility `.upload-dropzone` class on `#tree-modal-backdrop`'s upload label can be cleaned up if no longer targeted.)
-  - **Explore trees:** opens Mathematics directly; left branch rail + Branch Sub-Tree DAG + Local Neighborhood (solid same-branch, dashed cross-branch prerequisites & unlocks) + Full Path toggle + 10-level ascending difficulty bars.
-  - **Notes draw mode:** `"Draw with a mouse, finger, or pen"` text was removed.
-
-## 2. Optional / Future Polish
+## 1. Optional / Future Polish
 - Consider whether `js/learn/node-prompt.js` (~46.5 KB) can be tightened without degrading lesson or graph quality.
 - Confirm whether local `master` and `local-scratch-backup` branches (both currently carry 5 unmerged commits) are still needed before deleting them (never push them).
 - Deferred from `opus-5.5-review.md` (require live browser / schema migration testing):

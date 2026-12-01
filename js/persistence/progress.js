@@ -94,6 +94,16 @@ function treeSignature() {
   return roots.sort().join('|') || '(empty)';
 }
 
+/* Built-in catalog trees share stable node slugs across languages, so keying
+   their progress by builtinId + slug keeps completion, quiz answers, and notes
+   intact whenever the user switches languages. */
+function progressTreeKey() {
+  return state.builtinId ? `builtin:${state.builtinId}` : treeSignature();
+}
+function progressNodeKey(node) {
+  return state.builtinId && node.slug ? node.slug : node.label;
+}
+
 /* ── source switching ──
    Called once at load (guest view, so progress works before Firebase has
    resolved a persisted session) and by handleCloudAuthChange on every
@@ -238,13 +248,13 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { flushProgress(); });
 
-/* Serializes every node into its record under this tree's signature, then
+/* Serializes every node into its record under this tree's key, then
    marks a write pending. Called on any change worth remembering. */
 function autoSaveProgress() {
   if (state.tutorialActive) return;
   const perNode = {};
   state.nodes.forEach(node => {
-    perNode[node.label] = {
+    perNode[progressNodeKey(node)] = {
       done:           !!node.done,
       sessionAnswers: node._sessionAnswers || undefined,
       bonusAnswers:   node._bonusAnswers   || undefined,
@@ -253,9 +263,9 @@ function autoSaveProgress() {
       scrollTop:      node._scrollTop,
     };
   });
-  const sig = treeSignature();
-  progressCache[sig] = perNode;
-  dirtyProgressTrees.add(sig);
+  const key = progressTreeKey();
+  progressCache[key] = perNode;
+  dirtyProgressTrees.add(key);
   resetAllProgressPending = false;
   persistProgress();
 }
@@ -263,11 +273,17 @@ function autoSaveProgress() {
 /* Restores each node's record (done flag, answers, notes, scroll) from progressCache. */
 function autoRestoreProgress(skipStatusUpdate = false) {
   if (state.tutorialActive) return;
-  const saved = progressCache[treeSignature()];
-  if (!saved) return;
+  const primary = progressCache[progressTreeKey()];
+  const legacyByLabel = state.builtinId ? progressCache[treeSignature()] : null;
+  const fallbackBySlug = (!state.builtinId && !primary && state.collectionId)
+    ? progressCache[`builtin:${state.collectionId}`]
+    : null;
+  if (!primary && !legacyByLabel && !fallbackBySlug) return;
   let changed = false;
   state.nodes.forEach(node => {
-    const rec = saved[node.label];
+    const rec = state.builtinId
+      ? (primary?.[node.slug] || legacyByLabel?.[node.label])
+      : (primary?.[node.label] || fallbackBySlug?.[node.slug]);
     if (!rec) return;
     if (rec.done) { node.done = true; changed = true; }
     if (rec.sessionAnswers) node._sessionAnswers = rec.sessionAnswers;
@@ -329,9 +345,20 @@ btnResetProgress.addEventListener('click', async e => {
     dirtyProgressTrees.clear();
     resetAllProgressPending = true;
   } else {
-    const sig = treeSignature();
-    delete progressCache[sig];
-    dirtyProgressTrees.add(sig);
+    const keys = new Set([progressTreeKey(), treeSignature()]);
+    if (state.builtinId && typeof getCatalogEntry === 'function') {
+      const meta = getCatalogEntry(state.builtinId);
+      if (meta?.signature) keys.add(meta.signature);
+      for (const loc of Object.values(meta?.locales || {})) {
+        if (loc?.signature) keys.add(loc.signature);
+      }
+    }
+    for (const k of keys) {
+      if (Object.hasOwn(progressCache, k) || k === progressTreeKey()) {
+        delete progressCache[k];
+        dirtyProgressTrees.add(k);
+      }
+    }
   }
   state.nodes.forEach(clearNodeProgressFields);
   await persistProgressNow();

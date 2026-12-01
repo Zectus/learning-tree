@@ -213,3 +213,96 @@ test('bilingual built-in catalog loads Spanish tree & lessons when UI is Spanish
     app.dom.window.close();
   }
 });
+
+test('bilingual built-in trees in My Trees and on the canvas swap languages automatically while preserving progress, answers, notes, and custom edits', async () => {
+  const app = loadApp();
+  try {
+    const fetched = installCatalogFetch(app);
+    const id = 'math_complex_numbers';
+
+    // Add bilingual built-in tree to My Trees while in English
+    const libId = await app.ev(`addMathTreeToLibrary('${id}')`);
+    assert.ok(libId);
+    await app.ev('openLibraryModal()');
+    assert.equal(app.document.querySelector('.library-card .lc-name').textContent, 'Complex Numbers');
+    assert.match(app.document.querySelector('.library-card .lc-meta').textContent, /12 nodes · English/);
+
+    // Switching UI to Spanish updates My Trees card title and language automatically
+    app.ev("setUILanguage('es', false)");
+    assert.equal(app.document.querySelector('.library-card .lc-name').textContent, 'Números complejos');
+    assert.match(app.document.querySelector('.library-card .lc-meta').textContent, /12 nodos · Español/);
+
+    // Opening it from My Trees in Spanish loads the Spanish tree & lessons
+    app.document.querySelector('.library-card .lc-open').click();
+    await tick();
+    await tick();
+    assert.equal(app.ev('state.builtinId'), id);
+    assert.equal(app.ev('state.builtinLocale'), 'es');
+    assert.equal(app.ev('state.language'), 'Español');
+    assert.equal(app.ev('state.nodes.get(1).label'), 'La unidad imaginaria y la aritmética compleja');
+
+    // Open node 1 lesson in Spanish, answer Q1, write a note, and mark node 1 complete
+    app.ev('state.nodes.get(1).el.click()');
+    await tick();
+    await tick();
+    assert.ok(app.document.getElementById('session-viewer').classList.contains('sv-open'));
+    assert.match(app.document.getElementById('sv-body').textContent, /Por qué los números reales no bastan/);
+    app.document.querySelector('#sv-body .q-card[data-qn="1"] .q-opt').click();
+    app.ev("state.nodes.get(1)._notes = 'Nota importante'; state.nodes.get(1).done = true; updateAllStatuses(); autoSaveProgress();");
+    const savedAns = app.ev('state.nodes.get(1)._sessionAnswers[1]');
+    assert.ok(savedAns);
+
+    // Switch UI back to English while the tree AND lesson viewer are open:
+    // both the tree nodes and the open lesson swap to English in place, keeping answers, notes, and completion!
+    app.ev("setUILanguage('en', false)");
+    await tick();
+    await tick();
+    assert.equal(app.ev('state.builtinLocale'), 'en');
+    assert.equal(app.ev('state.language'), 'English');
+    assert.equal(app.ev('state.nodes.get(1).label'), 'The Imaginary Unit and Complex Arithmetic');
+    assert.equal(app.ev('state.nodes.get(1).done'), true);
+    assert.equal(app.ev('state.nodes.get(1)._notes'), 'Nota importante');
+    assert.equal(app.ev('state.nodes.get(1)._sessionAnswers[1]'), savedAns);
+    assert.ok(app.document.getElementById('session-viewer').classList.contains('sv-open'));
+    assert.equal(app.document.getElementById('sv-topic').textContent, 'The Imaginary Unit and Complex Arithmetic');
+    assert.match(app.document.getElementById('sv-body').textContent, /Why the real numbers are not enough/);
+    assert.equal(app.ev('viewer.answers.has(1)'), true);
+    app.ev('closeViewer()');
+
+    // Progress persists in My Trees in both languages and across closing + reopening in Spanish
+    await app.ev('openLibraryModal()');
+    assert.match(app.document.querySelectorAll('.library-card .lc-meta')[1].textContent, /1\/12 complete/);
+    app.ev("setUILanguage('es', false)");
+    await tick();
+    assert.match(app.document.querySelectorAll('.library-card .lc-meta')[1].textContent, /1\/12 completados/);
+    app.ev('clearMap()');
+    app.document.querySelector('.library-card .lc-open').click();
+    await tick();
+    await tick();
+    assert.equal(app.ev('state.builtinLocale'), 'es');
+    assert.equal(app.ev('state.nodes.get(1).done'), true);
+    assert.equal(app.ev('state.nodes.get(1)._notes'), 'Nota importante');
+
+    // Custom renaming in My Trees sticks even when toggling language
+    await app.ev('openLibraryModal()');
+    app.window.prompt = () => 'Mi curso de complejos';
+    app.document.querySelector('.library-card .lc-rename').click();
+    await tick();
+    assert.equal(app.document.querySelector('.library-card .lc-name').textContent, 'Mi curso de complejos');
+    app.ev("setUILanguage('en', false)");
+    await tick();
+    assert.equal(app.document.querySelector('.library-card .lc-name').textContent, 'Mi curso de complejos');
+
+    // Editing the live built-in tree forks it so later language switches never overwrite user edits
+    app.ev("closeLibraryModal(); state.nodes.get(1).label = 'Custom Edited Node';");
+    assert.equal(app.ev('isUnmodifiedBuiltinTree()'), false);
+    app.ev("setUILanguage('es', false)");
+    await tick();
+    await tick();
+    assert.equal(app.ev('state.nodes.get(1).label'), 'Custom Edited Node');
+    assert.ok(fetched.includes(`catalog/${id}/tree.es.json`));
+    assert.ok(fetched.includes(`catalog/${id}/tree.json`));
+  } finally {
+    app.dom.window.close();
+  }
+});

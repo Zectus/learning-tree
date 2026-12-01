@@ -62,12 +62,36 @@ function signatureFromNodes(nodesArr) {
   return roots.sort().join('|') || '(empty)';
 }
 
+function resolvedBuiltinIdForEntry(entry) {
+  if (!entry || entry.data?.nodes?.length) return null;
+  if (entry.builtinId) return entry.builtinId;
+  const cid = entry.data?.collectionId;
+  if (cid && typeof getCatalogEntry === 'function' && getCatalogEntry(cid)) return cid;
+  return null;
+}
+
+function libraryEntryDisplayName(entry) {
+  if (!entry) return '';
+  if (!entry.customName) {
+    const cid = entry.builtinId || entry.data?.collectionId;
+    if (cid && typeof mathItems !== 'undefined' && typeof mathName === 'function') {
+      const item = mathItems.get(cid);
+      if (item && (!entry.name || (typeof mathMatchesName === 'function' ? mathMatchesName(item, entry.name) : entry.name === item.name))) {
+        return mathName(item);
+      }
+    }
+  }
+  return entry.name;
+}
+
 function libraryProgressFor(entryData) {
   const total = entryData.nodes?.length || 0;
   if (!total) return { done: 0, total: 0 };
   const rec = progressCache[signatureFromNodes(entryData.nodes)];
-  if (!rec) return { done: 0, total };
-  return { done: entryData.nodes.filter(n => rec[n.label]?.done).length, total };
+  if (rec) return { done: entryData.nodes.filter(n => rec[n.label]?.done).length, total };
+  const bySlug = entryData.collectionId ? progressCache[`builtin:${entryData.collectionId}`] : null;
+  if (bySlug) return { done: entryData.nodes.filter(n => bySlug[n.id]?.done).length, total };
+  return { done: 0, total };
 }
 
 /* ── source switching ──
@@ -369,7 +393,7 @@ async function saveCurrentTreeToLibrary() {
       entry.data = before.data;
       entry.savedAt = before.savedAt;
       if (before.builtinId) entry.builtinId = before.builtinId; else delete entry.builtinId;
-    } else showToast(`Saved changes to "${entry.name}".`, 3000);
+    } else showToast(`Saved changes to "${libraryEntryDisplayName(entry)}".`, 3000);
     renderLibraryGrid();
     return;
   }
@@ -405,9 +429,10 @@ async function saveCurrentTreeAsNewCopy() {
 function openLibraryEntry(id) {
   const entry = libraryCache[id];
   if (!entry) return;
-  if (entry.builtinId && !entry.data?.nodes?.length && typeof openBuiltinTree === 'function') {
+  const builtinId = resolvedBuiltinIdForEntry(entry);
+  if (builtinId && typeof openBuiltinTree === 'function') {
     closeLibraryModal();
-    void openBuiltinTree(entry.builtinId, id);
+    void openBuiltinTree(builtinId, id);
     return;
   }
   if (!entry.data.nodes?.length && typeof mathItems !== 'undefined' && mathItems.get(entry.data.collectionId)?.scope) {
@@ -425,11 +450,15 @@ async function renameLibraryEntry(id) {
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
   const entry = libraryCache[id];
   if (!entry) return;
-  const name = (window.prompt(t('Rename tree:'), entry.name) || '').trim();
+  const name = (window.prompt(t('Rename tree:'), libraryEntryDisplayName(entry)) || '').trim();
   if (!name) return;
-  const before = entry.name;
+  const before = entry.name, beforeCustom = entry.customName;
   entry.name = name;
-  if (!(await persistLibraryEntry(id, entry))) entry.name = before;
+  entry.customName = true;
+  if (!(await persistLibraryEntry(id, entry))) {
+    entry.name = before;
+    if (beforeCustom === undefined) delete entry.customName; else entry.customName = beforeCustom;
+  }
   renderLibraryGrid();
 }
 
@@ -438,7 +467,7 @@ async function duplicateLibraryEntry(id) {
   const entry = libraryCache[id];
   if (!entry) return;
   const newId = genLibraryId();
-  const copy = { name: entry.name + t(' copy'), savedAt: Date.now(), data: entry.data };
+  const copy = { name: libraryEntryDisplayName(entry) + t(' copy'), customName: true, savedAt: Date.now(), data: entry.data };
   if (entry.builtinId) copy.builtinId = entry.builtinId;
   libraryCache[newId] = copy;
   if (!(await persistLibraryEntry(newId, copy))) delete libraryCache[newId];
@@ -449,7 +478,7 @@ async function deleteLibraryEntry(id) {
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
   const entry = libraryCache[id];
   if (!entry) return;
-  if (!window.confirm(t(`Delete "${entry.name}"? This can't be undone.`))) return;
+  if (!window.confirm(t(`Delete "${libraryEntryDisplayName(entry)}"? This can't be undone.`))) return;
   delete libraryCache[id];
   if (!(await persistLibraryEntry(id, null))) libraryCache[id] = entry;
   else if (state.libraryId === id) state.libraryId = null;
@@ -493,27 +522,47 @@ function renderLibraryGrid() {
   let needsCatalogIndex = false;
   ids.forEach(id => {
     const entry = libraryCache[id];
-    const builtinPointer = !!(entry.builtinId && !entry.data?.nodes?.length);
-    const builtinMeta = builtinPointer && typeof getCatalogEntry === 'function' ? getCatalogEntry(entry.builtinId) : null;
-    if (builtinPointer && !builtinMeta && typeof loadCatalogIndex === 'function') needsCatalogIndex = true;
+    const resolvedBuiltinId = resolvedBuiltinIdForEntry(entry);
+    const builtinPointer = !!resolvedBuiltinId;
+    const builtinMeta = builtinPointer && typeof getCatalogEntry === 'function' ? getCatalogEntry(resolvedBuiltinId) : null;
+    if ((builtinPointer || (!entry.data?.nodes?.length && entry.data?.collectionId)) && !builtinMeta && typeof loadCatalogIndex === 'function') needsCatalogIndex = true;
     const total = builtinPointer ? (builtinMeta?.nodeCount || 0) : (entry.data?.nodes?.length || 0);
     const collectionDraft = !builtinPointer && !total && entry.data?.collectionId;
     let done = 0;
     if (builtinPointer) {
-      const sig = typeof getCatalogSignature === 'function' ? getCatalogSignature(builtinMeta) : builtinMeta?.signature;
-      const rec = sig ? progressCache[sig] : null;
-      if (rec) done = Object.values(rec).filter(r => r?.done).length;
+      const canonical = progressCache[`builtin:${resolvedBuiltinId}`];
+      if (canonical) {
+        done = Object.values(canonical).filter(r => r?.done).length;
+      } else {
+        const sigs = [];
+        if (typeof getCatalogSignature === 'function') {
+          const curSig = getCatalogSignature(builtinMeta);
+          if (curSig) sigs.push(curSig);
+        }
+        if (builtinMeta?.signature && !sigs.includes(builtinMeta.signature)) sigs.push(builtinMeta.signature);
+        for (const loc of Object.values(builtinMeta?.locales || {})) {
+          if (loc?.signature && !sigs.includes(loc.signature)) sigs.push(loc.signature);
+        }
+        for (const sig of sigs) {
+          const rec = progressCache[sig];
+          if (rec) { done = Object.values(rec).filter(r => r?.done).length; break; }
+        }
+      }
     } else {
       done = libraryProgressFor(entry.data).done;
     }
     const pct = total ? Math.round((done / total) * 100) : 0;
     const isOpen = state.libraryId === id;
+    const displayName = libraryEntryDisplayName(entry);
+    const entryLanguage = builtinPointer && builtinMeta
+      ? (typeof catalogLocaleFor === 'function' && catalogLocaleFor(builtinMeta) === 'es' ? 'Español' : 'English')
+      : entry.data?.language;
 
     const card = document.createElement('div');
     card.className = 'library-card' + (isOpen ? ' library-card-open' : '');
     card.innerHTML = `
-      <div class="lc-name">${svEsc(entry.name)}</div>
-      <div class="lc-meta">${collectionDraft ? uiHTML('Collection scope · ready to build') : uiHTML(total === 1 ? '{n} node' : '{n} nodes', {n:total})}${entry.data?.language ? ' · ' + svEsc(entry.data.language) : ''}</div>
+      <div class="lc-name">${svEsc(displayName)}</div>
+      <div class="lc-meta">${collectionDraft ? uiHTML('Collection scope · ready to build') : uiHTML(total === 1 ? '{n} node' : '{n} nodes', {n:total})}${entryLanguage ? ' · ' + svEsc(entryLanguage) : ''}</div>
       ${collectionDraft ? '' : `<div class="lc-progress-track"><div class="lc-progress-bar" style="width:${pct}%"></div></div>`}
       <div class="lc-meta">${collectionDraft ? uiHTML('Saved {time}',{time:formatSavedAt(entry.savedAt)}) : uiHTML('{done}/{total} complete · saved {time}', {done,total,time:formatSavedAt(entry.savedAt)})}${isOpen ? uiHTML(' · currently open') : ''}</div>
       <div class="lc-actions">

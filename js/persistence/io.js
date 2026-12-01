@@ -34,6 +34,7 @@ function clearMap() {
   state.libraryId = null; // a fresh load starts unlinked; openLibraryEntry() re-links it if that's where the load came from
   state.collectionId = null;
   state.builtinId = null;
+  state.builtinLocale = null;
   state.builtinVersion = null;
   state.builtinBaseKey = '';
   updateTreeIcon();

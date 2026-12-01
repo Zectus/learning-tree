@@ -139,7 +139,7 @@ test('complete Spanish tutorial, language switching mid-tour, and restoration ke
    assert.notEqual(el(app,'tutorial-title').textContent,english);
    assert.notEqual(el(app,'tutorial-intro').textContent,el(app,'tutorial-intro').dataset.uiText);
   }
-  await goToStep(app,20);
+  await goToStep(app,count-2);
   el(app,'menu-language').click();
   assert.equal(app.document.documentElement.lang,'en');
   assert.equal(el(app,'tutorial-title').textContent,'Account settings');

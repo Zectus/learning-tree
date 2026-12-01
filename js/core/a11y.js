@@ -53,7 +53,7 @@
     }
   });
 
-  document.querySelectorAll('label.upload-dropzone, label.dropdown-item').forEach(label => {
+  document.querySelectorAll('label.upload-dropzone, label.single-upload-btn, label.dropdown-item').forEach(label => {
     label.tabIndex = 0;
     label.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); label.click(); }
