@@ -267,3 +267,7 @@ New lesson prompts use `=== SECTION N: Title ===` markers in every output langua
 The parser also accepts existing `SECCIÓN` and `SECCION` headings, including mixed
 files. The viewer's section and question labels follow the selected interface language.
 Question, answer, table, and graph block markers and graph field names keep their existing parser syntax.
+
+## Companion video toolkit
+
+The KaTeX-based math video renderer previously experimented with alongside this project now lives in its own standalone repository (`math-video-toolkit`) so this repository stays a lightweight static web app.
