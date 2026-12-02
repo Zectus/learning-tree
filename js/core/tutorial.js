@@ -331,7 +331,7 @@ Your answer is saved with this topic. Answering every regular question completes
     const bounds = [...state.nodes.values()];
     const right = Math.max(...bounds.map(n => n.x + nodeW()));
     const top = Math.min(...bounds.map(n => n.y));
-    const bottom = Math.max(...bounds.map(n => n.y + nodeH()));
+    const bottom = Math.max(...bounds.map(n => n.y + nodeH(n)));
     const scale = Math.min(1, (width - 32) / right, Math.max(80, height) / (bottom - top));
     state.viewport = { x: (width - right * scale) / 2, y: 100 + (Math.max(80, height) - (bottom - top) * scale) / 2 - top * scale, scale };
     applyTransform(false);

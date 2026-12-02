@@ -7,13 +7,36 @@
 
 // Node pixel sizes are fixed at load from the UI scale (see scale.js).
 const LAYOUT_SCALE = window.UI_SCALE || 1;
-const BASE_W = 190 * LAYOUT_SCALE;
-const BASE_H = 72  * LAYOUT_SCALE;
-const COL_W  = 260 * LAYOUT_SCALE;  // horizontal px between depth columns
-const ROW_H  = 110 * LAYOUT_SCALE;  // vertical px between nodes in the same column
+const BASE_W  = 190 * LAYOUT_SCALE;
+const BASE_H  = 72  * LAYOUT_SCALE;
+const COL_W   = 260 * LAYOUT_SCALE;  // horizontal px between depth columns
+const ROW_H   = 110 * LAYOUT_SCALE;  // default vertical center-to-center pitch
+const ROW_GAP = ROW_H - BASE_H;      // vertical gap between cards in the same column
 
 function nodeW() { return Math.round(BASE_W); }
-function nodeH() { return Math.round(BASE_H); }
+function nodeH(node) { return node?.h || Math.round(BASE_H); }
+
+/* Measure a node's resting (collapsed) height in unscaled world pixels so
+   multi-line titles never overlap neighbours in the same column, while edit-mode
+   hover/action trays don't push the layout around. */
+function measureNodeHeight(node) {
+  const el = node?.el;
+  if (!el) return Math.round(BASE_H);
+  const actions = el.querySelector('.node-actions');
+  const expl = el.querySelector('.node-explanation-wrap');
+  const expanded = (actions && actions.offsetHeight > 0) || (expl && expl.offsetHeight > 0);
+  if (expanded || document.body.classList.contains('edit-mode')) {
+    const inner = el.querySelector('.node-inner');
+    const textEl = el.querySelector('.node-text');
+    if (textEl && textEl.offsetHeight > 0 && (!inner || textEl.offsetParent === inner)) {
+      const borderY = Math.max(0, el.offsetHeight - el.clientHeight);
+      const padBottom = parseFloat(inner?.style.paddingBottom) || Math.round(11 * LAYOUT_SCALE);
+      return Math.ceil(textEl.offsetTop + textEl.offsetHeight + padBottom + borderY);
+    }
+  }
+  if (!expanded && el.offsetHeight > 0) return el.offsetHeight;
+  return Math.round(BASE_H);
+}
 
 /* ═══════════════════════════════════════════════════════════
    DEPTH ASSIGNMENT — longest path from any root (Kahn's algorithm).
@@ -46,6 +69,11 @@ function recomputeDepths() {
 function layout() {
   if (state.nodes.size === 0) { renderEdges(); return; }
   recomputeDepths();
+  // Apply width and depth typography first so offsetHeight reflects final wrapping.
+  updateDepthClasses();
+  const w = nodeW() + 'px';
+  state.nodes.forEach(data => { if (data.el) data.el.style.width = w; });
+  state.nodes.forEach(node => { node.h = measureNodeHeight(node); });
 
   const byDepth = new Map();
   state.nodes.forEach((node, id) => {
@@ -66,17 +94,21 @@ function layout() {
     }
     col.sort((a, b) => avgY.get(a) - avgY.get(b));
 
-    col.forEach((id, i) => {
+    let totalH = ROW_GAP * Math.max(0, col.length - 1);
+    for (const id of col) totalH += nodeH(state.nodes.get(id));
+    let cursorY = -totalH / 2;
+
+    col.forEach(id => {
       const node = state.nodes.get(id);
-      const cy = (i - (col.length - 1) / 2) * ROW_H;
+      const h = nodeH(node);
       node.x   = depth * COL_W;
-      node.y   = cy - nodeH() / 2;
-      node._cy = cy;
+      node.y   = Math.round(cursorY);
+      node._cy = node.y + h / 2;
+      cursorY += h + ROW_GAP;
     });
   });
 
   applyNodePositions();
-  updateDepthClasses();
   renderEdges();
 }
 
@@ -140,6 +172,11 @@ function updateAllStatuses() {
       node.el.setAttribute('aria-disabled', s === 'locked' ? 'true' : 'false');
     }
   });
+  let heightChanged = false;
+  state.nodes.forEach(node => {
+    if (node.el && node.h && measureNodeHeight(node) !== node.h) heightChanged = true;
+  });
+  if (heightChanged) layout();
   updateEdgeStyles();
   updateProgress();
   if (state.generationPicking) refreshGenerationPicking();
@@ -162,7 +199,7 @@ function updateProgress() {
 ═══════════════════════════════════════════════════════════ */
 const edgeEls = new Map(); // edge key → <path>
 
-function nodeCenterY(data) { return data._cy ?? (data.y + nodeH() / 2); }
+function nodeCenterY(data) { return data._cy ?? (data.y + nodeH(data) / 2); }
 
 function clearEdgeEls() {
   edgeEls.forEach(p => p.remove());

@@ -103,7 +103,10 @@ function buildEl(node, parent = world) {
   el.append(inner, moreBtn);
 
   // A label is a single plain-text line: no pasted markup, no line breaks.
-  textEl.addEventListener('input', () => { node.label = textEl.textContent; });
+  textEl.addEventListener('input', () => {
+    node.label = textEl.textContent;
+    if (node.h && measureNodeHeight(node) !== node.h) layout();
+  });
   textEl.addEventListener('paste', e => {
     e.preventDefault();
     const text = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\s*[\r\n]+\s*/g, ' ');
@@ -297,7 +300,7 @@ function doAddNode() {
   if (isMobileViewport()) {
     const scale = state.viewport.scale;
     state.viewport.x = window.innerWidth / 2 - (node.x + nodeW() / 2) * scale;
-    state.viewport.y = canvas.getBoundingClientRect().height / 2 - (node.y + nodeH() / 2) * scale;
+    state.viewport.y = canvas.getBoundingClientRect().height / 2 - (node.y + nodeH(node) / 2) * scale;
     applyTransform(false);
     openNodeEditor(id);
   } else setTimeout(() => node.el?.querySelector('.node-text')?.focus(), 40);

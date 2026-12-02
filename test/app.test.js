@@ -61,6 +61,55 @@ test('edges run from the right edge of the prerequisite to the left edge of the 
   assert.equal(bad, '');
 });
 
+test('tall nodes in the same column are spaced by their measured heights and keep centered edges', () => {
+  const app = loadApp();
+  app.ev(`loadFromJSON({
+    topic: 'Tall cards',
+    nodes: [
+      { id: 'a', label: 'Determinants via Alternating Multilinearity and Row Operations' },
+      { id: 'b', label: 'Eigenvalues, Eigenvectors, Eigenspaces, and Invariant Lines' },
+      { id: 'c', label: 'Multiplicativity, Invertibility, Transpose, and Similarity Invariance', requires: ['a', 'b'] }
+    ]
+  })`);
+  app.ev(`
+    const nodes = [...state.nodes.values()];
+    const heights = [140, 130, 96];
+    nodes.forEach((n, i) => Object.defineProperty(n.el, 'offsetHeight', { configurable: true, get: () => heights[i] }));
+    layout();
+  `);
+  const [a, b, c] = app.ev(`[...state.nodes.values()].map(n => ({ y: n.y, h: n.h, cy: n._cy }))`);
+  const gap = app.ev('ROW_GAP');
+  assert.equal(a.h, 140);
+  assert.equal(b.h, 130);
+  assert.equal(b.y - (a.y + a.h), Math.round(gap));
+  assert.equal(a.cy, a.y + 70);
+  assert.equal(b.cy, b.y + 65);
+  assert.equal(c.cy, c.y + 48);
+  const edgeStartY = app.ev(`(() => {
+    const [a, , c] = [...state.nodes.values()];
+    const m = edgeEls.get(edgeKey(a.id, c.id)).getAttribute('d').match(/^M[-\\d.]+,([-\\d.]+) C.* [-\\d.]+,([-\\d.]+)$/);
+    return [+m[1], +m[2]];
+  })()`);
+  assert.deepEqual([...edgeStartY], [a.cy, c.cy]);
+
+  // Edit-mode expanded action trays must not inflate the resting layout height.
+  app.ev(`(() => {
+    setMode('edit');
+    const first = [...state.nodes.values()][0];
+    const inner = first.el.querySelector('.node-inner');
+    const textEl = first.el.querySelector('.node-text');
+    const actions = first.el.querySelector('.node-actions');
+    Object.defineProperty(first.el, 'offsetHeight', { configurable: true, get: () => 260 });
+    Object.defineProperty(first.el, 'clientHeight', { configurable: true, get: () => 257 });
+    Object.defineProperty(actions, 'offsetHeight', { configurable: true, get: () => 80 });
+    Object.defineProperty(textEl, 'offsetParent', { configurable: true, get: () => inner });
+    Object.defineProperty(textEl, 'offsetTop', { configurable: true, get: () => 28 });
+    Object.defineProperty(textEl, 'offsetHeight', { configurable: true, get: () => 90 });
+    layout();
+  })()`);
+  assert.equal(app.ev('[...state.nodes.values()][0].h'), app.ev('Math.ceil(28 + 90 + Math.round(11 * LAYOUT_SCALE) + 3)'));
+});
+
 test('repairable problems in a tree file are dropped and reported', () => {
   const app = loadApp();
   assert.equal(loadTree(app, 'bad-tree.json'), true);
@@ -358,17 +407,21 @@ test('a non-animated transform is not overwritten by an animated one still in fl
   assert.equal(app.document.getElementById('world').style.transition, '');
 });
 
-test('wheel zoom is proportional to the wheel delta', () => {
+test('wheel zoom is proportional to the wheel delta and clears will-change after settling', async () => {
   const app = loadApp();
   const canvas = app.document.getElementById('canvas');
+  const world = app.document.getElementById('world');
   const wheel = deltaY => canvas.dispatchEvent(new app.window.WheelEvent('wheel', { deltaY, clientX: 0, clientY: 0, cancelable: true, bubbles: true }));
   app.ev('state.viewport = { x: 0, y: 0, scale: 1 }');
   wheel(-100);                        // one classic mouse notch
   assert.ok(Math.abs(app.ev('state.viewport.scale') - 1.07) < 1e-9);
+  assert.equal(world.style.willChange, 'transform');
   app.ev('state.viewport.scale = 1');
   wheel(-10);                         // a trackpad-sized delta zooms far less
   const s = app.ev('state.viewport.scale');
   assert.ok(s > 1 && s < 1.01);
+  await tick(160);
+  assert.equal(world.style.willChange, '');
 });
 
 test('right-click does not start a canvas pan', () => {

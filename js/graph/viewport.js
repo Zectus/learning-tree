@@ -6,21 +6,44 @@
    (isMobileViewport), and nodes.js (cancelLink).
 ═══════════════════════════════════════════════════════════ */
 
-let currentTransform = '', transformTimer = null, panRafId = 0;
+let currentTransform = '', transformTimer = null, willChangeTimer = null, panRafId = 0;
+let touchState = null;
+
+function clearWorldWillChangeIfIdle() {
+  if (!state.drag.active && !touchState?.moved && !transformTimer && !willChangeTimer) {
+    world.style.willChange = '';
+  }
+}
+
+function scheduleWorldWillChangeClear(delay = 120) {
+  clearTimeout(willChangeTimer);
+  willChangeTimer = setTimeout(() => {
+    willChangeTimer = null;
+    clearWorldWillChangeIfIdle();
+  }, delay);
+}
+
 function applyTransform(animated) {
   if (panRafId) { cancelAnimationFrame(panRafId); panRafId = 0; }
   const { x, y, scale } = state.viewport;
   currentTransform = `translate(${x}px,${y}px) scale(${scale})`;
   clearTimeout(transformTimer);
+  transformTimer = null;
   if (animated) {
+    world.style.willChange = 'transform';
     world.style.transition = svgWorld.style.transition = 'transform .38s cubic-bezier(.4,0,.2,1)';
     // Apply whatever is current when the frame fires, so a non-animated update
     // issued in between isn't overwritten by a stale target.
     requestAnimationFrame(() => { world.style.transform = svgWorld.style.transform = currentTransform; });
-    transformTimer = setTimeout(() => { world.style.transition = svgWorld.style.transition = ''; }, 420);
+    transformTimer = setTimeout(() => {
+      transformTimer = null;
+      world.style.transition = svgWorld.style.transition = '';
+      clearWorldWillChangeIfIdle();
+    }, 420);
   } else {
     world.style.transition = svgWorld.style.transition = ''; // cancel any easing still in flight
     world.style.transform = svgWorld.style.transform = currentTransform;
+    clearWorldWillChangeIfIdle();
   }
 }
 
@@ -69,7 +92,7 @@ const resetViewportForTreeLoad = (function () {
       let colMinY = Infinity, colMaxY = -Infinity;
       colNodes.forEach(d => {
         colMinY = Math.min(colMinY, d.y);
-        colMaxY = Math.max(colMaxY, d.y + nodeH());
+        colMaxY = Math.max(colMaxY, d.y + nodeH(d));
       });
       tallestH = Math.max(tallestH, colMaxY - colMinY);
       if (depth < minDepth) minDepth = depth;
@@ -78,7 +101,7 @@ const resetViewportForTreeLoad = (function () {
     let leftMinY = Infinity, leftMaxY = -Infinity;
     byDepth.get(minDepth).forEach(d => {
       leftMinY = Math.min(leftMinY, d.y);
-      leftMaxY = Math.max(leftMaxY, d.y + nodeH());
+      leftMaxY = Math.max(leftMaxY, d.y + nodeH(d));
     });
     const leftColX = minDepth * COL_W; // layout() puts every node's x at depth*COL_W
 
@@ -100,7 +123,7 @@ const resetViewportForTreeLoad = (function () {
       minX = Math.min(minX, data.x);
       minY = Math.min(minY, data.y);
       maxX = Math.max(maxX, data.x + nodeW());
-      maxY = Math.max(maxY, data.y + nodeH());
+      maxY = Math.max(maxY, data.y + nodeH(data));
     });
     const treeW = maxX - minX, treeH = maxY - minY;
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -128,6 +151,7 @@ function endPan(e) {
   state.drag.active = false;
   canvas.classList.remove('dragging');
   if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  clearWorldWillChangeIfIdle();
 }
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') return; // touch has its own pan/pinch handling below
@@ -143,6 +167,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (!state.drag.active) return;
+  world.style.willChange = 'transform';
   state.viewport.x = state.drag.ox + (e.clientX - state.drag.startX);
   state.viewport.y = state.drag.oy + (e.clientY - state.drag.startY);
   schedulePanTransform();
@@ -162,13 +187,14 @@ canvas.addEventListener('wheel', e => {
   const unit  = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1; // lines / pages → pixels
   const delta = Math.max(-200, Math.min(200, e.deltaY * unit));
   const rect  = canvas.getBoundingClientRect();
+  world.style.willChange = 'transform';
+  scheduleWorldWillChangeClear(120);
   zoomAbout(e.clientX - rect.left, e.clientY - rect.top, { ...state.viewport }, state.viewport.scale * Math.exp(-delta * WHEEL_ZOOM_RATE));
 }, { passive:false });
 
 /* ── touch: one-finger pan, two-finger pinch-zoom ──
-   touchState holds the active gesture; changing finger count mid-gesture
-   just restarts state for whatever's left. */
-let touchState = null;
+   touchState (declared above) holds the active gesture; changing finger count
+   mid-gesture just restarts state for whatever's left. */
 let suppressTouchClickUntil = 0;
 
 function pinchDist(a, b) { return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY); }
@@ -197,11 +223,13 @@ canvas.addEventListener('touchmove', e => {
     const t = e.touches[0];
     if (Math.hypot(t.clientX - touchState.x, t.clientY - touchState.y) < 8) return;
     cancelLink(); touchState.moved = true; suppressTouchClickUntil = Date.now() + 500;
+    world.style.willChange = 'transform';
     state.viewport.x = touchState.ox + (t.clientX - touchState.x);
     state.viewport.y = touchState.oy + (t.clientY - touchState.y);
     schedulePanTransform();
   } else if (touchState.mode === 'pinch' && e.touches.length === 2) {
     touchState.moved = true; suppressTouchClickUntil = Date.now() + 500;
+    world.style.willChange = 'transform';
     const [a, b] = e.touches;
     const rect = canvas.getBoundingClientRect();
     zoomAbout(
@@ -215,10 +243,10 @@ canvas.addEventListener('touchmove', e => {
 
 canvas.addEventListener('touchend', e => {
   if (touchState?.moved) suppressTouchClickUntil = Date.now() + 500;
-  if (e.touches.length === 1) startTouchPan(e.touches[0]); // dropped from a pinch: keep going as a pan
-  else if (e.touches.length === 0) touchState = null;
+  if (e.touches.length === 1) { startTouchPan(e.touches[0]); clearWorldWillChangeIfIdle(); } // dropped from a pinch: keep going as a pan
+  else if (e.touches.length === 0) { touchState = null; clearWorldWillChangeIfIdle(); }
 }, { passive:true });
-canvas.addEventListener('touchcancel', () => { touchState = null; }, { passive:true });
+canvas.addEventListener('touchcancel', () => { touchState = null; clearWorldWillChangeIfIdle(); }, { passive:true });
 canvas.addEventListener('click', e => {
   if (Date.now() < suppressTouchClickUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
