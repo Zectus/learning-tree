@@ -555,6 +555,7 @@ Your answer is saved with this topic. Answering every regular question completes
       editorNode: mobileEditId,
       editorPrerequisitesOpen: editorPrerequisites.open,
       mathAtlas: typeof mathAtlas !== 'undefined' ? { ...mathAtlas } : null,
+      explorerViewport: typeof explorerViewport !== 'undefined' ? { ...explorerViewport } : null,
       mathBuilderSelection: typeof mathBuilderSelection !== 'undefined' ? mathBuilderSelection : null,
       url: location.href,
       dark: document.documentElement.classList.contains('dark'),
@@ -599,6 +600,7 @@ Your answer is saved with this topic. Answering every regular question completes
     if ($('explorer-results')) $('explorer-results').replaceChildren(saved.explorerResults);
     if ($('explorer-mini-picker-grid')) $('explorer-mini-picker-grid').replaceChildren(saved.explorerMiniGrid);
     if (saved.mathAtlas && typeof mathAtlas !== 'undefined') Object.assign(mathAtlas, saved.mathAtlas);
+    if (saved.explorerViewport && typeof explorerViewport !== 'undefined') Object.assign(explorerViewport, saved.explorerViewport);
     if (typeof mathBuilderSelection !== 'undefined') mathBuilderSelection = saved.mathBuilderSelection;
     if (saved.url && location.href !== saved.url) {
       try { history.replaceState(history.state, '', saved.url); } catch {}

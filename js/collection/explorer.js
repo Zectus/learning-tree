@@ -282,12 +282,135 @@ function edgeDefsMarkup() {
 
 function bezierPath(x1, y1, x2, y2, skipCols = 1) {
   const s = mathScale();
-  const dx = Math.max(28 * s, (x2 - x1) * 0.44);
-  if (skipCols > 1 && Math.abs(y1 - y2) < 14 * s) {
-    const lift = 30 * s;
+  const dx = Math.max(36 * s, (x2 - x1) * 0.44);
+  if (skipCols > 1 && Math.abs(y1 - y2) < 16 * s) {
+    const lift = 36 * s;
     return `M${x1},${y1} C${x1 + dx},${y1 - lift} ${x2 - dx},${y2 - lift} ${x2},${y2}`;
   }
   return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+}
+
+/* ── Explorer Canvas Viewport (mirrors viewport.js controls) ── */
+const explorerViewport = { x: 0, y: 0, scale: 1 };
+let explorerBounds = { width: 0, height: 0 };
+let explorerPositions = new Map();
+let explorerCurrentTransform = '', explorerTransformTimer = null, explorerWillChangeTimer = null, explorerPanRafId = 0;
+let explorerDrag = null, explorerTouchState = null, explorerSuppressTouchClickUntil = 0;
+
+function clearExplorerWillChangeIfIdle() {
+  const graph = mathEl('explorer-graph');
+  if (!graph) return;
+  if (!explorerDrag && !explorerTouchState?.moved && !explorerTransformTimer && !explorerWillChangeTimer) {
+    graph.style.willChange = '';
+  }
+}
+
+function scheduleExplorerWillChangeClear(delay = 120) {
+  clearTimeout(explorerWillChangeTimer);
+  explorerWillChangeTimer = setTimeout(() => {
+    explorerWillChangeTimer = null;
+    clearExplorerWillChangeIfIdle();
+  }, delay);
+}
+
+function applyExplorerTransform(animated) {
+  const graph = mathEl('explorer-graph');
+  if (!graph) return;
+  if (explorerPanRafId) { cancelAnimationFrame(explorerPanRafId); explorerPanRafId = 0; }
+  const { x, y, scale } = explorerViewport;
+  explorerCurrentTransform = `translate(${x}px,${y}px) scale(${scale})`;
+  clearTimeout(explorerTransformTimer);
+  explorerTransformTimer = null;
+  if (animated) {
+    graph.style.willChange = 'transform';
+    graph.style.transition = 'transform .32s cubic-bezier(.4,0,.2,1)';
+    requestAnimationFrame(() => { graph.style.transform = explorerCurrentTransform; });
+    explorerTransformTimer = setTimeout(() => {
+      explorerTransformTimer = null;
+      graph.style.transition = '';
+      clearExplorerWillChangeIfIdle();
+    }, 360);
+  } else {
+    graph.style.transition = '';
+    graph.style.transform = explorerCurrentTransform;
+    clearExplorerWillChangeIfIdle();
+  }
+}
+
+function scheduleExplorerPanTransform() {
+  if (explorerPanRafId) return;
+  explorerPanRafId = requestAnimationFrame(() => {
+    explorerPanRafId = 0;
+    applyExplorerTransform(false);
+  });
+}
+
+function zoomExplorerAbout(mx, my, base, newScale, deferFrame = false) {
+  const ns = Math.min(10, Math.max(0.01, newScale));
+  explorerViewport.x = mx - (mx - base.x) * (ns / base.scale);
+  explorerViewport.y = my - (my - base.y) * (ns / base.scale);
+  explorerViewport.scale = ns;
+  if (deferFrame) scheduleExplorerPanTransform();
+  else applyExplorerTransform(false);
+}
+
+function fitExplorerView(animated = false) {
+  const canvas = mathEl('explorer-canvas');
+  if (!canvas || !explorerBounds.width || !explorerBounds.height) return;
+  const rect = canvas.getBoundingClientRect();
+  const vw = rect.width || window.innerWidth;
+  const vh = rect.height || window.innerHeight;
+  const s = mathScale();
+  const mobile = typeof isMobileViewport === 'function' ? isMobileViewport() : vw <= 700;
+  const margin = mobile ? 20 : Math.round(36 * s);
+
+  let minX = 0, minY = 0, maxX = explorerBounds.width, maxY = explorerBounds.height;
+
+  if (mathAtlas.subFocusId) {
+    const subLeaves = mathItems.get(mathAtlas.subFocusId)?.leaves || [];
+    const boxes = subLeaves.map(l => explorerPositions.get(l.id)).filter(Boolean);
+    if (boxes.length) {
+      minX = Math.min(...boxes.map(b => b.x)) - Math.round(28 * s);
+      minY = Math.min(...boxes.map(b => b.y)) - Math.round(28 * s);
+      maxX = Math.max(...boxes.map(b => b.x + b.w)) + Math.round(28 * s);
+      maxY = Math.max(...boxes.map(b => b.y + b.h)) + Math.round(28 * s);
+    }
+  }
+
+  const boxW = Math.max(1, maxX - minX);
+  const boxH = Math.max(1, maxY - minY);
+
+  if (mobile) {
+    const selectedBox = mathAtlas.selectedId ? explorerPositions.get(mathAtlas.selectedId) : null;
+    if (selectedBox) {
+      const scale = Math.min(1.0, Math.max(0.55, Math.min((vw - margin * 2) / selectedBox.w, (vh - margin * 2) / boxH)));
+      explorerViewport.scale = scale;
+      explorerViewport.x = vw / 2 - (selectedBox.x + selectedBox.w / 2) * scale;
+      explorerViewport.y = vh / 2 - (selectedBox.y + selectedBox.h / 2) * scale;
+      applyExplorerTransform(animated);
+      return;
+    }
+    const allBoxes = [...explorerPositions.values()];
+    if (allBoxes.length) {
+      const leftX = Math.min(...allBoxes.map(b => b.x));
+      const leftCol = allBoxes.filter(b => b.x === leftX);
+      const colW = leftCol[0].w;
+      const leftMinY = Math.min(...leftCol.map(b => b.y));
+      const leftMaxY = Math.max(...leftCol.map(b => b.y + b.h));
+      const scale = Math.min(1.0, Math.max(0.55, Math.min((vw - margin * 2) / colW, (vh - margin * 2) / boxH)));
+      explorerViewport.scale = scale;
+      explorerViewport.x = vw / 2 - (leftX + colW / 2) * scale;
+      explorerViewport.y = (vh - (leftMaxY - leftMinY) * scale) / 2 - leftMinY * scale;
+      applyExplorerTransform(animated);
+      return;
+    }
+  }
+
+  const scale = Math.max(0.01, Math.min((vw - margin * 2) / boxW, (vh - margin * 2) / boxH, 1.0));
+  explorerViewport.scale = scale;
+  explorerViewport.x = (vw - boxW * scale) / 2 - minX * scale;
+  explorerViewport.y = (vh - boxH * scale) / 2 - minY * scale;
+  applyExplorerTransform(animated);
 }
 
 function externalLinkCount(leaf) {
@@ -474,15 +597,13 @@ function renderGraphBar() {
     if (mathAtlas.mode === 'neighbors') return;
     mathAtlas.mode = 'neighbors';
     renderMathExplorer();
-    const canvas = mathEl('explorer-canvas');
-    if (canvas) { canvas.scrollLeft = 0; canvas.scrollTop = 0; }
+    fitExplorerView(false);
   });
   mathEl('explorer-mode-path').addEventListener('click', () => {
     if (mathAtlas.mode === 'path') return;
     mathAtlas.mode = 'path';
     renderMathExplorer();
-    const canvas = mathEl('explorer-canvas');
-    if (canvas) { canvas.scrollLeft = canvas.scrollWidth; canvas.scrollTop = 0; }
+    fitExplorerView(false);
   });
 }
 
@@ -491,9 +612,9 @@ function renderMiniCollectionTree(mini) {
   const { cols, edges, colOf } = layoutDagColumns(leaves, inducedParentsOf(leaves.map(l => l.id)));
 
   const s = mathScale();
-  const CARD_W = Math.round(236 * s), CARD_H = Math.round(86 * s);
-  const COL_GAP = Math.round(64 * s), ROW_GAP = Math.round(16 * s);
-  const PAD_X = Math.round(28 * s), PAD_Y = Math.round(24 * s);
+  const CARD_W = Math.round(244 * s), CARD_H = Math.round(96 * s);
+  const COL_GAP = Math.round(96 * s), ROW_GAP = Math.round(32 * s);
+  const PAD_X = Math.round(48 * s), PAD_Y = Math.round(44 * s);
   const maxRows = Math.max(1, ...cols.map(c => c.length));
   const contentH = maxRows * CARD_H + (maxRows - 1) * ROW_GAP;
   const totalW = PAD_X * 2 + cols.length * CARD_W + Math.max(0, cols.length - 1) * COL_GAP;
@@ -506,6 +627,9 @@ function renderMiniCollectionTree(mini) {
     const x = PAD_X + c * (CARD_W + COL_GAP);
     col.forEach((id, r) => pos.set(id, { x, y: startY + r * (CARD_H + ROW_GAP), w: CARD_W, h: CARD_H }));
   });
+
+  explorerBounds = { width: totalW, height: totalH };
+  explorerPositions = pos;
 
   const graph = mathEl('explorer-graph');
   graph.style.width = totalW + 'px';
@@ -535,9 +659,9 @@ function renderBranchTree(branch) {
   const { cols, edges, colOf } = layoutDagColumns(leaves, id => mathItems.get(id).recommendedPreparation);
 
   const s = mathScale();
-  const CARD_W = Math.round(216 * s), CARD_H = Math.round(82 * s);
-  const COL_GAP = Math.round(64 * s), ROW_GAP = Math.round(16 * s);
-  const PAD_X = Math.round(28 * s), PAD_Y = Math.round(24 * s);
+  const CARD_W = Math.round(232 * s), CARD_H = Math.round(94 * s);
+  const COL_GAP = Math.round(92 * s), ROW_GAP = Math.round(32 * s);
+  const PAD_X = Math.round(48 * s), PAD_Y = Math.round(44 * s);
   const maxRows = Math.max(1, ...cols.map(c => c.length));
   const contentH = maxRows * CARD_H + (maxRows - 1) * ROW_GAP;
   const totalW = PAD_X * 2 + cols.length * CARD_W + Math.max(0, cols.length - 1) * COL_GAP;
@@ -552,6 +676,9 @@ function renderBranchTree(branch) {
     const x = PAD_X + c * (CARD_W + COL_GAP);
     col.forEach((id, r) => pos.set(id, { x, y: startY + r * (CARD_H + ROW_GAP), w: CARD_W, h: CARD_H }));
   });
+
+  explorerBounds = { width: totalW, height: totalH };
+  explorerPositions = pos;
 
   const graph = mathEl('explorer-graph');
   graph.style.width = totalW + 'px';
@@ -588,9 +715,9 @@ function renderNeighborhood(node) {
     });
 
   const s = mathScale();
-  const COL_W = Math.round(252 * s), CENTER_W = Math.round(268 * s), CARD_H = Math.round(88 * s);
-  const COL_GAP = Math.round(82 * s), ROW_GAP = Math.round(14 * s);
-  const PAD_X = Math.round(32 * s), PAD_Y = Math.round(22 * s), HEADER_H = Math.round(32 * s);
+  const COL_W = Math.round(260 * s), CENTER_W = Math.round(280 * s), CARD_H = Math.round(98 * s);
+  const COL_GAP = Math.round(108 * s), ROW_GAP = Math.round(28 * s);
+  const PAD_X = Math.round(48 * s), PAD_Y = Math.round(36 * s), HEADER_H = Math.round(42 * s);
   const leftCount = Math.max(1, preps.length);
   const rightCount = Math.max(1, unlocks.length);
   const maxRows = Math.max(1, leftCount, rightCount);
@@ -603,7 +730,7 @@ function renderNeighborhood(node) {
   const rightX = centerX + CENTER_W + COL_GAP;
   const bodyTop = PAD_Y + HEADER_H;
 
-  const centerY = bodyTop + Math.min(Math.round((contentH - CARD_H) / 2), Math.round(130 * s));
+  const centerY = bodyTop + Math.round((contentH - CARD_H) / 2);
   const placeColumn = (items, x) => {
     const colH = items.length * CARD_H + Math.max(0, items.length - 1) * ROW_GAP;
     const idealY = Math.round(centerY + CARD_H / 2 - colH / 2);
@@ -613,6 +740,12 @@ function renderNeighborhood(node) {
 
   const leftPlaced = placeColumn(preps, leftX);
   const rightPlaced = placeColumn(unlocks, rightX);
+
+  const pos = new Map([[node.id, { x: centerX, y: centerY, w: CENTER_W, h: CARD_H }]]);
+  leftPlaced.forEach(p => pos.set(p.item.id, { x: p.x, y: p.y, w: p.w, h: p.h }));
+  rightPlaced.forEach(u => pos.set(u.item.id, { x: u.x, y: u.y, w: u.w, h: u.h }));
+  explorerBounds = { width: totalW, height: totalH };
+  explorerPositions = pos;
 
   const graph = mathEl('explorer-graph');
   graph.style.width = totalW + 'px';
@@ -693,9 +826,9 @@ function renderFullPath(node) {
   const { cols, edges, colOf } = layoutDagColumns(leaves, id => mathItems.get(id).recommendedPreparation);
 
   const s = mathScale();
-  const CARD_W = Math.round(224 * s), CARD_H = Math.round(84 * s);
-  const COL_GAP = Math.round(68 * s), ROW_GAP = Math.round(16 * s);
-  const PAD_X = Math.round(28 * s), PAD_Y = Math.round(24 * s);
+  const CARD_W = Math.round(236 * s), CARD_H = Math.round(94 * s);
+  const COL_GAP = Math.round(94 * s), ROW_GAP = Math.round(32 * s);
+  const PAD_X = Math.round(48 * s), PAD_Y = Math.round(44 * s);
   const maxRows = Math.max(1, ...cols.map(c => c.length));
   const contentH = maxRows * CARD_H + (maxRows - 1) * ROW_GAP;
   const totalW = PAD_X * 2 + cols.length * CARD_W + Math.max(0, cols.length - 1) * COL_GAP;
@@ -708,6 +841,9 @@ function renderFullPath(node) {
     const x = PAD_X + c * (CARD_W + COL_GAP);
     col.forEach((id, r) => pos.set(id, { x, y: startY + r * (CARD_H + ROW_GAP), w: CARD_W, h: CARD_H }));
   });
+
+  explorerBounds = { width: totalW, height: totalH };
+  explorerPositions = pos;
 
   const graph = mathEl('explorer-graph');
   graph.style.width = totalW + 'px';
@@ -887,10 +1023,8 @@ function focusMathMiniCollection(id, moveFocus = false) {
   mathAtlas.mode = 'mini';
 
   renderMathExplorer();
+  fitExplorerView(false);
   updateMathLink();
-
-  const canvas = mathEl('explorer-canvas');
-  if (canvas) { canvas.scrollLeft = 0; canvas.scrollTop = 0; }
   if (moveFocus) mathEl('explorer-detail-title')?.focus();
 }
 
@@ -928,20 +1062,8 @@ function focusMathItem(id, moveFocus = false) {
   }
 
   renderMathExplorer();
+  fitExplorerView(false);
   updateMathLink();
-
-  const canvas = mathEl('explorer-canvas');
-  if (canvas) {
-    if (mathAtlas.subFocusId) {
-      const firstSub = mathEl('explorer-nodes').querySelector('.explorer-subfocus');
-      firstSub?.scrollIntoView?.({ block: 'center', inline: 'center', behavior: 'smooth' });
-    } else if (mathAtlas.selectedId && mathAtlas.mode === 'path') {
-      canvas.scrollLeft = canvas.scrollWidth;
-    } else {
-      canvas.scrollLeft = 0;
-      canvas.scrollTop = 0;
-    }
-  }
   if (moveFocus) mathEl('explorer-detail-title')?.focus();
 }
 
@@ -1167,6 +1289,7 @@ function openMathAtlas({ target, returnTo } = {}) {
     focusMathItem(target);
   } else {
     renderMathExplorer();
+    fitExplorerView(false);
     updateMathLink();
   }
   if (!mathEl('explorer-search').value) mathEl('explorer-search').focus();
@@ -1227,26 +1350,102 @@ function setGraphHover(id) {
   nodesWrap.addEventListener('focusout', () => setGraphHover(null));
 
   const canvas = mathEl('explorer-canvas');
-  let drag = null;
+  const graph = mathEl('explorer-graph');
+  const wheelZoomRate = typeof WHEEL_ZOOM_RATE === 'number' ? WHEEL_ZOOM_RATE : Math.log(1.07) / 100;
+
+  const endDrag = e => {
+    if (!explorerDrag || explorerDrag.id !== e.pointerId) return;
+    if (canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    canvas.classList.remove('dragging');
+    explorerDrag = null;
+    clearExplorerWillChangeIfIdle();
+  };
   canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('button')) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: canvas.scrollLeft, st: canvas.scrollTop };
+    if (e.pointerType === 'touch') return; // touch has its own pan/pinch below
+    if (e.button === 2) return;            // right button is for the context menu, not panning
+    if (e.button !== 1 && e.target.closest('button')) return;
+    if (e.button === 1) e.preventDefault();
+    explorerDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, ox: explorerViewport.x, oy: explorerViewport.y };
     canvas.classList.add('dragging');
     canvas.setPointerCapture?.(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
-    if (!drag || drag.id !== e.pointerId) return;
-    canvas.scrollLeft = drag.sl - (e.clientX - drag.x);
-    canvas.scrollTop = drag.st - (e.clientY - drag.y);
+    if (!explorerDrag || explorerDrag.id !== e.pointerId) return;
+    graph.style.willChange = 'transform';
+    explorerViewport.x = explorerDrag.ox + (e.clientX - explorerDrag.startX);
+    explorerViewport.y = explorerDrag.oy + (e.clientY - explorerDrag.startY);
+    scheduleExplorerPanTransform();
   });
-  const endDrag = e => {
-    if (!drag || drag.id !== e.pointerId) return;
-    if (canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-    canvas.classList.remove('dragging');
-    drag = null;
-  };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1;
+    const delta = Math.max(-200, Math.min(200, e.deltaY * unit));
+    const rect = canvas.getBoundingClientRect();
+    graph.style.willChange = 'transform';
+    scheduleExplorerWillChangeClear(120);
+    zoomExplorerAbout(
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+      { ...explorerViewport },
+      explorerViewport.scale * Math.exp(-delta * wheelZoomRate)
+    );
+  }, { passive: false });
+
+  const pinchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+  const pinchMid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+  const startTouchPan = t => {
+    explorerTouchState = { mode: 'pan', x: t.clientX, y: t.clientY, ox: explorerViewport.x, oy: explorerViewport.y };
+  };
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      startTouchPan(e.touches[0]);
+    } else if (e.touches.length === 2) {
+      const [a, b] = e.touches;
+      const mid = pinchMid(a, b);
+      explorerTouchState = { mode: 'pinch', dist: pinchDist(a, b), midX: mid.x, midY: mid.y, scale: explorerViewport.scale, vx: explorerViewport.x, vy: explorerViewport.y };
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', e => {
+    if (!explorerTouchState) return;
+    if (explorerTouchState.mode === 'pan' && e.touches.length === 1) {
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - explorerTouchState.x, t.clientY - explorerTouchState.y) < 8) return;
+      explorerTouchState.moved = true;
+      explorerSuppressTouchClickUntil = Date.now() + 500;
+      graph.style.willChange = 'transform';
+      explorerViewport.x = explorerTouchState.ox + (t.clientX - explorerTouchState.x);
+      explorerViewport.y = explorerTouchState.oy + (t.clientY - explorerTouchState.y);
+      scheduleExplorerPanTransform();
+    } else if (explorerTouchState.mode === 'pinch' && e.touches.length === 2) {
+      explorerTouchState.moved = true;
+      explorerSuppressTouchClickUntil = Date.now() + 500;
+      graph.style.willChange = 'transform';
+      const [a, b] = e.touches;
+      const rect = canvas.getBoundingClientRect();
+      zoomExplorerAbout(
+        explorerTouchState.midX - rect.left,
+        explorerTouchState.midY - rect.top,
+        { x: explorerTouchState.vx, y: explorerTouchState.vy, scale: explorerTouchState.scale },
+        explorerTouchState.scale * (pinchDist(a, b) / explorerTouchState.dist),
+        true
+      );
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', e => {
+    if (explorerTouchState?.moved) explorerSuppressTouchClickUntil = Date.now() + 500;
+    if (e.touches.length === 1) { startTouchPan(e.touches[0]); clearExplorerWillChangeIfIdle(); }
+    else if (e.touches.length === 0) { explorerTouchState = null; clearExplorerWillChangeIfIdle(); }
+  }, { passive: true });
+  canvas.addEventListener('touchcancel', () => { explorerTouchState = null; clearExplorerWillChangeIfIdle(); }, { passive: true });
+  canvas.addEventListener('click', e => {
+    if (Date.now() < explorerSuppressTouchClickUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 })();
 
 // ── Event Wiring ─────────────────────────────────────────────

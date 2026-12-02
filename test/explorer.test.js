@@ -472,3 +472,64 @@ test('adding a selected mini-collection to My Trees saves all missing trees as b
     assert.equal(Object.keys(cloudPayload.entries).length,15);
   } finally {app.dom.window.close();}
 });
+
+test('explorer canvas uses the same pan, wheel-zoom, touch, fit, and spacious layout controls as the main tree', async () => {
+  const app = loadApp();
+  try {
+    app.ev('openMathAtlas()');
+    const canvas = el(app, 'explorer-canvas');
+    const graph = el(app, 'explorer-graph');
+    canvas.setPointerCapture = () => {};
+    canvas.hasPointerCapture = () => false;
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 600, right: 1000, bottom: 600 });
+
+    // Opening a branch fits and centers the graph cleanly in the viewport
+    el(app, 'explorer-rail').querySelector('[data-math-id="math_calculus_and_analysis"]').click();
+    const fitScale = app.ev('explorerViewport.scale');
+    assert.ok(fitScale > 0 && fitScale <= 1);
+    assert.match(graph.style.transform, /translate\(.+\) scale\(.+\)/);
+
+    // Spacious vertical spacing between cards in the same column
+    const minRowGap = app.ev(`(() => {
+      const byCol = new Map();
+      explorerPositions.forEach(p => {
+        if (!byCol.has(p.x)) byCol.set(p.x, []);
+        byCol.get(p.x).push(p);
+      });
+      let minGap = Infinity;
+      byCol.forEach(list => {
+        list.sort((a, b) => a.y - b.y);
+        for (let i = 1; i < list.length; i++) minGap = Math.min(minGap, list[i].y - (list[i - 1].y + list[i - 1].h));
+      });
+      return minGap;
+    })()`);
+    assert.ok(minRowGap >= Math.round(28 * app.ev('mathScale()')));
+
+    // Wheel zoom matches main canvas zoom rate and clears will-change after settling
+    app.ev('explorerViewport.x = 0; explorerViewport.y = 0; explorerViewport.scale = 1; applyExplorerTransform(false)');
+    canvas.dispatchEvent(new app.window.WheelEvent('wheel', { deltaY: -100, clientX: 200, clientY: 100, cancelable: true, bubbles: true }));
+    assert.ok(Math.abs(app.ev('explorerViewport.scale') - 1.07) < 1e-9);
+    assert.equal(graph.style.willChange, 'transform');
+    await new Promise(r => setTimeout(r, 160));
+    assert.equal(graph.style.willChange, '');
+
+    // Right-click does not pan; left-click and middle-click both pan
+    const PointerEvt = app.window.PointerEvent || app.window.MouseEvent;
+    canvas.dispatchEvent(new PointerEvt('pointerdown', { button: 2, clientX: 10, clientY: 10, bubbles: true }));
+    assert.equal(app.ev('explorerDrag'), null);
+    canvas.dispatchEvent(new PointerEvt('pointerdown', { button: 1, clientX: 10, clientY: 10, bubbles: true, cancelable: true }));
+    assert.ok(app.ev('!!explorerDrag'));
+    const startX = app.ev('explorerViewport.x');
+    canvas.dispatchEvent(new PointerEvt('pointermove', { clientX: 70, clientY: 30, bubbles: true }));
+    assert.equal(app.ev('explorerViewport.x'), startX + 60);
+    canvas.dispatchEvent(new PointerEvt('pointerup', { bubbles: true }));
+    assert.equal(app.ev('explorerDrag'), null);
+    assert.equal(graph.style.willChange, '');
+
+    // Stage filtering preserves the user's pan/zoom instead of yanking the viewport
+    const beforeFilter = app.ev('JSON.stringify(explorerViewport)');
+    el(app, 'explorer-stage').value = 'university';
+    el(app, 'explorer-stage').dispatchEvent(new app.window.Event('change'));
+    assert.equal(app.ev('JSON.stringify(explorerViewport)'), beforeFilter);
+  } finally { app.dom.window.close(); }
+});
