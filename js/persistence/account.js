@@ -33,12 +33,29 @@
 ═══════════════════════════════════════════════════════════ */
 
 const CLOUD_SESSION_KEY = 'tree-cloud-session';
+const CLOUD_PROFILE_KEY = 'tree-cloud-profile';
 let accountMode = 'signin';
 let authGeneration = 0;
 let pendingGoogleUser = null; // set while the "choose a username" step is showing
 
 function rememberCloudSession(signedIn) {
   try { localStorage.setItem(CLOUD_SESSION_KEY, signedIn ? '1' : '0'); } catch {}
+}
+function readCachedUsername(uid) {
+  if (!uid) return null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(CLOUD_PROFILE_KEY) || 'null');
+    return raw && raw.uid === uid && typeof raw.username === 'string' && raw.username ? raw.username : null;
+  } catch { return null; }
+}
+function writeCachedUsername(uid, username) {
+  try {
+    if (uid && typeof username === 'string' && username) {
+      localStorage.setItem(CLOUD_PROFILE_KEY, JSON.stringify({ uid, username }));
+    } else {
+      localStorage.removeItem(CLOUD_PROFILE_KEY);
+    }
+  } catch {}
 }
 function preloadCloud() {
   if (!window.cloud && typeof window.ensureCloudLoaded === 'function') {
@@ -114,6 +131,7 @@ function openAccountModal() {
     window.cloud.getUsername(state.accountUser.uid).then(username => {
       if (!state.accountUser) return;
       if (username) {
+        writeCachedUsername(state.accountUser.uid, username);
         state.accountUser.username = username;
         updateAccountButton();
         showSignedInPanel(state.accountUser);
@@ -191,22 +209,34 @@ window.handleCloudAuthChange = async function (user) {
   const gen = ++authGeneration;
   rememberCloudSession(!!user);
   if (!user) {
+    writeCachedUsername(null);
     applyAccountUser(null);
     return;
   }
-  // Firebase has already restored the session. Start syncing immediately;
-  // the display username is a separate database read and may be slow/offline.
-  const accountUser = { uid: user.uid, email: user.email, username: null };
+  // Fire the tiny username lookup BEFORE applyAccountUser starts library and
+  // progress sync so it sits first on Firebase RTDB's shared WebSocket instead
+  // of queueing behind larger reads. A locally cached username (keyed by uid)
+  // lets returning sessions show the username immediately while it verifies.
+  const cachedUsername = readCachedUsername(user.uid);
+  let usernamePromise = Promise.resolve(null);
+  if (window.cloud && typeof window.cloud.getUsername === 'function') {
+    try { usernamePromise = Promise.resolve(window.cloud.getUsername(user.uid)).catch(() => null); }
+    catch { usernamePromise = Promise.resolve(null); }
+  }
+  const accountUser = { uid: user.uid, email: user.email, username: cachedUsername };
   applyAccountUser(accountUser);
-  let username = null;
-  try { username = await window.cloud.getUsername(user.uid); } catch {}
+  const username = await usernamePromise;
   if (gen !== authGeneration) return; // a newer auth event superseded this one
-  // The same object is retained by the tutorial's deferred auth event too.
-  accountUser.username = username;
-  if (state.accountUser === accountUser && username) {
-    updateAccountButton();
-    showSignedInPanel(accountUser);
-    if (document.getElementById('library-modal-backdrop').classList.contains('open')) renderLibraryGrid();
+  if (username) {
+    writeCachedUsername(user.uid, username);
+    // The same object is retained by the tutorial's deferred auth event too.
+    const changed = accountUser.username !== username;
+    accountUser.username = username;
+    if (state.accountUser === accountUser && changed) {
+      updateAccountButton();
+      showSignedInPanel(accountUser);
+      if (document.getElementById('library-modal-backdrop').classList.contains('open')) renderLibraryGrid();
+    }
   }
 };
 
@@ -267,6 +297,7 @@ async function submitAccountForm() {
       // onAuthStateChanged already fired, before this claim existed, and cached a
       // null username (see the header); apply the known-good state directly.
       authGeneration++; // invalidate that earlier lookup if it's still in flight
+      writeCachedUsername(cred.user.uid, username);
       applyAccountUser({ uid: cred.user.uid, email: cred.user.email, username });
     } else {
       await window.cloud.signIn(email, password);
@@ -297,6 +328,7 @@ async function submitGoogleSignIn() {
     const username = await window.cloud.getUsername(user.uid);
     if (username) {
       authGeneration++; // pre-empt the auth listener's own slower lookup
+      writeCachedUsername(user.uid, username);
       applyAccountUser({ uid: user.uid, email: user.email, username });
       closeAccountModal();
     } else {
@@ -326,6 +358,7 @@ async function submitGoogleUsername() {
     const claimed = await window.cloud.claimUsername(pendingGoogleUser.uid, username);
     if (!claimed) { showAccountError('That username is already taken — try another.'); return; }
     authGeneration++;
+    writeCachedUsername(pendingGoogleUser.uid, username);
     applyAccountUser({ uid: pendingGoogleUser.uid, email: pendingGoogleUser.email, username });
     pendingGoogleUser = null;
     document.getElementById('account-google-username-input').value = '';
@@ -339,9 +372,12 @@ async function submitGoogleUsername() {
 
 async function submitSignOut() {
   if (!window.cloud) return;
+  const outgoingUid = state.accountUser?.uid || null;
   // Flush while still authenticated: once signOutUser() resolves the database
   // rejects writes, and the flush in applyAccountUser would be too late.
   if (typeof flushProgress === 'function') await flushProgress();
+  writeCachedUsername(null);
+  if (outgoingUid && typeof clearCloudLibraryMetaCache === 'function') clearCloudLibraryMetaCache(outgoingUid);
   try { await window.cloud.signOutUser(); } catch {}
   closeAccountModal();
 }

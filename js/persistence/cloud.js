@@ -9,12 +9,21 @@
      cloud.getUsername(uid)             → this user's claimed username, or null
      cloud.deleteCurrentUser()          → used to roll back a signup whose
                                            chosen username turned out taken
-     cloud.getLibrary(uid)              → whole "My Trees" blob for this user
+     cloud.getLibrary(uid)              → whole "My Trees" blob (legacy fallback)
+     cloud.getLibraryIndex(uid)         → lightweight metadata map for "My Trees"
+     cloud.setLibraryIndexEntry(uid,i,s)→ best-effort write/delete one metadata entry
+     cloud.updateLibraryIndexEntries(..)→ best-effort merge multiple metadata entries
+     cloud.getLibraryKeys(uid)          → shallow list of saved tree ids (no payloads)
+     cloud.getLibraryEntryMeta(uid, id) → header metadata + shallow node count for one tree
+     cloud.getLibraryEntry(uid, id)     → full payload for one saved tree (on-demand)
+     cloud.patchLibraryEntryMeta(u,i,p) → patch lightweight fields (e.g. rename) in place
      cloud.setLibrary(uid, obj)         → overwrite it (legacy fallback)
      cloud.setLibraryEntry(uid, id, e)  → write one library entry
      cloud.removeLibraryEntry(uid, id)  → delete one library entry
      cloud.updateLibraryEntries(uid, p) → merge multiple library entries
-     cloud.getProgress(uid)             → whole per-node progress blob for this user
+     cloud.getProgress(uid)             → whole per-node progress blob (fallback)
+     cloud.getProgressKeys(uid)         → shallow list of encoded tree keys with progress
+     cloud.getProgressForTree(uid, s)   → read one tree's progress
      cloud.setProgress(uid, obj)        → overwrite it (reset-all / legacy fallback)
      cloud.setProgressForTree(uid, s, o)→ write one tree's progress
      cloud.removeProgressForTree(uid, s)→ delete one tree's progress
@@ -128,6 +137,18 @@ async function claimUsername(uid, username) {
   return true;
 }
 
+async function getShallowKeys(uid, subPath) {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid) return null;
+  const token = await user.getIdToken();
+  const base = firebaseConfig.databaseURL.replace(/\/+$/, '');
+  const url = `${base}/users/${encodeURIComponent(uid)}/${subPath}.json?shallow=true&auth=${encodeURIComponent(token)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return data && typeof data === 'object' ? Object.keys(data) : [];
+}
+
 window.cloud = {
   signUp:      (email, password) => createUserWithEmailAndPassword(auth, email, password),
   signIn:      (email, password) => signInWithEmailAndPassword(auth, email, password),
@@ -144,17 +165,105 @@ window.cloud = {
   /* Whole-library reads/writes — same {id: {name, savedAt, data}} shape as
      the localStorage 'tree-library' blob library.js already knows how to
      render (see LIBRARY_KEY there), just living under this user's own uid
-     in the database instead of in this one browser. */
+     in the database instead of in this one browser. Prefer the lightweight
+     index + per-entry methods below so listing "My Trees" never downloads
+     every saved tree's full lesson payloads upfront. */
   async getLibrary(uid) {
     const snap = await get(ref(db, `users/${uid}/library`));
     return snap.exists() ? snap.val() : {};
+  },
+  async getLibraryIndex(uid) {
+    const snap = await get(ref(db, `users/${uid}/libraryIndex`));
+    return snap.exists() ? snap.val() : {};
+  },
+  async setLibraryIndexEntry(uid, id, summary) {
+    try {
+      const target = ref(db, `users/${uid}/libraryIndex/${id}`);
+      if (summary === null) await remove(target);
+      else await set(target, summary);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  async updateLibraryIndexEntries(uid, summaries) {
+    try {
+      await update(ref(db, `users/${uid}/libraryIndex`), summaries);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  async getLibraryKeys(uid) {
+    return getShallowKeys(uid, 'library');
+  },
+  async getLibraryEntryMeta(uid, id) {
+    const base = `users/${uid}/library/${id}`;
+    const [nameSnap, customSnap, savedAtSnap, builtinSnap, topicSnap, langSnap, colSnap] = await Promise.all([
+      get(ref(db, `${base}/name`)),
+      get(ref(db, `${base}/customName`)),
+      get(ref(db, `${base}/savedAt`)),
+      get(ref(db, `${base}/builtinId`)),
+      get(ref(db, `${base}/data/topic`)),
+      get(ref(db, `${base}/data/language`)),
+      get(ref(db, `${base}/data/collectionId`)),
+    ]);
+    if (!nameSnap.exists() && !savedAtSnap.exists() && !builtinSnap.exists()) return null;
+    const summary = {
+      name: nameSnap.exists() ? nameSnap.val() : '',
+      savedAt: savedAtSnap.exists() ? savedAtSnap.val() : 0,
+    };
+    if (customSnap.exists() && customSnap.val()) summary.customName = true;
+    if (builtinSnap.exists() && builtinSnap.val()) summary.builtinId = builtinSnap.val();
+    if (topicSnap.exists() && topicSnap.val()) summary.topic = topicSnap.val();
+    if (langSnap.exists() && langSnap.val()) summary.language = langSnap.val();
+    if (colSnap.exists() && colSnap.val()) summary.collectionId = colSnap.val();
+    if (!summary.builtinId) {
+      try {
+        const nodeKeys = await getShallowKeys(uid, `library/${encodeURIComponent(id)}/data/nodes`);
+        if (Array.isArray(nodeKeys)) summary.nodeCount = nodeKeys.length;
+      } catch {}
+    }
+    return summary;
+  },
+  async getLibraryEntry(uid, id) {
+    const snap = await get(ref(db, `users/${uid}/library/${id}`));
+    return snap.exists() ? snap.val() : null;
+  },
+  async patchLibraryEntryMeta(uid, id, patch) {
+    const target = ref(db, `users/${uid}/library/${id}`);
+    try {
+      await update(target, patch);
+    } catch (err) {
+      // Older deployed database rules may not yet allow `customName` under library/$treeId.
+      if (patch && Object.hasOwn(patch, 'customName')) {
+        const fallback = { ...patch };
+        delete fallback.customName;
+        if (Object.keys(fallback).length) {
+          await update(target, fallback);
+          return;
+        }
+      }
+      throw err;
+    }
   },
   async setLibrary(uid, libraryObj) {
     await set(ref(db, `users/${uid}/library`), libraryObj);
   },
 
   async setLibraryEntry(uid, id, entry) {
-    await set(ref(db, `users/${uid}/library/${id}`), entry);
+    const target = ref(db, `users/${uid}/library/${id}`);
+    try {
+      await set(target, entry);
+    } catch (err) {
+      if (entry && Object.hasOwn(entry, 'customName')) {
+        const fallback = { ...entry };
+        delete fallback.customName;
+        await set(target, fallback);
+        return;
+      }
+      throw err;
+    }
   },
   async removeLibraryEntry(uid, id) {
     await remove(ref(db, `users/${uid}/library/${id}`));
@@ -172,6 +281,13 @@ window.cloud = {
   async getProgress(uid) {
     const snap = await get(ref(db, `users/${uid}/progress`));
     return snap.exists() ? snap.val() : {};
+  },
+  async getProgressKeys(uid) {
+    return getShallowKeys(uid, 'progress');
+  },
+  async getProgressForTree(uid, encodedSig) {
+    const snap = await get(ref(db, `users/${uid}/progress/${encodedSig}`));
+    return snap.exists() ? snap.val() : null;
   },
   async setProgress(uid, progressObj) {
     await set(ref(db, `users/${uid}/progress`), progressObj);

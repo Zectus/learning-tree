@@ -230,6 +230,8 @@ test('M5: database.rules.json and firebase.json enforce per-user access control 
   assert.equal(rules.rules.usernames.$key['.read'], 'auth != null');
   assert.match(rules.rules.usernames.$key['.write'], /!data\.exists\(\)/);
   assert.ok(rules.rules.users.$uid.library.$treeId['.validate']);
+  assert.ok(rules.rules.users.$uid.library.$treeId.customName['.validate']);
+  assert.ok(rules.rules.users.$uid.libraryIndex.$treeId['.validate']);
   assert.ok(rules.rules.users.$uid.progress.$treeSig.$nodeKey['.validate']);
 });
 

@@ -1179,6 +1179,7 @@ async function addMiniCollectionToLibrary(miniId) {
           const uid = state.accountUser.uid;
           const payload = JSON.parse(JSON.stringify(added));
           await queueLibraryCloudWrite(() => window.cloud.updateLibraryEntries(uid, payload));
+          if (typeof syncLibraryIndexEntries === 'function') void syncLibraryIndexEntries(uid, added);
           ok = true;
         } catch (e) {
           console.error('Cloud bulk save failed:', e);
