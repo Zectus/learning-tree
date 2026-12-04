@@ -199,7 +199,7 @@ window.cloud = {
   },
   async getLibraryEntryMeta(uid, id) {
     const base = `users/${uid}/library/${id}`;
-    const [nameSnap, customSnap, savedAtSnap, builtinSnap, topicSnap, langSnap, colSnap] = await Promise.all([
+    const [nameSnap, customSnap, savedAtSnap, builtinSnap, topicSnap, langSnap, colSnap, treeIdSnap] = await Promise.all([
       get(ref(db, `${base}/name`)),
       get(ref(db, `${base}/customName`)),
       get(ref(db, `${base}/savedAt`)),
@@ -207,6 +207,7 @@ window.cloud = {
       get(ref(db, `${base}/data/topic`)),
       get(ref(db, `${base}/data/language`)),
       get(ref(db, `${base}/data/collectionId`)),
+      get(ref(db, `${base}/data/treeId`)),
     ]);
     if (!nameSnap.exists() && !savedAtSnap.exists() && !builtinSnap.exists()) return null;
     const summary = {
@@ -218,6 +219,7 @@ window.cloud = {
     if (topicSnap.exists() && topicSnap.val()) summary.topic = topicSnap.val();
     if (langSnap.exists() && langSnap.val()) summary.language = langSnap.val();
     if (colSnap.exists() && colSnap.val()) summary.collectionId = colSnap.val();
+    if (treeIdSnap.exists() && treeIdSnap.val()) summary.treeId = treeIdSnap.val();
     if (!summary.builtinId) {
       try {
         const nodeKeys = await getShallowKeys(uid, `library/${encodeURIComponent(id)}/data/nodes`);

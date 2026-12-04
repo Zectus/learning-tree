@@ -26,6 +26,11 @@
    signed in — window.cloud (cloud.js, a module that runs after this file).
 ═══════════════════════════════════════════════════════════ */
 const LIBRARY_KEY = 'tree-library';
+const LIBRARY_PENDING_KEY = 'tree-library-local-pending';
+const LIBRARY_SYNC_KEY = 'tree-library-sync';
+const LIBRARY_IDB_NAME = 'learning-tree-local';
+const LIBRARY_IDB_STORE = 'library';
+const LIBRARY_CHANNEL_NAME = 'learning-tree-local-library';
 const LIBRARY_REFRESH_TTL_MS = 15000;
 const LIBRARY_META_BATCH_SIZE = 6;
 
@@ -38,6 +43,10 @@ let libraryLastFetchedAt = 0;
 let libraryLoadGen = 0;
 let libraryCloudInFlight = null;
 let libraryCloudWrites = Promise.resolve();
+let localLibraryDbPromise = null;
+let localLibraryIdbFailed = false;
+let localLibraryChannel = null;
+let lastLocalSyncNonce = '';
 const openingLibraryIds = new Set();
 let openLibraryRequestGen = 0;
 
@@ -61,6 +70,236 @@ function writeLocalLibrary(lib) {
     return false;
   }
 }
+
+/* ── IndexedDB guest library storage (with pagehide staging + cross-tab sync) ──
+   Real browsers store guest trees in IndexedDB so full lessons aren't capped by
+   localStorage's ~5 MB quota. Because IDB writes are asynchronous, pagehide
+   synchronously stages the single modified entry in localStorage as a fallback
+   outbox, and cross-tab updates broadcast via BroadcastChannel + a tiny storage
+   ping. Environments without IndexedDB (e.g. restricted private modes or jsdom)
+   fall back cleanly to localStorage above. */
+function localLibrarySupportsIdb() {
+  return !localLibraryIdbFailed && typeof indexedDB !== 'undefined' && typeof indexedDB.open === 'function';
+}
+function readLocalPendingSaves() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LIBRARY_PENDING_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch { return {}; }
+}
+function writeLocalPendingSaves(pending) {
+  try {
+    if (pending && Object.keys(pending).length) localStorage.setItem(LIBRARY_PENDING_KEY, JSON.stringify(pending));
+    else localStorage.removeItem(LIBRARY_PENDING_KEY);
+    return true;
+  } catch { return false; }
+}
+function clearLocalPendingEntry(id, entry) {
+  const pending = readLocalPendingSaves();
+  if (Object.hasOwn(pending, id) && JSON.stringify(pending[id]) === JSON.stringify(entry)) {
+    delete pending[id];
+    writeLocalPendingSaves(pending);
+  }
+}
+function broadcastLocalLibraryChange() {
+  const nonce = `${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
+  lastLocalSyncNonce = nonce;
+  try { localStorage.setItem(LIBRARY_SYNC_KEY, nonce); } catch {}
+  try { localLibraryChannel?.postMessage({ type: 'library-changed', nonce }); } catch {}
+}
+function openLocalLibraryDb() {
+  if (!localLibrarySupportsIdb()) return Promise.resolve(null);
+  if (localLibraryDbPromise) return localLibraryDbPromise;
+  localLibraryDbPromise = new Promise(resolve => {
+    let req;
+    try { req = indexedDB.open(LIBRARY_IDB_NAME, 1); }
+    catch {
+      localLibraryIdbFailed = true;
+      localLibraryDbPromise = null;
+      resolve(null);
+      return;
+    }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(LIBRARY_IDB_STORE)) {
+        db.createObjectStore(LIBRARY_IDB_STORE);
+      }
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        try { db.close(); } catch {}
+        localLibraryDbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      localLibraryIdbFailed = true;
+      localLibraryDbPromise = null;
+      resolve(null);
+    };
+    req.onblocked = () => {
+      localLibraryDbPromise = null;
+      resolve(null);
+    };
+  });
+  return localLibraryDbPromise;
+}
+function idbGetAllLibraryEntries(db) {
+  return new Promise((resolve, reject) => {
+    const out = {};
+    const tx = db.transaction(LIBRARY_IDB_STORE, 'readonly');
+    const store = tx.objectStore(LIBRARY_IDB_STORE);
+    const req = store.openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (cursor) {
+        if (cursor.value && typeof cursor.value === 'object') out[String(cursor.key)] = cursor.value;
+        cursor.continue();
+      } else {
+        resolve(out);
+      }
+    };
+    req.onerror = () => reject(req.error || new Error('IndexedDB read failed'));
+  });
+}
+function idbWriteLibraryEntries(db, entriesMap) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LIBRARY_IDB_STORE, 'readwrite');
+    const store = tx.objectStore(LIBRARY_IDB_STORE);
+    for (const [id, entry] of Object.entries(entriesMap || {})) {
+      if (entry === null) store.delete(id);
+      else store.put(serializeLibraryEntry(entry), id);
+    }
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+  });
+}
+function idbReplaceLibrary(db, map) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LIBRARY_IDB_STORE, 'readwrite');
+    const store = tx.objectStore(LIBRARY_IDB_STORE);
+    store.clear();
+    for (const [id, entry] of Object.entries(map || {})) {
+      if (entry) store.put(serializeLibraryEntry(entry), id);
+    }
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+  });
+}
+async function readLocalLibraryAsync() {
+  const legacy = readLocalLibrary();
+  const pending = readLocalPendingSaves();
+  if (!localLibrarySupportsIdb()) {
+    return Object.keys(pending).length ? { ...legacy, ...pending } : legacy;
+  }
+  const db = await openLocalLibraryDb();
+  if (!db) return Object.keys(pending).length ? { ...legacy, ...pending } : legacy;
+  let stored;
+  try { stored = await idbGetAllLibraryEntries(db); }
+  catch {
+    localLibraryIdbFailed = true;
+    localLibraryDbPromise = null;
+    return Object.keys(pending).length ? { ...legacy, ...pending } : legacy;
+  }
+  const merged = { ...stored };
+  const toPersist = {};
+  for (const source of [legacy, pending]) {
+    for (const [id, entry] of Object.entries(source)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const cur = merged[id];
+      if (!cur || (entry.savedAt || 0) >= (cur.savedAt || 0)) {
+        merged[id] = entry;
+        toPersist[id] = entry;
+      }
+    }
+  }
+  if (Object.keys(toPersist).length) {
+    try {
+      await idbWriteLibraryEntries(db, toPersist);
+      if (Object.keys(legacy).length) {
+        try { localStorage.removeItem(LIBRARY_KEY); } catch {}
+      }
+      if (Object.keys(pending).length) {
+        writeLocalPendingSaves({});
+      }
+    } catch {
+      // Keep legacy/pending intact if IDB write fails so nothing is lost.
+    }
+  } else if (Object.keys(legacy).length) {
+    try { localStorage.removeItem(LIBRARY_KEY); } catch {}
+  }
+  return merged;
+}
+async function writeLocalLibraryEntry(id, entry) {
+  if (localLibrarySupportsIdb()) {
+    const db = await openLocalLibraryDb();
+    if (db) {
+      try {
+        await idbWriteLibraryEntries(db, { [id]: entry });
+        const pending = readLocalPendingSaves();
+        if (Object.hasOwn(pending, id)) {
+          delete pending[id];
+          writeLocalPendingSaves(pending);
+        }
+        broadcastLocalLibraryChange();
+        return true;
+      } catch (e) {
+        console.error('IndexedDB library save failed:', e);
+        showToast("Couldn't save — this browser's storage is full or blocked. Export the tree as JSON instead, or sign in to store it in your account.");
+        return false;
+      }
+    }
+  }
+  return writeLocalLibrary(libraryCache);
+}
+async function writeLocalLibraryBatch(entriesMap, fullCache) {
+  if (localLibrarySupportsIdb()) {
+    const db = await openLocalLibraryDb();
+    if (db) {
+      try {
+        await idbWriteLibraryEntries(db, entriesMap);
+        broadcastLocalLibraryChange();
+        return true;
+      } catch (e) {
+        console.error('IndexedDB library batch save failed:', e);
+        showToast("Couldn't save — this browser's storage is full or blocked. Export the tree as JSON instead, or sign in to store it in your account.");
+        return false;
+      }
+    }
+  }
+  return writeLocalLibrary(fullCache);
+}
+async function writeLocalLibraryAll(map) {
+  if (localLibrarySupportsIdb()) {
+    const db = await openLocalLibraryDb();
+    if (db) {
+      try {
+        await idbReplaceLibrary(db, map);
+        writeLocalPendingSaves({});
+        broadcastLocalLibraryChange();
+        return true;
+      } catch (e) {
+        console.error('IndexedDB library write failed:', e);
+        showToast("Couldn't save — this browser's storage is full or blocked. Export the tree as JSON instead, or sign in to store it in your account.");
+        return false;
+      }
+    }
+  }
+  return writeLocalLibrary(map);
+}
+try {
+  if (typeof BroadcastChannel === 'function') {
+    localLibraryChannel = new BroadcastChannel(LIBRARY_CHANNEL_NAME);
+    localLibraryChannel.addEventListener('message', ev => {
+      if (ev.data?.type === 'library-changed' && ev.data.nonce !== lastLocalSyncNonce && !state.accountUser && !state.tutorialActive) {
+        void refreshLibraryFromSource();
+      }
+    });
+  }
+} catch {}
 function genLibraryId() {
   return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
@@ -112,6 +351,7 @@ function buildLibrarySummary(entry) {
   if (typeof data.topic === 'string' && data.topic) summary.topic = data.topic.slice(0, 200);
   if (typeof data.language === 'string' && data.language) summary.language = data.language.slice(0, 100);
   if (typeof data.collectionId === 'string' && data.collectionId) summary.collectionId = String(data.collectionId).slice(0, 120);
+  if (typeof data.treeId === 'string' && data.treeId && !summary.builtinId) summary.treeId = data.treeId.slice(0, 120);
 
   if (Array.isArray(data.nodes)) {
     summary.nodeCount = data.nodes.length;
@@ -120,12 +360,11 @@ function buildLibrarySummary(entry) {
       if (sig && sig.length <= 2000) summary.signature = sig;
       const labels = data.nodes.map(n => String(n.label ?? ''));
       if (labels.length) summary.nodeLabels = labels;
-      if (summary.collectionId) {
-        const ids = data.nodes.map(n => String(n.id ?? ''));
-        if (ids.length) summary.nodeIds = ids;
-      }
+      const ids = data.nodes.map(n => String(n.id ?? ''));
+      if (ids.length) summary.nodeIds = ids;
     }
   } else if (entry._meta) {
+    if (typeof entry._meta.treeId === 'string' && entry._meta.treeId && !summary.builtinId) summary.treeId = entry._meta.treeId.slice(0, 120);
     if (typeof entry._meta.nodeCount === 'number') summary.nodeCount = entry._meta.nodeCount;
     if (typeof entry._meta.signature === 'string' && entry._meta.signature) summary.signature = entry._meta.signature.slice(0, 2000);
     if (Array.isArray(entry._meta.nodeLabels) && entry._meta.nodeLabels.length) summary.nodeLabels = entry._meta.nodeLabels;
@@ -157,6 +396,7 @@ function entryFromLibrarySummary(summary, prevFull = null) {
   if (typeof summary?.topic === 'string' && summary.topic) data.topic = summary.topic;
   if (typeof summary?.language === 'string' && summary.language) data.language = summary.language;
   if (typeof summary?.collectionId === 'string' && summary.collectionId) data.collectionId = summary.collectionId;
+  if (typeof summary?.treeId === 'string' && summary.treeId && !builtinId) data.treeId = summary.treeId;
   if (isDraft) data.nodes = [];
 
   const entry = { name, savedAt, data };
@@ -165,6 +405,7 @@ function entryFromLibrarySummary(summary, prevFull = null) {
   if (!builtinId && !isDraft) {
     entry._summaryOnly = true;
     entry._meta = {
+      treeId: typeof summary?.treeId === 'string' && summary.treeId ? summary.treeId : null,
       nodeCount,
       signature: typeof summary?.signature === 'string' && summary.signature ? summary.signature : null,
       nodeLabels: Array.isArray(summary?.nodeLabels) ? summary.nodeLabels : null,
@@ -251,17 +492,38 @@ function libraryEntryDisplayName(entry) {
   return entry.name;
 }
 
-function libraryProgressFor(entryOrData) {
+function countDoneNodesInRecord(rec, nodeIds, nodeLabels) {
+  if (!rec || typeof rec !== 'object') return 0;
+  const count = Math.max(Array.isArray(nodeIds) ? nodeIds.length : 0, Array.isArray(nodeLabels) ? nodeLabels.length : 0);
+  let done = 0;
+  for (let i = 0; i < count; i++) {
+    const slug = Array.isArray(nodeIds) ? nodeIds[i] : null;
+    const label = Array.isArray(nodeLabels) ? nodeLabels[i] : null;
+    const item = (slug && Object.hasOwn(rec, slug) ? rec[slug] : null)
+      || (label && Object.hasOwn(rec, label) ? rec[label] : null);
+    if (item?.done) done++;
+  }
+  return done;
+}
+
+function libraryProgressFor(entryOrData, activeTreeId = null) {
   if (!entryOrData) return { done: 0, total: 0 };
   if (entryOrData._summaryOnly) {
     const meta = entryOrData._meta || {};
     const total = typeof meta.nodeCount === 'number' ? meta.nodeCount : null;
     if (!total) return { done: 0, total };
-    if (meta.signature && Array.isArray(meta.nodeLabels)) {
-      const rec = progressCache[meta.signature];
-      if (rec) return { done: meta.nodeLabels.filter(label => rec[label]?.done).length, total };
+    const treeId = meta.treeId || entryOrData.data?.treeId || activeTreeId;
+    if (treeId && (Array.isArray(meta.nodeIds) || Array.isArray(meta.nodeLabels))) {
+      const rec = progressCache[`tree:${treeId}`];
+      if (rec) return { done: countDoneNodesInRecord(rec, meta.nodeIds, meta.nodeLabels), total };
     }
-    const bySlug = entryOrData.data?.collectionId ? progressCache[`builtin:${entryOrData.data.collectionId}`] : null;
+    if (meta.signature && (Array.isArray(meta.nodeIds) || Array.isArray(meta.nodeLabels))) {
+      const rec = progressCache[meta.signature];
+      if (rec) return { done: countDoneNodesInRecord(rec, meta.nodeIds, meta.nodeLabels), total };
+    }
+    const bySlug = entryOrData.data?.collectionId
+      ? progressCache[typeof getCatalogTreeId === 'function' ? getCatalogTreeId(entryOrData.data.collectionId) : `builtin:${entryOrData.data.collectionId}`]
+      : null;
     if (bySlug && Array.isArray(meta.nodeIds)) {
       return { done: meta.nodeIds.filter(id => bySlug[id]?.done).length, total };
     }
@@ -270,9 +532,18 @@ function libraryProgressFor(entryOrData) {
   const entryData = (entryOrData.data && !Array.isArray(entryOrData.nodes)) ? entryOrData.data : entryOrData;
   const total = entryData.nodes?.length || 0;
   if (!total) return { done: 0, total: 0 };
+  const nodeIds = entryData.nodes.map(n => String(n.id ?? ''));
+  const nodeLabels = entryData.nodes.map(n => String(n.label ?? ''));
+  const treeId = entryData.treeId || activeTreeId;
+  if (treeId) {
+    const byId = progressCache[`tree:${treeId}`];
+    if (byId) return { done: countDoneNodesInRecord(byId, nodeIds, nodeLabels), total };
+  }
   const rec = progressCache[signatureFromNodes(entryData.nodes)];
-  if (rec) return { done: entryData.nodes.filter(n => rec[n.label]?.done).length, total };
-  const bySlug = entryData.collectionId ? progressCache[`builtin:${entryData.collectionId}`] : null;
+  if (rec) return { done: countDoneNodesInRecord(rec, nodeIds, nodeLabels), total };
+  const bySlug = entryData.collectionId
+    ? progressCache[typeof getCatalogTreeId === 'function' ? getCatalogTreeId(entryData.collectionId) : `builtin:${entryData.collectionId}`]
+    : null;
   if (bySlug) return { done: entryData.nodes.filter(n => bySlug[n.id]?.done).length, total };
   return { done: 0, total };
 }
@@ -372,6 +643,7 @@ async function refreshLibraryFromSource() {
                 }
                 const cached = localMeta[id];
                 if (cached && cached.savedAt === summary.savedAt) {
+                  if (!summary.treeId && cached.treeId) summary.treeId = cached.treeId;
                   if (summary.nodeCount == null && typeof cached.nodeCount === 'number') summary.nodeCount = cached.nodeCount;
                   if (!summary.signature && cached.signature) summary.signature = cached.signature;
                   if (!summary.nodeLabels && Array.isArray(cached.nodeLabels)) summary.nodeLabels = cached.nodeLabels;
@@ -379,7 +651,7 @@ async function refreshLibraryFromSource() {
                 }
                 libraryCache[id] = entryFromLibrarySummary(summary, prevFullEntries[id]);
                 batchChanged = true;
-                if (summary.builtinId || summary.nodeCount === 0 || summary.signature) {
+                if (summary.builtinId || summary.nodeCount === 0 || summary.signature || summary.treeId) {
                   backfill[id] = buildLibrarySummary(libraryCache[id]);
                 }
               }
@@ -427,7 +699,8 @@ async function refreshLibraryFromSource() {
       // before signing in gets those merged up via per-entry writes rather
       // than a whole-blob overwrite.
       if (Object.keys(libraryCache).length === 0) {
-        const local = readLocalLibrary();
+        const local = await readLocalLibraryAsync();
+        if (isStale()) return;
         if (Object.keys(local).length > 0) {
           const seeded = await seedCloudLibrary(uid, local);
           if (isStale()) return;
@@ -449,14 +722,26 @@ async function refreshLibraryFromSource() {
     }
     return;
   } else {
-    libraryLoadGen++;
+    const gen = ++libraryLoadGen;
     libraryCacheUid = null;
     libraryReady = false;
     libraryLoading = false;
     libraryLoadFailed = false;
     libraryLastFetchedAt = 0;
     librarySource = 'local';
-    libraryCache = readLocalLibrary();
+    const syncEntries = readLocalLibrary();
+    const pendingEntries = localLibrarySupportsIdb() ? readLocalPendingSaves() : {};
+    libraryCache = Object.keys(pendingEntries).length ? { ...syncEntries, ...pendingEntries } : syncEntries;
+    if (localLibrarySupportsIdb()) {
+      libraryReady = true;
+      if (!state.tutorialActive) notifyLibraryChanged();
+      const hydrated = await readLocalLibraryAsync();
+      if (gen !== libraryLoadGen || state.accountUser || librarySource !== 'local') return;
+      if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
+      libraryCache = hydrated;
+      notifyLibraryChanged();
+      return;
+    }
   }
   if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
   libraryReady = true;
@@ -564,7 +849,7 @@ async function persistLibraryEntry(id, entry) {
       return false;
     }
   }
-  return writeLocalLibrary(libraryCache);
+  return writeLocalLibraryEntry(id, entry);
 }
 
 function serializeLibraryMap(map) {
@@ -604,7 +889,7 @@ async function persistLibrary() {
       return false;
     }
   }
-  return writeLocalLibrary(libraryCache);
+  return writeLocalLibraryAll(libraryCache);
 }
 
 /* Tree autosave is intentionally pagehide-only: focus/visibility changes do
@@ -616,7 +901,7 @@ function treeContentKey(data) {
     optional: !!n.optional, content: n.content || '',
     requires: [...(n.requires || [])].map(String).sort(),
   })).sort((a, b) => a.id.localeCompare(b.id));
-  return JSON.stringify({ topic: data.topic || '', language: data.language || '', collectionId: data.collectionId || '', nodes });
+  return JSON.stringify({ treeId: data.treeId || '', topic: data.topic || '', language: data.language || '', collectionId: data.collectionId || '', nodes });
 }
 
 // A per-account outbox survives interrupted network writes on page exit.
@@ -655,7 +940,7 @@ async function retryTreeExitSaves(uid) {
     await sendTreeExitSave(uid, id, entry);
   }
 }
-function buildLibraryEntryPayload(name, savedAt = Date.now()) {
+function buildLibraryEntryPayload(name, savedAt = Date.now(), { ensureId = true } = {}) {
   if (typeof isUnmodifiedBuiltinTree === 'function' && isUnmodifiedBuiltinTree()) {
     return {
       name,
@@ -664,6 +949,7 @@ function buildLibraryEntryPayload(name, savedAt = Date.now()) {
       data: { topic: state.topic || name, collectionId: state.collectionId || state.builtinId },
     };
   }
+  if (ensureId && typeof ensureTreeId === 'function') ensureTreeId();
   const snapshot = buildTreeJSON(true);
   if (!snapshot) return null;
   return { name, savedAt, data: snapshot };
@@ -678,9 +964,12 @@ function autosaveTreeOnPageExit() {
     // Pointer already saved for this built-in tree: nothing changed, zero bytes to write.
     if (previous && previous.builtinId === state.builtinId && !previous.data?.nodes?.length) return;
   }
-  const entry = buildLibraryEntryPayload(previous ? previous.name : (state.topic || t('Untitled tree')));
+  const entry = buildLibraryEntryPayload(previous ? previous.name : (state.topic || t('Untitled tree')), Date.now(), { ensureId: false });
   if (!entry) return;
   if (!unmodifiedBuiltin && previous && !previous.builtinId && !previous._summaryOnly && treeContentKey(previous.data) === treeContentKey(entry.data)) return;
+  if (!unmodifiedBuiltin && typeof ensureTreeId === 'function') {
+    entry.data.treeId = ensureTreeId();
+  }
   const id = previous ? state.libraryId : genLibraryId();
   if (librarySource === 'cloud' && state.accountUser) {
     const uid = state.accountUser.uid;
@@ -693,6 +982,23 @@ function autosaveTreeOnPageExit() {
     libraryCache[id] = entry;
     state.libraryId = id;
     void sendTreeExitSave(uid, id, entry);
+  } else if (localLibrarySupportsIdb()) {
+    const clean = serializeLibraryEntry(entry);
+    const pending = readLocalPendingSaves();
+    pending[id] = clean;
+    writeLocalPendingSaves(pending);
+    libraryCache = { ...libraryCache, [id]: entry };
+    state.libraryId = id;
+    void openLocalLibraryDb().then(db => {
+      if (!db) {
+        if (writeLocalLibrary(libraryCache)) clearLocalPendingEntry(id, clean);
+        return;
+      }
+      return idbWriteLibraryEntries(db, { [id]: clean }).then(() => {
+        clearLocalPendingEntry(id, clean);
+        broadcastLocalLibraryChange();
+      });
+    }).catch(() => {});
   } else {
     const next = { ...libraryCache, [id]: entry };
     if (writeLocalLibrary(next)) {
@@ -759,12 +1065,21 @@ async function saveCurrentTreeAsNewCopy() {
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
   const name = (window.prompt(t('Name this copy:'), (state.topic || t('Untitled tree')) + t(' copy')) || '').trim();
   if (!name) return;
-  const entry = buildLibraryEntryPayload(name);
+  const entry = buildLibraryEntryPayload(name, Date.now(), { ensureId: false });
   if (!entry) return;
+  const prevTreeId = state.treeId;
+  if (!entry.builtinId && typeof generateTreeId === 'function') {
+    entry.data.treeId = generateTreeId();
+  }
   const id = genLibraryId();
   libraryCache[id] = entry;
-  if (await persistLibraryEntry(id, entry)) state.libraryId = id;
-  else delete libraryCache[id];
+  if (await persistLibraryEntry(id, entry)) {
+    state.libraryId = id;
+    if (!entry.builtinId && entry.data.treeId) state.treeId = entry.data.treeId;
+  } else {
+    delete libraryCache[id];
+    state.treeId = prevTreeId;
+  }
   renderLibraryGrid();
 }
 
@@ -892,7 +1207,11 @@ async function duplicateLibraryEntry(id) {
     }
   }
   const newId = genLibraryId();
-  const copy = { name: libraryEntryDisplayName(entry) + t(' copy'), customName: true, savedAt: Date.now(), data: entry.data };
+  const clonedData = entry.data ? JSON.parse(JSON.stringify(entry.data)) : {};
+  if (!entry.builtinId && typeof generateTreeId === 'function') {
+    clonedData.treeId = generateTreeId();
+  }
+  const copy = { name: libraryEntryDisplayName(entry) + t(' copy'), customName: true, savedAt: Date.now(), data: clonedData };
   if (entry.builtinId) copy.builtinId = entry.builtinId;
   libraryCache[newId] = copy;
   if (!(await persistLibraryEntry(newId, copy))) delete libraryCache[newId];
@@ -967,10 +1286,13 @@ function renderLibraryGrid() {
       ? (builtinMeta?.nodeCount || 0)
       : (entry._summaryOnly ? (typeof entry._meta?.nodeCount === 'number' ? entry._meta.nodeCount : null) : (entry.data?.nodes?.length || 0));
     const collectionDraft = !builtinPointer && !entry._summaryOnly && !total && entry.data?.collectionId;
+    const isOpen = state.libraryId === id;
+    const activeTreeId = isOpen && state.treeId ? state.treeId : null;
     let done = 0;
     let showProgress = !collectionDraft && !summaryUnknownCount;
     if (builtinPointer) {
-      const canonical = progressCache[`builtin:${resolvedBuiltinId}`];
+      const canonicalKey = typeof getCatalogTreeId === 'function' ? getCatalogTreeId(resolvedBuiltinId, builtinMeta) : `builtin:${resolvedBuiltinId}`;
+      const canonical = progressCache[canonicalKey];
       if (canonical) {
         done = Object.values(canonical).filter(r => r?.done).length;
       } else {
@@ -989,18 +1311,19 @@ function renderLibraryGrid() {
         }
       }
     } else if (entry._summaryOnly) {
-      if (entry._meta?.signature && Array.isArray(entry._meta?.nodeLabels)) {
-        done = libraryProgressFor(entry).done;
+      if ((entry._meta?.treeId || activeTreeId) && (Array.isArray(entry._meta?.nodeIds) || Array.isArray(entry._meta?.nodeLabels))) {
+        done = libraryProgressFor(entry, activeTreeId).done;
+      } else if (entry._meta?.signature && (Array.isArray(entry._meta?.nodeIds) || Array.isArray(entry._meta?.nodeLabels))) {
+        done = libraryProgressFor(entry, activeTreeId).done;
       } else if (entry.data?.collectionId && Array.isArray(entry._meta?.nodeIds)) {
-        done = libraryProgressFor(entry).done;
+        done = libraryProgressFor(entry, activeTreeId).done;
       } else {
         showProgress = false;
       }
     } else {
-      done = libraryProgressFor(entry).done;
+      done = libraryProgressFor(entry, activeTreeId).done;
     }
     const pct = total ? Math.round((done / total) * 100) : 0;
-    const isOpen = state.libraryId === id;
     const isOpening = openingLibraryIds.has(id);
     const displayName = libraryEntryDisplayName(entry);
     const entryLanguage = builtinPointer && builtinMeta
@@ -1077,7 +1400,10 @@ onEscape(100, () => {
 refreshLibraryFromSource();
 
 window.addEventListener('storage', e => {
-  if (e.key === LIBRARY_KEY && !state.accountUser && !state.tutorialActive) void refreshLibraryFromSource();
+  if ((e.key === LIBRARY_KEY || e.key === LIBRARY_SYNC_KEY) && !state.accountUser && !state.tutorialActive) {
+    if (e.key === LIBRARY_SYNC_KEY && e.newValue === lastLocalSyncNonce) return;
+    void refreshLibraryFromSource();
+  }
 });
 
 document.addEventListener('ui-language-change', renderLibraryGrid);

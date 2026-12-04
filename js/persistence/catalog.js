@@ -52,6 +52,12 @@ function getCatalogSignature(meta) {
   return (locale !== 'en' ? meta.locales?.[locale]?.signature : null) || meta.signature || null;
 }
 
+function getCatalogTreeId(id, meta) {
+  const m = meta || getCatalogEntry(id);
+  if (m && typeof m.treeId === 'string' && m.treeId.trim()) return m.treeId.trim();
+  return id ? `builtin:${id}` : null;
+}
+
 function getCatalogEntry(id) {
   if (!id || !catalogIndex?.trees) return null;
   return Object.hasOwn(catalogIndex.trees, id) ? catalogIndex.trees[id] : null;

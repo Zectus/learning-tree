@@ -16,6 +16,7 @@ const state = {
   linkSource: null,
   language:   '',   // tree-wide default language from a loaded tree; prefills each node's language field
   topic:      '',   // tree-wide subject name; used for the export filename and quoted in each node's prompt
+  treeId:     null, // stable UUID for custom-tree progress identity (io.js / progress.js); built-in trees use builtinId
   libraryId:  null, // "My Trees" entry the current tree was opened from (library.js); reset by clearMap(), re-linked by openLibraryEntry()
   collectionId: null, // optional mathematics collection scope; organizational, not a lesson prerequisite
   builtinId: null, // catalog/ built-in tree id when the canvas holds a static catalog tree (catalog.js)

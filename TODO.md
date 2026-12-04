@@ -1,12 +1,12 @@
 # Remaining Work & Handoff Notes
 
-## 1. Optional / Future Polish
-- Consider whether `js/learn/node-prompt.js` (~46.5 KB) can be tightened without degrading lesson or graph quality.
-- Deferred from `opus-5.5-review.md` (require live browser / schema migration testing):
-  - Add a `<meta http-equiv="Content-Security-Policy">` after verifying Google Sign-In popup, Firebase RTDB WebSocket/long-poll, Plotly 3D, JSXGraph, and KaTeX in a live browser (CDN SRI + pinned JSXGraph are already in place).
-  - Evaluate IndexedDB for the guest local library (weighing `pagehide` synchronous autosave reliability and cross-tab `storage` events).
-  - Migrate progress identity from root-label signature + node labels to stable `treeId` UUIDs and node slugs with backward-compatible migration for existing Firebase/localStorage records and `catalog/index.json`.
-  - Add Firebase RTDB emulator rules tests if Firebase CLI/emulator tooling is added to CI (rules are now versioned in `database.rules.json` and structurally verified by `test/audit-fixes.test.js`).
+## 1. Current Backlog
+- All deferred audit hardening items from `opus-5.5-review.md` are now complete:
+  - Stable `treeId` UUID + node slug progress identity with backward-compatible legacy migration (`io.js`, `progress.js`, `library.js`, `catalog/index.json`).
+  - Strict `<meta http-equiv="Content-Security-Policy">` with zero inline scripts/handlers in `index.html`, verified live against KaTeX, JSXGraph 2D, Plotly 3D, Firebase Auth, and Firebase RTDB.
+  - Tightened `js/learn/node-prompt.js` (~51 KB → ~22 KB) while preserving all format, graph, callout, and review rules.
+  - IndexedDB guest local library (`learning-tree-local`) with automatic `localStorage` migration, synchronous `pagehide` staging buffer, cross-tab `BroadcastChannel`/`storage` sync, and `localStorage` fallback.
+  - Live Firebase RTDB Emulator rules tests (`npm run test:rules`, `test/emulator/database-rules.test.js`) wired into GitHub Actions CI (`.github/workflows/test.yml`).
 
 ## Companion Tools
 - **Math Video Toolkit (`math-video-toolkit`):** Previously archived on local branches in this repo, now extracted into its own standalone repository (`../math-video-toolkit`) to keep `learning-tree` purely a static web app. It renders KaTeX-typeset narrated math videos, animated 2D graphs, and pause-to-solve questions from JSON projects (and can pair with lessons from `catalog/`).

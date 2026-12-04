@@ -1,0 +1,318 @@
+=== SECTION 1: Topological smallness: nowhere dense sets ===
+
+Can a metric space be assembled by gluing together countably many topologically "thin" pieces? In the rational numbers \((\mathbb{Q}, \lvert \cdot \rvert)\), the answer is yes: \(\mathbb{Q}\) is the countable union of its single-point subsets \(\{q\}\), and each singleton is as thin as a nonempty set can be. In the real line \((\mathbb{R}, \lvert \cdot \rvert)\) or the Euclidean plane \(\mathbb{R}^2\), however, no countable union of single points — and in \(\mathbb{R}^2\), no countable union of straight lines — can ever cover the space. The obstacle is not merely cardinality; it is a structural property of complete metric spaces captured by the Baire Category Theorem.
+
+To make this precise, we first need a topological notion of a "thin" set. Throughout this lesson, \((X, d)\) denotes a metric space. For a point \(x \in X\) and a radius \(r > 0\), we write
+\[ B(x, r) = \{y \in X : d(x, y) < r\} \qquad \text{and} \qquad B[x, r] = \{y \in X : d(x, y) \le r\} \]
+for the open ball and closed ball of radius \(r\) centered at \(x\), respectively. For any subset \(A \subset X\), \(\overline{A}\) denotes its closure and \(\operatorname{int}(A)\) denotes its interior.
+
+A first guess for "thin" might be that \(A\) contains no nonempty open ball, meaning \(\operatorname{int}(A) = \emptyset\). Yet \(\mathbb{Q} \subset \mathbb{R}\) has \(\operatorname{int}(\mathbb{Q}) = \emptyset\) even though \(\mathbb{Q}\) is spread densely throughout \(\mathbb{R}\). Taking the closure first eliminates sets that are merely perforated by missing points: \(\overline{\mathbb{Q}} = \mathbb{R}\), whose interior is all of \(\mathbb{R}\). This leads to the right definition.
+
+[CALLOUT]
+id: def_nowhere_dense
+label: Definition
+title: Nowhere dense set
+tone: key
+
+A subset \(A\) of a metric space \((X, d)\) is nowhere dense in \(X\) if its closure has empty interior:
+\[ \operatorname{int}(\overline{A}) = \emptyset. \]
+[/CALLOUT]
+
+Let us test this definition on three concrete examples.
+- The integers \(\mathbb{Z} \subset \mathbb{R}\) are closed (\(\overline{\mathbb{Z}} = \mathbb{Z}\)) and contain no nonempty open interval, so \(\operatorname{int}(\overline{\mathbb{Z}}) = \emptyset\). Thus \(\mathbb{Z}\) is nowhere dense in \(\mathbb{R}\).
+- The rationals \(\mathbb{Q} \subset \mathbb{R}\) have \(\overline{\mathbb{Q}} = \mathbb{R}\), so \(\operatorname{int}(\overline{\mathbb{Q}}) = \mathbb{R} \neq \emptyset\). Thus \(\mathbb{Q}\) is not nowhere dense in \(\mathbb{R}\), even though \(\operatorname{int}(\mathbb{Q}) = \emptyset\).
+- In \(\mathbb{R}^2\) with the Euclidean metric, the parabola \(C = \{(x, x^2) : x \in \mathbb{R}\}\) is closed because it is the zero set of the continuous function \((x, y) \mapsto y - x^2\). For any point \(P = (x_0, x_0^2)\) on \(C\) and any radius \(r > 0\), the point \(Q = (x_0, x_0^2 + r/2)\) satisfies \(d(P, Q) = r/2 < r\), so \(Q \in B(P, r)\), yet \(Q \notin C\). Thus no open ball in \(\mathbb{R}^2\) is contained in \(C\), giving \(\operatorname{int}(\overline{C}) = \operatorname{int}(C) = \emptyset\).
+
+[GRAPH]
+type: parametric2d
+title: No open ball \(B(P, r)\) around \(P = (1, 1)\) lies inside the closed parabola \(y = x^2\)
+xlabel: \(x\)
+ylabel: \(y\)
+xrange: -1.5, 2.0
+yrange: -0.2, 2.2
+trange: 0, 6.2832
+trace: (t - 3.1416)/2, ((t - 3.1416)/2)^2 | label: \(C: y = x^2\)
+trace: 1 + r*cos(t), 1 + r*sin(t) | label: \(B(P, r)\)
+point: 1, 1 | label: \(P\)
+point: 1, 1 + 0.5*r | label: \(Q\)
+segment: 1, 1, 1, 1 + 0.5*r | dashed: true
+slider: r | range: 0.1, 0.8 | init: 0.4 | step: 0.05
+[/GRAPH]
+
+Drag the slider \(r\) down toward \(0.1\): no matter how small the ball \(B(P, r)\) becomes, the witness point \(Q = (1, 1 + 0.5r)\) remains strictly inside \(B(P, r)\) and off the curve \(C\). (By contrast, finite plotting cannot faithfully display a dense set with empty interior such as \(\mathbb{Q} \subset \mathbb{R}\), because any finite sample of points leaves visible gaps; for sets like \(\mathbb{Q}\), the closure test must be carried out analytically.)
+
+In practice, it is often easier to work with nowhere dense sets through two equivalent descriptions — especially the second one, which turns nowhere dense closed sets into open dense complements.
+
+[CALLOUT]
+id: prop_nowhere_dense_equiv
+label: Proposition
+title: Equivalent characterizations of nowhere dense sets
+tone: key
+
+Let \(A\) be a subset of a metric space \((X, d)\). The following statements are equivalent:
+
+(1) \(A\) is nowhere dense in \(X\), that is, \(\operatorname{int}(\overline{A}) = \emptyset\).
+(2) \(X \setminus \overline{A}\) is open and dense in \(X\).
+(3) Every nonempty open set \(V \subset X\) contains a nonempty open set \(W \subset V\) such that \(W \cap A = \emptyset\).
+
+In particular, a closed subset \(F \subset X\) is nowhere dense if and only if \(\operatorname{int}(F) = \emptyset\), which holds if and only if \(X \setminus F\) is open and dense in \(X\).
+[/CALLOUT]
+
+Why are these three conditions equivalent? First, \(X \setminus \overline{A}\) is always open because \(\overline{A}\) is closed. It is dense in \(X\) if and only if it intersects every nonempty open set \(V \subset X\), which is the same as saying no nonempty open set \(V\) is contained in \(\overline{A}\) — precisely \(\operatorname{int}(\overline{A}) = \emptyset\). This establishes (1) \(\iff\) (2). Next, if (2) holds and \(V \subset X\) is nonempty and open, then \(W = V \cap (X \setminus \overline{A})\) is a nonempty open subset of \(V\) disjoint from \(\overline{A}\), hence from \(A\), giving (3). Conversely, if (3) holds and \(V\) is nonempty and open, pick a nonempty open \(W \subset V\) with \(W \cap A = \emptyset\). Because \(W\) is open and misses \(A\), no point of \(W\) can be a limit point of \(A\), so \(W \cap \overline{A} = \emptyset\); thus \(W \subset V \cap (X \setminus \overline{A})\), showing \(X \setminus \overline{A}\) meets \(V\) and proving (2).
+
+[CALLOUT]
+id: caution_ambient
+label: Caution
+title: Nowhere-denseness depends on the ambient space
+tone: caution
+
+Whether a set \(A\) is nowhere dense depends on the ambient metric space \(X\) in which closures and interiors are taken. For example, \(\{0\}\) is nowhere dense in \(\mathbb{R}\) and in \(\mathbb{Q}\), because every open ball around \(0\) in either space contains other points. Viewed inside the metric space \((\mathbb{Z}, \lvert \cdot \rvert)\), however, \(\{0\} = B_{\mathbb{Z}}(0, 1/2)\) is open, so \(\operatorname{int}_{\mathbb{Z}}(\{0\}) = \{0\} \neq \emptyset\) and \(\{0\}\) is not nowhere dense in \(\mathbb{Z}\).
+[/CALLOUT]
+
+[QUESTION 1]
+[ANSWER: B]
+In \((\mathbb{R}, \lvert \cdot \rvert)\), which of the following subsets is NOT nowhere dense in \(\mathbb{R}\)?
+
+(A) \(\{1/n : n \in \mathbb{N}\}\)
+(B) \(\{q \in \mathbb{Q} : 0 < q < 1\}\)
+(C) \(\{n + 1/m : n \in \mathbb{Z},\, m \in \mathbb{N},\, m \ge 2\}\)
+(D) \(\{2^{-k} + 3^{-m} : k, m \in \mathbb{N}\}\)
+(E) \(\{(-1)^n(1 - 1/n) : n \in \mathbb{N}\}\)
+[/QUESTION]
+
+=== SECTION 2: Meager sets, residual sets, and the two forms of the theorem ===
+
+A finite union of nowhere dense sets is still nowhere dense. Indeed, if \(A_1\) and \(A_2\) are nowhere dense, then given any nonempty open set \(V\), [REF: prop_nowhere_dense_equiv.3 | the open-avoidance criterion] produces a nonempty open \(W_1 \subset V\) disjoint from \(A_1\), and applying the criterion again to \(W_1\) produces a nonempty open \(W_2 \subset W_1 \subset V\) disjoint from \(A_2\) — hence disjoint from \(A_1 \cup A_2\).
+
+Countable unions behave very differently. In \(\mathbb{R}\), every singleton \(\{q\}\) is nowhere dense, yet the countable union \(\mathbb{Q} = \bigcup_{q \in \mathbb{Q}} \{q\}\) is dense in \(\mathbb{R}\), so \(\mathbb{Q}\) is far from nowhere dense. Still, in a topological sense, \(\mathbb{Q}\) is built out of countably many thin pieces. This motivates Baire's classification of subsets into "small" (meager) and "large" (residual) sets.
+
+[CALLOUT]
+id: def_meager_residual
+label: Definition
+title: Meager, nonmeager, and residual sets
+tone: key
+
+Let \((X, d)\) be a metric space and let \(S \subset X\).
+
+(1) \(S\) is meager (or of the first category) in \(X\) if \(S = \bigcup_{n=1}^{\infty} A_n\) for some countable family of nowhere dense subsets \(A_n \subset X\).
+(2) \(S\) is nonmeager (or of the second category) in \(X\) if \(S\) is not meager in \(X\).
+(3) \(S\) is residual (or comeager) in \(X\) if its complement \(X \setminus S\) is meager in \(X\).
+[/CALLOUT]
+
+Two immediate closure properties follow directly from the definition. First, every subset of a meager set is meager (since a subset of a nowhere dense set is nowhere dense). Second, every countable union of meager sets is meager, because a countable union of countable unions of nowhere dense sets is again a countable union of nowhere dense sets. By taking complements, every countable intersection of residual sets is residual.
+
+Residual sets also connect directly to countable intersections of open dense sets. Suppose \(R \subset X\) is residual. Then \(X \setminus R = \bigcup_{n=1}^{\infty} A_n\) with each \(A_n\) nowhere dense. Replacing each \(A_n\) by its closure \(\overline{A_n}\) can only enlarge the union, so \(X \setminus R \subset \bigcup_{n=1}^{\infty} \overline{A_n}\). Taking complements via De Morgan's law gives
+\[ R \supset X \setminus \bigcup_{n=1}^{\infty} \overline{A_n} = \bigcap_{n=1}^{\infty} (X \setminus \overline{A_n}). \]
+By [REF: prop_nowhere_dense_equiv.2 | the open-dense characterization], each \(U_n = X \setminus \overline{A_n}\) is open and dense in \(X\). Conversely, if \(R \supset \bigcap_{n=1}^{\infty} U_n\) where each \(U_n\) is open and dense, then \(X \setminus R \subset \bigcup_{n=1}^{\infty} (X \setminus U_n)\), and each \(X \setminus U_n\) is closed and nowhere dense; hence \(X \setminus R\) is meager and \(R\) is residual. Thus a subset of \(X\) is residual if and only if it contains a countable intersection of open dense subsets of \(X\).
+
+[TABLE]
+Term | Defining condition | Stability | Example in \(\mathbb{R}\)
+Nowhere dense | \(\operatorname{int}(\overline{A}) = \emptyset\) | Finite unions, subsets | \(\mathbb{Z}\)
+Meager (first category) | Countable union of nowhere dense sets | Countable unions, subsets | \(\mathbb{Q}\)
+Nonmeager (second category) | Not meager in \(X\) | Supersets | \(\mathbb{R} \setminus \mathbb{Q}\)
+Residual (comeager) | Complement is meager (contains \(\bigcap_{n=1}^{\infty} U_n\), \(U_n\) open dense) | Countable intersections, supersets | \(\mathbb{R} \setminus \mathbb{Q}\)
+[/TABLE]
+
+Notice an important subtlety in that table: we have claimed that \(\mathbb{R} \setminus \mathbb{Q}\) is nonmeager in \(\mathbb{R}\). Why could \(\mathbb{R} \setminus \mathbb{Q}\) not also be meager? If both \(\mathbb{Q}\) and \(\mathbb{R} \setminus \mathbb{Q}\) were meager, then their union \(\mathbb{R} = \mathbb{Q} \cup (\mathbb{R} \setminus \mathbb{Q})\) would be meager in itself. The Baire Category Theorem guarantees that no nonempty complete metric space can be meager in itself — and gives an equally powerful dual statement about intersections of open dense sets.
+
+[CALLOUT]
+id: thm_bct
+label: Theorem
+title: The Baire Category Theorem
+tone: key
+
+Let \((X, d)\) be a complete metric space.
+
+(1) Open-dense form: If \(\{U_n\}_{n=1}^{\infty}\) is a countable family of open dense subsets of \(X\), then \(\bigcap_{n=1}^{\infty} U_n\) is dense in \(X\).
+(2) Closed-covering form: If \(X\) is nonempty and \(X = \bigcup_{n=1}^{\infty} F_n\) with each \(F_n\) closed in \(X\), then at least one \(F_n\) has nonempty interior (equivalently, \(X\) cannot be written as a countable union of nowhere dense closed sets).
+(3) Category form: If \(X\) is nonempty, then \(X\) is nonmeager in itself, and every residual subset of \(X\) is dense in \(X\).
+[/CALLOUT]
+
+Before proving the theorem in the next section, let us see how its three forms are linked by De Morgan's laws.
+
+First, assume (1) holds for a complete metric space \((X, d)\). If \(R \subset X\) is residual, then as shown above \(R \supset \bigcap_{n=1}^{\infty} U_n\) for a countable family of open dense sets \(U_n\). By (1), \(\bigcap_{n=1}^{\infty} U_n\) is dense in \(X\), so its superset \(R\) is also dense in \(X\). In particular, if \(X \neq \emptyset\), then \(X\) cannot be meager in itself — otherwise \(\emptyset = X \setminus X\) would be residual, hence dense in \(X\), which is impossible. This gives (1) \(\implies\) (3). Moreover, (3) immediately implies (2): if \(X = \bigcup_{n=1}^{\infty} F_n\) with each \(F_n\) closed and \(\operatorname{int}(F_n) = \emptyset\), then each \(F_n\) is nowhere dense, making \(X\) meager in itself.
+
+Conversely, suppose we know that (2) holds for every nonempty complete metric space, and we want to deduce (1) for a complete metric space \((X, d)\). Let \(\{U_n\}_{n=1}^{\infty}\) be open dense subsets of \(X\), and let \(V \subset X\) be any nonempty open set. We must show \(V \cap \bigcap_{n=1}^{\infty} U_n \neq \emptyset\). Pick \(x_0 \in V\) and \(r_0 > 0\) such that \(B(x_0, 2r_0) \subset V\), set \(V_0 = B(x_0, r_0)\), and define \(Y = \overline{V_0}\). Because \(Y\) is closed in the complete metric space \(X\), \(Y\) is itself a nonempty complete metric space, and \(Y \subset B[x_0, r_0] \subset B(x_0, 2r_0) \subset V\). For each \(n \in \mathbb{N}\), the set \(F_n = Y \setminus U_n\) is closed in \(Y\). Moreover, \(F_n\) has empty interior in \(Y\): any nonempty open subset of \(Y\) has the form \(O \cap Y\) for some open \(O \subset X\) meeting \(\overline{V_0}\); since \(O\) is open, \(O \cap V_0\) is a nonempty open subset of \(X\), and density of \(U_n\) in \(X\) guarantees that \(U_n\) meets \(O \cap V_0 \subset O \cap Y\), so \(O \cap Y \not\subset F_n\). Applying (2) to \(Y\), we conclude that \(Y \neq \bigcup_{n=1}^{\infty} F_n\). Hence there exists a point \(y \in Y \setminus \bigcup_{n=1}^{\infty} F_n = Y \cap \bigcap_{n=1}^{\infty} U_n \subset V \cap \bigcap_{n=1}^{\infty} U_n\), proving that \(\bigcap_{n=1}^{\infty} U_n\) is dense in \(X\).
+
+[QUESTION 2]
+[ANSWER: B]
+Let \((X, d)\) be a nonempty complete metric space, and let \(R_1, R_2, \dots\) be a countable sequence of residual subsets of \(X\). Which of the following must hold for \(R = \bigcap_{k=1}^{\infty} R_k\)?
+
+(A) \(R\) is open and dense in \(X\).
+(B) \(R\) is residual and dense in \(X\), hence nonempty.
+(C) \(R\) is nonempty, but need not be dense in \(X\).
+(D) \(R\) is dense in \(X\), but need not be residual because a countable intersection of residual sets can be meager.
+(E) \(R\) may be empty unless each \(R_k\) is also open in \(X\).
+[/QUESTION]
+
+=== SECTION 3: Proof by nested shrinking closed balls ===
+
+We now prove [REF: thm_bct.1 | the open-dense form of the Baire Category Theorem]. Let \((X, d)\) be a complete metric space, let \(\{U_n\}_{n=1}^{\infty}\) be open dense subsets of \(X\), and let \(V \subset X\) be any nonempty open set. Our goal is to construct a single point \(x\) belonging to \(V\) and to every \(U_n\).
+
+Before writing the general argument, visualize the construction in \(\mathbb{R}^2\). Think of each \(U_n = \mathbb{R}^2 \setminus F_n\) as the complement of a closed line \(F_n\) that we must avoid. We start with an open ball \(B(x_0, r_0) \subset V\). Because \(U_1\) is open and dense, \(B(x_0, r_0) \cap U_1\) is nonempty and open, so we can pick a center \(x_1\) inside it — off the line \(F_1\) — and draw a closed ball \(B[x_1, r_1]\) small enough to stay strictly inside \(B(x_0, r_0)\) and completely disjoint from \(F_1\), with \(r_1 < 2^{-1}\). At stage 2, even if the next line \(F_2\) slices straight through \(x_1\), the open ball \(B(x_1, r_1)\) still contains points off \(F_2\); we choose \(x_2 \in B(x_1, r_1) \cap U_2\) and a closed ball \(B[x_2, r_2] \subset B(x_1, r_1) \cap U_2\) with \(r_2 < 2^{-2}\). Repeating this process produces a nested sequence of rapidly shrinking closed balls that dodge every line \(F_n\) in turn.
+
+[GRAPH]
+type: parametric2d
+title: Nested shrinking closed balls \(B[x_n, r_n] \subset B(x_{n-1}, r_{n-1}) \cap U_n\) avoiding closed lines \(F_n\) in \(\mathbb{R}^2\)
+xlabel: \(x\)
+ylabel: \(y\)
+xrange: -1.15, 1.15
+yrange: -1.15, 1.15
+trange: 0, 6.2832
+trace: cos(t), sin(t) | label: \(B(x_0, r_0)\)
+trace: 0.15 + 0.44*cos(t), 0.50 + 0.44*sin(t) | label: \(B[x_1, r_1]\)
+trace: 0.37 + 0.20*cos(t), 0.55 + 0.20*sin(t) | label: \(B[x_2, r_2]\)
+trace: 0.40 + 0.09*cos(t), 0.65 + 0.09*sin(t) | label: \(B[x_3, r_3]\)
+segment: -1.15, 0, 1.15, 0 | label: \(F_1\) | dashed: true
+segment: 0.15, -1.15, 0.15, 1.15 | label: \(F_2\) | dashed: true
+segment: -1.15, 0.55, 1.15, 0.55 | label: \(F_3\) | dashed: true
+point: 0, 0 | label: \(x_0\)
+point: 0.15, 0.50 | label: \(x_1\)
+point: 0.37, 0.55 | label: \(x_2\)
+point: 0.40, 0.65 | label: \(x_3\)
+[/GRAPH]
+
+In the figure above, \(x_0 = (0, 0)\) with \(r_0 = 1\), and the three successive closed balls have radii \(r_1 = 0.44 < 2^{-1}\), \(r_2 = 0.20 < 2^{-2}\), and \(r_3 = 0.09 < 2^{-3}\). Notice how \(F_2\) passes through \(x_1\) and \(F_3\) passes through \(x_2\), yet each closed ball \(B[x_n, r_n]\) sits strictly inside the previous open ball and stays strictly clear of \(F_n\).
+
+Now we carry out this construction in an arbitrary complete metric space \((X, d)\).
+
+Step 1 (Base ball). Because \(V\) is nonempty and open, choose \(x_0 \in V\) and \(r_0 > 0\) such that \(B(x_0, r_0) \subset V\).
+
+Step 2 (Inductive choice of nested closed balls). Suppose that for some \(n \ge 0\) we have chosen \(x_n \in X\) and \(r_n > 0\). Since \(B(x_n, r_n)\) is a nonempty open set and \(U_{n+1}\) is dense in \(X\), the intersection \(B(x_n, r_n) \cap U_{n+1}\) is nonempty. Because both \(B(x_n, r_n)\) and \(U_{n+1}\) are open, their intersection is open. Therefore we can select a point
+\[ x_{n+1} \in B(x_n, r_n) \cap U_{n+1} \]
+and a radius \(\delta_{n+1} > 0\) such that \(B(x_{n+1}, \delta_{n+1}) \subset B(x_n, r_n) \cap U_{n+1}\). Now set
+\[ r_{n+1} = \min\!\left(\frac{\delta_{n+1}}{2},\; \frac{1}{2^{n+2}}\right). \]
+Then \(0 < r_{n+1} < 2^{-(n+1)}\) and \(r_{n+1} < \delta_{n+1}\). For every \(y \in B[x_{n+1}, r_{n+1}]\), we have \(d(y, x_{n+1}) \le r_{n+1} < \delta_{n+1}\), so \(y \in B(x_{n+1}, \delta_{n+1})\). Consequently,
+\[ B[x_{n+1}, r_{n+1}] \subset B(x_n, r_n) \cap U_{n+1} \qquad \text{with } 0 < r_{n+1} < 2^{-(n+1)}. \]
+(Notice why shrinking strictly below \(\delta_{n+1}\) is cleaner than taking the closure of an open ball: in a general metric space, \(\overline{B(x, r)}\) can be strictly smaller than \(B[x, r]\), as in a discrete metric space when \(r = 1\). Choosing \(r_{n+1} < \delta_{n+1}\) puts the closed ball \(B[x_{n+1}, r_{n+1}]\) directly inside \(B(x_{n+1}, \delta_{n+1})\) without needing any extra identity.)
+
+Step 3 (Cauchy sequence and completeness). By induction, for all integers \(m \ge n \ge 1\), the nesting \(B[x_m, r_m] \subset B[x_{m-1}, r_{m-1}] \subset \dots \subset B[x_n, r_n]\) gives \(x_m \in B[x_n, r_n]\), and hence
+\[ d(x_m, x_n) \le r_n < 2^{-n}. \]
+Given any \(\varepsilon > 0\), pick \(N \in \mathbb{N}\) with \(2^{-N} < \varepsilon\). Then for all \(m, k \ge N\) (assuming without loss of generality \(m \ge k\)), we have \(d(x_m, x_k) \le r_k < 2^{-k} \le 2^{-N} < \varepsilon\). Thus \((x_n)_{n=1}^{\infty}\) is a Cauchy sequence in \(X\). Because \((X, d)\) is complete, \((x_n)\) converges to some limit point \(x \in X\).
+
+Step 4 (Membership in every \(U_n\) and in \(V\)). Fix any integer \(n \ge 1\). For every \(m \ge n\), the term \(x_m\) lies in the closed ball \(B[x_n, r_n]\). Because \(B[x_n, r_n]\) is closed in \(X\) and \(x_m \to x\), the limit \(x\) must belong to \(B[x_n, r_n]\). By our inductive inclusion,
+\[ x \in B[x_n, r_n] \subset B(x_{n-1}, r_{n-1}) \cap U_n \subset U_n \]
+for every \(n \ge 1\). In addition, taking \(n = 1\) gives \(x \in B[x_1, r_1] \subset B(x_0, r_0) \subset V\). Hence \(x \in V \cap \bigcap_{n=1}^{\infty} U_n\). Since \(V\) was an arbitrary nonempty open set, \(\bigcap_{n=1}^{\infty} U_n\) is dense in \(X\).
+
+[TIMELINE]
+Stage 1: Nesting | Openness and density of \(U_{n+1}\) fit a closed ball \(B[x_{n+1}, r_{n+1}]\) inside \(B(x_n, r_n) \cap U_{n+1}\) with \(r_{n+1} < 2^{-(n+1)}\).
+Stage 2: Cauchy bound | Nesting places \(x_m \in B[x_n, r_n]\) for all \(m \ge n \ge 1\), forcing \(d(x_m, x_n) \le r_n < 2^{-n}\).
+Stage 3: Completeness | Because \((X, d)\) is complete, the Cauchy sequence \((x_n)\) converges to a point \(x \in X\).
+Stage 4: Closedness | Because each \(B[x_n, r_n]\) is closed and contains the tail \(\{x_m : m \ge n\}\), the limit \(x\) lies in every \(B[x_n, r_n]\), hence in \(V \cap \bigcap_{n=1}^{\infty} U_n\).
+[/TIMELINE]
+
+[QUESTION 3]
+[ANSWER: A]
+Suppose someone alters the nested-balls proof by choosing only open balls \(B(x_{n+1}, r_{n+1}) \subset B(x_n, r_n) \cap U_{n+1}\) with \(0 < r_{n+1} < 2^{-(n+1)}\), never requiring the closed ball \(B[x_{n+1}, r_{n+1}]\) to lie inside \(B(x_n, r_n) \cap U_{n+1}\). Although \((x_n)\) is still Cauchy and converges to some \(x \in X\), what goes wrong?
+
+(A) The limit \(x\) is only guaranteed to lie in \(\overline{B(x_n, r_n)}\), which may contain boundary points outside \(B(x_n, r_n)\) and outside \(U_n\).
+(B) The sequence \((x_n)\) is no longer guaranteed to be Cauchy because open balls do not bound \(d(x_m, x_n)\).
+(C) The intersection \(B(x_n, r_n) \cap U_{n+1}\) can be empty when \(B(x_n, r_n)\) is not closed.
+(D) Completeness of \((X, d)\) applies only to Cauchy sequences whose terms lie in closed balls.
+(E) Nothing goes wrong: because \(r_n < 2^{-n}\), the limit \(x\) must still lie in every \(B(x_n, r_n)\) and therefore in every \(U_n\).
+[/QUESTION]
+
+=== SECTION 4: Why completeness is essential: the failure in \(\mathbb{Q}\) ===
+
+Where does the proof collapse if \((X, d)\) is not complete? The rational numbers \((\mathbb{Q}, \lvert \cdot \rvert)\) give the sharpest possible illustration.
+
+Because \(\mathbb{Q}\) is countable, list its elements as \(\mathbb{Q} = \{q_1, q_2, q_3, \dots\}\). For each \(n \in \mathbb{N}\), the singleton \(F_n = \{q_n\}\) is closed in \(\mathbb{Q}\). Moreover, \(\operatorname{int}_{\mathbb{Q}}(F_n) = \emptyset\): every open ball \((q_n - r, q_n + r) \cap \mathbb{Q}\) contains infinitely many rationals other than \(q_n\). Hence each \(F_n\) is closed and nowhere dense in \(\mathbb{Q}\), and
+\[ \mathbb{Q} = \bigcup_{n=1}^{\infty} \{q_n\} \]
+expresses the nonempty metric space \(\mathbb{Q}\) as a countable union of nowhere dense closed sets. Equivalently, each complement \(U_n = \mathbb{Q} \setminus \{q_n\}\) is open and dense in \(\mathbb{Q}\), yet
+\[ \bigcap_{n=1}^{\infty} U_n = \mathbb{Q} \setminus \bigcup_{n=1}^{\infty} \{q_n\} = \emptyset, \]
+which is not dense in \(\mathbb{Q}\). Both forms of [REF: thm_bct | the Baire Category Theorem] fail in \(\mathbb{Q}\).
+
+It is instructive to watch the nested-balls construction try to run in \(\mathbb{Q}\) on these sets \(U_n = \mathbb{Q} \setminus \{q_n\}\). Stages 1 and 2 succeed completely: at every step, \(B_{\mathbb{Q}}(x_n, r_n) \cap U_{n+1}\) is nonempty and open in \(\mathbb{Q}\), so we genuinely obtain nested closed balls \(B_{\mathbb{Q}}[x_n, r_n]\) in \(\mathbb{Q}\) with \(r_n < 2^{-n}\) and a Cauchy sequence \((x_n)\) of rationals. In the completion \(\mathbb{R}\), the sequence \((x_n)\) converges to some real number \(x\). Because \(x_m \in B_{\mathbb{Q}}[x_n, r_n]\) avoids \(q_n\) with positive margin, the limit \(x\) cannot equal any \(q_n\) — it is forced to be irrational! The sequence converges to a missing point outside \(\mathbb{Q}\), so Stage 3 fails and \(\bigcap_{n=1}^{\infty} B_{\mathbb{Q}}[x_n, r_n] = \emptyset\).
+
+One nuance is worth keeping clear: completeness is a sufficient condition for the Baire conclusions, not a necessary one. For example, the open interval \((0, 1)\) with the usual metric is incomplete, yet every nonempty open subset \(V \subset (0, 1)\) contains a closed subinterval \([a, b] \subset V\) with \(a < b\), which is complete. Running the nested-balls proof inside \([a, b]\) still produces a limit point inside \(V \cap \bigcap_{n=1}^{\infty} U_n\), so the open-dense and closed-covering conclusions still hold in \((0, 1)\).
+
+[QUESTION 4]
+[ANSWER: C]
+Each of the following subsets of \(\mathbb{R}\) is equipped with the standard Euclidean metric \(d(x, y) = \lvert x - y \rvert\). Which metric space \(X\) is meager in itself?
+
+(A) \(X = \{0\} \cup (\mathbb{Q} \cap [1, 2])\)
+(B) \(X = \mathbb{R} \setminus \{0\}\)
+(C) \(X = \mathbb{Q} \cap (0, 1)\)
+(D) \(X = \{0\} \cup \{1/n : n \in \mathbb{N}\}\)
+(E) \(X = [0, \infty)\)
+[/QUESTION]
+
+=== SECTION 5: Applications in complete metric spaces ===
+
+In practice, [REF: thm_bct.2 | the closed-covering form] of the Baire Category Theorem is a powerful engine for proving two kinds of results in complete metric spaces: non-decomposition theorems (showing a complete space cannot be built from countably many thin closed pieces) and existence theorems (showing a point with desired properties must exist because the "bad" points form a meager set).
+
+Let us work through two central applications.
+
+Application 1: Uncountability of complete metric spaces without isolated points.
+A point \(x \in X\) is called an isolated point of \((X, d)\) if the singleton \(\{x\}\) is open in \(X\) — equivalently, if there exists \(r > 0\) such that \(B(x, r) = \{x\}\).
+
+[CALLOUT]
+id: cor_uncountable
+label: Corollary
+title: Perfect complete metric spaces are uncountable
+tone: key
+
+Every nonempty complete metric space \((X, d)\) with no isolated points is uncountable.
+[/CALLOUT]
+
+Proof. Suppose for contradiction that \(X\) is countable. Since \(X\) is nonempty, we can list its elements as \(X = \{x_1, x_2, \dots\}\) (if \(X\) were finite, repeating one element still gives a countable list \(X = \bigcup_{n=1}^{\infty} \{x_n\}\)). For each \(n \in \mathbb{N}\), the singleton \(F_n = \{x_n\}\) is closed in \(X\) (in any metric space, singletons are closed). Because \(X\) has no isolated points, no singleton \(F_n\) is open in \(X\); since the only nonempty subset of \(F_n\) is \(F_n\) itself, it follows that \(\operatorname{int}(F_n) = \emptyset\). Thus
+\[ X = \bigcup_{n=1}^{\infty} F_n \]
+expresses the nonempty complete metric space \(X\) as a countable union of closed sets with empty interior, contradicting [REF: thm_bct.2 | the closed-covering form of the Baire Category Theorem]. Therefore \(X\) must be uncountable.
+
+Notice how directly this works: we did not need decimal expansions or Cantor's diagonal argument to conclude that \(\mathbb{R}\) — or any closed interval \([a, b]\) with \(a < b\), or any nonempty closed subset of \(\mathbb{R}\) with no isolated points — is uncountable. Both hypotheses are necessary: \(\mathbb{Q}\) has no isolated points but is incomplete and countable, while \(\mathbb{Z}\) is complete and countable because every point of \(\mathbb{Z}\) is isolated.
+
+Application 2: \(\mathbb{R}^2\) cannot be covered by countably many straight lines.
+Suppose for contradiction that \(\mathbb{R}^2 = \bigcup_{n=1}^{\infty} L_n\), where each \(L_n = \{(x, y) \in \mathbb{R}^2 : a_n x + b_n y = c_n\}\) is a straight line (so \((a_n, b_n) \neq (0, 0)\)). Let us check the three ingredients of the closed-covering form:
+(1) Completeness: \((\mathbb{R}^2, d)\) with the Euclidean metric is nonempty and complete.
+(2) Closedness: For each \(n\), the function \(g_n(x, y) = a_n x + b_n y\) is continuous on \(\mathbb{R}^2\), so \(L_n = g_n^{-1}(\{c_n\})\) is closed in \(\mathbb{R}^2\).
+(3) Empty interior: Take any point \(p = (x_0, y_0) \in L_n\) and any radius \(r > 0\). Let \(v = (a_n, b_n) / \sqrt{a_n^2 + b_n^2}\) be a unit vector normal to \(L_n\), and set \(q = p + (r/2) v\). Then \(d(p, q) = r/2 < r\), so \(q \in B(p, r)\), while
+\[ g_n(q) = g_n(p) + \frac{r}{2} \sqrt{a_n^2 + b_n^2} = c_n + \frac{r}{2} \sqrt{a_n^2 + b_n^2} \neq c_n, \]
+so \(q \notin L_n\). Hence no open ball \(B(p, r)\) lies in \(L_n\), giving \(\operatorname{int}(L_n) = \emptyset\).
+
+By [REF: thm_bct.2 | the closed-covering form], \(\mathbb{R}^2\) cannot equal \(\bigcup_{n=1}^{\infty} L_n\). In fact, applying [REF: thm_bct.1 | the open-dense form] to the complements \(U_n = \mathbb{R}^2 \setminus L_n\) shows something even stronger: the set of points in \(\mathbb{R}^2\) that avoid every line \(L_n\) is not merely nonempty, it is dense in \(\mathbb{R}^2\).
+
+Both applications follow the same clean strategy: verify that the ambient space \(X\) is complete (or pass to a closed subspace of a complete space), express the decomposition or bad set using countably many closed sets \(F_n\) (or open sets \(U_n\)), and check that each \(F_n\) has empty interior (or each \(U_n\) is dense).
+
+[QUESTION 5]
+[ANSWER: A]
+Suppose we try to write \(\mathbb{Q}\) as a countable intersection of open subsets of \(\mathbb{R}\), say \(\mathbb{Q} = \bigcap_{n=1}^{\infty} V_n\). Why does the Baire Category Theorem rule this out?
+
+(A) Because each \(V_n\) contains \(\mathbb{Q}\), each \(V_n\) is open and dense in \(\mathbb{R}\); intersecting all \(V_n\) with the countable family of open dense sets \(\mathbb{R} \setminus \{q\}\) (\(q \in \mathbb{Q}\)) yields the empty set, contradicting the open-dense form in \(\mathbb{R}\).
+(B) Because every countable intersection of open subsets of \(\mathbb{R}\) must be open in \(\mathbb{R}\), whereas \(\mathbb{Q}\) is not open.
+(C) Because \(\mathbb{Q}\) is nowhere dense in \(\mathbb{R}\), so no open subset of \(\mathbb{R}\) can contain \(\mathbb{Q}\).
+(D) Because each complement \(\mathbb{R} \setminus V_n\) is dense in \(\mathbb{R}\), forcing \(\mathbb{R} \setminus \mathbb{Q} = \bigcup_{n=1}^{\infty} (\mathbb{R} \setminus V_n)\) to be dense, which contradicts the density of \(\mathbb{Q}\).
+(E) Because every nonempty open subset of \(\mathbb{R}\) is uncountable, and a countable intersection of uncountable open sets must always be uncountable.
+[/QUESTION]
+
+[BONUS 1]
+[ANSWER: B]
+Equip \(X = \mathbb{N}\) with the metric \(d(m, n) = 1 + \frac{1}{m + n}\) for \(m \neq n\) and \(d(n, n) = 0\), and let \(B_n = B\bigl[n,\, 1 + \frac{1}{2n}\bigr]\) for each \(n \in \mathbb{N}\). Which statement accurately describes \((X, d)\) and the sequence \(\{B_n\}_{n=1}^{\infty}\)?
+
+(A) \((X, d)\) is incomplete, which is why \(\bigcap_{n=1}^{\infty} B_n = \emptyset\).
+(B) \((X, d)\) is complete and \(B_1 \supset B_2 \supset \cdots\) are nonempty closed balls, yet \(\bigcap_{n=1}^{\infty} B_n = \emptyset\) because the radii do not tend to \(0\).
+(C) \((X, d)\) is complete, so \(\bigcap_{n=1}^{\infty} B_n\) must be nonempty by the Baire Category Theorem.
+(D) The balls \(B_n\) are not nested because \(n + 1 \notin B_n\).
+(E) The balls \(B_n\) are not closed in \((X, d)\), so the closed-ball step of the proof does not apply.
+[/BONUS]
+
+[BONUS 2]
+[ANSWER: A]
+Let \((X, d)\) be a complete metric space and suppose \(X = \bigcup_{n=1}^{\infty} F_n\) where each \(F_n\) is closed in \(X\). Let \(W = \bigcup_{n=1}^{\infty} \operatorname{int}(F_n)\). Which statement must hold?
+
+(A) \(W\) is open and dense in \(X\).
+(B) \(W\) is nonempty whenever \(X \neq \emptyset\), but \(W\) need not be dense in \(X\).
+(C) \(W = X\), because every point of a complete metric space lies in the interior of at least one \(F_n\).
+(D) At least one single set \(\operatorname{int}(F_k)\) must be dense in \(X\).
+(E) \(W\) is dense in \(X\), but \(W\) need not be open because it is a countable union.
+[/BONUS]
+
+[BONUS 3]
+[ANSWER: C]
+Suppose \(A \subset \mathbb{R}\) has the property that both \(A\) and \(\mathbb{R} \setminus A\) can be expressed as countable unions of closed subsets of \(\mathbb{R}\). Which of the following is IMPOSSIBLE?
+
+(A) Neither \(A\) nor \(\mathbb{R} \setminus A\) is open in \(\mathbb{R}\).
+(B) \(A\) is countably infinite and nowhere dense in \(\mathbb{R}\).
+(C) Both \(A\) and \(\mathbb{R} \setminus A\) are dense in \(\mathbb{R}\).
+(D) \(A\) is bounded and nonempty, while \(\mathbb{R} \setminus A\) is unbounded.
+(E) Both \(A\) and \(\mathbb{R} \setminus A\) have nonempty interior in \(\mathbb{R}\).
+[/BONUS]

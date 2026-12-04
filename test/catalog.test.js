@@ -44,7 +44,7 @@ test('built-in catalog loads lazily: 0 fetches on startup, tree.json on open, le
     assert.equal(app.ev('state.topic'), 'Banach Spaces and Bounded Operators');
     assert.equal(app.ev('state.builtinId'), builtinId);
     assert.equal(app.ev('state.nodes.size'), 20);
-    assert.equal(app.document.querySelectorAll('.node-lesson-indicator').length, 1);
+    assert.equal(app.document.querySelectorAll('.node-lesson-indicator').length, 2);
 
     // Clicking the built-in lesson node lazily fetches its single .txt file and opens the viewer
     app.ev('state.nodes.get(1).el.click()');
@@ -58,8 +58,16 @@ test('built-in catalog loads lazily: 0 fetches on startup, tree.json on open, le
     assert.equal(app.ev('viewer.total'), 7);
     app.ev('closeViewer()');
 
-    // Clicking a skeleton root node without a built-in lesson opens the Learn modal
+    // Clicking the second built-in root lesson lazily fetches baire_category_theorem.txt
     app.ev('state.nodes.get(2).el.click()');
+    await tick();
+    assert.equal(fetched[fetched.length - 1], `catalog/${builtinId}/lessons/baire_category_theorem.txt`);
+    assert.ok(app.document.getElementById('session-viewer').classList.contains('sv-open'));
+    assert.equal(app.ev('viewer.total'), 5);
+    app.ev('closeViewer()');
+
+    // Clicking an unlocked skeleton node without a built-in lesson opens the Learn modal
+    app.ev('state.nodes.get(1).done = true; updateAllStatuses(); const sk = [...state.nodes.values()].find(n => !n._builtinLesson && !n._sessionTxt && nodeStatus(n.id) === "available"); sk.el.click();');
     assert.ok(app.document.getElementById('modal-backdrop').classList.contains('open'));
     app.ev('closeModal()');
 
@@ -100,6 +108,7 @@ test('every entry in catalog/index.json matches its tree.json, collection item, 
     assert.ok(ids.length >= 16);
     for (const id of ids) {
       const meta = index.trees[id];
+      assert.equal(meta.treeId, `builtin:${id}`, `Missing or mismatched treeId for ${id}`);
       const item = JSON.parse(app.ev(`JSON.stringify(mathItems.get(${JSON.stringify(id)}) ? { name: mathItems.get(${JSON.stringify(id)}).name, isLeaf: !mathItems.get(${JSON.stringify(id)}).children } : null)`));
       assert.ok(item && item.isLeaf, `Unknown or non-leaf collectionId: ${id}`);
       const treePath = path.join(ROOT, 'catalog', meta.dir || id, 'tree.json');

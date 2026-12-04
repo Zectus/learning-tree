@@ -1190,7 +1190,9 @@ async function addMiniCollectionToLibrary(miniId) {
         ok = await persistLibrary();
       }
     } else {
-      ok = writeLocalLibrary(cache);
+      ok = typeof writeLocalLibraryBatch === 'function'
+        ? await writeLocalLibraryBatch(added, cache)
+        : writeLocalLibrary(cache);
     }
     if (!ok) {
       for (const id of addedIds) delete cache[id];

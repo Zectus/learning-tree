@@ -99,14 +99,42 @@ function treeSignature() {
   return roots.sort().join('|') || '(empty)';
 }
 
-/* Built-in catalog trees share stable node slugs across languages, so keying
-   their progress by builtinId + slug keeps completion, quiz answers, and notes
-   intact whenever the user switches languages. */
+/* Built-in catalog trees use their stable builtinId ("builtin:<id>") and node
+   slugs across languages; custom trees use a stable UUID ("tree:<treeId>") and
+   node slugs so renaming a root or topic never orphans progress. Legacy
+   root-label signatures and node labels remain supported on read for
+   backward-compatible migration. */
 function progressTreeKey() {
-  return state.builtinId ? `builtin:${state.builtinId}` : treeSignature();
+  if (state.builtinId) {
+    return typeof getCatalogTreeId === 'function' ? getCatalogTreeId(state.builtinId) : `builtin:${state.builtinId}`;
+  }
+  if (state.treeId) return `tree:${state.treeId}`;
+  return treeSignature();
 }
 function progressNodeKey(node) {
-  return state.builtinId && node.slug ? node.slug : node.label;
+  return typeof ensureNodeSlug === 'function' ? ensureNodeSlug(node) : (node.slug || node.label);
+}
+function legacyProgressTreeKeys() {
+  const keys = [];
+  const add = k => { if (k && !keys.includes(k)) keys.push(k); };
+  add(treeSignature());
+  if (state.builtinId && typeof getCatalogEntry === 'function') {
+    const meta = getCatalogEntry(state.builtinId);
+    if (meta?.signature) add(meta.signature);
+    for (const loc of Object.values(meta?.locales || {})) {
+      if (loc?.signature) add(loc.signature);
+    }
+  }
+  if (!state.builtinId && state.collectionId) {
+    add(typeof getCatalogTreeId === 'function' ? getCatalogTreeId(state.collectionId) : `builtin:${state.collectionId}`);
+  }
+  return keys;
+}
+function lookupNodeProgress(treeRec, node) {
+  if (!treeRec || typeof treeRec !== 'object') return null;
+  if (node.slug && Object.hasOwn(treeRec, node.slug)) return treeRec[node.slug];
+  if (node.label && Object.hasOwn(treeRec, node.label)) return treeRec[node.label];
+  return null;
 }
 
 function applyProgressToActiveTree() {
@@ -156,8 +184,7 @@ async function refreshProgressFromSource() {
           const keySet = new Set(keys);
           const activeEncoded = [];
           if (state.nodes.size) {
-            const candidates = [progressTreeKey(), treeSignature()];
-            if (state.collectionId) candidates.push(`builtin:${state.collectionId}`);
+            const candidates = [progressTreeKey(), ...legacyProgressTreeKeys()];
             for (const c of candidates) {
               const enc = toFirebaseKey(c);
               if (keySet.has(enc) && !activeEncoded.includes(enc)) activeEncoded.push(enc);
@@ -336,10 +363,11 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { flushProgress(); });
 
-/* Serializes every node into its record under this tree's key, then
+/* Serializes every node into its record under this tree's stable key, then
    marks a write pending. Called on any change worth remembering. */
 function autoSaveProgress() {
   if (state.tutorialActive) return;
+  if (!state.builtinId && typeof ensureTreeId === 'function') ensureTreeId();
   const perNode = {};
   state.nodes.forEach(node => {
     perNode[progressNodeKey(node)] = {
@@ -358,20 +386,26 @@ function autoSaveProgress() {
   persistProgress();
 }
 
-/* Restores each node's record (done flag, answers, notes, scroll) from progressCache. */
+/* Restores each node's record (done flag, answers, notes, scroll) from progressCache,
+   checking stable treeId/builtinId keys first and falling back to legacy signature
+   and label keys for seamless backward-compatible migration. */
 function autoRestoreProgress(skipStatusUpdate = false) {
   if (state.tutorialActive) return;
-  const primary = progressCache[progressTreeKey()];
-  const legacyByLabel = state.builtinId ? progressCache[treeSignature()] : null;
-  const fallbackBySlug = (!state.builtinId && !primary && state.collectionId)
-    ? progressCache[`builtin:${state.collectionId}`]
-    : null;
-  if (!primary && !legacyByLabel && !fallbackBySlug) return;
+  const candidateRecs = [];
+  const seen = new Set();
+  for (const k of [progressTreeKey(), ...legacyProgressTreeKeys()]) {
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    if (progressCache[k]) candidateRecs.push(progressCache[k]);
+  }
+  if (!candidateRecs.length) return;
   let changed = false;
   state.nodes.forEach(node => {
-    const rec = state.builtinId
-      ? (primary?.[node.slug] || legacyByLabel?.[node.label])
-      : (primary?.[node.label] || fallbackBySlug?.[node.slug]);
+    let rec = null;
+    for (const treeRec of candidateRecs) {
+      rec = lookupNodeProgress(treeRec, node);
+      if (rec) break;
+    }
     if (!rec) return;
     if (rec.done) { node.done = true; changed = true; }
     if (rec.sessionAnswers) node._sessionAnswers = rec.sessionAnswers;
@@ -433,14 +467,7 @@ btnResetProgress.addEventListener('click', async e => {
     dirtyProgressTrees.clear();
     resetAllProgressPending = true;
   } else {
-    const keys = new Set([progressTreeKey(), treeSignature()]);
-    if (state.builtinId && typeof getCatalogEntry === 'function') {
-      const meta = getCatalogEntry(state.builtinId);
-      if (meta?.signature) keys.add(meta.signature);
-      for (const loc of Object.values(meta?.locales || {})) {
-        if (loc?.signature) keys.add(loc.signature);
-      }
-    }
+    const keys = new Set([progressTreeKey(), ...legacyProgressTreeKeys()]);
     for (const k of keys) {
       if (Object.hasOwn(progressCache, k) || k === progressTreeKey()) {
         delete progressCache[k];

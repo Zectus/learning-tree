@@ -305,7 +305,7 @@ Your answer is saved with this topic. Answering every regular question completes
   const lessonStepIndex = steps.findIndex(s => s.phase === 'lesson');
   let index = 0, saved = null, inert = [], busy = false, frame = null, advanceTimer = null, demoAnswer = null, editId = 2, runId = 0;
   const targetElement = () => steps[index].edit ? (isMobileViewport() && nodeEditor.classList.contains('open') ? $('node-editor-shell') : state.nodes.get(editId)?.el || world.querySelector('.node') || canvas) : document.querySelector(steps[index].target);
-  const treeKeys = ['nodes', 'edges', 'prereqs', 'dependents', 'nextId', 'viewport', 'drag', 'mode', 'linkSource', 'language', 'topic', 'libraryId', 'collectionId', 'builtinId', 'builtinLocale', 'builtinVersion', 'builtinBaseKey'];
+  const treeKeys = ['nodes', 'edges', 'prereqs', 'dependents', 'nextId', 'viewport', 'drag', 'mode', 'linkSource', 'language', 'topic', 'treeId', 'libraryId', 'collectionId', 'builtinId', 'builtinLocale', 'builtinVersion', 'builtinBaseKey'];
   let seen = false;
   try { seen = localStorage.getItem(KEY) === '1'; } catch {}
   replay.hidden = !seen;

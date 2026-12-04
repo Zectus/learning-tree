@@ -15,6 +15,36 @@
    Loads first, before any stylesheet applies and before layout.js
    reads UI_SCALE, so there is no flash of unscaled sizing.
 ═══════════════════════════════════════════════════════════ */
+// Set dark mode before first paint (explicit choice wins; otherwise follow OS),
+// warm Firebase connections only when a persisted cloud session is known, and
+// promote deferred stylesheets once loaded without inline scripts/handlers.
+try {
+  var savedDark = localStorage.getItem('tree-dark-mode');
+  if (savedDark === null && typeof window.matchMedia === 'function') {
+    savedDark = window.matchMedia('(prefers-color-scheme: dark)').matches ? '1' : '0';
+  }
+  document.documentElement.classList.toggle('dark', savedDark === '1');
+  if (localStorage.getItem('tree-cloud-session') === '1') {
+    ['https://www.gstatic.com', 'https://learning-tree-6db88-default-rtdb.firebaseio.com'].forEach(function (href) {
+      var l = document.createElement('link');
+      l.rel = 'preconnect';
+      l.href = href;
+      l.crossOrigin = '';
+      document.head.appendChild(l);
+    });
+  }
+} catch (e) {}
+
+document.addEventListener('load', function (e) {
+  var el = e.target;
+  if (el && el.tagName === 'LINK' && el.hasAttribute('data-defer-css')) el.media = 'all';
+}, true);
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('link[data-defer-css]').forEach(function (el) {
+    if (el.sheet) el.media = 'all';
+  });
+});
+
 const UI_REFERENCE_WIDTH   = 1280;
 const UI_MOBILE_BREAKPOINT = 700; // inclusive — mobile.css uses max-width: 700px
 const UI_SCALE_MIN = 0.65;

@@ -486,7 +486,7 @@ test('correction UI backs up originals, checkpoints updates and answer changes, 
     const saved = JSON.parse(app.window.localStorage.getItem('tree-library'));
     assert.equal(Object.values(saved)[0].data.nodes.find(n => n.id === 'a').content, corrected);
     const progress = JSON.parse(app.window.localStorage.getItem('tree-progress'));
-    const nodeProgress = Object.values(progress)[0].Alpha;
+    const nodeProgress = Object.values(progress)[0].a;
     assert.equal(nodeProgress.sessionAnswers, undefined);
     assert.equal(nodeProgress.notes, 'keep');
     assert.equal(nodeProgress.done, true);

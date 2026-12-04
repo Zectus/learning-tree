@@ -2,44 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdn.plot.ly https://www.gstatic.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; font-src 'self' https://cdn.jsdelivr.net data:; connect-src 'self' https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://learning-tree-6db88.firebaseapp.com https://apis.google.com https://cdn.jsdelivr.net https://cdn.plot.ly; frame-src https://learning-tree-6db88.firebaseapp.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- No maximum-scale / user-scalable=no: people need to be able to pinch-zoom the
      page chrome. The canvas handles its own gestures (touch-action: none). -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title data-ui-text="Progress Tree">Progress Tree</title>
 <link id="site-icon" rel="icon" type="image/svg+xml" href="assets/tree-icon.svg">
-<!-- Sets the dark class before first paint (no light flash): an explicit saved
-     choice wins, otherwise follow the OS. toolbar.js handles toggling. Also
-     warms Firebase connections early only when this browser has a known
-     signed-in session, avoiding third-party requests for signed-out guests. -->
-<script>
-try {
-  var d = localStorage.getItem('tree-dark-mode');
-  if (d === null) d = window.matchMedia('(prefers-color-scheme: dark)').matches ? '1' : '0';
-  document.documentElement.classList.toggle('dark', d === '1');
-  if (localStorage.getItem('tree-cloud-session') === '1') {
-    ['https://www.gstatic.com', 'https://learning-tree-6db88-default-rtdb.firebaseio.com'].forEach(function (href) {
-      var l = document.createElement('link');
-      l.rel = 'preconnect';
-      l.href = href;
-      l.crossOrigin = '';
-      document.head.appendChild(l);
-    });
-  }
-} catch (e) {}
-</script>
-<!-- Sets --ui-scale before any stylesheet applies — see scale.js. -->
+<!-- Sets dark class, Firebase preconnect (when signed in), deferred CSS
+     promotion, and --ui-scale before any stylesheet applies — see scale.js. -->
 <script src="js/core/scale.js"></script>
 <script src="js/core/orientation.js"></script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/canvas.css">
 <link rel="stylesheet" href="css/nodes.css">
 <link rel="stylesheet" href="css/toolbar.css">
-<link rel="stylesheet" href="css/modals.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/library.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/explorer.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/account.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/viewer.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/toast.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/modals.css" media="print" data-defer-css>
+<link rel="stylesheet" href="css/library.css" media="print" data-defer-css>
+<link rel="stylesheet" href="css/explorer.css" media="print" data-defer-css>
+<link rel="stylesheet" href="css/account.css" media="print" data-defer-css>
+<link rel="stylesheet" href="css/viewer.css" media="print" data-defer-css>
+<link rel="stylesheet" href="css/toast.css" media="print" data-defer-css>
 <link rel="stylesheet" href="css/tutorial.css">
 <link rel="stylesheet" href="css/mobile.css" media="(max-width: 700px), (pointer: coarse)">
 <noscript>
@@ -674,38 +656,6 @@ try {
 <!-- Firebase wiring, loaded lazily for guests and immediately when a persisted
      session may exist. Module scripts run after every deferred classic script.
      NOTE: module scripts don't load from file:// — serve over http (see README). -->
-<script type="module">
-  let cloudLoad = null;
-  window.ensureCloudLoaded = () => {
-    if (window.cloud) return Promise.resolve();
-    if (!cloudLoad) {
-      cloudLoad = import('./js/persistence/cloud.js').catch(err => {
-        cloudLoad = null;
-        throw err;
-      });
-    }
-    return cloudLoad;
-  };
-  let sessionHint = null;
-  try { sessionHint = localStorage.getItem('tree-cloud-session'); } catch {}
-  if (sessionHint === '1') {
-    window.ensureCloudLoaded().catch(() => {});
-  } else if (sessionHint === null) {
-    // First visit after the hint was introduced: only load Firebase on startup
-    // if an existing Firebase Auth IndexedDB store is present (or if this
-    // browser cannot inspect IndexedDB names, so existing sign-ins stay intact).
-    if (typeof indexedDB !== 'undefined' && typeof indexedDB.databases === 'function') {
-      indexedDB.databases().then(dbs => {
-        if (dbs.some(db => db.name === 'firebaseLocalStorageDb')) {
-          window.ensureCloudLoaded().catch(() => {});
-        } else {
-          try { localStorage.setItem('tree-cloud-session', '0'); } catch {}
-        }
-      }).catch(() => { window.ensureCloudLoaded().catch(() => {}); });
-    } else {
-      window.ensureCloudLoaded().catch(() => {});
-    }
-  }
-</script>
+<script type="module" src="js/persistence/cloud-boot.js"></script>
 </body>
 </html>

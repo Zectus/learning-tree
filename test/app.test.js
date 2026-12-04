@@ -559,7 +559,7 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   pointer('pointermove', 100, 120);
   pointer('pointerup', 100, 120);
   assert.equal(pad.querySelector('polyline').getAttribute('points'), '20,40 100,120');
-  assert.equal(app.ev('progressCache[treeSignature()].Alpha.drawing[0].points.length'), 2);
+  assert.equal(app.ev('progressCache[progressTreeKey()].a.drawing[0].points.length'), 2);
   app.ev(`viewer.nodeId = ${JSON.stringify(beta)}; loadNotesForCurrentNode()`);
   assert.equal(pad.querySelectorAll('polyline').length, 0);
   app.ev(`delete state.nodes.get(${JSON.stringify(alpha)})._drawing; autoRestoreProgress(); viewer.nodeId = ${JSON.stringify(alpha)}; loadNotesForCurrentNode()`);
@@ -582,7 +582,7 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   assert.equal(pad.querySelectorAll('mask').length, 1);
   assert.equal(pad.querySelector('mask polyline').getAttribute('points'), '50,50 60,60');
   assert.equal(pad.querySelector('mask polyline').getAttribute('stroke-width'), '40');
-  assert.equal(app.ev('progressCache[treeSignature()].Alpha.drawing.at(-1).color'), 'eraser');
+  assert.equal(app.ev('progressCache[progressTreeKey()].a.drawing.at(-1).color'), 'eraser');
   app.document.getElementById('sv-drawing-undo').click();
   assert.equal(pad.querySelectorAll('mask').length, 0);
   app.document.getElementById('sv-drawing-undo').click();
@@ -608,14 +608,14 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   assert.equal(pad.querySelectorAll('polyline').length, 1);
   app.document.getElementById('sv-drawing-clear').click();
   assert.equal(pad.querySelectorAll('polyline').length, 0);
-  assert.equal(app.ev('progressCache[treeSignature()].Alpha.drawing'), undefined);
+  assert.equal(app.ev('progressCache[progressTreeKey()].a.drawing'), undefined);
   pointer('pointerdown', 30, 30);
   pointer('pointerup', 30, 30);
   app.ev(`state.nodes.get(${JSON.stringify(alpha)})._drawing = [[[15, 25], [35, 45]]]; loadNotesForCurrentNode()`);
   assert.equal(pad.querySelector('polyline').getAttribute('points'), '15,25 35,45');
   app.ev(`clearNodeProgressFields(state.nodes.get(${JSON.stringify(alpha)})); autoSaveProgress(); loadNotesForCurrentNode()`);
   assert.equal(pad.querySelectorAll('polyline').length, 0);
-  assert.equal(app.ev('progressCache[treeSignature()].Alpha.drawing'), undefined);
+  assert.equal(app.ev('progressCache[progressTreeKey()].a.drawing'), undefined);
   app.dom.window.close();
 });
 

@@ -292,7 +292,8 @@ function removeRedundantEdges() {
 ═══════════════════════════════════════════════════════════ */
 function doAddNode() {
   const id   = state.nextId++;
-  const node = { id, label:'', explanation:'', optional:false, done:false, depth:0, x:0, y:0, el:null };
+  const slug = typeof uniqueNodeSlug === 'function' ? uniqueNodeSlug(`node_${id}`) : `node_${id}`;
+  const node = { id, slug, label:'', explanation:'', optional:false, done:false, depth:0, x:0, y:0, el:null };
   state.nodes.set(id, node);
   buildEl(node);
   layout();

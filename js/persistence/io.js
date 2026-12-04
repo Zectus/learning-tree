@@ -31,6 +31,7 @@ function clearMap() {
   state.nextId = 1;
   state.language = '';
   state.topic = '';
+  state.treeId = null;
   state.libraryId = null; // a fresh load starts unlinked; openLibraryEntry() re-links it if that's where the load came from
   state.collectionId = null;
   state.builtinId = null;
@@ -38,6 +39,48 @@ function clearMap() {
   state.builtinVersion = null;
   state.builtinBaseKey = '';
   updateTreeIcon();
+}
+
+function generateTreeId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function ensureTreeId() {
+  if (state.builtinId) return null;
+  if (!state.treeId) state.treeId = generateTreeId();
+  return state.treeId;
+}
+
+function uniqueNodeSlug(base, excludeNodeId = null) {
+  const used = new Set();
+  state.nodes.forEach((n, id) => {
+    if (id !== excludeNodeId && n.slug) used.add(n.slug);
+  });
+  const root = String(base || '').trim() || 'node';
+  if (!used.has(root)) return root;
+  let i = 2;
+  while (used.has(`${root}_${i}`)) i++;
+  return `${root}_${i}`;
+}
+
+function ensureNodeSlug(node) {
+  if (!node) return 'node';
+  if (typeof node.slug === 'string' && node.slug.trim()) return node.slug;
+  const base = (node.label && String(node.label).trim()) ? slugify(node.label) : `node_${node.id ?? 1}`;
+  node.slug = uniqueNodeSlug(base, node.id);
+  return node.slug;
 }
 
 // Unicode-aware, so a non-Latin topic still gets a usable filename/id
@@ -78,20 +121,29 @@ function loadFromJSON(obj) {
   const collectionId = typeof resolveMathCollectionImport === 'function' ? resolveMathCollectionImport(obj) : null;
   clearMap();
   state.collectionId = collectionId;
+  state.treeId   = (typeof obj.treeId === 'string' && obj.treeId.trim()) ? obj.treeId.trim() : null;
   state.language = typeof obj.language === 'string' ? obj.language.trim() : '';
   state.topic    = typeof obj.topic === 'string' ? obj.topic.trim() : '';
 
   const problems = { unknown: 0, self: 0, loop: 0, dupId: 0 };
   const idMap = new Map(); // string id → numeric id (first occurrence wins)
+  const usedSlugs = new Set();
   const created = [];
   const frag = document.createDocumentFragment();
 
   rawNodes.forEach(n => {
     const numId = state.nextId++;
     const label = String(n.label ?? '');
-    const key   = String(n.id ?? slugify(label));
-    if (idMap.has(key)) problems.dupId++; else idMap.set(key, numId);
-    const node = { id:numId, slug:key, label, explanation:typeof n.explanation === 'string' ? n.explanation.trim() : '', optional:!!n.optional, done:!!n.done, depth:0, x:0, y:0, el:null };
+    const rawKey = String(n.id ?? slugify(label));
+    if (idMap.has(rawKey)) problems.dupId++; else idMap.set(rawKey, numId);
+    let slug = rawKey || slugify(label);
+    if (usedSlugs.has(slug)) {
+      let i = 2;
+      while (usedSlugs.has(`${slug}_${i}`)) i++;
+      slug = `${slug}_${i}`;
+    }
+    usedSlugs.add(slug);
+    const node = { id:numId, slug, label, explanation:typeof n.explanation === 'string' ? n.explanation.trim() : '', optional:!!n.optional, done:!!n.done, depth:0, x:0, y:0, el:null };
     if (typeof n.content === 'string' && n.content.trim()) node._sessionTxt = n.content;
     state.nodes.set(numId, node);
     buildEl(node, frag);
@@ -149,6 +201,7 @@ function buildTreeJSON(includeContent) {
     nodes.push(obj);
   });
   const out = {};
+  if (state.treeId && !state.builtinId) out.treeId = state.treeId;
   if (state.topic)    out.topic = state.topic;
   if (state.language) out.language = state.language;
   if (state.collectionId) out.collectionId = state.collectionId;
@@ -157,6 +210,8 @@ function buildTreeJSON(includeContent) {
 }
 
 function exportToJSON(includeContent) {
+  if (!state.nodes.size) { showToast('Add a topic before exporting the tree.', 3000); return; }
+  if (!state.builtinId) ensureTreeId();
   const out = buildTreeJSON(includeContent);
   if (!out) { showToast('Add a topic before exporting the tree.', 3000); return; }
   const blob = new Blob([JSON.stringify(out, null, 2)], { type:'application/json' });
