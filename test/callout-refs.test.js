@@ -225,3 +225,53 @@ test('node prompt documents [CALLOUT] and [REF] and keeps parser keywords in Eng
     assert.match(prompt, /keep the header keywords \(id, label, title, tone, collapsed\)/i);
   } finally { app.window.close(); }
 });
+
+test('callouts with blank lines between header fields (e.g. manual Ctrl+C from web viewers) parse and validate cleanly', () => {
+  const app = loadApp();
+  try {
+    app.window.__txt = `=== SECTION 1: Intro ===
+
+[CALLOUT]
+
+id: inner_product_axioms
+
+label: Definition
+
+title: Inner product space
+
+tone: key
+
+
+
+Let \\( V \\) be a vector space.
+
+(1) First axiom.
+
+(2) Second axiom.
+
+[/CALLOUT]
+
+See [REF: inner_product_axioms.1 | first axiom].
+
+[QUESTION 1]
+
+[ANSWER: A]
+
+Check?
+
+(A) Yes
+
+(B) No
+
+[/QUESTION]`;
+    const val = JSON.parse(app.ev('JSON.stringify(validateLessonStructure(__txt))'));
+    assert.equal(val.valid, true);
+    assert.deepEqual(val.errors, []);
+    const parsed = JSON.parse(app.ev('JSON.stringify([...parseTxtSession(__txt).callouts.values()][0])'));
+    assert.equal(parsed.id, 'inner_product_axioms');
+    assert.equal(parsed.label, 'Definition');
+    assert.equal(parsed.title, 'Inner product space');
+    assert.equal(parsed.tone, 'key');
+    assert.match(parsed.body, /^Let \\\( V \\\)/);
+  } finally { app.window.close(); }
+});

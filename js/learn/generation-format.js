@@ -122,7 +122,7 @@ function validateLessonStructure(content) {
     let calloutId = '';
     while (i < lines.length) {
       const trimmed = lines[i].trim();
-      if (!trimmed) { i++; break; }
+      if (!trimmed) { i++; continue; }
       const m = trimmed.match(CALLOUT_HEADER_LINE_RE);
       if (!m) break;
       const key = m[1].toLowerCase(), val = m[2].trim();

@@ -1202,7 +1202,7 @@ function parseCalloutBody(raw) {
   const meta = { id: '', label: '', title: '', tone: 'key', collapsed: false };
   while (i < lines.length) {
     const trimmed = lines[i].trim();
-    if (!trimmed) { i++; break; }
+    if (!trimmed) { i++; continue; }
     const m = trimmed.match(CALLOUT_HEADER_RE);
     if (!m) break;
     const key = m[1].toLowerCase(), val = m[2].trim();
