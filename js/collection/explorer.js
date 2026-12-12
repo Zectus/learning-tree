@@ -292,7 +292,7 @@ function edgeDefsMarkup() {
       <path d="M0,1 L6.5,3.5 L0,6 z" fill="var(--text-m)"/>
     </marker>
     <marker id="explorer-arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,1 L6.5,3.5 L0,6 z" fill="var(--avail-bdr)"/>
+      <path d="M0,1 L6.5,3.5 L0,6 z" fill="var(--text)"/>
     </marker>
   </defs>`;
 }
@@ -1209,6 +1209,7 @@ function focusMathItem(id, moveFocus = false) {
     if (!mathMatchesStage(node)) {
       mathAtlas.stage = '';
       mathEl('explorer-stage').value = '';
+      if (typeof syncAppSelects === 'function') syncAppSelects();
     }
     if (node._isCustomTree) {
       if (!activeMini || !activeMini.leafSet.has(node.id)) {

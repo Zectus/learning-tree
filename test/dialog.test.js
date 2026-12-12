@@ -114,3 +114,52 @@ test('Reset ALL progress still confirms with site-styled dialog (no Shift-bypass
     assert.deepEqual(Object.keys(app.ev('progressCache')), ['keep']);
   } finally { app.dom.window.close(); }
 });
+
+test('custom site-styled selects enhance all native selects, sync two-way with value/i18n, and close on Escape without closing the modal', () => {
+  const app = loadApp();
+  try {
+    // All 3 selects in the app are progressively enhanced
+    const triggers = app.document.querySelectorAll('.app-select-trigger');
+    assert.equal(triggers.length, 3);
+
+    app.ev('openMathAtlas()');
+    const stageSelect = el(app, 'explorer-stage');
+    const stageTrigger = app.document.querySelector('.app-select-trigger[data-select-for="explorer-stage"]');
+    assert.ok(stageTrigger);
+    assert.equal(stageTrigger.querySelector('.app-select-label').textContent, 'All levels');
+
+    // Open menu, pick Graduate -> updates native select, filters Explorer, updates trigger label
+    stageTrigger.click();
+    const menu = el(app, 'app-select-menu');
+    assert.ok(menu && menu.classList.contains('open'));
+    assert.equal(menu.querySelectorAll('.app-select-option').length, 6);
+    menu.querySelector('.app-select-option[data-value="graduate"]').click();
+    assert.equal(stageSelect.value, 'graduate');
+    assert.equal(app.ev('mathAtlas.stage'), 'graduate');
+    assert.equal(stageTrigger.querySelector('.app-select-label').textContent, '9–10 · Research');
+    assert.equal(menu.classList.contains('open'), false);
+
+    // Escape closes ONLY an open select menu, keeping Explorer open underneath
+    stageTrigger.click();
+    assert.equal(menu.classList.contains('open'), true);
+    app.press('Escape');
+    assert.equal(menu.classList.contains('open'), false);
+    assert.equal(el(app, 'explorer-backdrop').classList.contains('open'), true);
+
+    // Programmatic value reset + change/sync updates the custom button
+    stageSelect.value = '';
+    stageSelect.dispatchEvent(new app.window.Event('change', { bubbles: true }));
+    assert.equal(stageTrigger.querySelector('.app-select-label').textContent, 'All levels');
+
+    // Language switch updates the custom trigger label
+    app.ev("setUILanguage('es', false)");
+    assert.equal(stageTrigger.querySelector('.app-select-label').textContent, 'Todos los niveles');
+
+    // Generation effort range slider updates --slider-fill for custom track styling
+    app.ev('loadFromJSON({ topic: "Test", nodes: [{ id: "a", label: "A" }] })');
+    const effort = el(app, 'generation-effort');
+    effort.value = '2';
+    effort.dispatchEvent(new app.window.Event('input', { bubbles: true }));
+    assert.equal(effort.style.getPropertyValue('--slider-fill'), '67%');
+  } finally { app.dom.window.close(); }
+});

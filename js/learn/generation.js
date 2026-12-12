@@ -300,7 +300,10 @@ function refreshGenerationSelection(passedTree) {
   const tree = passedTree && Array.isArray(passedTree.nodes) ? passedTree : buildTreeJSON(false);
   const effort = selectedGenerationEffort();
   uiText(document.getElementById('generation-effort-value'), effort.label);
-  document.getElementById('generation-effort').setAttribute('aria-valuetext', t(effort.label));
+  const effortInput = document.getElementById('generation-effort');
+  effortInput.setAttribute('aria-valuetext', t(effort.label));
+  const effortMax = Number(effortInput.max) || 3;
+  effortInput.style.setProperty('--slider-fill', `${Math.round((Number(effortInput.value) / Math.max(1, effortMax)) * 100)}%`);
   const liveNodes = [...state.nodes.values()];
   const completedIds = tree ? tree.nodes.filter((_, i) => nodeHasCompleteLesson(liveNodes[i])).map(n => n.id) : [];
   const missing = tree ? tree.nodes.length - completedIds.length : 0;
@@ -554,6 +557,7 @@ document.addEventListener('tree-loaded', () => {
   generationSelection.mode = 'auto';
   generationSelection.selected.clear();
   document.getElementById('generation-selection-mode').value = 'auto';
+  if (typeof syncAppSelects === 'function') syncAppSelects();
   clearGenerationReceipt();
   document.getElementById('generation-output').value = '';
   document.getElementById('generation-replace-existing').checked = false;
