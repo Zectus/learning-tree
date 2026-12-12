@@ -315,7 +315,7 @@ Your answer is saved with this topic. Answering every regular question completes
   function protectPage() {
     clearInert();
     const step = steps[index];
-    const roots = [layer, ...document.querySelectorAll([step.target, step.allow, step.edit && isMobileViewport() ? '#node-editor-backdrop' : ''].filter(Boolean).join(','))];
+    const roots = [layer, ...document.querySelectorAll([step.target, step.allow, '#app-dialog-backdrop.open', step.edit && isMobileViewport() ? '#node-editor-backdrop' : ''].filter(Boolean).join(','))];
     function visit(el) {
       if (el.tagName === 'SCRIPT' || roots.some(root => root === el || root.contains(el))) return;
       if (roots.some(root => el.contains(root))) [...el.children].forEach(visit);
@@ -339,6 +339,7 @@ Your answer is saved with this topic. Answering every regular question completes
   function resetPanels() {
     closeNodeEditor();
     closeAllDropdowns();
+    if (typeof closeAppDialog === 'function') closeAppDialog();
     document.querySelectorAll('.modal-backdrop').forEach(el => el.classList.remove('open'));
     if ($('explorer-results')) $('explorer-results').hidden = true;
     closeModal(); closeViewer();
@@ -647,7 +648,7 @@ Your answer is saved with this topic. Answering every regular question completes
     } finally { if (runId === run) busy = false; }
   }
   function allowed(target) {
-    return card.contains(target) || !!(steps[index].edit && isMobileViewport() && target.closest('#node-editor-backdrop')) || !!(steps[index].allow && target.closest(steps[index].allow));
+    return card.contains(target) || !!target.closest('#app-dialog-backdrop.open') || !!(steps[index].edit && isMobileViewport() && target.closest('#node-editor-backdrop')) || !!(steps[index].allow && target.closest(steps[index].allow));
   }
   document.addEventListener('click', e => {
     if (!state.tutorialActive || card.contains(e.target)) return;

@@ -55,7 +55,8 @@ function buildTreePrompt(topic, language) {
   const lang = language || (uiLanguage === 'es' ? 'Español' : 'English');
   const languageClause = `\n\nLANGUAGE\nWrite every node's "label" value in ${lang}. Keep "id" slugs in plain lowercase ASCII snake_case regardless of language — they're internal wiring only, never shown to anyone, so there's nothing to gain by translating or transliterating them. Also set the top-level "language" field in your output to "${lang}" verbatim (see OUTPUT SCHEMA).`;
   const scope = typeof mathCollectionPrompt === 'function' ? mathCollectionPrompt(topic) : '';
-  return renderTreePrompt({ topic, fileSlug, language: lang, languageClause, collectionContext: scope });
+  const calibrate = typeof mathCollectionCalibrate === 'function' ? mathCollectionCalibrate(topic) : false;
+  return renderTreePrompt({ topic, fileSlug, language: lang, languageClause, collectionContext: scope, collectionCalibrate: calibrate });
 }
 
 // No inputs: topic, starting point and language are all derived by the AI chatbot from
@@ -300,6 +301,16 @@ function buildTreeFixPrompt(error) {
 }
 
 function loadTreeObjectFromModal(obj) {
+  if (typeof isTrackJSON === 'function' && isTrackJSON(obj) && typeof importTrackJSONObject === 'function') {
+    const check = validateAndNormalizeTrack(obj);
+    if (!check.valid) {
+      showTreeImportFeedback(check.errors.join(' '));
+      return false;
+    }
+    clearTreeImportFeedback();
+    void importTrackJSONObject(obj, { openExplorer: true });
+    return true;
+  }
   if (!obj || !Array.isArray(obj.nodes)) {
     showTreeImportFeedback(t('That file isn\'t a tree — expected a JSON object with a "nodes" list.'));
     return false;

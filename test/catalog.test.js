@@ -294,8 +294,9 @@ test('bilingual built-in trees in My Trees and on the canvas swap languages auto
 
     // Custom renaming in My Trees sticks even when toggling language
     await app.ev('openLibraryModal()');
-    app.window.prompt = () => 'Mi curso de complejos';
     app.document.querySelector('.library-card .lc-rename').click();
+    await tick();
+    app.submitDialog('Mi curso de complejos');
     await tick();
     assert.equal(app.document.querySelector('.library-card .lc-name').textContent, 'Mi curso de complejos');
     app.ev("setUILanguage('en', false)");

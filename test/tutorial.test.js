@@ -442,8 +442,9 @@ test('unlock, My Trees, save, and reopening steps explain and perform the actual
     assert.equal(app.window.localStorage.getItem('tree-library'),null);
     const rename = app.document.querySelector('.lc-rename');
     assert.equal(rename.closest('[inert]'),null);
-    app.window.prompt = () => 'My renamed sample';
     rename.click(); await tick();
+    assert.equal(el(app,'app-dialog-backdrop').classList.contains('open'),true);
+    app.submitDialog('My renamed sample'); await tick();
     assert.equal(app.document.querySelector('.lc-name').textContent,'My renamed sample');
     app.document.querySelector('.lc-dup').click(); await tick();
     assert.equal(app.document.querySelectorAll('.library-card').length,2);

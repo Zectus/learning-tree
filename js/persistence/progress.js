@@ -456,7 +456,17 @@ btnResetProgress.addEventListener('click', async e => {
   const resetAll = e.shiftKey || resetAllArmed;
   resetAllArmed = false;
   uiText(btnResetProgress, RESET_LABEL_TREE);
-  if (resetAll && !window.confirm(t(`Reset progress on every tree${state.accountUser ? ', including the copy synced to your account' : ''}? This can't be undone.`))) return;
+  if (resetAll) {
+    const ok = await appConfirm({
+      title: t('Reset all progress'),
+      message: t(`Reset progress on every tree${state.accountUser ? ', including the copy synced to your account' : ''}? This can't be undone.`),
+      confirmLabel: t('Reset all'),
+      danger: true,
+      shiftBypass: false,
+      event: e,
+    });
+    if (!ok) return;
+  }
 
   if (progressSource === 'cloud' && state.accountUser && !progressReady) {
     showToast("Couldn't load your progress from your account — changes won't sync until it reconnects.");

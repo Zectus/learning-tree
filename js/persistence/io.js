@@ -227,6 +227,12 @@ function exportToJSON(includeContent) {
 document.getElementById('file-input').addEventListener('change', e => {
   const file = e.target.files?.[0];
   if (file) readJSONFile(file, obj => {
+    if (typeof isTrackJSON === 'function' && isTrackJSON(obj) && typeof importTrackJSONObject === 'function') {
+      void importTrackJSONObject(obj, { openExplorer: true }).then(res => {
+        if (!res.valid) showToast(res.errors[0] || "Couldn't load that study track.");
+      });
+      return;
+    }
     if (obj && Array.isArray(obj.nodes) && obj.nodes.some(n => n && typeof n === 'object') && typeof preserveCurrentTreeBeforeReplace === 'function') {
       preserveCurrentTreeBeforeReplace();
     }

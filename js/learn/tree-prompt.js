@@ -104,23 +104,38 @@ Then walk the proposed tree in a valid learning order as a first-time learner, c
 
 Finally validate the file itself: strict JSON, unique nonempty ids, nonempty labels and explanations, existing prerequisite ids, no repeated or self dependencies, and an acyclic graph. Put prerequisites before dependents in the nodes list for readability. Omit requires on roots and progress fields everywhere. Escape quotes, line breaks, and backslashes correctly inside JSON strings, including any source notation. Check topic and language against the flow's instructions. Use a JSON serializer or parser to check the file when tools are available. Deliver the downloadable file only after these checks pass.`;
 
+const TREE_TO_TRACK_SAFEGUARD = `SCOPE CHECK (SINGLE TREE VS. STUDY TRACK — LOOSE SAFEGUARD)
+
+A single tree works best for one focused subject (~4-6 weeks). If calibration reveals the learner's goal spans multiple full subjects, a semester syllabus, or a broad multi-stage field where one tree would either cram too much or skip major foundations, tell them plainly before building and let them choose:
+- (a) Generate a multi-tree Study Track right here in this chat using the track JSON format ({ "kind": "track", "name": "...", "tagline": "...", "description": "...", "language": "...", "trees": [{ "id": "snake_case_id", "name": "Tree title", "stage": "elementary|secondary|university|advanced|graduate", "scope": "1-2 sentence bounded scope", "requires": ["prereq_id"], "note": "why this tree is included", "optional": false }] }, downloadable as <slug>-track.json — the app's import box accepts study tracks directly), OR
+- (b) Narrow down to one focused single tree right now.`;
+
 /* ── from a topic ── */
-function renderTreePrompt({ topic, fileSlug, language, languageClause, collectionContext = '' }) {
-  return `You are designing a prerequisite tree for the subject: ${topic}
-
-Deliver this as a downloadable file named ${fileSlug}-tree.json — not as JSON pasted into the chat as text. Do all planning and double-checking in your thinking; ${collectionContext ? "your final message should contain nothing but the downloadable file itself, with no preamble or commentary." : TREE_FINAL_MESSAGE_RULE}
-
-${TREE_NODE_FRAMING}${languageClause}
-
-${TREE_LESSON_HANDOFF}
-
-${collectionContext || `CALIBRATE THE STARTING KNOWLEDGE AND DESTINATION
+function renderTreePrompt({ topic, fileSlug, language, languageClause, collectionContext = '', collectionCalibrate = false }) {
+  const fixedCollection = !!collectionContext && !collectionCalibrate;
+  const calibrationSection = `CALIBRATE THE STARTING KNOWLEDGE AND DESTINATION
 
 Before building the tree, locate the learner's starting knowledge through questions relevant to ${topic}. Do not infer fluency from a broad self-description. If the subject leaves the intended destination or depth materially ambiguous, clarify it during this calibration. Preserve the requested subject: do not silently substitute a small nearby topic or expand it into an unbounded survey of its whole field.
 
 ${TREE_CALIBRATION_METHOD}
 
-The finished tree should cover the agreed subject at the intended level from that starting point. Its terminal abilities may include independent applications or directions; they need not funnel into one final capstone. Each required branch must contribute to that coverage, and any enrichment must stay outside the core path.`}
+${TREE_TO_TRACK_SAFEGUARD}
+
+The finished tree should cover the agreed subject at the intended level from that starting point. Its terminal abilities may include independent applications or directions; they need not funnel into one final capstone. Each required branch must contribute to that coverage, and any enrichment must stay outside the core path.`;
+
+  const scopeAndCalibration = fixedCollection
+    ? collectionContext
+    : (collectionContext ? `${collectionContext}\n\n${calibrationSection}` : calibrationSection);
+
+  return `You are designing a prerequisite tree for the subject: ${topic}
+
+Deliver this as a downloadable file named ${fileSlug}-tree.json — not as JSON pasted into the chat as text. Do all planning and double-checking in your thinking; ${fixedCollection ? "your final message should contain nothing but the downloadable file itself, with no preamble or commentary." : TREE_FINAL_MESSAGE_RULE}
+
+${TREE_NODE_FRAMING}${languageClause}
+
+${TREE_LESSON_HANDOFF}
+
+${scopeAndCalibration}
 
 ${TREE_DESIGN_PRINCIPLES}
 
@@ -138,7 +153,7 @@ ${TREE_FIELD_NOTES}
 
 ${TREE_PLAN_AND_REVIEW}
 
-${collectionContext ? 'Use the collection-defined starting point and destination to design, check, and deliver the tree.' : "Begin with calibration and wait for the person's answers. Once the starting knowledge and destination are clear, design, check, and deliver the tree in this conversation."}`;
+${fixedCollection ? 'Use the collection-defined starting point and destination to design, check, and deliver the tree.' : "Begin with calibration and wait for the person's answers. Once the starting knowledge and destination are clear, design, check, and deliver the tree in this conversation."}`;
 }
 
 /* ── from a file ── */
@@ -164,6 +179,8 @@ CALIBRATE THE PERSON, NOT THE SOURCE'S ASSUMED READER
 Use unexplained notation, cited results, and techniques in the source to identify possible background requirements. These are hypotheses about what needs checking, not evidence that this person knows them. Before building, ask checkpoint questions across the plausible starting range and resolve the gaps that matter to reaching the source.
 
 ${TREE_CALIBRATION_METHOD}
+
+${TREE_TO_TRACK_SAFEGUARD}
 
 Derive the tree's topic from the specific destination in the source. Use the source's language for labels and briefs; if the files use several languages, follow the core material unless the person requests another language. Resolve an ambiguity only when it affects the requested tree.
 

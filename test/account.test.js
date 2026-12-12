@@ -335,8 +335,10 @@ test('summary-only cloud entries rename and delete without downloading full data
     assert.equal(app.ev('libraryCache.t1._summaryOnly'), true);
 
     // Rename patches metadata in place without fetching full data.
-    app.window.prompt = () => 'Renamed';
-    await app.ev("renameLibraryEntry('t1')");
+    const renameP = app.ev("renameLibraryEntry('t1')");
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog('Renamed');
+    await renameP;
     assert.equal(ops.some(o => o[0] === 'getLibraryEntry'), false);
     assert.equal(ops.some(o => o[0] === 'patchLibraryEntryMeta' && o[1] === 't1' && o[2].name === 'Renamed'), true);
 
@@ -349,8 +351,10 @@ test('summary-only cloud entries rename and delete without downloading full data
 
     // Delete removes the entry directly without fetching full data.
     app.ev(`libraryCache[${JSON.stringify(dupId)}]._summaryOnly = true`);
-    app.window.confirm = () => true;
-    await app.ev(`deleteLibraryEntry(${JSON.stringify(dupId)})`);
+    const delP = app.ev(`deleteLibraryEntry(${JSON.stringify(dupId)})`);
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog(true);
+    await delP;
     assert.equal(ops.filter(o => o[0] === 'getLibraryEntry').length, 1);
     assert.equal(ops.some(o => o[0] === 'removeLibraryEntry' && o[1] === dupId), true);
   } finally {

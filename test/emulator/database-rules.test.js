@@ -170,3 +170,34 @@ test('progress rules allow stable treeId/builtinId node records and reject malfo
   assert.equal((await rtdb('GET', `/users/u1/progress/${treeKey}`, { auth: 'u2' })).status, 401);
   assert.equal((await rtdb('PUT', `/users/u1/progress/${treeKey}/limits`, { auth: 'u2', body: { done: false } })).status, 401);
 });
+
+test('tracks rules validate study track schema and enforce per-user isolation', async () => {
+  const validTrack = {
+    kind: 'track',
+    name: 'Fourier Analysis for Physics Majors',
+    tagline: 'From calculus + QM to rigorous Fourier transforms',
+    description: 'A 4-tree bridge from classical Fourier transforms to functional analysis.',
+    language: 'English',
+    targetId: 'math_fourier_transforms_and_convolution',
+    savedAt: 1700000000000,
+    trees: [
+      { id: 'math_classical_fourier_series_and_transforms', note: 'Formalize the transforms you use in QM.' },
+      { id: 'custom_signal_processing', name: 'Signal Processing Bridge', stage: 'university', scope: 'Sampling and discrete transforms.', custom: true, requires: ['math_classical_fourier_series_and_transforms'] },
+    ],
+  };
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/trk1', { auth: 'u1', body: validTrack })).ok, true);
+
+  const readBack = await rtdb('GET', '/users/u1/tracks/trk1', { auth: 'u1' });
+  assert.equal(readBack.ok, true);
+  assert.equal(readBack.json.name, validTrack.name);
+
+  // Reject missing required fields, wrong kind, oversized fields, and extra properties.
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/bad1', { auth: 'u1', body: { name: 'No trees', savedAt: 1 } })).status, 401);
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/bad2', { auth: 'u1', body: { ...validTrack, kind: 'not-track' } })).status, 401);
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/bad3', { auth: 'u1', body: { ...validTrack, name: 'x'.repeat(201) } })).status, 401);
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/bad4', { auth: 'u1', body: { ...validTrack, extraField: true } })).status, 401);
+
+  // Another user cannot read or tamper with u1's tracks.
+  assert.equal((await rtdb('GET', '/users/u1/tracks/trk1', { auth: 'u2' })).status, 401);
+  assert.equal((await rtdb('PUT', '/users/u1/tracks/trk1', { auth: 'u2', body: validTrack })).status, 401);
+});

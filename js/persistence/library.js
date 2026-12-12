@@ -1047,7 +1047,15 @@ async function saveCurrentTreeToLibrary() {
     return;
   }
 
-  const name = state.tutorialActive ? t('Tutorial tree') : (window.prompt(t('Name this tree:'), state.topic || t('Untitled tree')) || '').trim();
+  const rawName = state.tutorialActive
+    ? t('Tutorial tree')
+    : await appPrompt({
+        title: t('Save tree'),
+        message: t('Name this tree:'),
+        defaultValue: state.topic || t('Untitled tree'),
+        confirmLabel: t('Save'),
+      });
+  const name = (rawName || '').trim();
   if (!name) return;
   const entry = buildLibraryEntryPayload(name);
   if (!entry) return;
@@ -1063,7 +1071,13 @@ async function saveCurrentTreeToLibrary() {
 async function saveCurrentTreeAsNewCopy() {
   if (!state.nodes.size) { showToast('Add a topic before saving the tree.', 3000); return; }
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
-  const name = (window.prompt(t('Name this copy:'), (state.topic || t('Untitled tree')) + t(' copy')) || '').trim();
+  const rawName = await appPrompt({
+    title: t('Save as new copy'),
+    message: t('Name this copy:'),
+    defaultValue: (state.topic || t('Untitled tree')) + t(' copy'),
+    confirmLabel: t('Save'),
+  });
+  const name = (rawName || '').trim();
   if (!name) return;
   const entry = buildLibraryEntryPayload(name, Date.now(), { ensureId: false });
   if (!entry) return;
@@ -1084,6 +1098,15 @@ async function saveCurrentTreeAsNewCopy() {
 }
 
 /* ── open / rename / duplicate / delete ── */
+function canOpenAsCollectionDraft(entry) {
+  if (!entry || entry.data?.nodes?.length) return false;
+  const cid = entry.data?.collectionId;
+  if (!cid) return false;
+  if (typeof mathItems !== 'undefined' && mathItems.get(cid)?.scope) return true;
+  if (typeof resolveExplorerNode === 'function' && resolveExplorerNode(cid)?.scope) return true;
+  return !!entry.data?.customScope;
+}
+
 function openLibraryEntry(id) {
   const entry = libraryCache[id];
   if (!entry) return;
@@ -1093,12 +1116,14 @@ function openLibraryEntry(id) {
     void openBuiltinTree(builtinId, id);
     return;
   }
-  if (!entry._summaryOnly && !entry.data?.nodes?.length && typeof mathItems !== 'undefined' && mathItems.get(entry.data?.collectionId)?.scope) {
+  if (!entry._summaryOnly && canOpenAsCollectionDraft(entry)) {
     closeLibraryModal();
     openMathTreeBuilder(entry.data.collectionId, id);
     return;
   }
-  if (entry._summaryOnly) {
+  const needsCloudHydration = entry._summaryOnly
+    || (!entry.data?.nodes?.length && entry.data?.collectionId && librarySource === 'cloud' && state.accountUser && typeof window.cloud?.getLibraryEntry === 'function');
+  if (needsCloudHydration) {
     if (openingLibraryIds.has(id)) return;
     const reqGen = ++openLibraryRequestGen;
     const uid = state.accountUser?.uid || null;
@@ -1107,6 +1132,7 @@ function openLibraryEntry(id) {
     return (async () => {
       let hydrated = null;
       try {
+        if (!entry._summaryOnly) entry._summaryOnly = true;
         hydrated = await ensureFullLibraryEntry(id);
       } catch (e) {
         console.error('Could not load saved tree:', e);
@@ -1128,7 +1154,7 @@ function openLibraryEntry(id) {
         void openBuiltinTree(hydratedBuiltin, id);
         return;
       }
-      if (!hydrated.data?.nodes?.length && typeof mathItems !== 'undefined' && mathItems.get(hydrated.data?.collectionId)?.scope) {
+      if (canOpenAsCollectionDraft(hydrated)) {
         closeLibraryModal();
         openMathTreeBuilder(hydrated.data.collectionId, id);
         return;
@@ -1149,7 +1175,13 @@ async function renameLibraryEntry(id) {
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
   let entry = libraryCache[id];
   if (!entry) return;
-  const name = (window.prompt(t('Rename tree:'), libraryEntryDisplayName(entry)) || '').trim();
+  const rawName = await appPrompt({
+    title: t('Rename tree'),
+    message: t('Rename tree:'),
+    defaultValue: libraryEntryDisplayName(entry),
+    confirmLabel: t('Rename'),
+  });
+  const name = (rawName || '').trim();
   if (!name) return;
 
   if (entry._summaryOnly && librarySource === 'cloud' && state.accountUser) {
@@ -1218,14 +1250,27 @@ async function duplicateLibraryEntry(id) {
   renderLibraryGrid();
 }
 
-async function deleteLibraryEntry(id) {
+async function deleteLibraryEntry(id, event = null) {
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
   const entry = libraryCache[id];
   if (!entry) return;
-  if (!window.confirm(t(`Delete "${libraryEntryDisplayName(entry)}"? This can't be undone.`))) return;
+  const displayName = libraryEntryDisplayName(entry);
+  const ok = await appConfirm({
+    title: t('Delete tree'),
+    message: t('Delete "{name}"? This can\'t be undone.', { name: displayName }),
+    confirmLabel: t('Delete'),
+    danger: true,
+    shiftBypass: true,
+    event,
+  });
+  if (!ok) return;
+  if (libraryCache[id] !== entry) return;
   delete libraryCache[id];
   if (!(await persistLibraryEntry(id, null))) libraryCache[id] = entry;
-  else if (state.libraryId === id) state.libraryId = null;
+  else {
+    if (state.libraryId === id) state.libraryId = null;
+    if (isShiftBypassActive(event)) showToast(t('Deleted "{name}".', { name: displayName }), 2500);
+  }
   renderLibraryGrid();
 }
 
@@ -1350,13 +1395,13 @@ function renderLibraryGrid() {
         <button class="btn lc-open"${isOpening ? ' disabled' : ''}>${uiHTML(isOpening ? 'Opening…' : (collectionDraft ? 'Build tree' : 'Open'))}</button>
         <button class="btn lc-rename">${uiHTML('Rename')}</button>
         <button class="btn lc-dup">${uiHTML('Duplicate')}</button>
-        <button class="btn danger lc-del">${uiHTML('Delete')}</button>
+        <button class="btn danger lc-del" data-shift-confirm title="${svEsc(t('Delete — hold Shift to skip confirmation'))}">${uiHTML('Delete')}</button>
       </div>
     `;
     card.querySelector('.lc-open').addEventListener('click', () => openLibraryEntry(id));
     card.querySelector('.lc-rename').addEventListener('click', () => renameLibraryEntry(id));
     card.querySelector('.lc-dup').addEventListener('click', () => duplicateLibraryEntry(id));
-    card.querySelector('.lc-del').addEventListener('click', () => deleteLibraryEntry(id));
+    card.querySelector('.lc-del').addEventListener('click', e => deleteLibraryEntry(id, e));
     grid.appendChild(card);
   });
   if (needsCatalogIndex) void loadCatalogIndex();

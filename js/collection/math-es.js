@@ -657,5 +657,29 @@ const MATH_COLLECTION_ES = {
   math_ordinals_and_cardinals: {
     name: 'Ordinales y cardinales',
     scope: 'Buenos órdenes, inducción y recursión transfinita, aritmética ordinal y aritmética cardinal.'
+  },
+  math_classical_fourier_series_and_transforms: {
+    name: 'Series y transformadas de Fourier clásicas',
+    scope: 'Series de Fourier periódicas, integrales de Fourier, convolución, inversión, intuición de Parseval y cálculos de transformadas desde el cálculo.'
+  },
+  math_applied_complex_variables_and_residues: {
+    name: 'Variable compleja aplicada y residuos',
+    scope: 'Funciones analíticas, ecuaciones de Cauchy-Riemann, integrales de contorno, series de Laurent y método de residuos para integrales reales y transformadas.'
+  },
+  math_function_spaces_and_orthogonal_expansions: {
+    name: 'Espacios de funciones y desarrollos ortogonales',
+    scope: 'Normas y productos internos en espacios de funciones y sucesiones, aproximación cuadrática media, polinomios ortogonales e intuición de Sturm-Liouville sin teoría de la medida.'
+  },
+  math_laplace_transforms_and_series_solutions: {
+    name: 'Transformada de Laplace y soluciones en serie',
+    scope: 'Transformada de Laplace, entradas escalón e impulso, convolución en EDO, soluciones por series de potencias y problemas elementales de valores en la frontera.'
+  },
+  math_matrix_groups_and_symmetries: {
+    name: 'Grupos matriciales y simetrías',
+    scope: 'Grupos ortogonales, unitarios y lineales especiales, simetrías continuas en dimensiones bajas, generadores y representaciones concretas.'
+  },
+  math_calculus_of_variations: {
+    name: 'Cálculo de variaciones',
+    scope: 'Funcionales, ecuaciones de Euler-Lagrange, restricciones, intuición de simetría y principios variacionales en geometría y física.'
   }
 };

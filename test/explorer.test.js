@@ -8,7 +8,7 @@ const integration = 'math_integration_techniques';
 test('the complete math hierarchy has unique IDs, bounded scopes, monotonic 1-10 difficulty, and navigable branch sub-trees', () => {
   const app=loadApp();
   try {
-    assert.equal(app.ev('MATH_COLLECTION.count'),143);
+    assert.equal(app.ev('MATH_COLLECTION.count'),149);
     assert.equal(app.ev('[...mathItems.values()].filter(n=>!n.children).every(n=>!!n.scope && !!MATH_STAGES[n.stage] && n.difficulty>=1 && n.difficulty<=10)'),true);
     assert.equal(app.ev('MATH_COLLECTION.leaves.every(l=>l.recommendedPreparation.every(p=>mathItems.get(p).difficulty<=l.difficulty))'),true);
     assert.equal(app.ev('mathItems.size'),app.ev('(function count(n){return 1+(n.children||[]).reduce((s,c)=>s+count(c),0)})(MATH_COLLECTION)'));
@@ -16,7 +16,7 @@ test('the complete math hierarchy has unique IDs, bounded scopes, monotonic 1-10
     assert.equal(el(app,'explorer-rail').querySelectorAll('.explorer-branch-btn').length,10);
     el(app,'explorer-rail').querySelector('[data-math-id="math_calculus_and_analysis"]').click();
     assert.equal(el(app,'explorer-detail-title').textContent,'Calculus and Analysis');
-    assert.equal(el(app,'explorer-nodes').querySelectorAll('.explorer-node').length,28);
+    assert.equal(el(app,'explorer-nodes').querySelectorAll('.explorer-node').length,31);
     assert.equal(el(app,'explorer-nodes').querySelector(`[data-math-id="${integration}"]`).querySelectorAll('.explorer-bars i.on').length,5);
     assert.ok(el(app,'explorer-edges').querySelectorAll('.explorer-edge').length > 20);
     el(app,'explorer-nodes').querySelector(`[data-math-id="${integration}"]`).click();
@@ -97,8 +97,16 @@ test('adding a scope persists once, leaves the active tree intact, and reopens a
     app.window.__id=id;
     app.ev('openLibraryEntry(__id)');
     assert.equal(el(app,'tree-topic-input').value,'Integration Techniques');
+    // Default collection build mode calibrates to the learner's background while preserving collection scope & collectionId
+    assert.equal(el(app,'tree-collection-mode-calibrated').classList.contains('active'),true);
     assert.match(el(app,'tree-prompt-box').value,/MATHEMATICS COLLECTION SCOPE/);
     assert.match(el(app,'tree-prompt-box').value,/partial fractions/);
+    assert.match(el(app,'tree-prompt-box').value,/CALIBRATE THE STARTING KNOWLEDGE/);
+    assert.match(el(app,'tree-prompt-box').value,/fold those 1–3 bridge nodes/);
+    assert.match(el(app,'tree-prompt-box').value,/"collectionId": "math_integration_techniques"/);
+    // Switching to Exact collection scope restores the fixed non-calibrated bounded-block prompt
+    el(app,'tree-collection-mode-fixed').click();
+    assert.equal(el(app,'tree-collection-mode-fixed').classList.contains('active'),true);
     assert.match(el(app,'tree-prompt-box').value,/state them explicitly in the relevant root teaching briefs/);
     assert.doesNotMatch(el(app,'tree-prompt-box').value,/calibrat|wait for learner answers/i);
     assert.match(el(app,'tree-prompt-box').value,/"collectionId": "math_integration_techniques"/);
@@ -338,7 +346,7 @@ test('tree design includes optional preparation scopes without assuming mastery 
     app.ev('openLibraryEntry(__id)');
     const prompt=el(app,'tree-prompt-box').value;
     assert.match(prompt,/RECOMMENDED PREPARATION \(OPTIONAL\)/);
-    assert.match(prompt,/Definite Integrals and Antiderivatives — Accumulation/);
+    assert.match(prompt,/Definite Integrals and Antiderivatives \(University\) — Accumulation/);
     assert.match(prompt,/Do not assume the learner has completed them/);
     assert.match(prompt,/Do not add these collection links as mandatory learning-node dependencies/);
     assert.equal(app.ev('libraryCache[__id].data.nodes.length'),0);
@@ -398,7 +406,7 @@ test('selected mini-collection for PUCP 1st semester renders induced DAG, preser
     el(app,'explorer-collections').click();
     const miniCard=el(app,'explorer-mini-picker-grid').querySelector('[data-mini-id="pucp_eng_sem1"]');
     assert.ok(miniCard);
-    assert.equal(el(app,'explorer-math-card-count').textContent,'143 learning trees');
+    assert.equal(el(app,'explorer-math-card-count').textContent,'149 learning trees');
     miniCard.click();
     assert.equal(el(app,'explorer-collection-picker').hidden,true);
     assert.equal(app.ev('mathAtlas.miniId'),'pucp_eng_sem1');
@@ -531,5 +539,53 @@ test('explorer canvas uses the same pan, wheel-zoom, touch, fit, and spacious la
     el(app, 'explorer-stage').value = 'university';
     el(app, 'explorer-stage').dispatchEvent(new app.window.Event('change'));
     assert.equal(app.ev('JSON.stringify(explorerViewport)'), beforeFilter);
+  } finally { app.dom.window.close(); }
+});
+
+test('medium-level bridges, re-staged subjects, Spanish localizations, and calibrated collection builds work across the math collection', async () => {
+  const app = loadApp();
+  try {
+    // Every leaf has a Spanish name + scope in MATH_COLLECTION_ES
+    assert.equal(app.ev('MATH_COLLECTION.leaves.every(l => !!MATH_COLLECTION_ES[l.id]?.name && !!MATH_COLLECTION_ES[l.id]?.scope)'), true);
+
+    // 6 medium-level bridges sit at university/advanced with zero graduate recommended preparation
+    const bridges = [
+      ['math_classical_fourier_series_and_transforms', 'university'],
+      ['math_applied_complex_variables_and_residues', 'university'],
+      ['math_laplace_transforms_and_series_solutions', 'university'],
+      ['math_function_spaces_and_orthogonal_expansions', 'advanced'],
+      ['math_matrix_groups_and_symmetries', 'advanced'],
+      ['math_calculus_of_variations', 'advanced'],
+    ];
+    for (const [id, stage] of bridges) {
+      assert.equal(app.ev(`mathItems.get(${JSON.stringify(id)})?.stage`), stage, `Unexpected stage for ${id}`);
+      assert.equal(app.ev(`mathItems.get(${JSON.stringify(id)}).recommendedPreparation.every(p => mathItems.get(p).stage !== 'graduate')`), true, `Bridge ${id} should not require graduate prep`);
+    }
+
+    // 6 previously graduate-only subjects with undergraduate prep now sit at advanced (Stage 7-8)
+    for (const id of [
+      'math_first_order_partial_differential_equations',
+      'math_classical_linear_partial_differential_equations',
+      'math_markov_chains_and_jump_processes',
+      'math_likelihood_and_asymptotic_inference',
+      'math_formal_theories_and_completeness',
+      'math_computability',
+    ]) {
+      assert.equal(app.ev(`mathItems.get(${JSON.stringify(id)})?.stage`), 'advanced', `Expected advanced stage for ${id}`);
+    }
+
+    // Classical Linear PDEs connects to Classical Fourier (not graduate Hilbert-space Fourier)
+    assert.equal(app.ev("mathItems.get('math_classical_linear_partial_differential_equations').recommendedPreparation.includes('math_classical_fourier_series_and_transforms')"), true);
+
+    // Opening a graduate collection tree defaults to calibrated mode with stage-labeled prep and Spanish UI support
+    app.ev("openMathTreeBuilder('math_fourier_transforms_and_convolution', null, 'explorer')");
+    assert.equal(el(app, 'tree-collection-mode-calibrated').getAttribute('aria-checked'), 'true');
+    assert.match(el(app, 'tree-prompt-box').value, /Signed Measures and Lᵖ Spaces \(Graduate\)/);
+    assert.match(el(app, 'tree-prompt-box').value, /CALIBRATE THE STARTING KNOWLEDGE/);
+    assert.match(el(app, 'tree-prompt-box').value, /accessible or classical treatment/);
+
+    app.ev("setUILanguage('es', false)");
+    assert.equal(el(app, 'tree-collection-mode-calibrated').textContent, 'Adaptar a mi base');
+    assert.equal(el(app, 'tree-collection-mode-fixed').textContent, 'Alcance exacto de la colección');
   } finally { app.dom.window.close(); }
 });

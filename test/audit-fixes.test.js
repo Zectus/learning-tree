@@ -32,7 +32,6 @@ test('H1: failed cloud library load blocks writes, retries load, and never wipes
     assert.equal(getCalls, 1);
 
     // Attempting to save while cloud load is failed retries getLibrary, still fails, and performs zero writes.
-    app.window.prompt = () => 'Should Not Wipe';
     await app.ev('saveCurrentTreeToLibrary()');
     assert.equal(getCalls, 2);
     assert.deepEqual(writes, []);
@@ -43,8 +42,10 @@ test('H1: failed cloud library load blocks writes, retries load, and never wipes
     app.window.cloud.getLibrary = async () => ({
       existing1: { name: 'Other Device Tree', savedAt: 100, data: { topic: 'Other', nodes: [{ id: 'a', label: 'A' }] } },
     });
-    app.window.prompt = () => 'Recovered Save';
-    await app.ev('saveCurrentTreeToLibrary()');
+    const saveP = app.ev('saveCurrentTreeToLibrary()');
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog('Recovered Save');
+    await saveP;
     assert.equal(app.ev('libraryReady'), true);
     assert.equal(app.ev('libraryLoadFailed'), false);
     assert.equal(writes.length, 1);
@@ -55,8 +56,10 @@ test('H1: failed cloud library load blocks writes, retries load, and never wipes
     assert.ok(app.ev('libraryCache.existing1'));
 
     // Rename, duplicate, and delete each touch only a single entry (no whole-library setLibrary).
-    app.window.prompt = () => 'Renamed Save';
-    await app.ev(`renameLibraryEntry(${JSON.stringify(savedId)})`);
+    const renameP = app.ev(`renameLibraryEntry(${JSON.stringify(savedId)})`);
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog('Renamed Save');
+    await renameP;
     assert.equal(writes[1][0], 'setLibraryEntry');
     assert.equal(writes[1][2], savedId);
     assert.equal(writes[1][3].name, 'Renamed Save');
@@ -66,8 +69,10 @@ test('H1: failed cloud library load blocks writes, retries load, and never wipes
     const dupId = writes[2][2];
     assert.notEqual(dupId, savedId);
 
-    app.window.confirm = () => true;
-    await app.ev(`deleteLibraryEntry(${JSON.stringify(dupId)})`);
+    const delP = app.ev(`deleteLibraryEntry(${JSON.stringify(dupId)})`);
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog(true);
+    await delP;
     assert.equal(writes[3][0], 'removeLibraryEntry');
     assert.equal(writes[3][2], dupId);
     assert.equal(writes.some(w => w[0] === 'setLibrary'), false);
@@ -278,8 +283,10 @@ test('stable treeId UUIDs and node slugs isolate colliding roots, survive rename
     assert.equal(app.ev('progressCache[progressTreeKey()].n_root.notes'), 'updated note');
 
     // Save to My Trees, rename BOTH the root node and child node, save again, and reload: progress stays intact!
-    app.window.prompt = () => 'Course 1';
-    await app.ev('saveCurrentTreeToLibrary()');
+    const saveP = app.ev('saveCurrentTreeToLibrary()');
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog('Course 1');
+    await saveP;
     const libId1 = app.ev('state.libraryId');
     assert.equal(app.ev(`libraryCache[${JSON.stringify(libId1)}].data.treeId`), treeId1);
 
@@ -486,8 +493,10 @@ test('IndexedDB guest library migrates localStorage entries, stages pagehide sav
 
     // Interactive save writes to IDB and broadcasts cross-tab sync (both BroadcastChannel and storage ping).
     loadTree(app, 'mini-tree.json');
-    app.window.prompt = () => 'Saved In IDB';
-    await app.ev('saveCurrentTreeToLibrary()');
+    const saveP = app.ev('saveCurrentTreeToLibrary()');
+    await new Promise(resolve => setImmediate(resolve));
+    app.submitDialog('Saved In IDB');
+    await saveP;
     const savedId = app.ev('state.libraryId');
     assert.equal(fakeIdb._dbs.get('learning-tree-local').get('library').get(savedId).name, 'Saved In IDB');
     assert.equal(app.window.localStorage.getItem('tree-library'), null);
@@ -532,8 +541,10 @@ test('IndexedDB guest library migrates localStorage entries, stages pagehide sav
     brokenIdb._setFailOpen(true);
     app2.window.indexedDB = brokenIdb;
     loadTree(app2, 'mini-tree.json');
-    app2.window.prompt = () => 'Fallback Tree';
-    await app2.ev('saveCurrentTreeToLibrary()');
+    const save2P = app2.ev('saveCurrentTreeToLibrary()');
+    await new Promise(resolve => setImmediate(resolve));
+    app2.submitDialog('Fallback Tree');
+    await save2P;
     const ls = JSON.parse(app2.window.localStorage.getItem('tree-library'));
     assert.equal(Object.values(ls)[0].name, 'Fallback Tree');
   } finally {

@@ -474,10 +474,12 @@ test('a failed progress write is reported and stays pending for the next flush',
 test('a failed library save is rolled back instead of shown as saved', async () => {
   const app = loadApp();
   loadTree(app, 'mini-tree.json');
-  app.window.prompt = () => 'My tree';
   const proto = app.window.Storage.prototype, real = proto.setItem;
   proto.setItem = () => { throw new app.window.Error('QuotaExceededError'); };
-  await app.ev('saveCurrentTreeToLibrary()');
+  const saveP = app.ev('saveCurrentTreeToLibrary()');
+  await tick();
+  app.submitDialog('My tree');
+  await saveP;
   proto.setItem = real;
   assert.equal(app.ev('Object.keys(libraryCache).length'), 0);
   assert.equal(app.ev('state.libraryId'), null);
@@ -491,12 +493,14 @@ test('"reset all progress" asks first', async () => {
   const btn = app.document.getElementById('menu-reset-progress');
   const click = () => btn.dispatchEvent(new app.window.MouseEvent('click', { shiftKey: true, bubbles: true }));
 
-  app.window.confirm = () => false;
   click(); await tick();
+  assert.equal(app.document.getElementById('app-dialog-backdrop').classList.contains('open'), true);
+  app.submitDialog(false); await tick();
   assert.deepEqual(Object.keys(app.ev('progressCache')), ['keep']);
 
-  app.window.confirm = () => true;
   click(); await tick();
+  assert.equal(app.document.getElementById('app-dialog-backdrop').classList.contains('open'), true);
+  app.submitDialog(true); await tick();
   assert.deepEqual(Object.keys(app.ev('progressCache')), []);
 });
 
@@ -704,8 +708,10 @@ test('tree autosave runs on page exit, saves new trees and skips unchanged trees
   assert.equal(writes, 2);
   assert.equal(app.ev('Object.keys(libraryCache).length'), 1);
   assert.equal(JSON.parse(storage.getItem('tree-library'))[id].data.nodes[0].content, 'new lesson');
-  app.window.prompt = () => 'Branch';
-  await app.ev('saveCurrentTreeAsNewCopy()');
+  const copyP = app.ev('saveCurrentTreeAsNewCopy()');
+  await tick();
+  app.submitDialog('Branch');
+  await copyP;
   const copyId = app.ev('state.libraryId');
   app.ev('state.topic = "Changed branch"');
   app.window.dispatchEvent(new app.window.Event('pagehide'));

@@ -69,6 +69,7 @@ const MATH_COLLECTION = (() => {
         branch('Group Theory', [
           advanced('Groups and Quotient Structures', 'Groups, subgroups, homomorphisms, normal subgroups, quotients, and isomorphism theorems.'),
           advanced('Group Actions and Finite Groups', 'Actions, orbit–stabilizer methods, conjugacy, Sylow theory, and finite-group structure.'),
+          advanced('Matrix Groups and Symmetries', 'Orthogonal, unitary, and special linear matrix groups, continuous symmetries in low dimensions, generators, and concrete representations.'),
           graduate('Finite-Group Representation Theory', 'Linear representations, irreducibility, characters, decomposition, and structural applications.')
         ]),
         branch('Rings and Modules', [
@@ -152,6 +153,7 @@ const MATH_COLLECTION = (() => {
         advanced('Metric Spaces', 'Metric structure, open and closed sets, convergence, completeness, compactness, and continuity.')
       ]),
       branch('Complex Analysis', [
+        university('Applied Complex Variables and Residues', 'Analytic functions, Cauchy–Riemann equations, contour integrals, Laurent series, and residue methods for real integrals and transforms.'),
         advanced('Complex Differentiation', 'Holomorphic functions, Cauchy–Riemann equations, complex power series, and local analytic structure.'),
         advanced('Complex Integration and Residues', 'Contour integration, Cauchy’s theorems, Laurent series, singularities, and residue methods.'),
         advanced('Conformal Maps and Analytic Continuation', 'Conformal mappings, Möbius transformations, continuation, and global behavior of analytic functions.')
@@ -162,12 +164,14 @@ const MATH_COLLECTION = (() => {
         graduate('Signed Measures and Lᵖ Spaces', 'Signed measures, absolute continuity, Radon–Nikodym theory, and foundational Lᵖ relationships.')
       ]),
       branch('Functional Analysis', [
+        advanced('Function Spaces and Orthogonal Expansions', 'Norms and inner products on function and sequence spaces, mean-square approximation, orthogonal polynomials, and Sturm–Liouville intuition without measure theory.'),
         graduate('Banach Spaces and Bounded Operators', 'Normed spaces, completeness, bounded linear maps, operator norms, and dual spaces.'),
         graduate('Hilbert Space Methods', 'Orthogonality, projections, orthonormal systems, representation of functionals, and Hilbert-space operators.'),
         graduate('Fundamental Functional Analysis Theorems', 'Hahn–Banach, uniform boundedness, open mapping, closed graph, and their main applications.'),
         graduate('Compact Operators and Spectral Theory', 'Compactness of operators, spectra, compact self-adjoint operators, and introductory spectral methods.')
       ]),
       branch('Fourier Analysis', [
+        university('Classical Fourier Series and Transforms', 'Periodic Fourier series, Fourier integrals, convolution, inversion, Parseval intuition, and transform calculations using calculus.'),
         graduate('Fourier Series and Convergence', 'Fourier coefficients, orthogonal expansions, convergence behavior, summability, and function approximation.'),
         graduate('Fourier Transforms and Convolution', 'Transform methods, convolution, inversion, Plancherel theory, and introductory harmonic-analysis estimates.')
       ])
@@ -198,15 +202,16 @@ const MATH_COLLECTION = (() => {
     branch('Differential Equations and Dynamics', [
       branch('Ordinary Differential Equations', [
         university('First-Order Differential Equations', 'Separable and linear equations, initial-value problems, direction fields, and elementary models.'),
-        university('Second-Order Linear Differential Equations', 'Homogeneous and forced equations, characteristic methods, oscillation, and resonance.')
+        university('Second-Order Linear Differential Equations', 'Homogeneous and forced equations, characteristic methods, oscillation, and resonance.'),
+        university('Laplace Transforms and Series Solutions', 'Laplace transforms, step and impulse inputs, ODE convolution, power-series solutions, and elementary boundary-value problems.')
       ]),
       branch('Dynamical Systems', [
         university('Systems of Differential Equations', 'Matrix methods, linear systems, equilibria, phase portraits, and stability.'),
         university('Nonlinear Dynamics', 'Nonlinear systems, local behavior, bifurcations, periodic behavior, and introductory chaos.')
       ]),
       branch('Partial Differential Equations', [
-        graduate('First-Order Partial Differential Equations', 'Characteristics, transport equations, conservation laws, and introductory shock formation.'),
-        graduate('Classical Linear Partial Differential Equations', 'Heat, wave, and Laplace equations on standard domains using separation, transforms, and Green’s functions.'),
+        advanced('First-Order Partial Differential Equations', 'Characteristics, transport equations, conservation laws, and introductory shock formation.'),
+        advanced('Classical Linear Partial Differential Equations', 'Heat, wave, and Laplace equations on standard domains using separation, transforms, and Green’s functions.'),
         graduate('Weak Solutions and Variational PDE Methods', 'Distributions, introductory Sobolev spaces, weak formulations, and basic existence and energy arguments.')
       ])
     ]),
@@ -221,7 +226,7 @@ const MATH_COLLECTION = (() => {
         ]),
         graduate('Measure-Theoretic Probability', 'Probability spaces, random-variable convergence, conditional expectation, and rigorous probability limit arguments.'),
         branch('Stochastic Processes', [
-          graduate('Markov Chains and Jump Processes', 'Transition structure, recurrence, stationary distributions, continuous-time chains, and long-term behavior.'),
+          advanced('Markov Chains and Jump Processes', 'Transition structure, recurrence, stationary distributions, continuous-time chains, and long-term behavior.'),
           graduate('Martingales and Stopping Times', 'Filtrations, martingales, stopping, convergence results, and standard discrete-time applications.'),
           graduate('Brownian Motion and Stochastic Integration', 'Brownian motion, Itô integration, Itô’s formula, and elementary stochastic differential equations.')
         ])
@@ -235,7 +240,7 @@ const MATH_COLLECTION = (() => {
           university('Introductory Bayesian Inference', 'Priors, likelihoods, posterior distributions, conjugate models, and posterior prediction.')
         ]),
         branch('Statistical Theory', [
-          graduate('Likelihood and Asymptotic Inference', 'Likelihood theory, estimator consistency, asymptotic normality, information, and large-sample testing.'),
+          advanced('Likelihood and Asymptotic Inference', 'Likelihood theory, estimator consistency, asymptotic normality, information, and large-sample testing.'),
           graduate('Statistical Decision Theory', 'Loss, risk, sufficiency, optimal estimation and testing, minimax reasoning, and admissibility.')
         ]),
         branch('Advanced Statistical Models and Methods', [
@@ -255,7 +260,8 @@ const MATH_COLLECTION = (() => {
       branch('Optimization', [
         advanced('Convex Sets and Functions', 'Convexity, separation, convex functions, subgradients, and foundational convex optimization results.'),
         advanced('Linear Programming and Duality', 'Linear optimization models, feasible geometry, solution methods, duality, and sensitivity.'),
-        advanced('Nonlinear Constrained Optimization', 'Optimality conditions, Lagrange multipliers, KKT conditions, and standard iterative methods.')
+        advanced('Nonlinear Constrained Optimization', 'Optimality conditions, Lagrange multipliers, KKT conditions, and standard iterative methods.'),
+        advanced('Calculus of Variations', 'Functionals, Euler–Lagrange equations, constraints, symmetry intuition, and variational principles in geometry and physics.')
       ]),
       branch('Mathematical Modeling', [
         advanced('Model Formulation and Scaling', 'Translating systems into mathematics, dimensional analysis, nondimensionalization, and model interpretation.'),
@@ -268,11 +274,11 @@ const MATH_COLLECTION = (() => {
         university('Sets, Relations, and Functions', 'Set operations, equivalence relations, orders, mappings, injectivity, surjectivity, and cardinality basics.')
       ]),
       branch('Formal Logic', [
-        graduate('Formal Theories and Completeness', 'First-order syntax, semantics, proof systems, soundness, and completeness.'),
+        advanced('Formal Theories and Completeness', 'First-order syntax, semantics, proof systems, soundness, and completeness.'),
         graduate('Introductory Model Theory', 'Structures, elementary equivalence, compactness, Löwenheim–Skolem results, and basic model constructions.')
       ]),
       branch('Computability and Formal Limits', [
-        graduate('Computability', 'Models of computation, computable functions, undecidable problems, and reductions.'),
+        advanced('Computability', 'Models of computation, computable functions, undecidable problems, and reductions.'),
         graduate('Incompleteness and Arithmetic', 'Formal arithmetic, representability, incompleteness theorems, and limits of formal proof.')
       ]),
       branch('Set Theory', [

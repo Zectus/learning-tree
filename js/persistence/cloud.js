@@ -303,6 +303,21 @@ window.cloud = {
   async updateProgressTrees(uid, patch) {
     await update(ref(db, `users/${uid}/progress`), patch);
   },
+
+  /* Custom study tracks (hybrid catalog + custom multi-tree collections). */
+  async getTracks(uid) {
+    const snap = await get(ref(db, `users/${uid}/tracks`));
+    return snap.exists() ? snap.val() : {};
+  },
+  async setTrack(uid, id, track) {
+    await set(ref(db, `users/${uid}/tracks/${id}`), track);
+  },
+  async removeTrack(uid, id) {
+    await remove(ref(db, `users/${uid}/tracks/${id}`));
+  },
+  async updateTracks(uid, patch) {
+    await update(ref(db, `users/${uid}/tracks`), patch);
+  },
 };
 
 onAuthStateChanged(auth, user => {

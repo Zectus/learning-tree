@@ -346,6 +346,14 @@
           <button id="tree-back-to-atlas" class="btn" data-ui-text="← Back to collection">← Back to collection</button>
           <p class="field-label" data-ui-text="Collection scope">Collection scope</p>
           <p id="tree-collection-description"></p>
+          <div class="collection-build-mode">
+            <span class="field-label" data-ui-text="Starting level">Starting level</span>
+            <div class="tree-mode-tabs" role="radiogroup" aria-label="Starting level" data-ui-attrs='{"aria-label":"Starting level"}'>
+              <button type="button" class="tree-mode-tab active" id="tree-collection-mode-calibrated" data-collection-mode="calibrated" role="radio" aria-checked="true"><span data-ui-text="Tailor to my background">Tailor to my background</span></button>
+              <button type="button" class="tree-mode-tab" id="tree-collection-mode-fixed" data-collection-mode="fixed" role="radio" aria-checked="false"><span data-ui-text="Exact collection scope">Exact collection scope</span></button>
+            </div>
+            <p id="tree-collection-mode-help" class="collection-mode-help" data-ui-text="The AI asks a few quick checkpoints first so it bridges only the gaps you actually have — no need to finish every preparation tree first.">The AI asks a few quick checkpoints first so it bridges only the gaps you actually have — no need to finish every preparation tree first.</p>
+          </div>
         </div>
         <div class="tree-fields-row">
           <div>
@@ -396,6 +404,84 @@
           <textarea id="tree-json-paste" class="prompt-ta single-lesson-output" spellcheck="false" placeholder="Paste the finished tree JSON here…" aria-label="Paste tree JSON" data-ui-attrs="{&quot;placeholder&quot;: &quot;Paste the finished tree JSON here…&quot;, &quot;aria-label&quot;: &quot;Paste tree JSON&quot;}"></textarea>
           <div class="single-lesson-actions">
             <button id="btn-load-pasted-tree" class="btn" data-ui-text="Load tree" disabled>Load tree</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── design study track modal ── -->
+<div id="track-modal-backdrop" class="modal-backdrop">
+  <div class="modal-shell" role="dialog" aria-modal="true" aria-labelledby="track-modal-title">
+    <div class="modal-header-bar">
+      <div>
+        <div class="modal-title" id="track-modal-title"><span data-ui-text="Design a study track">Design a study track</span></div>
+        <div class="modal-meta" id="track-modal-meta"><span data-ui-text="Plan a personalized multi-tree roadmap from the catalog + custom subjects">Plan a personalized multi-tree roadmap from the catalog + custom subjects</span></div>
+      </div>
+      <button id="track-modal-close" class="modal-close-btn" title="Close" aria-label="Close" data-ui-attrs="{&quot;title&quot;: &quot;Close&quot;, &quot;aria-label&quot;: &quot;Close&quot;}">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tree-mode-tabs">
+        <button class="tree-mode-tab active" id="track-mode-tab-goal" data-mode="goal"><span data-ui-text="From a goal">From a goal</span></button>
+        <button class="tree-mode-tab" id="track-mode-tab-file" data-mode="file"><span data-ui-text="From a syllabus / file">From a syllabus / file</span></button>
+      </div>
+
+      <div id="track-mode-goal-panel" class="single-step">
+        <div id="track-target-banner" class="collection-scope hidden">
+          <button id="track-back-to-atlas" class="btn" data-ui-text="← Back to collection">← Back to collection</button>
+          <p class="field-label" data-ui-text="Target tree">Target tree</p>
+          <p id="track-target-description"></p>
+        </div>
+        <div class="tree-fields-row">
+          <div>
+            <label class="field-label" for="track-goal-input"><span data-ui-text="Learning goal">Learning goal</span></label>
+            <input type="text" id="track-goal-input" class="field-input" placeholder="E.g. Fourier Analysis &amp; PDEs from calculus + QM" data-ui-attrs="{&quot;placeholder&quot;: &quot;E.g. Fourier Analysis &amp; PDEs from calculus + QM&quot;}">
+          </div>
+          <div>
+            <label class="field-label" for="track-language-input"><span data-ui-text="Language (optional)">Language (optional)</span></label>
+            <input type="text" id="track-language-input" class="field-input" placeholder="Leave blank for English" data-ui-attrs="{&quot;placeholder&quot;: &quot;Leave blank for English&quot;}">
+          </div>
+        </div>
+        <span class="field-label single-step-title" data-ui-text="1. Copy the prompt into an AI chat">1. Copy the prompt into an AI chat</span>
+        <button id="btn-copy-track-prompt" class="btn single-action-btn" data-copy-label="Copy prompt" disabled><span data-ui-text="Copy prompt">Copy prompt</span></button>
+        <details id="track-prompt-details" class="single-disclosure">
+          <summary data-ui-text="View prompt">View prompt</summary>
+          <textarea id="track-prompt-box" class="prompt-ta" readonly spellcheck="false" aria-label="Study track prompt" data-ui-attrs="{&quot;aria-label&quot;: &quot;Study track prompt&quot;}"></textarea>
+        </details>
+      </div>
+
+      <div id="track-mode-file-panel" class="single-step hidden">
+        <p class="tree-mode-file-help"><span data-ui-text="For a university syllabus, exam reading list, textbook table of contents, or broad project brief. Copy this prompt, paste it into an AI chat, and attach your file(s) alongside it. The AI maps matching topics to existing Mathematics trees and creates custom trees for anything else.">For a university syllabus, exam reading list, textbook table of contents, or broad project brief. Copy this prompt, paste it into an AI chat, and attach your file(s) alongside it. The AI maps matching topics to existing Mathematics trees and creates custom trees for anything else.</span></p>
+        <span class="field-label single-step-title" data-ui-text="1. Copy the prompt into an AI chat">1. Copy the prompt into an AI chat</span>
+        <button id="btn-copy-track-file-prompt" class="btn single-action-btn" data-copy-label="Copy prompt"><span data-ui-text="Copy prompt">Copy prompt</span></button>
+        <details id="track-file-prompt-details" class="single-disclosure">
+          <summary data-ui-text="View prompt">View prompt</summary>
+          <textarea id="track-file-prompt-box" class="prompt-ta" readonly spellcheck="false" aria-label="Study track prompt (from a file)" data-ui-attrs="{&quot;aria-label&quot;: &quot;Study track prompt (from a file)&quot;}"></textarea>
+        </details>
+      </div>
+
+      <div class="single-step tree-import-step">
+        <span class="field-label single-step-title" data-ui-text="2. Bring the finished track back">2. Bring the finished track back</span>
+        <div class="single-import-row">
+          <button id="btn-paste-track-json" class="btn single-import-btn" data-ui-text="📋 Paste from clipboard">📋 Paste from clipboard</button>
+          <label class="btn single-import-btn single-upload-btn">
+            <span data-ui-text="📄 Upload .json file">📄 Upload .json file</span>
+            <input type="file" id="track-json-input" accept=".json" style="display:none">
+          </label>
+        </div>
+        <div id="track-import-feedback" class="single-lesson-feedback hidden" role="alert">
+          <p class="single-lesson-feedback-title" data-ui-text="This study track JSON couldn't be loaded:">This study track JSON couldn't be loaded:</p>
+          <ul id="track-import-errors"></ul>
+          <div class="single-lesson-feedback-actions">
+            <button id="btn-copy-track-fix" class="btn" data-ui-text="Copy fix prompt">Copy fix prompt</button>
+          </div>
+        </div>
+        <details id="track-json-manual" class="single-disclosure">
+          <summary data-ui-text="Paste manually">Paste manually</summary>
+          <textarea id="track-json-paste" class="prompt-ta single-lesson-output" spellcheck="false" placeholder="Paste the finished track JSON here…" aria-label="Paste track JSON" data-ui-attrs="{&quot;placeholder&quot;: &quot;Paste the finished track JSON here…&quot;, &quot;aria-label&quot;: &quot;Paste track JSON&quot;}"></textarea>
+          <div class="single-lesson-actions">
+            <button id="btn-load-pasted-track" class="btn" data-ui-text="Save track" disabled>Save track</button>
           </div>
         </details>
       </div>
@@ -523,9 +609,16 @@
         <div class="collection-picker-grid">
           <button id="explorer-open-math" class="collection-picker-card">
             <span class="collection-card-art" aria-hidden="true"><span>＋</span><span>∑</span><span>∞</span><span>π</span></span>
-            <span class="collection-card-body"><strong data-ui-text="Mathematics">Mathematics</strong><span data-ui-text="From counting to graduate mathematics">From counting to graduate mathematics</span><span class="collection-card-footer"><span id="explorer-math-card-count" data-ui-text="143 learning trees">143 learning trees</span><span aria-hidden="true">↗</span></span></span>
+            <span class="collection-card-body"><strong data-ui-text="Mathematics">Mathematics</strong><span data-ui-text="From counting to graduate mathematics">From counting to graduate mathematics</span><span class="collection-card-footer"><span id="explorer-math-card-count" data-ui-text="149 learning trees">149 learning trees</span><span aria-hidden="true">↗</span></span></span>
           </button>
         </div>
+      </div>
+      <div class="collection-picker-section" id="explorer-user-tracks-section">
+        <div class="collection-picker-section-head">
+          <h3 class="collection-picker-heading" data-ui-text="My study tracks">My study tracks</h3>
+          <button id="explorer-new-track" class="btn" data-ui-text="+ Design a study track">+ Design a study track</button>
+        </div>
+        <div id="explorer-user-tracks-grid" class="collection-picker-grid"></div>
       </div>
       <div class="collection-picker-section" id="explorer-mini-picker-section">
         <h3 class="collection-picker-heading" data-ui-text="Selected mini-collections">Selected mini-collections</h3>
@@ -560,6 +653,26 @@
           </div>
         </div>
         <aside id="explorer-detail" aria-label="Selected subject" data-ui-attrs='{"aria-label":"Selected subject"}'></aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app-dialog-backdrop" class="modal-backdrop">
+  <div class="modal-shell app-dialog-shell" id="app-dialog-shell" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message">
+    <div class="modal-header-bar">
+      <div class="modal-title" id="app-dialog-title"></div>
+      <button id="app-dialog-close" class="modal-close-btn" type="button" title="Close" aria-label="Close" data-ui-attrs="{&quot;title&quot;: &quot;Close&quot;, &quot;aria-label&quot;: &quot;Close&quot;}">✕</button>
+    </div>
+    <div class="modal-body app-dialog-body">
+      <p id="app-dialog-message" class="app-dialog-message"></p>
+      <div id="app-dialog-input-wrap" class="hidden">
+        <input type="text" id="app-dialog-input" class="field-input" autocomplete="off">
+      </div>
+      <p id="app-dialog-hint" class="app-dialog-hint hidden"></p>
+      <div class="app-dialog-actions">
+        <button id="app-dialog-cancel" class="btn" type="button"></button>
+        <button id="app-dialog-confirm" class="btn" type="button"></button>
       </div>
     </div>
   </div>
@@ -627,6 +740,7 @@
 <script defer src="js/i18n/interface.js"></script>
 <script defer src="js/learn/node-prompt.js"></script>
 <script defer src="js/learn/tree-prompt.js"></script>
+<script defer src="js/learn/track-prompt.js"></script>
 <script defer src="js/core/state.js"></script>
 <script defer src="js/collection/math.js"></script>
 <script defer src="js/collection/math-es.js"></script>
@@ -635,6 +749,7 @@
 <script defer src="js/core/favicon.js"></script>
 <script defer src="js/core/escape.js"></script>
 <script defer src="js/core/toast.js"></script>
+<script defer src="js/core/dialog.js"></script>
 <script defer src="js/core/layout.js"></script>
 <script defer src="js/graph/nodes.js"></script>
 <script defer src="js/graph/node-editor.js"></script>
@@ -646,6 +761,7 @@
 <script defer src="js/learn/prompts.js"></script>
 <script defer src="js/learn/tools.js"></script>
 <script defer src="js/persistence/library.js"></script>
+<script defer src="js/persistence/tracks.js"></script>
 <script defer src="js/collection/explorer.js"></script>
 <script defer src="js/persistence/account.js"></script>
 <script defer src="js/learn/viewer.js"></script>

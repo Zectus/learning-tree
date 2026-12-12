@@ -118,6 +118,9 @@ function applyAccountUser(user) {
   if (typeof refreshProgressFromSource === 'function' && (!sameUser || typeof progressSource === 'undefined' || progressSource !== expectedSource)) {
     refreshProgressFromSource();
   }
+  if (typeof refreshTracksFromSource === 'function' && (!sameUser || typeof tracksSource === 'undefined' || tracksSource !== expectedSource)) {
+    refreshTracksFromSource();
+  }
 }
 
 /* Opens the modal. If we're signed in but have no username yet — a slow lookup

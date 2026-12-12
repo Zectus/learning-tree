@@ -460,6 +460,11 @@ Object.assign(UI_ES, {
   '← Back to collection': '← Volver a la colección',
   'Collection scope': 'Alcance de la colección',
   'Collection scope · ready to build': 'Alcance de la colección · listo para crear',
+  'Starting level': 'Nivel inicial',
+  'Tailor to my background': 'Adaptar a mi base',
+  'Exact collection scope': 'Alcance exacto de la colección',
+  'The AI asks a few quick checkpoints first so it bridges only the gaps you actually have — no need to finish every preparation tree first.': 'La IA hace primero unas breves preguntas para cubrir solo los vacíos que tengas, sin obligarte a completar todos los árboles de preparación.',
+  'Skips calibration and builds the standard bounded collection tree assuming its stated stage background.': 'Omite la calibración y diseña el árbol estándar de la colección asumiendo la base correspondiente a su nivel.',
   'Saved {time}': 'Guardado {time}'
 });
 
@@ -608,4 +613,66 @@ Object.assign(UI_ES, {
   "Switch the theme or interface language here (bilingual built-in trees swap automatically). Account opens sign-in and sync. View tutorial appears here after finishing or skipping.": "Aquí puedes cambiar el tema visual o el idioma de la interfaz (los árboles integrados bilingües se adaptan automáticamente). Cuenta abre el inicio de sesión y la sincronización. Ver tutorial aparecerá aquí al terminar o saltar.",
   "Sign in or create an account to sync your saved trees and progress across devices.": "Inicia sesión o crea una cuenta para sincronizar tus árboles guardados y tu progreso entre dispositivos.",
   "Sign in to sync your trees and progress across devices. You can also use the app without an account. Tap Finish to start.": "Inicia sesión para sincronizar tus árboles y progreso entre dispositivos. También puedes usar la aplicación sin cuenta. Toca Terminar para empezar."
+});
+
+// Study tracks (personalized multi-tree roadmaps + bidirectional routing).
+Object.assign(UI_ES, {
+  "Design a study track": "Diseñar una ruta de estudio",
+  "Plan a personalized multi-tree roadmap from the catalog + custom subjects": "Planifica una ruta personalizada de varios árboles combinando el catálogo y temas propios",
+  "From a goal": "Desde un objetivo",
+  "From a syllabus / file": "Desde un sílabo / archivo",
+  "Target tree": "Árbol objetivo",
+  "Learning goal": "Objetivo de aprendizaje",
+  "E.g. Fourier Analysis & PDEs from calculus + QM": "Ej. Análisis de Fourier y EDP desde cálculo + mecánica cuántica",
+  "Study track prompt": "Prompt de ruta de estudio",
+  "Study track prompt (from a file)": "Prompt de ruta de estudio (desde un archivo)",
+  "For a university syllabus, exam reading list, textbook table of contents, or broad project brief. Copy this prompt, paste it into an AI chat, and attach your file(s) alongside it. The AI maps matching topics to existing Mathematics trees and creates custom trees for anything else.": "Para un sílabo universitario, temario de examen, índice de un libro o proyecto amplio. Copia este prompt, pégalo en un chat de IA y adjunta tus archivos. La IA enlaza los temas existentes con la colección de Matemáticas y crea árboles propios para el resto.",
+  "2. Bring the finished track back": "2. Trae la ruta terminada",
+  "This study track JSON couldn't be loaded:": "No se pudo cargar este JSON de ruta de estudio:",
+  "Paste the finished track JSON here…": "Pega aquí el JSON de la ruta terminada…",
+  "Paste track JSON": "Pegar JSON de la ruta",
+  "Save track": "Guardar ruta",
+  "My study tracks": "Mis rutas de estudio",
+  "My study track": "Mi ruta de estudio",
+  "+ Design a study track": "+ Diseñar una ruta",
+  "New study track": "Nueva ruta de estudio",
+  "No study tracks yet. Design a personalized multi-tree roadmap from a goal or syllabus.": "Aún no tienes rutas de estudio. Diseña una ruta personalizada de varios árboles desde un objetivo o un sílabo.",
+  "Plan my path here": "Planificar mi camino aquí",
+  "Custom tree": "Árbol propio",
+  "{n} custom": "{n} propios",
+  "Optional": "Opcional",
+  "Optional in this track": "Opcional en esta ruta",
+  "In this track:": "En esta ruta:",
+  "Export": "Exportar",
+  "Describe your learning goal above to generate the prompt.": "Describe arriba tu objetivo de aprendizaje para generar el prompt.",
+  "Rename study track:": "Renombrar ruta de estudio:",
+  "Delete study track \"{name}\"? Saved trees in My Trees stay intact.": "¿Eliminar la ruta de estudio «{name}»? Los árboles guardados en Mis árboles se mantienen intactos.",
+  "Saved study track \"{name}\"{note}.": "Ruta de estudio «{name}» guardada{note}.",
+  "Loaded single tree \"{name}\".": "Árbol individual «{name}» cargado.",
+  "Your clipboard is empty. Copy the AI's finished track JSON first.": "El portapapeles está vacío. Copia primero el JSON de la ruta terminada de la IA.",
+  "Couldn't save your study tracks — this browser's storage is full or blocked.": "No se pudieron guardar tus rutas de estudio: el almacenamiento del navegador está lleno o bloqueado.",
+  "Couldn't reach your saved study tracks — check your connection and try again.": "No se pudo conectar con tus rutas de estudio guardadas: comprueba tu conexión e inténtalo de nuevo.",
+  "Couldn't save your study track — check your connection and try again.": "No se pudo guardar tu ruta de estudio: comprueba tu conexión e inténtalo de nuevo."
+});
+
+// Site-styled confirm / prompt / alert dialogs and Shift-bypass cues.
+Object.assign(UI_ES, {
+  "Confirm action": "Confirmar acción",
+  "Confirm": "Confirmar",
+  "Enter a name": "Escribe un nombre",
+  "Save": "Guardar",
+  "Notice": "Aviso",
+  "OK": "Aceptar",
+  "Save tree": "Guardar árbol",
+  "Save as new copy": "Guardar como copia nueva",
+  "Rename tree": "Renombrar árbol",
+  "Delete tree": "Eliminar árbol",
+  "Rename study track": "Renombrar ruta de estudio",
+  "Delete study track": "Eliminar ruta de estudio",
+  "Reset all progress": "Restablecer todo el progreso",
+  "Reset all": "Restablecer todo",
+  "Tip: hold {key} while clicking to skip this confirmation.": "Consejo: mantén {key} al hacer clic para omitir esta confirmación.",
+  "Delete — hold Shift to skip confirmation": "Eliminar — mantén Shift para omitir la confirmación",
+  "Deleted \"{name}\".": "Se eliminó «{name}».",
+  "Deleted study track \"{name}\".": "Se eliminó la ruta de estudio «{name}»."
 });

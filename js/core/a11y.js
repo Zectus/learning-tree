@@ -15,8 +15,12 @@
   const visible   = el => el.getClientRects().length > 0;
   const returnFocus = new Map();
 
-  // Backdrops sit above the session viewer (z-index 400 vs 300), so they win.
-  const topModal = () => backdrops.find(isOpen) || (isOpen(viewerEl) ? viewerEl : null);
+  // Backdrops sit above the session viewer (z-index 400 vs 300), and the site
+  // confirmation/prompt dialog (#app-dialog-backdrop) sits above every modal.
+  const dialogBackdrop = document.getElementById('app-dialog-backdrop');
+  const topModal = () => (dialogBackdrop && isOpen(dialogBackdrop))
+    ? dialogBackdrop
+    : (backdrops.find(isOpen) || (isOpen(viewerEl) ? viewerEl : null));
 
   const observer = new MutationObserver(records => {
     if (!window.document) return; // A queued callback may outlive a closed page.

@@ -65,6 +65,17 @@ function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, scre
     toasts: () => [...window.document.querySelectorAll('#toast-host .toast')].map(t => t.textContent),
     press: (key, target = window) => target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
     fixture: name => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8'),
+    submitDialog: (value = true) => {
+      const doc = window.document;
+      if (typeof value === 'string') {
+        doc.getElementById('app-dialog-input').value = value;
+        doc.getElementById('app-dialog-confirm').click();
+      } else if (value === true) {
+        doc.getElementById('app-dialog-confirm').click();
+      } else {
+        doc.getElementById('app-dialog-cancel').click();
+      }
+    },
   };
   return app;
 }

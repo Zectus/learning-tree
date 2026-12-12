@@ -120,9 +120,11 @@ test('dynamic errors, native dialogs, counts, status, metadata, and tooltips are
   assert.match(app.document.querySelectorAll('.lc-meta')[1].textContent,/ahora mismo/);
   assert.match(app.document.querySelector('.node-badge').textContent,/Bloqueado|Disponible|Completado/);
   assert.match(app.document.querySelector('.node-explanation-ta').placeholder,/Define exactamente/);
-  let dialog=''; app.window.confirm=msg=>{dialog=msg;return false;};
   app.ev("deleteLibraryEntry('saved')");
-  assert.equal(dialog,'¿Eliminar «My Trees»? Esta acción no se puede deshacer.');
+  assert.equal(el(app,'app-dialog-backdrop').classList.contains('open'),true);
+  assert.equal(el(app,'app-dialog-message').textContent,'¿Eliminar «My Trees»? Esta acción no se puede deshacer.');
+  assert.match(el(app,'app-dialog-hint').textContent,/Shift/);
+  app.submitDialog(false);
   app.ev(`showToast('Loaded, but ignored: 2 repeated ids; 1 link that would form a loop.');`);
   assert.match(app.toasts().join(' '),/2 identificadores repetidos; 1 enlace que crearía un ciclo/);
  } finally {app.window.close();}
