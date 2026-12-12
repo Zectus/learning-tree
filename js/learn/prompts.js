@@ -479,41 +479,44 @@ function resetCopyButton(btnId) {
   clearTimeout(_copyTimers.get(btnId));
   _copyTimers.delete(btnId);
   const btn = document.getElementById(btnId);
+  if (!btn) return;
   const label = btn.dataset.copyLabel || 'Copy';
   const target = btn.querySelector('[data-ui-text]') || btn;
   uiText(target, label);
   btn.classList.remove('copied');
 }
+function copyFromTextarea(taId, btnId) {
+  const ta = document.getElementById(taId);
+  const btn = document.getElementById(btnId);
+  if (!ta || !btn) return;
+  const onCopied = () => {
+    clearTimeout(_copyTimers.get(btnId));
+    const target = btn.querySelector('[data-ui-text]') || btn;
+    uiText(target, 'Copied ✓');
+    btn.classList.add('copied');
+    _copyTimers.set(btnId, setTimeout(() => resetCopyButton(btnId), 2000));
+  };
+  const fallbackCopy = () => {
+    const details = ta.closest('details');
+    const wasClosed = details && !details.open;
+    if (wasClosed) details.open = true;
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    if (wasClosed) details.open = false;
+    if (ok) onCopied();
+    else showToast("Couldn't copy automatically — select the prompt text and copy it by hand.");
+  };
+  // The async Clipboard API needs a secure context (so not file://, and
+  // Firefox refuses it there outright); fall back to selection-based copy.
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(ta.value).then(onCopied).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
 function wireCopyButton(btnId, taId) {
-  document.getElementById(btnId).addEventListener('click', () => {
-    const ta = document.getElementById(taId);
-    const onCopied = () => {
-      clearTimeout(_copyTimers.get(btnId));
-      const btn = document.getElementById(btnId);
-      const target = btn.querySelector('[data-ui-text]') || btn;
-      uiText(target, 'Copied ✓');
-      btn.classList.add('copied');
-      _copyTimers.set(btnId, setTimeout(() => resetCopyButton(btnId), 2000));
-    };
-    const fallbackCopy = () => {
-      const details = ta.closest('details');
-      const wasClosed = details && !details.open;
-      if (wasClosed) details.open = true;
-      ta.focus(); ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch {}
-      if (wasClosed) details.open = false;
-      if (ok) onCopied();
-      else showToast("Couldn't copy automatically — select the prompt text and copy it by hand.");
-    };
-    // The async Clipboard API needs a secure context (so not file://, and
-    // Firefox refuses it there outright); fall back to selection-based copy.
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(ta.value).then(onCopied).catch(fallbackCopy);
-    } else {
-      fallbackCopy();
-    }
-  });
+  document.getElementById(btnId)?.addEventListener('click', () => copyFromTextarea(taId, btnId));
 }
 wireCopyButton('btn-copy-prompt', 'prompt-box');
 wireCopyButton('btn-copy-tree-prompt', 'tree-prompt-box');

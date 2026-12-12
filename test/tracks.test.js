@@ -162,9 +162,22 @@ test('custom hybrid study tracks persist, render in Explorer with DAG edges and 
   } finally { app.dom.window.close(); }
 });
 
-test('Plan my path here builds a focused ancestor-cone track prompt and bidirectional loose safeguards route seamlessly', async () => {
+test('Plan my path here builds a rich catalog-contextualized track prompt, Copy prompt works, and loose safeguards route seamlessly', async () => {
   const app = loadApp();
+  const copied = [];
+  Object.defineProperty(app.window.navigator, 'clipboard', {
+    value: { writeText: async text => { copied.push(text); } },
+    configurable: true,
+  });
   try {
+    // Seed one saved tree in My Trees so learner context appears in the track prompt
+    app.ev(`
+      libraryCache = {
+        c1: { name: 'Complex Numbers', savedAt: 100, data: { topic: 'Complex Numbers', collectionId: 'math_complex_numbers', nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] } }
+      };
+      libraryReady = true;
+    `);
+
     // 1. Open Fourier Transforms and Convolution in Explorer -> click "Plan my path here"
     app.ev("openMathAtlas({ target: 'math_fourier_transforms_and_convolution' })");
     const planBtn = el(app, 'explorer-plan-path');
@@ -176,14 +189,46 @@ test('Plan my path here builds a focused ancestor-cone track prompt and bidirect
     assert.equal(el(app, 'track-goal-input').value, 'Fourier Transforms and Convolution');
 
     const targetedPrompt = el(app, 'track-prompt-box').value;
-    assert.match(targetedPrompt, /TARGET TREE/);
+    assert.match(targetedPrompt, /TARGET TREE IN THE MATHEMATICS COLLECTION/);
+    assert.match(targetedPrompt, /Subject path: Mathematics > Calculus and Analysis > Fourier Analysis > Fourier Transforms and Convolution/);
+    assert.match(targetedPrompt, /DIRECT RECOMMENDED PREPARATION/);
+    assert.match(targetedPrompt, /NEARBY ALTERNATIVES IN "Fourier Analysis"/);
+    assert.match(targetedPrompt, /PREREQUISITE LADDER BY STAGE/);
+    assert.match(targetedPrompt, /LEARNER'S EXISTING TREES IN THIS APP/);
+    assert.match(targetedPrompt, /Complex Numbers \(id: math_complex_numbers\)/);
     assert.match(targetedPrompt, /math_fourier_transforms_and_convolution/);
-    // Ancestor cone includes its prerequisites and also the nearby Classical Fourier bridge
     assert.match(targetedPrompt, /math_fourier_series_and_convergence/);
     assert.match(targetedPrompt, /math_classical_fourier_series_and_transforms/);
+    // No leftover single-tree wording inside the Study Track prompt
+    assert.doesNotMatch(targetedPrompt, /node briefs|once the tree is built/i);
     // Loose safeguard (Track -> Single Tree) is present in both Goal and File track prompts
     assert.match(targetedPrompt, /SCOPE CHECK \(STUDY TRACK VS\. SINGLE TREE/);
     assert.match(app.ev('buildTrackPromptFromFile()'), /SCOPE CHECK \(STUDY TRACK VS\. SINGLE TREE/);
+
+    // Copy prompt button works in both Goal and File tabs
+    el(app, 'btn-copy-track-prompt').click();
+    await tick();
+    assert.equal(copied.length, 1);
+    assert.equal(copied[0], targetedPrompt);
+    assert.equal(el(app, 'btn-copy-track-prompt').textContent, 'Copied ✓');
+
+    el(app, 'track-mode-tab-file').click();
+    el(app, 'btn-copy-track-file-prompt').click();
+    await tick();
+    assert.equal(copied.length, 2);
+    assert.match(copied[1], /AVAILABLE MATHEMATICS CATALOG TREES/);
+    assert.equal(el(app, 'btn-copy-track-file-prompt').textContent, 'Copied ✓');
+
+    // Typing an exact math catalog tree name without targetId auto-enriches the prompt with full collection context + downstream unlocks
+    const autoEnriched = app.ev("buildTrackPrompt('Classical Fourier Series and Transforms', 'English')");
+    assert.match(autoEnriched, /TARGET TREE IN THE MATHEMATICS COLLECTION/);
+    assert.match(autoEnriched, /IMMEDIATE NEXT STEPS THIS TREE UNLOCKS/);
+    assert.match(autoEnriched, /math_classical_linear_partial_differential_equations/);
+
+    // CSP allows gstatic.com in connect-src so DevTools Firebase source maps do not trigger console errors
+    const csp = app.document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '';
+    const connectSrc = csp.match(/connect-src[^;]+/)?.[0] || '';
+    assert.match(connectSrc, /https:\/\/www\.gstatic\.com/);
 
     // 2. Loose safeguard (Tree -> Track) is present in free-form and file single-tree prompts, and NOT in fixed collection builds
     assert.match(app.ev("buildTreePrompt('Quantum Computing', 'English')"), /SCOPE CHECK \(SINGLE TREE VS\. STUDY TRACK/);

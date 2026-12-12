@@ -518,7 +518,7 @@ function setTrackMode(mode) {
   document.getElementById('track-mode-goal-panel')?.classList.toggle('hidden', !isGoal);
   document.getElementById('track-mode-file-panel')?.classList.toggle('hidden', isGoal);
   const fileBox = document.getElementById('track-file-prompt-box');
-  if (!isGoal && fileBox && !fileBox.value) fileBox.value = buildTrackPromptFromFile();
+  if (!isGoal && fileBox) fileBox.value = buildTrackPromptFromFile();
 }
 
 function openTrackModal({ targetId = null, returnTo = null } = {}) {
@@ -636,7 +636,7 @@ document.getElementById('btn-copy-track-prompt')?.addEventListener('click', () =
 });
 document.getElementById('btn-copy-track-file-prompt')?.addEventListener('click', () => {
   const box = document.getElementById('track-file-prompt-box');
-  if (box && !box.value) box.value = buildTrackPromptFromFile();
+  if (box) box.value = buildTrackPromptFromFile();
   if (typeof copyFromTextarea === 'function') copyFromTextarea('track-file-prompt-box', 'btn-copy-track-file-prompt');
 });
 document.getElementById('btn-paste-track-json')?.addEventListener('click', async () => {
