@@ -156,7 +156,7 @@ function endPan(e) {
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') return; // touch has its own pan/pinch handling below
   if (e.button === 2) return;            // right button is for the context menu, not panning
-  if (e.target.closest('.node')) return;
+  if (e.target.closest('.node, #canvas-empty-state')) return;
   // Middle button would start the browser's native autoscroll on top of our
   // drag-pan; the two disagree once browser zoom isn't 100%, so block it.
   if (e.button === 1) e.preventDefault();
@@ -206,7 +206,7 @@ function startTouchPan(t) {
 canvas.addEventListener('touchstart', e => {
   // A drag or pinch can start on a card; only actual editor controls need
   // their native touch behavior. A stationary tap still opens the topic.
-  if (e.touches.length === 1 && e.target.closest('button, input, textarea, [contenteditable="true"]')) { touchState = null; return; }
+  if (e.touches.length === 1 && e.target.closest('button, label, input, textarea, [contenteditable="true"], #canvas-empty-state')) { touchState = null; return; }
   if (!e.target.closest('.node') || e.touches.length === 2) cancelLink();
   if (e.touches.length === 1) {
     startTouchPan(e.touches[0]);

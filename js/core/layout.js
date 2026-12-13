@@ -179,13 +179,14 @@ function updateAllStatuses() {
   if (heightChanged) layout();
   updateEdgeStyles();
   updateProgress();
-  if (state.generationPicking) refreshGenerationPicking();
 }
 
 function updateProgress() {
   const total = state.nodes.size;
   const done  = [...state.nodes.values()].filter(n => n.done).length;
   progBar.style.width = total ? (done / total * 100) + '%' : '0%';
+  const emptyState = document.getElementById('canvas-empty-state');
+  if (emptyState) emptyState.classList.toggle('hidden', total > 0);
   updateTreeIcon();
 }
 

@@ -419,6 +419,7 @@ function closeTreeModal() {
 }
 
 document.getElementById('menu-new-tree').addEventListener('click', openTreeModal);
+document.getElementById('empty-new-tree-btn')?.addEventListener('click', openTreeModal);
 document.getElementById('tree-modal-close').addEventListener('click', closeTreeModal);
 document.getElementById('tree-modal-backdrop').addEventListener('click', e => {
   if (e.target === document.getElementById('tree-modal-backdrop')) closeTreeModal();

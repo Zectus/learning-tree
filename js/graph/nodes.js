@@ -150,7 +150,6 @@ function buildEl(node, parent = world) {
   });
   el.addEventListener('mouseleave', clearEdgeHighlight);
   el.addEventListener('click', e => {
-    if (state.generationPicking) { toggleGenerationNode(node.id); return; }
     if (e.target.closest('.node-actions')) return;
     if (state.mode === 'edit') {
       if (state.linkSource !== null) finishLink(node.id);

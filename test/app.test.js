@@ -490,8 +490,8 @@ test('"reset all progress" asks first', async () => {
   const app = loadApp();
   loadTree(app, 'mini-tree.json');
   app.ev(`progressCache = { keep: { Alpha: { done: true } } }`);
-  const btn = app.document.getElementById('menu-reset-progress');
-  const click = () => btn.dispatchEvent(new app.window.MouseEvent('click', { shiftKey: true, bubbles: true }));
+  const btn = app.document.getElementById('btn-reset-all-progress');
+  const click = () => btn.click();
 
   click(); await tick();
   assert.equal(app.document.getElementById('app-dialog-backdrop').classList.contains('open'), true);
@@ -813,20 +813,18 @@ test('lazy KaTeX loading skips non-math lessons and loads only when math delimit
   }
 });
 
-test('loading a tree skips hidden generation validation until the generation modal opens', () => {
+test('empty canvas shows landing card until a tree loads and top-level Explore button opens Explorer directly', () => {
   const app = loadApp();
   try {
-    app.ev(`
-      window.__valCount = 0;
-      const _origValidate = validateLessonStructure;
-      validateLessonStructure = function (c) { window.__valCount++; return _origValidate(c); };
-    `);
+    const empty = app.document.getElementById('canvas-empty-state');
+    assert.equal(empty.classList.contains('hidden'), false);
+    app.document.getElementById('btn-explore').click();
+    assert.equal(app.document.getElementById('explorer-backdrop').classList.contains('open'), true);
+    app.document.getElementById('explorer-close').click();
     loadTree(app, 'mini-tree.json');
-    assert.equal(app.window.__valCount, 0);
-    app.ev('openGenerationModal()');
-    assert.equal(app.document.getElementById('generation-status').textContent, '1 / 4 lessons ready');
-    // Cached per node: validating the 1 populated node happens once, not 3x.
-    assert.equal(app.window.__valCount, 1);
+    assert.equal(empty.classList.contains('hidden'), true);
+    app.ev('clearMap()');
+    assert.equal(empty.classList.contains('hidden'), false);
   } finally {
     app.dom.window.close();
   }

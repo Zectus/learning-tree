@@ -84,24 +84,6 @@ for (const specimen of cases) {
         }
       }
 
-      const work = readJSON(app, 'buildGenerationPacket()');
-      assert.deepEqual(work.tree, exported);
-      assert.equal(work.queue.length, exported.nodes.length);
-      for (const node of exported.nodes) {
-        for (const id of node.requires || []) {
-          assert.ok(work.queue.indexOf(id) < work.queue.indexOf(node.id),
-            `lesson ${node.id} scheduled before prerequisite ${id}`);
-        }
-        if (!node.optional) {
-          app.window.__nodeSlug = node.id;
-          // Required paths must not be blocked by optional enrichment.
-          for (const enrichment of exported.nodes.filter(candidate => candidate.optional)) {
-            app.window.__optionalSlug = enrichment.id;
-            assert.equal(app.ev('generationGraph(buildTreeJSON(false)).downstream.get(__optionalSlug).has(__nodeSlug)'), false);
-          }
-        }
-      }
-
       if (specimen.id === 'indirect_context') {
         const terminal = exported.nodes.find(node => node.id === 'net_revenue');
         assert.deepEqual(terminal.requires, ['percentage_discount']);

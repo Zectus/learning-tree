@@ -1352,8 +1352,8 @@ function renderLibraryGrid() {
   const linkedToOpen   = !!(state.libraryId && libraryCache[state.libraryId]);
 
   const saveBtn = document.getElementById('btn-save-current-tree');
-  saveBtn.classList.toggle('hidden', !hasCurrentTree);
-  uiText(saveBtn.querySelector('[data-ui-text]') || saveBtn, linkedToOpen ? 'Update saved copy' : 'Save current tree');
+  saveBtn.classList.toggle('hidden', !(hasCurrentTree && !linkedToOpen));
+  uiText(saveBtn.querySelector('[data-ui-text]') || saveBtn, 'Save current tree');
   document.getElementById('btn-save-current-tree-copy').classList.toggle('hidden', !(hasCurrentTree && linkedToOpen));
 
   empty.classList.toggle('hidden', ids.length !== 0 || libraryLoading);
@@ -1458,6 +1458,9 @@ function renderLibraryGrid() {
 
 /* ── modal open/close ── */
 async function openLibraryModal() {
+  if (!state.tutorialActive && state.libraryId && libraryCache[state.libraryId]) {
+    preserveCurrentTreeBeforeReplace();
+  }
   document.getElementById('library-modal-backdrop').classList.add('open');
   if (state.tutorialActive) { renderLibraryGrid(); return; }
   const expectedSource = state.accountUser ? 'cloud' : 'local';
@@ -1477,6 +1480,7 @@ function closeLibraryModal() {
 }
 
 document.getElementById('btn-my-trees').addEventListener('click', openLibraryModal);
+document.getElementById('empty-my-trees-btn')?.addEventListener('click', openLibraryModal);
 document.getElementById('library-modal-close').addEventListener('click', closeLibraryModal);
 document.getElementById('library-modal-backdrop').addEventListener('click', e => {
   if (e.target === document.getElementById('library-modal-backdrop')) closeLibraryModal();

@@ -418,31 +418,11 @@ function autoRestoreProgress(skipStatusUpdate = false) {
 }
 
 /* ── reset progress ──
-   Plain click: this tree only. Shift+click (or long-press on touch, where
-   there's no Shift): every tree. Resetting one tree needs no confirmation —
-   mark-known mode already toggles any node freely — but wiping every tree
-   (including the synced copy) does. Goes through progressCache/persist so a
-   reset while signed in clears the account's copy too. */
+   Account dropdown -> Reset tree progress resets only the open tree.
+   Resetting every tree across the browser/account lives explicitly in the
+   Account modal (#btn-reset-all-progress) behind a confirmation dialog. */
 const btnResetProgress = document.getElementById('menu-reset-progress');
-const btnResetProgressLabel = btnResetProgress.querySelector('[data-ui-text]') || btnResetProgress;
-const RESET_LABEL_TREE = 'Reset tree progress', RESET_LABEL_ALL = 'Reset ALL progress';
-document.addEventListener('keydown', e => { if (e.key === 'Shift') uiText(btnResetProgressLabel, RESET_LABEL_ALL); });
-document.addEventListener('keyup',   e => { if (e.key === 'Shift') uiText(btnResetProgressLabel, RESET_LABEL_TREE); });
-
-let resetAllArmed = false, resetPressTimer = null;
-btnResetProgress.addEventListener('touchstart', () => {
-  resetPressTimer = setTimeout(() => {
-    resetAllArmed = true;
-    uiText(btnResetProgressLabel, RESET_LABEL_ALL);
-    if (navigator.vibrate) navigator.vibrate(15);
-  }, 550);
-}, { passive:true });
-btnResetProgress.addEventListener('touchend', () => clearTimeout(resetPressTimer), { passive:true });
-btnResetProgress.addEventListener('touchcancel', () => {
-  clearTimeout(resetPressTimer);
-  resetAllArmed = false;
-  uiText(btnResetProgressLabel, RESET_LABEL_TREE);
-}, { passive:true });
+const btnResetAllProgress = document.getElementById('btn-reset-all-progress');
 
 function clearNodeProgressFields(node) {
   node.done = false;
@@ -453,10 +433,7 @@ function clearNodeProgressFields(node) {
   delete node._scrollTop;
 }
 
-btnResetProgress.addEventListener('click', async e => {
-  const resetAll = e.shiftKey || resetAllArmed;
-  resetAllArmed = false;
-  uiText(btnResetProgressLabel, RESET_LABEL_TREE);
+async function performProgressReset(resetAll, event = null) {
   if (resetAll) {
     const ok = await appConfirm({
       title: t('Reset all progress'),
@@ -464,7 +441,7 @@ btnResetProgress.addEventListener('click', async e => {
       confirmLabel: t('Reset all'),
       danger: true,
       shiftBypass: false,
-      event: e,
+      event,
     });
     if (!ok) return;
   }
@@ -494,7 +471,13 @@ btnResetProgress.addEventListener('click', async e => {
   // stale answers/notes still in the DOM, so force a real rebuild next time.
   viewer.nodeId = null;
   updateAllStatuses();
-});
+  if (resetAll && typeof closeAccountModal === 'function') closeAccountModal();
+}
+
+btnResetProgress.addEventListener('click', e => { void performProgressReset(false, e); });
+if (btnResetAllProgress) {
+  btnResetAllProgress.addEventListener('click', e => { void performProgressReset(true, e); });
+}
 
 // Guest view is available immediately; refreshed again when Firebase reports
 // a signed-in session (see handleCloudAuthChange in account.js).

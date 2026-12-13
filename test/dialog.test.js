@@ -97,17 +97,15 @@ test('holding Shift bypasses confirmation automatically on Delete tree and Delet
   } finally { app.dom.window.close(); }
 });
 
-test('Reset ALL progress still confirms with site-styled dialog (no Shift-bypass conflict, no native confirm)', async () => {
+test('Reset ALL progress in Account modal confirms with site-styled dialog (no native confirm)', async () => {
   const app = loadApp();
   forbidNativeDialogs(app);
   try {
     app.ev('loadFromJSON({ topic: "Mini", nodes: [{ id: "a", label: "A" }] })');
     app.ev('progressCache = { keep: { a: { done: true } } }');
-    const btn = el(app, 'menu-reset-progress');
-    btn.dispatchEvent(new app.window.MouseEvent('click', { shiftKey: true, bubbles: true }));
+    el(app, 'btn-reset-all-progress').click();
     await tick();
     assert.equal(el(app, 'app-dialog-backdrop').classList.contains('open'), true);
-    // Reset ALL hides the Shift-bypass tip since Shift is what selects Reset ALL
     assert.equal(el(app, 'app-dialog-hint').classList.contains('hidden'), true);
     app.submitDialog(false);
     await tick();
@@ -118,9 +116,8 @@ test('Reset ALL progress still confirms with site-styled dialog (no Shift-bypass
 test('custom site-styled selects enhance all native selects, sync two-way with value/i18n, and close on Escape without closing the modal', () => {
   const app = loadApp();
   try {
-    // All 3 selects in the app are progressively enhanced
     const triggers = app.document.querySelectorAll('.app-select-trigger');
-    assert.equal(triggers.length, 3);
+    assert.equal(triggers.length, 1);
 
     app.ev('openMathAtlas()');
     const stageSelect = el(app, 'explorer-stage');
@@ -154,12 +151,5 @@ test('custom site-styled selects enhance all native selects, sync two-way with v
     // Language switch updates the custom trigger label
     app.ev("setUILanguage('es', false)");
     assert.equal(stageTrigger.querySelector('.app-select-label').textContent, 'Todos los niveles');
-
-    // Generation effort range slider updates --slider-fill for custom track styling
-    app.ev('loadFromJSON({ topic: "Test", nodes: [{ id: "a", label: "A" }] })');
-    const effort = el(app, 'generation-effort');
-    effort.value = '2';
-    effort.dispatchEvent(new app.window.Event('input', { bubbles: true }));
-    assert.equal(effort.style.getPropertyValue('--slider-fill'), '67%');
   } finally { app.dom.window.close(); }
 });

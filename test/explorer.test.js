@@ -97,18 +97,12 @@ test('adding a scope persists once, leaves the active tree intact, and reopens a
     app.window.__id=id;
     app.ev('openLibraryEntry(__id)');
     assert.equal(el(app,'tree-topic-input').value,'Integration Techniques');
-    // Default collection build mode calibrates to the learner's background while preserving collection scope & collectionId
-    assert.equal(el(app,'tree-collection-mode-calibrated').classList.contains('active'),true);
+    // Outside a Study Track, collection builds calibrate directly without showing the Starting level toggle
+    assert.equal(app.document.querySelector('#tree-collection-scope .collection-build-mode').classList.contains('hidden'),true);
     assert.match(el(app,'tree-prompt-box').value,/MATHEMATICS COLLECTION SCOPE/);
     assert.match(el(app,'tree-prompt-box').value,/partial fractions/);
     assert.match(el(app,'tree-prompt-box').value,/CALIBRATE THE STARTING KNOWLEDGE/);
     assert.match(el(app,'tree-prompt-box').value,/fold those 1–3 bridge nodes/);
-    assert.match(el(app,'tree-prompt-box').value,/"collectionId": "math_integration_techniques"/);
-    // Switching to Exact collection scope restores the fixed non-calibrated bounded-block prompt
-    el(app,'tree-collection-mode-fixed').click();
-    assert.equal(el(app,'tree-collection-mode-fixed').classList.contains('active'),true);
-    assert.match(el(app,'tree-prompt-box').value,/state them explicitly in the relevant root teaching briefs/);
-    assert.doesNotMatch(el(app,'tree-prompt-box').value,/calibrat|wait for learner answers/i);
     assert.match(el(app,'tree-prompt-box').value,/"collectionId": "math_integration_techniques"/);
     assert.equal(app.ev('JSON.stringify(buildTreeJSON(true))'),before);
     app.ev('closeTreeModal(); openTreeModal()');
@@ -561,15 +555,11 @@ test('medium-level bridges, re-staged subjects, Spanish localizations, and calib
     // Classical Linear PDEs connects to Classical Fourier (not graduate Hilbert-space Fourier)
     assert.equal(app.ev("mathItems.get('math_classical_linear_partial_differential_equations').recommendedPreparation.includes('math_classical_fourier_series_and_transforms')"), true);
 
-    // Opening a graduate collection tree defaults to calibrated mode with stage-labeled prep and Spanish UI support
+    // Opening a graduate collection tree calibrates directly with stage-labeled prep and hides the track-only toggle
     app.ev("openMathTreeBuilder('math_fourier_transforms_and_convolution', null, 'explorer')");
-    assert.equal(el(app, 'tree-collection-mode-calibrated').getAttribute('aria-checked'), 'true');
+    assert.equal(app.document.querySelector('#tree-collection-scope .collection-build-mode').classList.contains('hidden'), true);
     assert.match(el(app, 'tree-prompt-box').value, /Signed Measures and Lᵖ Spaces \(Graduate\)/);
     assert.match(el(app, 'tree-prompt-box').value, /CALIBRATE THE STARTING KNOWLEDGE/);
     assert.match(el(app, 'tree-prompt-box').value, /accessible or classical treatment/);
-
-    app.ev("setUILanguage('es', false)");
-    assert.equal(el(app, 'tree-collection-mode-calibrated').textContent, 'Adaptar a mi base');
-    assert.equal(el(app, 'tree-collection-mode-fixed').textContent, 'Alcance exacto de la colección');
   } finally { app.dom.window.close(); }
 });

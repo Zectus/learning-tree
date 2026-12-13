@@ -689,6 +689,7 @@ document.getElementById('btn-copy-track-fix')?.addEventListener('click', () => {
     navigator.clipboard.writeText(msg).then(() => showToast('Copied fix prompt.', 2500)).catch(() => {});
   }
 });
+document.getElementById('empty-new-track-btn')?.addEventListener('click', () => { openTrackModal(); });
 document.getElementById('track-back-to-atlas')?.addEventListener('click', () => {
   const target = trackModalTargetId;
   const ret = trackModalReturnTo;

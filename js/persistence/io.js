@@ -38,7 +38,7 @@ function clearMap() {
   state.builtinLocale = null;
   state.builtinVersion = null;
   state.builtinBaseKey = '';
-  updateTreeIcon();
+  updateProgress();
 }
 
 function generateTreeId() {

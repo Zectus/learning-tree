@@ -1472,39 +1472,26 @@ const COLLECTION_MODE_HELP = {
 
 function syncCollectionModeButtons() {
   const fromTrack = !!(mathBuilderSelection && mathBuilderSelection.trackId);
+  const modeWrap = document.querySelector('#tree-collection-scope .collection-build-mode');
+  if (modeWrap) modeWrap.classList.toggle('hidden', !fromTrack);
+  if (!fromTrack) return;
   const firstBtn = mathEl('tree-collection-mode-calibrated');
   const secondBtn = mathEl('tree-collection-mode-fixed');
   const firstLabel = firstBtn?.querySelector('[data-ui-text]') || firstBtn;
   const secondLabel = secondBtn?.querySelector('[data-ui-text]') || secondBtn;
-  if (fromTrack) {
-    if (firstLabel) uiText(firstLabel, 'Use track calibration');
-    if (secondLabel) uiText(secondLabel, 'Re-calibrate for this tree');
-    const isTrack = mathCollectionBuildMode === 'track';
-    if (firstBtn) {
-      firstBtn.classList.toggle('active', isTrack);
-      firstBtn.setAttribute('aria-checked', String(isTrack));
-    }
-    if (secondBtn) {
-      secondBtn.classList.toggle('active', !isTrack);
-      secondBtn.setAttribute('aria-checked', String(!isTrack));
-    }
-    const help = mathEl('tree-collection-mode-help');
-    if (help) uiText(help, isTrack ? COLLECTION_MODE_HELP.track : COLLECTION_MODE_HELP.recalibrate);
-  } else {
-    if (firstLabel) uiText(firstLabel, 'Tailor to my background');
-    if (secondLabel) uiText(secondLabel, 'Exact collection scope');
-    const isCal = mathCollectionBuildMode === 'calibrated';
-    if (firstBtn) {
-      firstBtn.classList.toggle('active', isCal);
-      firstBtn.setAttribute('aria-checked', String(isCal));
-    }
-    if (secondBtn) {
-      secondBtn.classList.toggle('active', !isCal);
-      secondBtn.setAttribute('aria-checked', String(!isCal));
-    }
-    const help = mathEl('tree-collection-mode-help');
-    if (help) uiText(help, isCal ? COLLECTION_MODE_HELP.calibrated : COLLECTION_MODE_HELP.fixed);
+  if (firstLabel) uiText(firstLabel, 'Use track calibration');
+  if (secondLabel) uiText(secondLabel, 'Re-calibrate for this tree');
+  const isTrack = mathCollectionBuildMode === 'track';
+  if (firstBtn) {
+    firstBtn.classList.toggle('active', isTrack);
+    firstBtn.setAttribute('aria-checked', String(isTrack));
   }
+  if (secondBtn) {
+    secondBtn.classList.toggle('active', !isTrack);
+    secondBtn.setAttribute('aria-checked', String(!isTrack));
+  }
+  const help = mathEl('tree-collection-mode-help');
+  if (help) uiText(help, isTrack ? COLLECTION_MODE_HELP.track : COLLECTION_MODE_HELP.recalibrate);
 }
 
 function setMathCollectionBuildMode(mode, refresh = true) {
@@ -1512,7 +1499,7 @@ function setMathCollectionBuildMode(mode, refresh = true) {
   if (fromTrack) {
     mathCollectionBuildMode = mode === 'calibrated' ? 'calibrated' : 'track';
   } else {
-    mathCollectionBuildMode = mode === 'fixed' ? 'fixed' : 'calibrated';
+    mathCollectionBuildMode = 'calibrated';
   }
   syncCollectionModeButtons();
   if (refresh && typeof updateTreePromptPreview === 'function') updateTreePromptPreview();
@@ -1891,14 +1878,15 @@ function setGraphHover(id) {
 })();
 
 // ── Event Wiring ─────────────────────────────────────────────
-mathEl('btn-explore-trees').addEventListener('click', openTreeExplorer);
+mathEl('btn-explore')?.addEventListener('click', openTreeExplorer);
+mathEl('empty-explore-btn')?.addEventListener('click', openTreeExplorer);
+mathEl('btn-explore-trees')?.addEventListener('click', openTreeExplorer);
 mathEl('explorer-open-math').addEventListener('click', () => {
   mathAtlas.miniId = null;
   if (mathAtlas.mode === 'mini') mathAtlas.mode = 'branch';
   openMathAtlas();
 });
 mathEl('explorer-collections').addEventListener('click', showMathCollections);
-mathEl('menu-explore-trees').addEventListener('click', openTreeExplorer);
 mathEl('explorer-close').addEventListener('click', () => closeMathAtlas());
 mathEl('explorer-library').addEventListener('click', () => { closeMathAtlas(false); void openLibraryModal(); });
 mathEl('explorer-backdrop').addEventListener('click', e => { if (e.target === mathEl('explorer-backdrop')) closeMathAtlas(); });

@@ -45,7 +45,7 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'Generate a lesson',
       title: 'Generate a lesson with any AI',
-      text: 'Copy this prompt into any AI chat (ChatGPT, Claude, Gemini), then paste or upload the finished .txt lesson back here. Need several topics at once? Use Generate multiple lessons below.',
+      text: 'Copy this prompt into any AI chat (ChatGPT, Claude, Gemini), then paste or upload the finished .txt lesson back here.',
       mobileText: 'Copy this prompt into an AI chat, then paste or upload the finished .txt lesson back here.',
       phase: 'learn',
       target: '#modal-backdrop .modal-body',
@@ -77,8 +77,8 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'Explore trees',
       title: 'Explore ready-made trees & study tracks',
-      text: 'Explore trees (in Tree or My Trees) has ready-made math trees and personalized Study Tracks. Click any card to see its recommended preparation, open built-in trees directly, or design a Study Track.',
-      mobileText: 'Browse ready-made math trees and Study Tracks here. Tap any card to inspect preparation links or open a tree.',
+      text: 'Click Explore on the toolbar anytime to browse ready-made math trees and personalized Study Tracks. Click any card to inspect its preparation links, open built-in trees, or plan a track.',
+      mobileText: 'Tap Explore on the toolbar anytime for ready-made math trees and Study Tracks. Tap any card to inspect links or open a tree.',
       phase: 'explorer',
       target: '#explorer-rail, #explorer-canvas',
       allow: '#explorer-rail button, #explorer-nodes .explorer-node, #explorer-search, #explorer-stage, #explorer-mode-neighbors, #explorer-mode-path, #explorer-back-branch',
@@ -333,10 +333,10 @@ Your answer is saved with this topic. Answering every regular question completes
         hidden: el.hidden, open: el.open, selected: el.getAttribute('aria-selected'), pressed: el.getAttribute('aria-pressed'), disabled: el.disabled, uiSource: el.getAttribute('data-ui-text'), uiAttrs: el.getAttribute('data-ui-attrs'),
         value: 'value' in el && !['file', 'password'].includes(el.type) ? el.value : undefined,
         checked: 'checked' in el ? el.checked : undefined,
-        text: ['library-modal-meta', 'tree-modal-meta', 'modal-title', 'modal-meta', 'prompt-box', 'sv-topic', 'sv-score', 'generation-status', 'generation-result', 'generation-import-source', 'btn-copy-generation-message', 'explorer-count', 'explorer-math-card-count'].includes(el.id) ? el.textContent : undefined
+        text: ['library-modal-meta', 'tree-modal-meta', 'modal-title', 'modal-meta', 'prompt-box', 'sv-topic', 'sv-score', 'explorer-count', 'explorer-math-card-count'].includes(el.id) ? el.textContent : undefined
       }))
     };
-    saved.world = stash(world); saved.svg = stash(svgWorld); saved.body = stash($('sv-body')); saved.checkpoints = stash($('sv-progress-checkpoints')); saved.libraryDOM = stash($('library-grid')); saved.drawingDOM = stash(drawingPad); saved.editorLinks = stash($('node-editor-links')); saved.generationIssues = stash($('generation-issues'));
+    saved.world = stash(world); saved.svg = stash(svgWorld); saved.body = stash($('sv-body')); saved.checkpoints = stash($('sv-progress-checkpoints')); saved.libraryDOM = stash($('library-grid')); saved.drawingDOM = stash(drawingPad); saved.editorLinks = stash($('node-editor-links'));
     saved.explorerRail = stash($('explorer-rail')); saved.explorerGraphBar = stash($('explorer-graph-bar')); saved.explorerEdges = stash($('explorer-edges')); saved.explorerNodes = stash($('explorer-nodes')); saved.explorerDetail = stash($('explorer-detail')); saved.explorerResults = stash($('explorer-results')); saved.explorerMiniGrid = stash($('explorer-mini-picker-grid'));
     drawingGesture = null; Object.assign(notesOffset, { x: 0, y: 0 });
     edgeEls.clear(); libraryCache = {};
@@ -359,7 +359,6 @@ Your answer is saved with this topic. Answering every regular question completes
     $('sv-body').replaceChildren(saved.body); $('sv-progress-checkpoints').replaceChildren(saved.checkpoints);
     $('library-grid').replaceChildren(saved.libraryDOM); drawingPad.replaceChildren(saved.drawingDOM);
     $('node-editor-links').replaceChildren(saved.editorLinks);
-    $('generation-issues').replaceChildren(saved.generationIssues);
     if ($('explorer-rail')) $('explorer-rail').replaceChildren(saved.explorerRail);
     if ($('explorer-graph-bar')) $('explorer-graph-bar').replaceChildren(saved.explorerGraphBar);
     if ($('explorer-edges')) $('explorer-edges').replaceChildren(saved.explorerEdges);
