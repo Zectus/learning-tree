@@ -169,6 +169,8 @@ function validateAndNormalizeTrack(raw) {
     savedAt: typeof raw.savedAt === 'number' ? raw.savedAt : Date.now(),
     trees: normalized,
   };
+  const background = String(raw.background || '').trim().slice(0, 1500);
+  if (background) track.background = background;
   if (typeof raw.targetId === 'string' && raw.targetId.trim()) track.targetId = raw.targetId.trim().slice(0, 120);
   return { valid: true, errors: [], warnings, track };
 }
@@ -292,6 +294,7 @@ function materializeCustomTrack(trackId, rawTrack) {
     name: rawTrack.name,
     tagline: rawTrack.tagline || `${leafList.length} learning trees`,
     description: rawTrack.description || rawTrack.name,
+    background: rawTrack.background || '',
     language: rawTrack.language || '',
     art: ['◈', '✦', '→', '◎'],
     keywords: [rawTrack.name, rawTrack.tagline || '', rawTrack.description || ''].filter(Boolean),
@@ -457,6 +460,7 @@ function exportCustomTrack(id) {
     name: cur.name,
     tagline: cur.tagline || '',
     description: cur.description || '',
+    ...(cur.background ? { background: cur.background } : {}),
     ...(cur.language ? { language: cur.language } : {}),
     trees: cur.trees,
   };

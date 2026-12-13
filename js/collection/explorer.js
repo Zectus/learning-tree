@@ -1387,7 +1387,9 @@ function buildDraftEntryForLeaf(leaf, savedAt = Date.now()) {
     if (leaf._trackId) data.trackId = leaf._trackId;
     return { name: label, savedAt, data };
   }
-  return { name: label, savedAt, data: { topic: label, collectionId: leaf.id, nodes: [] } };
+  const data = { topic: label, collectionId: leaf.id, nodes: [] };
+  if (leaf._trackId) data.trackId = leaf._trackId;
+  return { name: label, savedAt, data };
 }
 
 async function addMathTreeToLibrary(id, customLeaf = null) {
@@ -1416,32 +1418,67 @@ async function addMathTreeToLibrary(id, customLeaf = null) {
   }
 }
 
-let mathCollectionBuildMode = 'calibrated'; // 'calibrated' | 'fixed'
+let mathCollectionBuildMode = 'calibrated'; // 'track' | 'calibrated' | 'fixed'
 const COLLECTION_MODE_HELP = {
+  track: 'Uses your study track’s calibrated background and notes to build this tree directly — no repeat calibration questions.',
   calibrated: 'The AI asks a few quick checkpoints first so it bridges only the gaps you actually have — no need to finish every preparation tree first.',
+  recalibrate: 'Asks fresh checkpoints first — useful if you skipped earlier trees in this track or your background changed.',
   fixed: 'Skips calibration and builds the standard bounded collection tree assuming its stated stage background.'
 };
 
+function syncCollectionModeButtons() {
+  const fromTrack = !!(mathBuilderSelection && mathBuilderSelection.trackId);
+  const firstBtn = mathEl('tree-collection-mode-calibrated');
+  const secondBtn = mathEl('tree-collection-mode-fixed');
+  const firstLabel = firstBtn?.querySelector('[data-ui-text]') || firstBtn;
+  const secondLabel = secondBtn?.querySelector('[data-ui-text]') || secondBtn;
+  if (fromTrack) {
+    if (firstLabel) uiText(firstLabel, 'Use track calibration');
+    if (secondLabel) uiText(secondLabel, 'Re-calibrate for this tree');
+    const isTrack = mathCollectionBuildMode === 'track';
+    if (firstBtn) {
+      firstBtn.classList.toggle('active', isTrack);
+      firstBtn.setAttribute('aria-checked', String(isTrack));
+    }
+    if (secondBtn) {
+      secondBtn.classList.toggle('active', !isTrack);
+      secondBtn.setAttribute('aria-checked', String(!isTrack));
+    }
+    const help = mathEl('tree-collection-mode-help');
+    if (help) uiText(help, isTrack ? COLLECTION_MODE_HELP.track : COLLECTION_MODE_HELP.recalibrate);
+  } else {
+    if (firstLabel) uiText(firstLabel, 'Tailor to my background');
+    if (secondLabel) uiText(secondLabel, 'Exact collection scope');
+    const isCal = mathCollectionBuildMode === 'calibrated';
+    if (firstBtn) {
+      firstBtn.classList.toggle('active', isCal);
+      firstBtn.setAttribute('aria-checked', String(isCal));
+    }
+    if (secondBtn) {
+      secondBtn.classList.toggle('active', !isCal);
+      secondBtn.setAttribute('aria-checked', String(!isCal));
+    }
+    const help = mathEl('tree-collection-mode-help');
+    if (help) uiText(help, isCal ? COLLECTION_MODE_HELP.calibrated : COLLECTION_MODE_HELP.fixed);
+  }
+}
+
 function setMathCollectionBuildMode(mode, refresh = true) {
-  mathCollectionBuildMode = mode === 'fixed' ? 'fixed' : 'calibrated';
-  const calBtn = mathEl('tree-collection-mode-calibrated');
-  const fixBtn = mathEl('tree-collection-mode-fixed');
-  if (calBtn) {
-    calBtn.classList.toggle('active', mathCollectionBuildMode === 'calibrated');
-    calBtn.setAttribute('aria-checked', String(mathCollectionBuildMode === 'calibrated'));
+  const fromTrack = !!(mathBuilderSelection && mathBuilderSelection.trackId);
+  if (fromTrack) {
+    mathCollectionBuildMode = mode === 'calibrated' ? 'calibrated' : 'track';
+  } else {
+    mathCollectionBuildMode = mode === 'fixed' ? 'fixed' : 'calibrated';
   }
-  if (fixBtn) {
-    fixBtn.classList.toggle('active', mathCollectionBuildMode === 'fixed');
-    fixBtn.setAttribute('aria-checked', String(mathCollectionBuildMode === 'fixed'));
-  }
-  const help = mathEl('tree-collection-mode-help');
-  if (help) uiText(help, COLLECTION_MODE_HELP[mathCollectionBuildMode]);
+  syncCollectionModeButtons();
   if (refresh && typeof updateTreePromptPreview === 'function') updateTreePromptPreview();
 }
 
 function resetMathTreeBuilder() {
   mathBuilderSelection = null;
   mathEl('tree-collection-scope').classList.add('hidden');
+  const trackCtx = mathEl('tree-track-context');
+  if (trackCtx) { trackCtx.classList.add('hidden'); trackCtx.replaceChildren(); }
 }
 
 function resolveBuilderNode(selection = mathBuilderSelection) {
@@ -1461,8 +1498,38 @@ function builderMatchesTopic(node, topic) {
   return mathMatchesName(node, topic);
 }
 
+function renderBuilderTrackContext() {
+  const box = mathEl('tree-track-context');
+  if (!box) return;
+  const sel = mathBuilderSelection;
+  if (!sel?.trackId) {
+    box.classList.add('hidden');
+    box.replaceChildren();
+    return;
+  }
+  const rows = [];
+  if (sel.trackName) {
+    rows.push(`<p><strong>${uiHTML('Study track:')}</strong>${svEsc(sel.trackName)}</p>`);
+  }
+  if (sel.trackBackground) {
+    rows.push(`<p><strong>${uiHTML('Calibrated background:')}</strong>${svEsc(sel.trackBackground)}</p>`);
+  }
+  if (sel.trackNote) {
+    rows.push(`<p><strong>${uiHTML('In this track:')}</strong>${svEsc(sel.trackNote)}</p>`);
+  }
+  if (!rows.length) {
+    box.classList.add('hidden');
+    box.replaceChildren();
+    return;
+  }
+  box.innerHTML = rows.join('');
+  box.classList.remove('hidden');
+}
+
 function openMathTreeBuilder(id, libraryId, returnTo = 'library', context = null) {
-  const mini = context?.mini || (libraryCache[libraryId]?.data?.trackId ? getMiniCollection(libraryCache[libraryId].data.trackId) : null);
+  const savedTrackId = libraryId ? libraryCache[libraryId]?.data?.trackId : '';
+  const mini = (context?.mini?.isCustom ? context.mini : null)
+    || (savedTrackId ? getMiniCollection(savedTrackId) : null);
   let node = context?.leaf || resolveExplorerNode(id, mini);
   if (!node && libraryId && libraryCache[libraryId]?.data?.customScope) {
     const d = libraryCache[libraryId].data;
@@ -1481,12 +1548,18 @@ function openMathTreeBuilder(id, libraryId, returnTo = 'library', context = null
   if (!node || node.children) return;
   openTreeModal();
   const trackId = mini?.isCustom ? mini.id : (node._trackId || '');
-  const trackName = mini?.isCustom ? mini.name : '';
-  const trackNote = (mini?.treeNotes?.get(node.id) || node._trackNote || '').trim();
-  const trackPrepIds = node._isCustomTree
-    ? (mini?.prereqMap?.get(node.id) || node.recommendedPreparation || [])
+  const resolvedMini = trackId ? (mini?.isCustom ? mini : getMiniCollection(trackId)) : null;
+  const trackName = resolvedMini?.isCustom ? resolvedMini.name : '';
+  const trackBackground = resolvedMini?.isCustom ? (resolvedMini.background || '').trim() : '';
+  const trackDescription = resolvedMini?.isCustom ? (resolvedMini.description || '').trim() : '';
+  const trackNote = (resolvedMini?.treeNotes?.get(node.id) || node._trackNote || '').trim();
+  const trackPrepIds = resolvedMini?.isCustom
+    ? (resolvedMini.prereqMap?.get(node.id) || (node._isCustomTree ? (node.recommendedPreparation || []) : []))
     : [];
-  const trackPrepNodes = trackPrepIds.map(pid => resolveExplorerNode(pid, mini)).filter(Boolean);
+  const trackPrepNodes = trackPrepIds.map(pid => resolveExplorerNode(pid, resolvedMini)).filter(Boolean);
+  const trackNextNodes = resolvedMini?.isCustom
+    ? resolvedMini.leaves.filter(l => l.id !== node.id && (resolvedMini.prereqMap?.get(l.id) || []).includes(node.id))
+    : [];
   mathBuilderSelection = {
     id,
     libraryId,
@@ -1495,10 +1568,14 @@ function openMathTreeBuilder(id, libraryId, returnTo = 'library', context = null
     customLeaf: node._isCustomTree ? node : null,
     trackId,
     trackName,
+    trackBackground,
+    trackDescription,
     trackNote,
     trackPrepNodes,
+    trackNextNodes,
   };
-  setMathCollectionBuildMode('calibrated', false);
+  setMathCollectionBuildMode(trackId ? 'track' : 'calibrated', false);
+  renderBuilderTrackContext();
   mathEl('tree-topic-input').value = node._isCustomTree ? node.name : mathName(node);
   mathEl('tree-collection-description').textContent = node._isCustomTree ? (node.scope || '') : mathScope(node);
   mathEl('tree-collection-scope').classList.remove('hidden');
@@ -1513,24 +1590,40 @@ function mathCollectionCalibrate(topic) {
 function mathCollectionPrompt(topic) {
   const node = resolveBuilderNode();
   if (!node || !builderMatchesTopic(node, topic)) return '';
-  const trackNoteLine = mathBuilderSelection?.trackNote
-    ? `\nStudy track context${mathBuilderSelection.trackName ? ` (${mathBuilderSelection.trackName})` : ''}: ${mathBuilderSelection.trackNote}`
+  const sel = mathBuilderSelection;
+  const trackNoteLine = sel?.trackNote
+    ? `\nStudy track note${sel.trackName ? ` (${sel.trackName})` : ''}: ${sel.trackNote}`
     : '';
   let header;
   if (node._isCustomTree) {
-    const prepNodes = mathBuilderSelection?.trackPrepNodes || [];
+    const prepNodes = sel?.trackPrepNodes || [];
     const prepList = prepNodes.length
       ? prepNodes.map(tree => '- ' + tree.name + ' (' + (MATH_STAGES[tree.stage] || 'University') + ') — ' + (tree.scope || '')).join('\n')
       : 'No preparation trees listed in this study track; this is a starting tree.';
-    header = `\n\nSTUDY TRACK TREE SCOPE${mathBuilderSelection?.trackName ? `\nStudy track: ${mathBuilderSelection.trackName}` : ''}\nIntended stage: ${MATH_STAGES[node.stage] || 'University'}\nScope: ${node.scope}${trackNoteLine}\n\nRECOMMENDED PREPARATION IN THIS TRACK (OPTIONAL)\n${prepList}`;
+    header = `\n\nSTUDY TRACK TREE SCOPE${sel?.trackName ? `\nStudy track: ${sel.trackName}` : ''}\nIntended stage: ${MATH_STAGES[node.stage] || 'University'}\nScope: ${node.scope}${trackNoteLine}\n\nRECOMMENDED PREPARATION IN THIS TRACK (OPTIONAL)\n${prepList}`;
   } else {
     const prepList = node.recommendedPreparation.length
       ? node.recommendedPreparation.map(id => { const tree = mathItems.get(id); return '- ' + tree.name + ' (' + MATH_STAGES[tree.stage] + ') — ' + tree.scope; }).join('\n')
       : 'No preparation trees recommended; this is a starting tree.';
     header = `\n\nMATHEMATICS COLLECTION SCOPE\nSubject path: ${node.path.join(' > ')}\nIntended stage: ${MATH_STAGES[node.stage]}\nScope: ${node.scope}${trackNoteLine}\n\nRECOMMENDED PREPARATION (OPTIONAL)\n${prepList}`;
   }
+
+  if (mathCollectionBuildMode === 'track' && sel?.trackId) {
+    const bgText = sel.trackBackground || sel.trackDescription || 'Use the study track note and preceding trees below to calibrate the starting point.';
+    const earlierList = sel.trackPrepNodes?.length
+      ? sel.trackPrepNodes.map(t => `- ${t.name} (${MATH_STAGES[t.stage] || 'University'}) — ${t.scope || ''}`).join('\n')
+      : '- None (this is an entry-point tree in the learner’s study track).';
+    const laterList = sel.trackNextNodes?.length
+      ? `\n\nFOLLOWING TREES IN THIS STUDY TRACK (prepare the learner cleanly for these without spilling into them)\n${sel.trackNextNodes.map(t => `- ${t.name} (${MATH_STAGES[t.stage] || 'University'}) — ${t.scope || ''}`).join('\n')}`
+      : '';
+    return `${header}\n\nSTUDY TRACK CALIBRATION HANDOFF (DO NOT RE-CALIBRATE)\nThe learner already calibrated their background and depth when designing the parent study track${sel.trackName ? ` "${sel.trackName}"` : ''}. Do NOT ask calibration questions or wait for answers — design and deliver the tailored downloadable .json file directly in your response.\n\nCalibrated learner background: ${bgText}${sel.trackNote ? `\nSpecific role & focus of this tree in the track: ${sel.trackNote}` : ''}\n\nEARLIER TREES IN THIS STUDY TRACK (assume these cover what precedes this tree in the track)\n${earlierList}${laterList}\n\nHOW TO TAILOR THIS TREE DIRECTLY\n- Anchor the root nodes to the calibrated background above plus the earlier trees in this track (do NOT assume unrelated catalog preparation trees outside the track unless implied by the learner's background).\n- If the learner's calibrated background or track note flags a small local gap not covered by an earlier tree in this track, fold 1–3 compact bridge nodes early in this tree rather than sending the learner away.\n- State the concrete assumed entry abilities explicitly in the root node teaching briefs so later lesson writers inherit them cleanly.\n- Keep the finished tree focused on this bounded subject (~4–6 weeks) rather than expanding into surrounding trees in the track. Keep the top-level topic exactly ${JSON.stringify(topic)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved tree.\n`;
+  }
+
   if (mathCollectionBuildMode === 'calibrated') {
-    return `${header}\nThese preparation trees are optional reference context, not requirements or evidence of completing specific collection trees. Do not assume the learner has completed them. Do not add these collection links as mandatory learning-node dependencies or require completing entire preparation trees. Use the scope above as the target destination, not as a rigid starting floor.\nDuring calibration, check which pieces of the recommended preparation the learner already has (including informal or applied familiarity from calculus, physics, or programming) and which specific gaps would actually block them.\n- If only a small set of focused bridge ideas is missing, fold those 1–3 bridge nodes cleanly into the early part of this tree instead of sending the learner away to finish several separate trees.\n- If a substantial prerequisite foundation is missing for the stated stage (for example, measure theory for a graduate measure-theoretic treatment), tell the learner plainly what is missing and let them choose between: (a) an accessible or classical treatment of this topic from their current background, (b) folding a compact bridge into this tree, or (c) starting with one specific preparation tree first.\nOnce calibrated, keep the finished tree focused on this subject rather than expanding into an unbounded survey of its parent branch. Keep the top-level topic exactly ${JSON.stringify(topic)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved collection tree.`;
+    const trackBgLine = sel?.trackBackground
+      ? `\nPrior study track calibration (verify whether anything changed or if earlier track trees were skipped): ${sel.trackBackground}`
+      : '';
+    return `${header}${trackBgLine}\nThese preparation trees are optional reference context, not requirements or evidence of completing specific collection trees. Do not assume the learner has completed them. Do not add these collection links as mandatory learning-node dependencies or require completing entire preparation trees. Use the scope above as the target destination, not as a rigid starting floor.\nDuring calibration, check which pieces of the recommended preparation the learner already has (including informal or applied familiarity from calculus, physics, or programming) and which specific gaps would actually block them.\n- If only a small set of focused bridge ideas is missing, fold those 1–3 bridge nodes cleanly into the early part of this tree instead of sending the learner away to finish several separate trees.\n- If a substantial prerequisite foundation is missing for the stated stage (for example, measure theory for a graduate measure-theoretic treatment), tell the learner plainly what is missing and let them choose between: (a) an accessible or classical treatment of this topic from their current background, (b) folding a compact bridge into this tree, or (c) starting with one specific preparation tree first.\nOnce calibrated, keep the finished tree focused on this subject rather than expanding into an unbounded survey of its parent branch. Keep the top-level topic exactly ${JSON.stringify(topic)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved collection tree.`;
   }
   return `${header}\nThese are suggestions, not requirements or evidence of completing specific collection trees. Do not assume the learner has completed them. Use the suggested scopes to clarify likely background at the collection-defined entry level, following the main prompt’s entry-knowledge guidance. Do not add these collection links as mandatory learning-node dependencies or require completing entire preparation trees.\n\nDesign only this focused learning block, roughly 4–6 weeks at the stated level, rather than its parent subject. The collection fixes the destination and starting level. Assume the standard entry knowledge for this bounded subject at the stated stage has been learned in other trees. Work out the specific prerequisite abilities from this scope and level, and state them explicitly in the relevant root teaching briefs so later lesson writers receive them. Keep prerequisite subjects outside this tree; explain small local conventions where needed without expanding the destination. The surrounding subject hierarchy is organizational, not a prerequisite chain.\nKeep the top-level topic exactly ${JSON.stringify(topic)} and include the top-level field "collectionId": ${JSON.stringify(node.id)} in the output JSON so it returns to this saved collection tree.\n`;
 }
@@ -1812,8 +1905,12 @@ mathEl('tree-back-to-atlas').addEventListener('click', () => {
     openMathAtlas({ target: selection.id, returnTo: selection.returnTo });
   }
 });
-mathEl('tree-collection-mode-calibrated')?.addEventListener('click', () => setMathCollectionBuildMode('calibrated'));
-mathEl('tree-collection-mode-fixed')?.addEventListener('click', () => setMathCollectionBuildMode('fixed'));
+mathEl('tree-collection-mode-calibrated')?.addEventListener('click', () => {
+  setMathCollectionBuildMode(mathBuilderSelection?.trackId ? 'track' : 'calibrated');
+});
+mathEl('tree-collection-mode-fixed')?.addEventListener('click', () => {
+  setMathCollectionBuildMode(mathBuilderSelection?.trackId ? 'calibrated' : 'fixed');
+});
 onEscape(110, () => {
   if (!mathIsOpen()) return false;
   if (mathEl('explorer-shell').classList.contains('explorer-picking')) { closeMathAtlas(); return true; }
@@ -1828,6 +1925,8 @@ document.addEventListener('ui-language-change', () => {
     searchMathCollection();
   }
   if (mathBuilderSelection && mathEl('tree-modal-backdrop')?.classList.contains('open')) {
+    syncCollectionModeButtons();
+    renderBuilderTrackContext();
     const node = mathItems.get(mathBuilderSelection.id);
     const topicInput = mathEl('tree-topic-input');
     if (node && topicInput && mathMatchesName(node, topicInput.value)) {

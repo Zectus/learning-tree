@@ -682,5 +682,11 @@ Object.assign(UI_ES, {
   "{started}/{total} started": "{started}/{total} iniciados",
   "✓ Completed": "✓ Completado",
   "{done}/{total} lessons completed": "{done}/{total} lecciones completadas",
-  "Click any tree to open or build it — trees are added to My Trees as you start them.": "Haz clic en cualquier árbol para abrirlo o crearlo; los árboles se añaden a Mis árboles a medida que los empiezas."
+  "Click any tree to open or build it — trees are added to My Trees as you start them.": "Haz clic en cualquier árbol para abrirlo o crearlo; los árboles se añaden a Mis árboles a medida que los empiezas.",
+  "Use track calibration": "Usar calibración de la ruta",
+  "Re-calibrate for this tree": "Recalibrar para este árbol",
+  "Uses your study track’s calibrated background and notes to build this tree directly — no repeat calibration questions.": "Usa la base calibrada y las notas de tu ruta de estudio para crear este árbol directamente, sin repetir preguntas de calibración.",
+  "Asks fresh checkpoints first — useful if you skipped earlier trees in this track or your background changed.": "Hace nuevas preguntas breves primero; útil si saltaste árboles anteriores de la ruta o tu base cambió.",
+  "Study track:": "Ruta de estudio:",
+  "Calibrated background:": "Base calibrada:"
 });

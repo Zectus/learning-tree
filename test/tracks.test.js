@@ -68,6 +68,7 @@ test('custom hybrid study tracks persist, render in Explorer with DAG edges and 
       name: 'Fourier to Quantum Signals',
       tagline: 'Bridging calculus + QM into rigorous Fourier analysis',
       description: 'Starts with classical Fourier transforms, adds a custom signal bridge, and connects to PDEs.',
+      background: 'Comfortable with multivariable calculus and QM Dirac notation; needs formal rigor around inner products and convergence.',
       trees: [
         { id: 'math_classical_fourier_series_and_transforms', note: 'Formalizes the transforms you already use mechanically.' },
         { id: 'math_classical_linear_partial_differential_equations', note: 'Applies Fourier methods to heat and wave equations.', optional: true },
@@ -108,15 +109,31 @@ test('custom hybrid study tracks persist, render in Explorer with DAG edges and 
     assert.ok(el(app, 'explorer-nodes').querySelector('[data-math-id="math_classical_fourier_series_and_transforms"]'));
     assert.ok(el(app, 'explorer-nodes').querySelectorAll('.explorer-node').length > 2);
 
-    // Clicking Build tree on the custom tree saves a draft in My Trees and opens the calibrated builder with track context.
+    // Clicking Build tree on a tree from a Study Track defaults to "Use track calibration"
+    // (no repeat calibration Q&A!), displays the track's calibrated background, and embeds it in the prompt.
     el(app, 'explorer-tree-action').click();
     await tick();
     assert.equal(el(app, 'tree-modal-backdrop').classList.contains('open'), true);
     assert.equal(el(app, 'tree-topic-input').value, 'Momentum Space & Wavepackets');
+    assert.equal(el(app, 'tree-collection-mode-calibrated').textContent, 'Use track calibration');
+    assert.equal(el(app, 'tree-collection-mode-fixed').textContent, 'Re-calibrate for this tree');
+    assert.equal(el(app, 'tree-collection-mode-calibrated').classList.contains('active'), true);
+    assert.equal(el(app, 'tree-track-context').classList.contains('hidden'), false);
+    assert.match(el(app, 'tree-track-context').textContent, /QM Dirac notation/);
     assert.match(el(app, 'tree-prompt-box').value, /STUDY TRACK TREE SCOPE/);
+    assert.match(el(app, 'tree-prompt-box').value, /STUDY TRACK CALIBRATION HANDOFF \(DO NOT RE-CALIBRATE\)/);
+    assert.match(el(app, 'tree-prompt-box').value, /QM Dirac notation/);
     assert.match(el(app, 'tree-prompt-box').value, /Connects directly to your QM background/);
     assert.match(el(app, 'tree-prompt-box').value, /Classical Fourier Series and Transforms/);
+    assert.doesNotMatch(el(app, 'tree-prompt-box').value, /CALIBRATE THE STARTING KNOWLEDGE/);
     assert.match(el(app, 'tree-prompt-box').value, /"collectionId": "custom_qm_fourier_bridge"/);
+
+    // Switching to "Re-calibrate for this tree" re-enables calibration checkpoints while keeping track context.
+    el(app, 'tree-collection-mode-fixed').click();
+    assert.equal(el(app, 'tree-collection-mode-fixed').classList.contains('active'), true);
+    assert.match(el(app, 'tree-prompt-box').value, /CALIBRATE THE STARTING KNOWLEDGE/);
+    assert.match(el(app, 'tree-prompt-box').value, /Prior study track calibration/);
+    el(app, 'tree-collection-mode-calibrated').click();
 
     // Importing the AI-built tree JSON links back to the saved custom draft in My Trees.
     el(app, 'tree-json-paste').value = JSON.stringify({

@@ -11,11 +11,12 @@ const TRACK_SCHEMA_SUMMARY = `{
   "name": "Short descriptive track title",
   "tagline": "One-line summary of the track",
   "description": "2-3 sentences on the starting point, destination, and how the trees fit together.",
+  "background": "2-4 concise sentences summarizing the learner's calibrated background, strengths, specific gaps, and preferred depth/style so individual trees built from this track do not have to re-calibrate them from scratch.",
   "language": "English",
   "trees": [
     {
       "id": "math_classical_fourier_series_and_transforms",
-      "note": "Why this existing catalog tree is in the learner's path or what to focus on."
+      "note": "Why this existing catalog tree is in the learner's path, what to emphasize, and what to skip or bridge."
     },
     {
       "id": "custom_topic_slug",
@@ -23,7 +24,7 @@ const TRACK_SCHEMA_SUMMARY = `{
       "stage": "university",
       "scope": "Concise 1-2 sentence bounded scope (roughly 4-6 weeks) for this custom tree.",
       "requires": ["math_classical_fourier_series_and_transforms"],
-      "note": "How this custom tree connects to the learner's goal.",
+      "note": "How this custom tree connects to the learner's calibrated background and goal.",
       "optional": true
     }
   ]
@@ -48,7 +49,8 @@ HYBRID CATALOG + CUSTOM TREES
 3. Valid "stage" values for custom trees: "elementary", "secondary", "university", "advanced", "graduate".
 4. Mark enrichment, stretch, or deep-dive trees with "optional": true (omit when required). Never make a required tree depend on an optional tree.
 5. Keep "requires" acyclic, using only IDs present in this track's "trees" list. For catalog-to-catalog links, the app already computes induced prerequisite edges automatically from the catalog; only include "requires" when linking custom trees or adding an explicit cross-subject dependency.
-6. Write a crisp 1-sentence "note" on each tree explaining *why* it is in this learner's path, which slice matters most for their goal, or what they can skim given their calibrated background.
+6. Capture the calibration conclusions cleanly in the top-level "background" field (2-4 concise sentences stating what the learner can already do, what specific foundations are missing or informal, and what depth/emphasis they chose). Later tree-builder prompts read "background" and each tree's "note" automatically so the learner does NOT get quizzed all over again when building individual trees from this track.
+7. Write a crisp 1-2 sentence "note" on each tree explaining *why* it is in this learner's path, which slice matters most for their goal, and what to bridge or skim given their calibrated background.
 
 SCOPE CHECK (STUDY TRACK VS. SINGLE TREE — LOOSE SAFEGUARD)
 
