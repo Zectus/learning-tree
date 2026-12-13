@@ -654,7 +654,7 @@ function renderBranchRail() {
     const active = activeMini?.id === track.id;
     const dim = mathAtlas.stage && matching === 0;
     parts.push(`<button class="explorer-mini-btn${dim ? ' explorer-dim' : ''}" data-mini-id="${track.id}" aria-current="${active ? 'true' : 'false'}">
-      <span class="explorer-mini-icon" aria-hidden="true">✦</span>
+      <span class="explorer-mini-icon explorer-track-icon" aria-hidden="true">✦</span>
       <span class="explorer-branch-name">${svEsc(track.name)}</span>
       <span class="explorer-branch-count">${mathAtlas.stage ? matching : track.count}</span>
     </button>`);
@@ -707,9 +707,10 @@ function renderGraphBar() {
       if (prog.completed > 0) pills.push(`<span class="explorer-bar-pill explorer-bar-pill-ready">${uiHTML('{done}/{total} completed', { done: prog.completed, total: prog.total })}</span>`);
       else if (prog.started > 0) pills.push(`<span class="explorer-bar-pill">${uiHTML('{started}/{total} started', { started: prog.started, total: prog.total })}</span>`);
       const icon = mini.isCustom ? '✦' : '◈';
+      const iconCls = mini.isCustom ? 'explorer-mini-icon explorer-track-icon' : 'explorer-mini-icon';
       const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
       bar.innerHTML = `<div class="explorer-bar-left">
-        <span class="explorer-mini-icon" aria-hidden="true">${icon}</span>
+        <span class="${iconCls}" aria-hidden="true">${icon}</span>
         <span class="explorer-bar-title">${titleHtml}</span>
         <span class="explorer-bar-hint">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })} · ${uiHTML('Click any tree to see its prerequisites and what it unlocks')}</span>
       </div>${pills.length ? `<div class="explorer-bar-right">${pills.join('')}</div>` : ''}`;
@@ -1058,6 +1059,7 @@ function renderMathDetail() {
         ? mini.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
         : 0;
       const icon = mini.isCustom ? '✦' : '◈';
+      const iconCls = mini.isCustom ? 'explorer-mini-icon explorer-track-icon' : 'explorer-mini-icon';
       const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
       const descHtml = mini.isCustom ? svEsc(mini.description) : uiHTML(mini.description);
       const progressBadge = prog.completed > 0 && prog.completed >= prog.total
@@ -1076,7 +1078,7 @@ function renderMathDetail() {
         : '';
       detail.innerHTML = `<div class="explorer-detail-main">
         <div class="explorer-detail-head">
-          <span class="explorer-mini-icon" aria-hidden="true">${icon}</span>
+          <span class="${iconCls}" aria-hidden="true">${icon}</span>
           <h3 id="explorer-detail-title" tabindex="-1">${titleHtml}</h3>
           <span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })}</span>
           ${mini.customCount > 0 ? `<span class="explorer-custom-badge">${uiHTML('{n} custom', { n: mini.customCount })}</span>` : ''}

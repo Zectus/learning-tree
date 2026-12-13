@@ -688,5 +688,12 @@ Object.assign(UI_ES, {
   "Uses your study track’s calibrated background and notes to build this tree directly — no repeat calibration questions.": "Usa la base calibrada y las notas de tu ruta de estudio para crear este árbol directamente, sin repetir preguntas de calibración.",
   "Asks fresh checkpoints first — useful if you skipped earlier trees in this track or your background changed.": "Hace nuevas preguntas breves primero; útil si saltaste árboles anteriores de la ruta o tu base cambió.",
   "Study track:": "Ruta de estudio:",
-  "Calibrated background:": "Base calibrada:"
+  "Calibrated background:": "Base calibrada:",
+  "Copy the prompt into an AI chat": "Copia el prompt en un chat de IA",
+  "Bring the finished lesson back": "Trae la lección terminada",
+  "Bring the finished tree back": "Trae el árbol terminado",
+  "Bring the finished track back": "Trae la ruta terminada",
+  "Paste from clipboard": "Pegar del portapapeles",
+  "Upload .txt file": "Subir archivo .txt",
+  "Upload .json file": "Subir archivo .json"
 });
