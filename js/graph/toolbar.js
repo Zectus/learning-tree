@@ -39,7 +39,7 @@ document.querySelectorAll('.dropdown-wrap > .tbtn').forEach(trigger => {
     if (!wasOpen) setMenuOpen(menu, true);
   });
 });
-document.querySelectorAll('.dropdown-item').forEach(item => item.addEventListener('click', closeAllDropdowns));
+document.querySelectorAll('.dropdown-item, .dropdown-chip').forEach(item => item.addEventListener('click', closeAllDropdowns));
 document.addEventListener('click', e => {
   if (!e.target.closest('.dropdown-wrap')) closeAllDropdowns();
 });
