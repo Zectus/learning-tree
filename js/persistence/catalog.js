@@ -318,7 +318,8 @@ document.addEventListener('ui-language-change', () => {
 function prefetchBuiltinNodeLesson(node) {
   if (!node?._builtinLesson || node._sessionTxt) return;
   const { builtinId, slug, locale } = node._builtinLesson;
-  fetchBuiltinLesson(builtinId, slug, locale).then(txt => {
+  const ready = getCatalogEntry(builtinId) ? Promise.resolve() : loadCatalogIndex();
+  ready.then(() => fetchBuiltinLesson(builtinId, slug, locale)).then(txt => {
     if (node._builtinLesson && !node._sessionTxt) {
       node._builtinLesson.loadedTxt = txt;
     }
@@ -330,6 +331,7 @@ async function openBuiltinNodeLesson(node) {
   if (node._sessionTxt) { continueViewer(node.id); return; }
   const { builtinId, slug, locale } = node._builtinLesson;
   try {
+    if (!getCatalogEntry(builtinId)) await loadCatalogIndex();
     const txt = node._builtinLesson.loadedTxt || await fetchBuiltinLesson(builtinId, slug, locale);
     if (!state.nodes.has(node.id) || state.nodes.get(node.id) !== node) return;
     node._builtinLesson.loadedTxt = txt;

@@ -921,11 +921,65 @@ test('leaving and re-entering restores an open node learn modal', async () => {
 
   const second = loadApp({ initialStorage: snapshot });
   try {
-    await tick(20);
     assert.equal(second.ev('state.nodes.size'), 4);
     assert.equal(second.document.getElementById('modal-backdrop').classList.contains('open'), true);
     assert.equal(second.ev('state.nodes.get(_modalNodeId).slug'), 'a');
   } finally {
     second.dom.window.close();
+  }
+});
+
+test('signed-in session restores instantly from cache before Firebase resolves, keeps viewer open on cloud sync, and clears on expired auth', async () => {
+  const first = loadApp();
+  let snapshot;
+  try {
+    first.ev("state.accountUser = { uid: 'u_fast', email: 'fast@test.co', username: 'fast' }; librarySource = 'cloud'; libraryReady = true; progressSource = 'cloud'; progressReady = true; localStorage.setItem('tree-cloud-session', '1');");
+    loadTree(first, 'mini-tree.json');
+    first.ev("state.libraryId = 'cloud_tree_1'; state.nodes.get(1).done = true; openViewer(state.nodes.get(2)._sessionTxt, 2); toggleNotesPanel(); saveLastSession();");
+    snapshot = Object.fromEntries(Object.keys(first.window.localStorage).map(k => [k, first.window.localStorage.getItem(k)]));
+    assert.ok(snapshot['tree-last-session-cache']);
+  } finally {
+    first.dom.window.close();
+  }
+
+  // Re-enter BEFORE Firebase loads: tree, green completion, open lesson, and Notes are already on screen synchronously!
+  const second = loadApp({ initialStorage: snapshot });
+  try {
+    assert.equal(second.ev('state.nodes.size'), 4);
+    assert.equal(second.ev('state.nodes.get(1).done'), true);
+    assert.equal(second.document.getElementById('session-viewer').classList.contains('sv-open'), true);
+    assert.equal(second.ev('state.nodes.get(viewer.nodeId).slug'), 'b');
+    assert.equal(second.document.getElementById('sv-notes-panel').classList.contains('open'), true);
+
+    // When Firebase resolves for the same user and streams cloud progress, the open viewer stays open seamlessly.
+    const treeKey = second.ev('progressTreeKey()');
+    second.window.cloud = {
+      getUsername: async () => 'fast',
+      getLibraryIndex: async () => ({ cloud_tree_1: { name: 'Mini', savedAt: 1, nodeCount: 4 } }),
+      getLibraryKeys: async () => ['cloud_tree_1'],
+      getLibraryEntry: async () => null,
+      getProgressKeys: async () => [second.ev(`toFirebaseKey(${JSON.stringify(treeKey)})`)],
+      getProgressForTree: async () => ({ a: { done: true } }),
+      getTracks: async () => ({}),
+    };
+    await second.ev("handleCloudAuthChange({ uid: 'u_fast', email: 'fast@test.co' })");
+    await tick(20);
+    assert.equal(second.document.getElementById('session-viewer').classList.contains('sv-open'), true);
+    assert.equal(second.ev('state.nodes.get(1).done'), true);
+  } finally {
+    second.dom.window.close();
+  }
+
+  // If Firebase resolves to signed-out (expired session), the cached signed-in tree is cleared cleanly.
+  const expired = loadApp({ initialStorage: snapshot });
+  try {
+    assert.equal(expired.ev('state.nodes.size'), 4);
+    await expired.ev('handleCloudAuthChange(null)');
+    await tick(20);
+    assert.equal(expired.ev('state.nodes.size'), 0);
+    assert.equal(expired.document.getElementById('session-viewer').classList.contains('sv-open'), false);
+    assert.equal(expired.window.localStorage.getItem('tree-last-session-cache'), null);
+  } finally {
+    expired.dom.window.close();
   }
 });

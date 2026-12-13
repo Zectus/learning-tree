@@ -715,6 +715,7 @@ async function refreshLibraryFromSource() {
       libraryLoading = false;
       libraryLoadFailed = false;
       notifyLibraryChanged();
+      void hydratePartialCachedTree();
       scheduleRestoreLastSession();
     })();
     libraryCloudInFlight = { uid, promise };
@@ -1011,9 +1012,12 @@ function autosaveTreeOnPageExit() {
   }
 }
 const LAST_SESSION_KEY = 'tree-last-session';
+const LAST_SESSION_CACHE_KEY = 'tree-last-session-cache';
+const LAST_SESSION_CACHE_MAX_CHARS = 1200000;
 let lastSessionRestoring = false;
 let lastSessionRestored = false;
 let lastSessionTimer = null;
+let sessionRestoredFromCache = null; // { uid, libraryId, builtinId, partial, savedAt }
 
 function scheduleRestoreLastSession() {
   if (lastSessionRestored || lastSessionRestoring) return;
@@ -1031,11 +1035,99 @@ function readLastSession() {
   } catch { return null; }
 }
 
+function readLastSessionCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAST_SESSION_CACHE_KEY) || 'null');
+    return raw && typeof raw === 'object' ? raw : null;
+  } catch { return null; }
+}
+
+function clearLastSession() {
+  sessionRestoredFromCache = null;
+  try {
+    localStorage.removeItem(LAST_SESSION_KEY);
+    localStorage.removeItem(LAST_SESSION_CACHE_KEY);
+  } catch {}
+}
+
+function buildSessionProgressSnapshot() {
+  const out = {};
+  state.nodes.forEach(n => {
+    const key = typeof progressNodeKey === 'function' ? progressNodeKey(n) : (n.slug || n.label);
+    if (!key) return;
+    const rec = {};
+    if (n.done) rec.done = true;
+    if (n._sessionAnswers && Object.keys(n._sessionAnswers).length) rec.answers = n._sessionAnswers;
+    if (n._bonusAnswers && Object.keys(n._bonusAnswers).length) rec.bonus = n._bonusAnswers;
+    if (n._notes) rec.notes = n._notes;
+    if (Array.isArray(n._drawing) && n._drawing.length) rec.drawing = n._drawing;
+    if (n._scrollTop) rec.scrollTop = n._scrollTop;
+    if (Object.keys(rec).length) out[key] = rec;
+  });
+  return out;
+}
+
+function applySessionProgressSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return;
+  state.nodes.forEach(n => {
+    const key = typeof progressNodeKey === 'function' ? progressNodeKey(n) : (n.slug || n.label);
+    const rec = (key && Object.hasOwn(snapshot, key) ? snapshot[key] : null)
+      || (n.slug && Object.hasOwn(snapshot, n.slug) ? snapshot[n.slug] : null)
+      || (n.label && Object.hasOwn(snapshot, n.label) ? snapshot[n.label] : null);
+    if (!rec || typeof rec !== 'object') return;
+    if (rec.done) n.done = true;
+    if (rec.answers && typeof rec.answers === 'object') n._sessionAnswers = { ...rec.answers };
+    if (rec.bonus && typeof rec.bonus === 'object') n._bonusAnswers = { ...rec.bonus };
+    if (typeof rec.notes === 'string' && rec.notes) n._notes = rec.notes;
+    if (Array.isArray(rec.drawing) && rec.drawing.length) n._drawing = rec.drawing;
+    if (typeof rec.scrollTop === 'number' && rec.scrollTop > 0) n._scrollTop = rec.scrollTop;
+  });
+  updateAllStatuses();
+}
+
+function writeLastSessionCache(meta, activeNode) {
+  if (typeof buildTreeJSON !== 'function') return;
+  const builtinLessonSlugs = state.builtinId
+    ? [...state.nodes.values()].filter(n => n._builtinLesson).map(n => n.slug).filter(Boolean)
+    : [];
+  const activeLesson = activeNode?._sessionTxt || null;
+  const progress = buildSessionProgressSnapshot();
+  const basePayload = {
+    uid: meta.uid,
+    libraryId: meta.libraryId,
+    builtinId: meta.builtinId,
+    builtinLocale: state.builtinLocale || null,
+    builtinVersion: state.builtinVersion ?? null,
+    builtinBaseKey: state.builtinBaseKey || null,
+    builtinLessonSlugs,
+    nodeSlug: meta.nodeSlug,
+    activeLesson,
+    progress,
+    savedAt: meta.savedAt,
+  };
+  try {
+    const fullTree = buildTreeJSON(true);
+    const fullStr = JSON.stringify({ ...basePayload, tree: fullTree, partial: false });
+    if (fullStr.length <= LAST_SESSION_CACHE_MAX_CHARS) {
+      localStorage.setItem(LAST_SESSION_CACHE_KEY, fullStr);
+      return;
+    }
+  } catch {}
+  // Fallback for very large trees: cache structure + active node's lesson so
+  // the tree canvas and currently open lesson still appear instantaneously.
+  try {
+    const lightTree = buildTreeJSON(false);
+    localStorage.setItem(LAST_SESSION_CACHE_KEY, JSON.stringify({ ...basePayload, tree: lightTree, partial: true }));
+  } catch {
+    try { localStorage.removeItem(LAST_SESSION_CACHE_KEY); } catch {}
+  }
+}
+
 function saveLastSession() {
   if (state.tutorialActive || lastSessionRestoring) return;
   try {
     if (!state.nodes.size) {
-      localStorage.removeItem(LAST_SESSION_KEY);
+      clearLastSession();
       return;
     }
     const libraryId = state.libraryId || null;
@@ -1049,20 +1141,170 @@ function saveLastSession() {
       ? state.nodes.get(viewer.nodeId)
       : (learnOpen ? state.nodes.get(_modalNodeId) : null);
     const notesOpen = viewerOpen && !!document.getElementById('sv-notes-panel')?.classList.contains('open');
-    localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
-      uid: state.accountUser?.uid || null,
+    // Keep the cached signed-in uid while Firebase auth is still booting so an
+    // early click doesn't downgrade a signed-in session pointer to guest (null).
+    const uid = state.accountUser?.uid
+      || (sessionRestoredFromCache?.uid && sessionRestoredFromCache.libraryId === libraryId && sessionRestoredFromCache.builtinId === builtinId
+        ? sessionRestoredFromCache.uid
+        : null);
+    const meta = {
+      uid,
       libraryId,
       builtinId,
       nodeSlug: activeNode?.slug || null,
       viewerOpen,
       learnOpen,
       notesOpen,
-    }));
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(meta));
+    writeLastSessionCache(meta, activeNode);
+  } catch {}
+}
+
+function restoreOpenNodeFromSession(saved, activeLesson = null) {
+  if (!state.nodes.size || !saved?.nodeSlug) return false;
+  const node = [...state.nodes.values()].find(n => n.slug === saved.nodeSlug);
+  if (!node) return false;
+  if (saved.viewerOpen) {
+    if (!node._sessionTxt && activeLesson) {
+      node._sessionTxt = activeLesson;
+      if (node._builtinLesson) node._builtinLesson.loadedTxt = activeLesson;
+    }
+    if (node._sessionTxt && typeof openViewer === 'function') {
+      openViewer(node._sessionTxt, node.id);
+    } else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') {
+      void openBuiltinNodeLesson(node);
+    }
+    if (saved.notesOpen
+      && document.getElementById('session-viewer')?.classList.contains('sv-open')
+      && !document.getElementById('sv-notes-panel')?.classList.contains('open')
+      && typeof toggleNotesPanel === 'function') {
+      toggleNotesPanel();
+    }
+    return true;
+  }
+  if (saved.learnOpen && typeof openLearnModal === 'function') {
+    openLearnModal(node.id);
+    return true;
+  }
+  return false;
+}
+
+// Instant 0ms restore from localStorage snapshot — runs immediately after
+// scripts load, before IndexedDB, Firebase auth, or catalog HTTP fetches finish.
+function tryRestoreLastSessionFromCache() {
+  if (lastSessionRestored || lastSessionRestoring || state.tutorialActive) return false;
+  if (state.nodes.size > 0) { lastSessionRestored = true; return false; }
+  if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return false; }
+  if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return false; }
+  const saved = readLastSession();
+  const cache = readLastSessionCache();
+  if (!saved || !cache || !cache.tree || !Array.isArray(cache.tree.nodes) || !cache.tree.nodes.length) return false;
+  if (cache.uid !== saved.uid || cache.libraryId !== saved.libraryId || cache.builtinId !== saved.builtinId) return false;
+  let cloudHint = false;
+  try { cloudHint = localStorage.getItem('tree-cloud-session') === '1'; } catch {}
+  const curUid = state.accountUser?.uid || null;
+  if (saved.uid) {
+    if (curUid && curUid !== saved.uid) return false;
+    if (!curUid && !cloudHint) return false;
+  } else {
+    if (curUid || cloudHint) return false;
+  }
+
+  lastSessionRestored = true;
+  lastSessionRestoring = true;
+  try {
+    if (!loadFromJSON(cache.tree)) return false;
+    state.libraryId = cache.libraryId || null;
+    if (cache.builtinId) {
+      state.collectionId = cache.builtinId;
+      state.builtinId = cache.builtinId;
+      state.builtinLocale = cache.builtinLocale || null;
+      state.builtinVersion = cache.builtinVersion ?? null;
+      state.builtinBaseKey = cache.builtinBaseKey || null;
+      const lessonSet = new Set(Array.isArray(cache.builtinLessonSlugs) ? cache.builtinLessonSlugs : []);
+      state.nodes.forEach(node => {
+        if (lessonSet.has(node.slug)) {
+          node._builtinLesson = {
+            builtinId: cache.builtinId,
+            slug: node.slug,
+            locale: cache.builtinLocale || 'en',
+            loadedTxt: (node.slug === saved.nodeSlug && cache.activeLesson) ? cache.activeLesson : null,
+          };
+          if (typeof refreshNodeLessonIndicator === 'function') refreshNodeLessonIndicator(node);
+        }
+      });
+      if (typeof loadCatalogIndex === 'function') void loadCatalogIndex();
+    }
+    if (saved.uid) {
+      // Signed-in progress hasn't arrived from Firebase yet — apply cached
+      // progress directly onto nodes so completions, answers, and notes render at t=0.
+      applySessionProgressSnapshot(cache.progress);
+    } else if (cache.progress && Object.keys(cache.progress).length) {
+      // Guest progress is already restored from localStorage inside loadFromJSON;
+      // overlay only if progressCache was empty.
+      const hasLocal = typeof progressCache !== 'undefined' && Object.keys(progressCache).length > 0;
+      if (!hasLocal) applySessionProgressSnapshot(cache.progress);
+    }
+    restoreOpenNodeFromSession(saved, cache.activeLesson || null);
+    sessionRestoredFromCache = {
+      uid: saved.uid || null,
+      libraryId: cache.libraryId || null,
+      builtinId: cache.builtinId || null,
+      partial: !!cache.partial,
+      savedAt: cache.savedAt || 0,
+    };
+    return true;
+  } catch (e) {
+    console.error('Could not restore cached session:', e);
+    lastSessionRestored = false;
+    return false;
+  } finally {
+    lastSessionRestoring = false;
+  }
+}
+
+function reconcileCachedSessionForUser(user) {
+  if (!sessionRestoredFromCache) return;
+  const nextUid = user?.uid || null;
+  if (sessionRestoredFromCache.uid === nextUid) return;
+  // Auth resolved to a different user (or session expired -> signed out):
+  // discard the speculatively rendered cached tree and clear stale cache.
+  sessionRestoredFromCache = null;
+  lastSessionRestored = false;
+  try {
+    if (typeof closeViewer === 'function') closeViewer();
+    if (typeof closeModal === 'function') closeModal();
+    clearMap();
+  } catch {}
+  clearLastSession();
+}
+
+async function hydratePartialCachedTree() {
+  if (!sessionRestoredFromCache?.partial || !state.libraryId || state.libraryId !== sessionRestoredFromCache.libraryId) return;
+  const id = state.libraryId;
+  const entry = libraryCache[id];
+  if (!entry || entry.builtinId) return;
+  try {
+    const full = entry._summaryOnly ? await ensureFullLibraryEntry(id) : entry;
+    if (!full?.data?.nodes || state.libraryId !== id || state.tutorialActive) return;
+    const bySlug = new Map(full.data.nodes.map(n => [String(n.id ?? ''), n]));
+    state.nodes.forEach(node => {
+      if (node._sessionTxt) return;
+      const src = bySlug.get(node.slug);
+      if (src && typeof src.content === 'string' && src.content) {
+        node._sessionTxt = src.content;
+        if (typeof refreshNodeLessonIndicator === 'function') refreshNodeLessonIndicator(node);
+      }
+    });
+    sessionRestoredFromCache.partial = false;
   } catch {}
 }
 
 async function restoreLastSession() {
   if (lastSessionRestored || lastSessionRestoring || state.tutorialActive) return;
+  if (tryRestoreLastSessionFromCache()) return;
   if (state.nodes.size > 0) { lastSessionRestored = true; return; }
   if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return; }
   if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return; }
@@ -1084,24 +1326,7 @@ async function restoreLastSession() {
     } else if (saved.builtinId && typeof openBuiltinTree === 'function') {
       await openBuiltinTree(saved.builtinId);
     }
-    if (state.nodes.size > 0 && saved.nodeSlug) {
-      const node = [...state.nodes.values()].find(n => n.slug === saved.nodeSlug);
-      if (node && saved.viewerOpen) {
-        if (node._sessionTxt) {
-          openViewer(node._sessionTxt, node.id);
-        } else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') {
-          await openBuiltinNodeLesson(node);
-        }
-        if (saved.notesOpen
-          && document.getElementById('session-viewer')?.classList.contains('sv-open')
-          && !document.getElementById('sv-notes-panel')?.classList.contains('open')
-          && typeof toggleNotesPanel === 'function') {
-          toggleNotesPanel();
-        }
-      } else if (node && saved.learnOpen && typeof openLearnModal === 'function') {
-        openLearnModal(node.id);
-      }
-    }
+    restoreOpenNodeFromSession(saved);
   } catch (e) {
     console.error('Could not restore last session:', e);
   } finally {
@@ -1113,6 +1338,9 @@ async function restoreLastSession() {
 window.addEventListener('pagehide', () => {
   autosaveTreeOnPageExit();
   saveLastSession();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveLastSession();
 });
 
 // Preserves unsaved edits to the active tree before another tree replaces the
@@ -1383,9 +1611,7 @@ async function deleteLibraryEntry(id, event = null) {
     if (state.libraryId === id) {
       state.libraryId = null;
       const saved = readLastSession();
-      if (saved?.libraryId === id) {
-        try { localStorage.removeItem(LAST_SESSION_KEY); } catch {}
-      }
+      if (saved?.libraryId === id) clearLastSession();
     }
     if (isShiftBypassActive(event)) showToast(t('Deleted "{name}".', { name: displayName }), 2500);
   }
@@ -1616,6 +1842,9 @@ onEscape(100, () => {
   return true;
 });
 
+// Instant restore from local session cache right after scripts finish executing
+// (before IndexedDB, Firebase, or catalog fetches complete).
+setTimeout(() => { tryRestoreLastSessionFromCache(); }, 0);
 // Guest view is available immediately; refreshed again when Firebase reports a signed-in session.
 refreshLibraryFromSource();
 

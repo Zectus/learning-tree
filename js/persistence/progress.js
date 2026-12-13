@@ -137,12 +137,42 @@ function lookupNodeProgress(treeRec, node) {
   return null;
 }
 
-function applyProgressToActiveTree() {
+function applyProgressToActiveTree({ preserveViewer = false } = {}) {
   if (!state.nodes.size) return;
+  const viewerEl = document.getElementById('session-viewer');
+  const viewerWasOpen = preserveViewer && !!viewerEl?.classList.contains('sv-open')
+    && typeof viewer !== 'undefined' && viewer.nodeId != null && state.nodes.has(viewer.nodeId);
+  const openId = viewerWasOpen ? viewer.nodeId : null;
+  const openNode = viewerWasOpen ? state.nodes.get(openId) : null;
+  const beforeAnswers = openNode ? JSON.stringify({
+    a: openNode._sessionAnswers || null,
+    b: openNode._bonusAnswers || null,
+  }) : null;
+  const beforeNotes = openNode ? (openNode._notes || '') : null;
+  const beforeDrawing = openNode ? JSON.stringify(openNode._drawing || null) : null;
+
   state.nodes.forEach(clearNodeProgressFields);
   autoRestoreProgress();
-  if (typeof closeViewer === 'function') closeViewer();
-  if (typeof viewer !== 'undefined') viewer.nodeId = null; // see the reset handler below
+  if (viewerWasOpen && openNode) {
+    const afterAnswers = JSON.stringify({
+      a: openNode._sessionAnswers || null,
+      b: openNode._bonusAnswers || null,
+    });
+    if (afterAnswers !== beforeAnswers && openNode._sessionTxt && typeof openViewer === 'function') {
+      openViewer(openNode._sessionTxt, openId);
+    } else {
+      const notesTa = document.getElementById('sv-notes-ta');
+      if (notesTa && (openNode._notes || '') !== beforeNotes && document.activeElement !== notesTa) {
+        notesTa.value = openNode._notes || '';
+      }
+      if (JSON.stringify(openNode._drawing || null) !== beforeDrawing && typeof renderNotesDrawing === 'function') {
+        renderNotesDrawing();
+      }
+    }
+  } else {
+    if (typeof closeViewer === 'function') closeViewer();
+    if (typeof viewer !== 'undefined') viewer.nodeId = null; // see the reset handler below
+  }
   updateAllStatuses();
 }
 
@@ -202,11 +232,11 @@ async function refreshProgressFromSource() {
                 progressCache[sig] = decodeTreeProgressFromCloud(val);
               }
             }
-            applyProgressToActiveTree();
+            applyProgressToActiveTree({ preserveViewer: true });
             restoredActiveTree = true;
             refreshLibraryGridIfOpen();
           } else if (state.nodes.size) {
-            applyProgressToActiveTree();
+            applyProgressToActiveTree({ preserveViewer: true });
             restoredActiveTree = true;
           }
 
@@ -262,7 +292,7 @@ async function refreshProgressFromSource() {
     }
     if (isStale()) return;
     if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
-    if (!restoredActiveTree) applyProgressToActiveTree();
+    if (!restoredActiveTree) applyProgressToActiveTree({ preserveViewer: true });
     refreshLibraryGridIfOpen();
     return;
   } else {

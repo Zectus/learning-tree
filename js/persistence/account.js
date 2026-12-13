@@ -107,6 +107,7 @@ function applyAccountUser(user) {
   // calling it before the reassignment below sends the write to the outgoing
   // source. (An explicit sign-out flushes earlier still — see submitSignOut —
   // because by the time this runs for a sign-out, auth is already revoked.)
+  if (typeof reconcileCachedSessionForUser === 'function') reconcileCachedSessionForUser(user);
   if (!sameUser && typeof flushProgress === 'function') flushProgress();
   state.accountUser = user;
   updateAccountButton();
@@ -380,6 +381,7 @@ async function submitSignOut() {
   // rejects writes, and the flush in applyAccountUser would be too late.
   if (typeof flushProgress === 'function') await flushProgress();
   writeCachedUsername(null);
+  if (typeof clearLastSession === 'function') clearLastSession();
   if (outgoingUid && typeof clearCloudLibraryMetaCache === 'function') clearCloudLibraryMetaCache(outgoingUid);
   try { await window.cloud.signOutUser(); } catch {}
   closeAccountModal();

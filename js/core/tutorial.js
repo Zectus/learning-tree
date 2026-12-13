@@ -496,4 +496,5 @@ Los requisitos previos van antes de los temas que se apoyan en ellos. Sigue las 
   // A user deliberately bringing a tree from the hosted app should first see
   // the handoff confirmation. The tutorial remains available from the menu.
   if (!seen && !/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) openTutorial();
+  else if (typeof tryRestoreLastSessionFromCache === 'function') tryRestoreLastSessionFromCache();
 })();
