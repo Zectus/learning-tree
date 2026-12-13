@@ -1353,7 +1353,7 @@ function renderLibraryGrid() {
 
   const saveBtn = document.getElementById('btn-save-current-tree');
   saveBtn.classList.toggle('hidden', !hasCurrentTree);
-  uiText(saveBtn, linkedToOpen ? '💾 Update saved copy' : '💾 Save current tree');
+  uiText(saveBtn.querySelector('[data-ui-text]') || saveBtn, linkedToOpen ? 'Update saved copy' : 'Save current tree');
   document.getElementById('btn-save-current-tree-copy').classList.toggle('hidden', !(hasCurrentTree && linkedToOpen));
 
   empty.classList.toggle('hidden', ids.length !== 0 || libraryLoading);

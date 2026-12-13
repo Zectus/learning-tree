@@ -428,7 +428,7 @@ test('unlock, My Trees, save, and reopening steps explain and perform the actual
     await jump(app, STEP.UNLOCK);
     assert.equal(app.ev('nodeStatus(3)'),'available');
     assert.equal(el(app,'tutorial-next').textContent,'My Trees →');
-    assert.match(el(app,'tutorial-intro').textContent,/Tap 📚/);
+    assert.match(el(app,'tutorial-intro').textContent,/Tap My Trees/);
     assert.equal(el(app,'btn-my-trees').hasAttribute('inert'),false);
     el(app,'btn-my-trees').click(); await tick();
     assert.equal(stepIndex(app), STEP.SAVE_TREE);

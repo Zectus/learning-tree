@@ -85,7 +85,7 @@ editorOptional.addEventListener('change', () => {
   const node = state.nodes.get(mobileEditId);
   if (!node) return;
   node.optional = editorOptional.checked;
-  uiText(node.el.querySelectorAll('.node-actions .btn')[1], node.optional ? '★ Optional' : '☆ Optional');
+  syncOptionalButton(node.el.querySelectorAll('.node-actions .btn')[1], node.optional);
   refreshTag(node.el, node); updateTreeIcon();
 });
 document.getElementById('node-editor-done').addEventListener('click', closeNodeEditor);

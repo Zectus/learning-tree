@@ -65,7 +65,8 @@ function refreshInterfaceLanguage() {
     for (const [attr, source] of Object.entries(JSON.parse(el.dataset.uiAttrs))) el.setAttribute(attr, t(source));
   });
   const button = document.getElementById('menu-language');
-  button.textContent = uiLanguage === 'en' ? '🌐 Español' : '🌐 English';
+  const langLabel = button.querySelector('.menu-lang-label') || button;
+  langLabel.textContent = uiLanguage === 'en' ? 'Español' : 'English';
   button.setAttribute('aria-label', t(uiLanguage === 'en' ? 'Switch interface to Spanish' : 'Switch interface to English'));
 }
 function setUILanguage(language, persist = true) {

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   toolbar.js — the toolbar's three grouped dropdowns (Mode ▾ / Tree ▾ /
-   👤 ▾, see index.html) sharing one open/close mechanism, the standalone
+   toolbar.js — the toolbar's three grouped dropdowns (Mode / Tree /
+   Account, see index.html) sharing one open/close mechanism, the standalone
    "+ Node" button, the Mode group's switching logic, and dark mode.
    Depends on state.js, escape.js, and nodes.js (cancelLink, doAddNode).
 ═══════════════════════════════════════════════════════════ */
@@ -72,15 +72,18 @@ document.getElementById('btn-add-node').addEventListener('click', doAddNode);
    item is marked .current.
 ═══════════════════════════════════════════════════════════ */
 const MODE_UI = {
-  browse:    { label: '👁 Browse ▾',      item: 'mode-browse-item' },
-  edit:      { label: '✏️ Edit ▾',        item: 'mode-edit-item' },
-  markKnown: { label: '✓ Known ▾',       item: 'mode-mark-known-item' },
+  browse:    { label: 'Browse', icon: '#ico-eye',    item: 'mode-browse-item' },
+  edit:      { label: 'Edit',   icon: '#ico-pencil', item: 'mode-edit-item' },
+  markKnown: { label: 'Known',  icon: '#ico-check',  item: 'mode-mark-known-item' },
 };
 
 function updateModeLabel() {
   const ui  = MODE_UI[state.mode];
   const btn = document.getElementById('btn-mode');
-  uiText(btn, ui.label);
+  const ico = document.getElementById('btn-mode-ico');
+  const lbl = document.getElementById('btn-mode-label') || btn;
+  if (ico) ico.setAttribute('href', ui.icon);
+  uiText(lbl, ui.label);
   const modeName = document.getElementById(ui.item).querySelector('[data-ui-text]').dataset.uiText;
   uiAttr(btn, 'aria-label', modeName);
   uiAttr(btn, 'title', modeName);
@@ -125,7 +128,10 @@ const menuDarkMode = document.getElementById('menu-dark-mode');
 function setDarkMode(on, persist = true) {
   document.documentElement.classList.toggle('dark', on);
   if (typeof refreshGraphThemes === 'function') refreshGraphThemes();
-  uiText(menuDarkMode, on ? '☀️ Light mode' : '🌙 Dark mode');
+  const ico = document.getElementById('menu-dark-mode-ico');
+  const lbl = document.getElementById('menu-dark-mode-label') || menuDarkMode;
+  if (ico) ico.setAttribute('href', on ? '#ico-sun' : '#ico-moon');
+  uiText(lbl, on ? 'Light mode' : 'Dark mode');
   if (persist) { try { localStorage.setItem(DARK_MODE_KEY, on ? '1' : '0'); } catch {} }
 }
 menuDarkMode.addEventListener('click', () => setDarkMode(!document.documentElement.classList.contains('dark')));

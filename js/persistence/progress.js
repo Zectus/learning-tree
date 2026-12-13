@@ -424,15 +424,16 @@ function autoRestoreProgress(skipStatusUpdate = false) {
    (including the synced copy) does. Goes through progressCache/persist so a
    reset while signed in clears the account's copy too. */
 const btnResetProgress = document.getElementById('menu-reset-progress');
-const RESET_LABEL_TREE = '↺ Reset tree progress', RESET_LABEL_ALL = '↺ Reset ALL progress';
-document.addEventListener('keydown', e => { if (e.key === 'Shift') uiText(btnResetProgress, RESET_LABEL_ALL); });
-document.addEventListener('keyup',   e => { if (e.key === 'Shift') uiText(btnResetProgress, RESET_LABEL_TREE); });
+const btnResetProgressLabel = btnResetProgress.querySelector('[data-ui-text]') || btnResetProgress;
+const RESET_LABEL_TREE = 'Reset tree progress', RESET_LABEL_ALL = 'Reset ALL progress';
+document.addEventListener('keydown', e => { if (e.key === 'Shift') uiText(btnResetProgressLabel, RESET_LABEL_ALL); });
+document.addEventListener('keyup',   e => { if (e.key === 'Shift') uiText(btnResetProgressLabel, RESET_LABEL_TREE); });
 
 let resetAllArmed = false, resetPressTimer = null;
 btnResetProgress.addEventListener('touchstart', () => {
   resetPressTimer = setTimeout(() => {
     resetAllArmed = true;
-    uiText(btnResetProgress, RESET_LABEL_ALL);
+    uiText(btnResetProgressLabel, RESET_LABEL_ALL);
     if (navigator.vibrate) navigator.vibrate(15);
   }, 550);
 }, { passive:true });
@@ -440,7 +441,7 @@ btnResetProgress.addEventListener('touchend', () => clearTimeout(resetPressTimer
 btnResetProgress.addEventListener('touchcancel', () => {
   clearTimeout(resetPressTimer);
   resetAllArmed = false;
-  uiText(btnResetProgress, RESET_LABEL_TREE);
+  uiText(btnResetProgressLabel, RESET_LABEL_TREE);
 }, { passive:true });
 
 function clearNodeProgressFields(node) {
@@ -455,7 +456,7 @@ function clearNodeProgressFields(node) {
 btnResetProgress.addEventListener('click', async e => {
   const resetAll = e.shiftKey || resetAllArmed;
   resetAllArmed = false;
-  uiText(btnResetProgress, RESET_LABEL_TREE);
+  uiText(btnResetProgressLabel, RESET_LABEL_TREE);
   if (resetAll) {
     const ok = await appConfirm({
       title: t('Reset all progress'),

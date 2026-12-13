@@ -237,8 +237,8 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'See the unlock',
       title: 'Unlock the next topic',
-      text: 'Completing a topic unlocks the blue topic that follows it. Now open My Trees (📚) to save this tree.',
-      mobileText: 'This topic is now unlocked. Tap 📚 (My Trees) to save your tree, or use My Trees below to open it for you.',
+      text: 'Completing a topic unlocks the blue topic that follows it. Now open My Trees to save this tree.',
+      mobileText: 'This topic is now unlocked. Tap My Trees to save your tree, or use My Trees below to open it for you.',
       phase: 'unlocked',
       target: '#world .node[data-id="3"], #btn-my-trees',
       allow: '#btn-my-trees',
@@ -249,8 +249,8 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'Save a tree',
       title: 'Save your tree',
-      text: 'This is My Trees, opened with 📚. Choose Save current tree. In this tour, it saves as Tutorial tree; for your own trees, you choose a name.',
-      mobileText: 'You’re in My Trees (📚). Tap Save current tree. We name this sample Tutorial tree; for your own trees, you choose a name.',
+      text: 'This is My Trees. Choose Save current tree. In this tour, it saves as Tutorial tree; for your own trees, you choose a name.',
+      mobileText: 'You’re in My Trees. Tap Save current tree. We name this sample Tutorial tree; for your own trees, you choose a name.',
       phase: 'library',
       target: '#library-modal-title, #btn-save-current-tree',
       allow: '#btn-save-current-tree',
@@ -568,7 +568,7 @@ Your answer is saved with this topic. Answering every regular question completes
         hidden: el.hidden, open: el.open, selected: el.getAttribute('aria-selected'), pressed: el.getAttribute('aria-pressed'), disabled: el.disabled, uiSource: el.getAttribute('data-ui-text'), uiAttrs: el.getAttribute('data-ui-attrs'),
         value: 'value' in el && !['file', 'password'].includes(el.type) ? el.value : undefined,
         checked: 'checked' in el ? el.checked : undefined,
-        text: ['btn-mode', 'menu-reset-progress', 'btn-save-current-tree', 'library-modal-meta', 'tree-modal-meta', 'modal-title', 'modal-meta', 'prompt-box', 'btn-copy-prompt', 'btn-copy-tree-prompt', 'btn-copy-tree-file-prompt', 'sv-topic', 'sv-score', 'generation-status', 'generation-result', 'generation-import-source', 'btn-copy-generation-message', 'explorer-count', 'explorer-math-card-count'].includes(el.id) ? el.textContent : undefined
+        text: ['library-modal-meta', 'tree-modal-meta', 'modal-title', 'modal-meta', 'prompt-box', 'sv-topic', 'sv-score', 'generation-status', 'generation-result', 'generation-import-source', 'btn-copy-generation-message', 'explorer-count', 'explorer-math-card-count'].includes(el.id) ? el.textContent : undefined
       }))
     };
     saved.world = stash(world); saved.svg = stash(svgWorld); saved.body = stash($('sv-body')); saved.checkpoints = stash($('sv-progress-checkpoints')); saved.libraryDOM = stash($('library-grid')); saved.drawingDOM = stash(drawingPad); saved.editorLinks = stash($('node-editor-links')); saved.generationIssues = stash($('generation-issues'));
@@ -626,6 +626,7 @@ Your answer is saved with this topic. Answering every regular question completes
       if (text !== undefined) el.textContent = text;
     });
     state.tutorialActive = false;
+    updateModeLabel();
     refreshInterfaceLanguage(); updateAllStatuses();
     if (saved.uiLanguage !== uiLanguage) document.dispatchEvent(new CustomEvent('ui-language-change'));
     setDarkMode(saved.dark, false);
@@ -638,7 +639,7 @@ Your answer is saved with this topic. Answering every regular question completes
     // Reveal replay immediately, unless we restored a lesson/modal above it.
     if (!document.querySelector('.modal-backdrop.open, #session-viewer.sv-open')) menu('account-menu');
     $('btn-account-menu').focus();
-    showToast('Tour ended. Account dropdown (👤) → View tutorial replays it.', 7000);
+    showToast('Tour ended. Account dropdown → View tutorial replays it.', 7000);
   }
   async function showNext() {
     if (busy || !state.tutorialActive) return;

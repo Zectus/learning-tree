@@ -7,6 +7,27 @@
 /* ═══════════════════════════════════════════════════════════
    NODE DOM
 ═══════════════════════════════════════════════════════════ */
+function makeIconSvg(href, extraClass = '') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', extraClass ? `ui-ico ${extraClass}` : 'ui-ico');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', href);
+  svg.appendChild(use);
+  return svg;
+}
+function setIconButton(btn, href, label) {
+  const span = document.createElement('span');
+  uiText(span, label);
+  btn.replaceChildren(makeIconSvg(href, 'ui-ico-sm'), span);
+}
+function syncOptionalButton(btn, optional) {
+  const use = btn?.querySelector('use');
+  if (use) use.setAttribute('href', optional ? '#ico-star-filled' : '#ico-star');
+  else if (btn) setIconButton(btn, optional ? '#ico-star-filled' : '#ico-star', 'Optional');
+}
+
 function buildEl(node, parent = world) {
   const editing = state.mode === 'edit';
   const el = document.createElement('div');
@@ -33,30 +54,30 @@ function buildEl(node, parent = world) {
 
   const linkBtn = document.createElement('button');
   linkBtn.className = 'btn';
-  uiText(linkBtn, '⟵ Link prereq');
+  setIconButton(linkBtn, '#ico-link', 'Link prereq');
   uiAttr(linkBtn, 'title', 'Click, then click a prerequisite node');
   linkBtn.addEventListener('click', e => { e.stopPropagation(); startLink(node.id); });
 
   const optBtn = document.createElement('button');
   optBtn.className = 'btn';
-  uiText(optBtn, node.optional ? '★ Optional' : '☆ Optional');
+  setIconButton(optBtn, node.optional ? '#ico-star-filled' : '#ico-star', 'Optional');
   optBtn.addEventListener('click', e => {
     e.stopPropagation();
     node.optional = !node.optional;
-    uiText(optBtn, node.optional ? '★ Optional' : '☆ Optional');
+    syncOptionalButton(optBtn, node.optional);
     refreshTag(el, node);
     updateTreeIcon();
   });
 
   const delTxtBtn = document.createElement('button');
   delTxtBtn.className = 'btn danger';
-  uiText(delTxtBtn, '🗑 Delete TXT');
+  setIconButton(delTxtBtn, '#ico-trash', 'Delete TXT');
   uiAttr(delTxtBtn, 'title', "Clear this node's generated lesson & quiz progress");
   delTxtBtn.addEventListener('click', e => { e.stopPropagation(); deleteNodeTxt(node.id); });
 
   const delBtn = document.createElement('button');
   delBtn.className = 'btn danger';
-  uiText(delBtn, '✕ Delete');
+  setIconButton(delBtn, '#ico-x', 'Delete');
   delBtn.addEventListener('click', e => { e.stopPropagation(); deleteNode(node.id); });
 
   actions.append(linkBtn, optBtn, delTxtBtn, delBtn);

@@ -20,7 +20,7 @@ test('browser language sets the initial interface unless a saved choice override
   const app=loadApp({browserLanguages,uiLanguage,storageUnavailable});
   try {
    assert.equal(app.document.documentElement.lang,expected);
-   assert.equal(el(app,'btn-my-trees').textContent,expected==='es'?'📚 Mis árboles':'📚 My Trees');
+   assert.equal(el(app,'btn-my-trees').textContent,expected==='es'?'Mis árboles':'My Trees');
    if (!storageUnavailable && uiLanguage===null) {
     assert.equal(app.window.localStorage.getItem('tree-ui-language'),null);
     el(app,'menu-language').click();
@@ -35,13 +35,13 @@ test('saved language localizes the initial page and Account switches back withou
  try {
   assert.equal(app.document.documentElement.lang,'es');
   assert.equal(app.document.title,'Árbol de progreso');
-  assert.equal(el(app,'btn-my-trees').textContent,'📚 Mis árboles');
-  assert.equal(el(app,'btn-mode').textContent,'👁 Explorar ▾');
-  assert.equal(el(app,'menu-language').textContent,'🌐 English');
+  assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
+  assert.equal(el(app,'btn-mode').textContent,'Explorar');
+  assert.equal(el(app,'menu-language').textContent,'English');
   assert.equal(el(app,'sv-notes-ta').placeholder,'Algo que quieras recordar sobre este tema…');
   el(app,'menu-language').click();
   assert.equal(app.document.documentElement.lang,'en');
-  assert.equal(el(app,'btn-my-trees').textContent,'📚 My Trees');
+  assert.equal(el(app,'btn-my-trees').textContent,'My Trees');
   assert.equal(app.window.localStorage.getItem('tree-ui-language'),'en');
  } finally {app.window.close();}
 });
@@ -66,7 +66,7 @@ test('switching preserves user names, lessons, notes, sketches, answer state, an
   assert.equal(app.document.querySelector('.node-text').textContent,'My Trees');
   assert.equal(app.document.querySelector('.lc-name').textContent,'My Trees');
   assert.equal(el(app,'account-name-display').textContent,'Continue');
-  assert.equal(el(app,'btn-account-menu').textContent,'👤 Continue ▾');
+  assert.equal(el(app,'btn-account-menu').textContent,'Continue');
   assert.equal(el(app,'sv-body').querySelector('.sv-prose').textContent,contents);
   assert.equal(app.document.querySelector('.q-card'),question);
   assert.equal(el(app,'tree-topic-input').value,'My Trees');
@@ -148,8 +148,9 @@ test('complete Spanish tutorial, language switching mid-tour, and restoration ke
   el(app,'menu-language').click();
   el(app,'tutorial-skip').click(); await tick();
   assert.equal(app.document.documentElement.lang,'es');
-  assert.equal(el(app,'btn-my-trees').textContent,'📚 Mis árboles');
-  assert.equal(el(app,'btn-mode').textContent,'👁 Explorar ▾');
+  assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
+  assert.equal(el(app,'btn-mode').textContent,'Explorar');
+  assert.ok(el(app,'btn-mode').querySelector('svg.ui-ico'));
   assert.equal(app.window.localStorage.getItem('tree-ui-language'),'es');
   assert.match(app.toasts().join(' '),/Ver tutorial/);
   assert.deepEqual(errors,[]);
@@ -161,7 +162,7 @@ test('language switching works when storage is blocked',()=>{
  try {
   el(app,'tutorial-skip').click(); el(app,'menu-language').click();
   assert.equal(app.document.documentElement.lang,'es');
-  assert.equal(el(app,'btn-my-trees').textContent,'📚 Mis árboles');
+  assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
  } finally {app.window.close();}
 });
 

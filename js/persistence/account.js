@@ -6,7 +6,7 @@
    cloud.js calls on every change, including once at load with any persisted
    session.
 
-   TOOLBAR: "👤 …" (#btn-account-menu) is a dropdown trigger whose label shows
+   TOOLBAR: Account (#btn-account-menu) is a dropdown trigger whose label shows
    the signed-in identity, like the Mode trigger shows the mode; the
    #menu-account item inside that dropdown opens this modal.
 
@@ -193,15 +193,15 @@ function updateAccountButton() {
   const label = btn.querySelector('.toolbar-label');
   if (state.accountUser) {
     const name = state.accountUser.username || state.accountUser.email;
-    userText(label, ' ' + name + ' ▾');
+    userText(label, name);
     const attrs = JSON.parse(btn.dataset.uiAttrs);
     delete attrs['aria-label']; // Account identities must never be translated.
     btn.dataset.uiAttrs = JSON.stringify(attrs);
-    btn.setAttribute('aria-label', '👤 ' + name + ' ▾');
+    btn.setAttribute('aria-label', name);
     btn.classList.add('active');
   } else {
-    uiText(label, ' Sign in ▾');
-    uiAttr(btn, 'aria-label', '👤 Sign in ▾');
+    uiText(label, 'Sign in');
+    uiAttr(btn, 'aria-label', 'Sign in');
     btn.classList.remove('active');
   }
 }
