@@ -460,6 +460,7 @@ function openViewer(txtContent, nodeId) {
 
   loadNotesForCurrentNode();
   syncNotesPanelPosition();
+  if (typeof saveLastSession === 'function') saveLastSession();
 }
 
 // Reopen a node's session. If the viewer already shows this node, just
@@ -473,6 +474,7 @@ function continueViewer(nodeId) {
     updateSessionProgress();
     syncNotesPanelPosition();
     scheduleHorizontalScrollHints(document.getElementById('sv-body'));
+    if (typeof saveLastSession === 'function') saveLastSession();
   } else {
     openViewer(node._sessionTxt, nodeId);
   }
@@ -482,6 +484,7 @@ function closeViewer() {
   // viewer state is kept: answers and scroll position live on in the DOM
   closeRefPopover();
   document.getElementById('session-viewer').classList.remove('sv-open');
+  if (typeof saveLastSession === 'function') saveLastSession();
 }
 
 onEscape(60, () => {
@@ -533,6 +536,7 @@ function toggleNotesPanel() {
     if (!panel.style.height) panel.style.height = document.getElementById('sv-window').getBoundingClientRect().height + 'px';
     syncNotesPanelPosition();
   }
+  if (typeof saveLastSession === 'function') saveLastSession();
 }
 
 document.getElementById('btn-toggle-notes').addEventListener('click', toggleNotesPanel);

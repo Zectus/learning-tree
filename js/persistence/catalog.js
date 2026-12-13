@@ -203,6 +203,7 @@ async function openBuiltinTree(id, libraryId = null) {
     }
   });
   if (libraryId) state.libraryId = libraryId;
+  if (typeof saveLastSession === 'function') saveLastSession();
   return true;
 }
 

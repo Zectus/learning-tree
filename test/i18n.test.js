@@ -144,7 +144,7 @@ test('complete Spanish tutorial, language switching mid-tour, and restoration ke
   await goToStep(app,count-1);
   app.ev("setUILanguage('en')");
   assert.equal(app.document.documentElement.lang,'en');
-  assert.equal(el(app,'tutorial-title').textContent,'Save & sync your work');
+  assert.equal(el(app,'tutorial-title').textContent,'Save, build & sync');
   app.ev("setUILanguage('es')");
   el(app,'tutorial-skip').click(); await tick();
   assert.equal(app.document.documentElement.lang,'es');

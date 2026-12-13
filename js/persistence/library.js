@@ -715,6 +715,7 @@ async function refreshLibraryFromSource() {
       libraryLoading = false;
       libraryLoadFailed = false;
       notifyLibraryChanged();
+      scheduleRestoreLastSession();
     })();
     libraryCloudInFlight = { uid, promise };
     try { await promise; } finally {
@@ -740,12 +741,14 @@ async function refreshLibraryFromSource() {
       if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
       libraryCache = hydrated;
       notifyLibraryChanged();
+      scheduleRestoreLastSession();
       return;
     }
   }
   if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
   libraryReady = true;
   notifyLibraryChanged();
+  scheduleRestoreLastSession();
 }
 
 async function seedCloudLibrary(uid, localEntries) {
@@ -1007,7 +1010,110 @@ function autosaveTreeOnPageExit() {
     }
   }
 }
-window.addEventListener('pagehide', autosaveTreeOnPageExit);
+const LAST_SESSION_KEY = 'tree-last-session';
+let lastSessionRestoring = false;
+let lastSessionRestored = false;
+let lastSessionTimer = null;
+
+function scheduleRestoreLastSession() {
+  if (lastSessionRestored || lastSessionRestoring) return;
+  if (lastSessionTimer !== null) clearTimeout(lastSessionTimer);
+  lastSessionTimer = setTimeout(() => {
+    lastSessionTimer = null;
+    void restoreLastSession();
+  }, 0);
+}
+
+function readLastSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || 'null');
+    return raw && typeof raw === 'object' ? raw : null;
+  } catch { return null; }
+}
+
+function saveLastSession() {
+  if (state.tutorialActive || lastSessionRestoring) return;
+  try {
+    if (!state.nodes.size) {
+      localStorage.removeItem(LAST_SESSION_KEY);
+      return;
+    }
+    const libraryId = state.libraryId || null;
+    const builtinId = state.builtinId || null;
+    if (!libraryId && !builtinId) return;
+    const viewerOpen = !!document.getElementById('session-viewer')?.classList.contains('sv-open')
+      && typeof viewer !== 'undefined' && viewer.nodeId != null && state.nodes.has(viewer.nodeId);
+    const learnOpen = !viewerOpen && !!document.getElementById('modal-backdrop')?.classList.contains('open')
+      && typeof _modalNodeId !== 'undefined' && _modalNodeId != null && state.nodes.has(_modalNodeId);
+    const activeNode = viewerOpen
+      ? state.nodes.get(viewer.nodeId)
+      : (learnOpen ? state.nodes.get(_modalNodeId) : null);
+    const notesOpen = viewerOpen && !!document.getElementById('sv-notes-panel')?.classList.contains('open');
+    localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({
+      uid: state.accountUser?.uid || null,
+      libraryId,
+      builtinId,
+      nodeSlug: activeNode?.slug || null,
+      viewerOpen,
+      learnOpen,
+      notesOpen,
+    }));
+  } catch {}
+}
+
+async function restoreLastSession() {
+  if (lastSessionRestored || lastSessionRestoring || state.tutorialActive) return;
+  if (state.nodes.size > 0) { lastSessionRestored = true; return; }
+  if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return; }
+  if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return; }
+  const saved = readLastSession();
+  if (!saved || (!saved.libraryId && !saved.builtinId)) { lastSessionRestored = true; return; }
+  const curUid = state.accountUser?.uid || null;
+  if (saved.uid !== curUid) {
+    let cloudPending = false;
+    try { cloudPending = localStorage.getItem('tree-cloud-session') === '1'; } catch {}
+    if (saved.uid && !curUid && cloudPending) return; // wait for Firebase auth to resolve
+    lastSessionRestored = true;
+    return;
+  }
+  lastSessionRestored = true;
+  lastSessionRestoring = true;
+  try {
+    if (saved.libraryId && libraryCache[saved.libraryId]) {
+      await openLibraryEntry(saved.libraryId);
+    } else if (saved.builtinId && typeof openBuiltinTree === 'function') {
+      await openBuiltinTree(saved.builtinId);
+    }
+    if (state.nodes.size > 0 && saved.nodeSlug) {
+      const node = [...state.nodes.values()].find(n => n.slug === saved.nodeSlug);
+      if (node && saved.viewerOpen) {
+        if (node._sessionTxt) {
+          openViewer(node._sessionTxt, node.id);
+        } else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') {
+          await openBuiltinNodeLesson(node);
+        }
+        if (saved.notesOpen
+          && document.getElementById('session-viewer')?.classList.contains('sv-open')
+          && !document.getElementById('sv-notes-panel')?.classList.contains('open')
+          && typeof toggleNotesPanel === 'function') {
+          toggleNotesPanel();
+        }
+      } else if (node && saved.learnOpen && typeof openLearnModal === 'function') {
+        openLearnModal(node.id);
+      }
+    }
+  } catch (e) {
+    console.error('Could not restore last session:', e);
+  } finally {
+    lastSessionRestoring = false;
+    saveLastSession();
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  autosaveTreeOnPageExit();
+  saveLastSession();
+});
 
 // Preserves unsaved edits to the active tree before another tree replaces the
 // canvas (My Trees → Open, Load JSON, catalog open, or tree designer import).
@@ -1061,7 +1167,10 @@ async function saveCurrentTreeToLibrary() {
   if (!entry) return;
   const id = genLibraryId();
   libraryCache[id] = entry;
-  if (await persistLibraryEntry(id, entry)) state.libraryId = id;
+  if (await persistLibraryEntry(id, entry)) {
+    state.libraryId = id;
+    saveLastSession();
+  }
   else delete libraryCache[id];
   renderLibraryGrid();
 }
@@ -1090,6 +1199,7 @@ async function saveCurrentTreeAsNewCopy() {
   if (await persistLibraryEntry(id, entry)) {
     state.libraryId = id;
     if (!entry.builtinId && entry.data.treeId) state.treeId = entry.data.treeId;
+    saveLastSession();
   } else {
     delete libraryCache[id];
     state.treeId = prevTreeId;
@@ -1162,12 +1272,14 @@ function openLibraryEntry(id) {
       if (state.libraryId !== id) preserveCurrentTreeBeforeReplace();
       if (!loadFromJSON(hydrated.data)) { renderLibraryGrid(); return; }
       state.libraryId = id;
+      saveLastSession();
       closeLibraryModal();
     })();
   }
   if (state.libraryId !== id) preserveCurrentTreeBeforeReplace();
   if (!loadFromJSON(entry.data)) return; // clearMap() inside resets state.libraryId to null…
   state.libraryId = id;                  // …so re-link it: this load really is that entry
+  saveLastSession();
   closeLibraryModal();
 }
 
@@ -1268,7 +1380,13 @@ async function deleteLibraryEntry(id, event = null) {
   delete libraryCache[id];
   if (!(await persistLibraryEntry(id, null))) libraryCache[id] = entry;
   else {
-    if (state.libraryId === id) state.libraryId = null;
+    if (state.libraryId === id) {
+      state.libraryId = null;
+      const saved = readLastSession();
+      if (saved?.libraryId === id) {
+        try { localStorage.removeItem(LAST_SESSION_KEY); } catch {}
+      }
+    }
     if (isShiftBypassActive(event)) showToast(t('Deleted "{name}".', { name: displayName }), 2500);
   }
   renderLibraryGrid();

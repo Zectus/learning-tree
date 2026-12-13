@@ -8,15 +8,14 @@ const { stepIndex, stepCount, goToStep: jump } = require('./tutorial-navigation'
 async function next(app) { el(app, 'tutorial-next').click(); await tick(); }
 async function dispose(app) { if (active(app)) el(app, 'tutorial-skip').click(); await tick(); app.window.close(); }
 
-// Step indices matching the streamlined 7-step tour in js/core/tutorial.js
+// Step indices matching the streamlined 6-step tour in js/core/tutorial.js
 const STEP = {
   MAP: 0,
   LEARN: 1,
   LESSON: 2,
-  KNOWN: 3,
+  TOOLBAR: 3,
   EXPLORER: 4,
-  TREE: 5,
-  LIBRARY: 6,
+  LIBRARY: 5,
 };
 
 function fresh(options) {
@@ -26,11 +25,11 @@ function fresh(options) {
   return app;
 }
 
-test('first visit opens a concise 7-step tour; skipping reveals replay and remembers dismissal', async () => {
+test('first visit opens a concise 6-step tour; skipping reveals replay and remembers dismissal', async () => {
   const app = fresh({ tutorialSeen: false });
   try {
     assert.equal(active(app), true);
-    assert.equal(stepCount(app), 7);
+    assert.equal(stepCount(app), 6);
     assert.equal(el(app, 'tutorial-layer').hidden, false);
     assert.equal(el(app, 'menu-tutorial').hidden, true);
     assert.equal(app.ev('state.nodes.size'), 3);
@@ -54,7 +53,7 @@ test('every stage can be skipped; replay resets the tour and never saves demo da
     const storageBefore = JSON.stringify(app.window.localStorage);
     el(app, 'menu-tutorial').click();
     const count = stepCount(app);
-    assert.equal(count, 7);
+    assert.equal(count, 6);
     el(app, 'tutorial-skip').click(); await tick();
     for (let i = 0; i < count; i++) {
       el(app, 'menu-tutorial').click();
@@ -66,6 +65,7 @@ test('every stage can be skipped; replay resets the tour and never saves demo da
       assert.equal(app.ev('Object.keys(libraryCache).length'), 0);
       assert.equal(app.ev('Object.keys(progressCache).length'), 0);
       assert.equal(app.window.location.hash, '');
+      assert.equal(app.document.body.classList.contains('tutorial-docked'), false);
       assert.equal(JSON.stringify(app.window.localStorage), storageBefore);
       assert.equal(el(app, 'menu-tutorial').hidden, false);
     }
@@ -73,54 +73,57 @@ test('every stage can be skipped; replay resets the tour and never saves demo da
   } finally { await dispose(app); }
 });
 
-test('Next walks through all 7 essential steps cleanly and Finish closes the tour', async () => {
+test('Next walks through all 6 connected steps cleanly and Finish closes the tour', async () => {
   const app = fresh({ tutorialSeen: false });
   try {
     // 0: Map
     assert.equal(stepIndex(app), STEP.MAP);
     assert.equal(el(app, 'tutorial-next').textContent, 'Open topic →');
-    // 0 -> 1: Single-lesson modal
+    // 0 -> 1: Single-lesson modal with short tutorial-exclusive prompt
     await next(app);
     assert.equal(el(app, 'modal-backdrop').classList.contains('open'), true);
     assert.equal(el(app, 'single-prompt-details').open, false);
-    assert.ok(el(app, 'btn-paste-single-lesson'));
+    assert.match(el(app, 'prompt-box').value, /TUTORIAL DEMO PROMPT/);
+    assert.ok(el(app, 'prompt-box').value.length < 600);
     // 1 -> 2: Sample lesson viewer
     await next(app);
     assert.equal(el(app, 'session-viewer').classList.contains('sv-open'), true);
     assert.equal(app.ev('viewer.total'), 1);
-    // 2 -> 3: Mark known mode on canvas
+    // 2 -> 3: Toolbar overview (shows real controls before opening Explore)
     await next(app);
-    assert.equal(app.ev('state.mode'), 'markKnown');
     assert.equal(el(app, 'session-viewer').classList.contains('sv-open'), false);
-    // 3 -> 4: Explore trees (Mathematics + Study tracks)
+    assert.equal(el(app, 'toolbar').hasAttribute('inert'), false);
+    assert.equal(el(app, 'tutorial-next').textContent, 'Open Explore →');
+    // 3 -> 4: Explore trees (docked bottom bar so zero pixels of Explore are covered)
     await next(app);
     assert.equal(el(app, 'explorer-backdrop').classList.contains('open'), true);
+    assert.equal(app.document.body.classList.contains('tutorial-docked'), true);
     assert.equal(el(app, 'explorer-collection-picker').hidden, true);
     assert.equal(el(app, 'explorer-rail').querySelectorAll('.explorer-branch-btn').length, 10);
-    // 4 -> 5: Design a custom tree (From a topic / From a file)
+    // 4 -> 5: My Trees (Save, build & sync)
     await next(app);
     assert.equal(el(app, 'explorer-backdrop').classList.contains('open'), false);
-    assert.equal(el(app, 'tree-modal-backdrop').classList.contains('open'), true);
-    assert.match(el(app, 'tree-prompt-box').value, /Learning something new/);
-    // 5 -> 6: My Trees (Save & sync)
-    await next(app);
-    assert.equal(el(app, 'tree-modal-backdrop').classList.contains('open'), false);
     assert.equal(el(app, 'library-modal-backdrop').classList.contains('open'), true);
     assert.equal(el(app, 'tutorial-next').textContent, 'Finish ✓');
     // Finish closes cleanly
     await next(app);
     assert.equal(active(app), false);
     assert.equal(el(app, 'library-modal-backdrop').classList.contains('open'), false);
+    assert.equal(app.document.body.classList.contains('tutorial-docked'), false);
     assert.deepEqual(app.errors, []);
   } finally { await dispose(app); }
 });
 
-test('interactive controls work inside the tour (click topic, paste lesson, answer quiz, mark known, switch tabs, save)', async () => {
+test('interactive controls work inside the tour (click topic, paste lesson, answer quiz, inspect toolbar, click Explore, click My Trees, save)', async () => {
   const app = fresh({ tutorialSeen: false });
   try {
     // Click blue node directly on step 0 advances to step 1
     app.ev('state.nodes.get(2).el.click()'); await tick();
     assert.equal(stepIndex(app), STEP.LEARN);
+    // Typing in language input keeps the short tutorial prompt intact
+    el(app, 'node-language-input').value = 'French';
+    el(app, 'node-language-input').dispatchEvent(new app.window.Event('input', { bubbles: true }));
+    assert.match(el(app, 'prompt-box').value, /TUTORIAL DEMO PROMPT/);
     // Clicking Paste from clipboard on step 1 substitutes sample lesson and advances to step 2
     el(app, 'btn-paste-single-lesson').click(); await tick();
     assert.equal(stepIndex(app), STEP.LESSON);
@@ -131,22 +134,21 @@ test('interactive controls work inside the tour (click topic, paste lesson, answ
     assert.equal(app.document.querySelector('.q-feedback').textContent, '✓ Correct');
     el(app, 'btn-toggle-notes').click(); await tick();
     assert.equal(el(app, 'sv-notes-panel').classList.contains('open'), true);
-    // Step 3: click node 2 in Mark known mode -> completes node 2 and unlocks node 3
+    // Step 3: Toolbar lets user open Mode dropdown to inspect Browse / Mark known / Edit, then click Explore
     await next(app);
-    assert.equal(stepIndex(app), STEP.KNOWN);
-    app.ev('state.nodes.get(2).el.click()'); await tick();
-    assert.equal(app.ev('nodeStatus(2)'), 'done');
-    assert.equal(app.ev('nodeStatus(3)'), 'available');
-    // Step 4: Explore trees lets user click a card into Neighbors
-    await next(app);
+    assert.equal(stepIndex(app), STEP.TOOLBAR);
+    el(app, 'btn-mode').click(); await tick();
+    assert.equal(el(app, 'mode-menu').classList.contains('open'), true);
+    el(app, 'btn-explore').click(); await tick();
+    assert.equal(stepIndex(app), STEP.EXPLORER);
+    assert.equal(el(app, 'explorer-backdrop').classList.contains('open'), true);
+    // Step 4: Explore trees lets user click a card into Neighbors, then click My Trees in header
     el(app, 'explorer-nodes').querySelector('.explorer-node').click(); await tick();
     assert.equal(app.ev('mathAtlas.mode'), 'neighbors');
-    // Step 5: Design a new tree lets user switch to From a file
-    await next(app);
-    el(app, 'tree-mode-tab-file').click(); await tick();
-    assert.equal(el(app, 'tree-mode-tab-file').classList.contains('active'), true);
-    // Step 6: Save current tree stays in memory only
-    await next(app);
+    el(app, 'explorer-library').click(); await tick();
+    assert.equal(stepIndex(app), STEP.LIBRARY);
+    assert.equal(el(app, 'library-modal-backdrop').classList.contains('open'), true);
+    // Step 5: Save current tree stays in memory only
     el(app, 'btn-save-current-tree').click(); await tick();
     assert.equal(app.ev('Object.keys(libraryCache).length'), 1);
     assert.equal(app.window.localStorage.getItem('tree-library'), null);

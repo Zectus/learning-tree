@@ -21,6 +21,30 @@ What should you learn before a topic that builds on it?
 === SECTION 2: Keep going ===
 Your answer is saved with this topic. Answering every regular question completes the topic, even if some answers were wrong. Bonus practice is optional.
 `;
+  const demoPromptEn = `TUTORIAL DEMO PROMPT (short on purpose so any AI replies in seconds).
+Output ONLY this tiny plain-text lesson, with no commentary:
+
+=== SECTION 1: Quick demo ===
+Prerequisites come before topics that build on them. Follow the arrows from left to right.
+
+[QUESTION 1]
+[ANSWER: A]
+What should you learn before a topic that builds on it?
+(A) Its prerequisites
+(B) An unrelated topic
+[/QUESTION]`;
+  const demoPromptEs = `PROMPT DE DEMOSTRACIÓN DEL TUTORIAL (breve a propósito para que cualquier IA responda en segundos).
+Devuelve SOLO esta breve lección en texto plano, sin comentarios:
+
+=== SECTION 1: Demostración rápida ===
+Los requisitos previos van antes de los temas que se apoyan en ellos. Sigue las flechas de izquierda a derecha.
+
+[QUESTION 1]
+[ANSWER: A]
+¿Qué debes aprender antes de un tema que depende de él?
+(A) Sus requisitos previos
+(B) Un tema sin relación
+[/QUESTION]`;
   const demoTree = { topic: 'Tutorial sample', language: 'English', nodes: [
     { id: 'foundations', label: 'Foundations', done: true, explanation: 'The starting ideas.' },
     { id: 'next', label: 'Your next topic', requires: ['foundations'], explanation: 'Build on the foundations.' },
@@ -34,8 +58,8 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'How a learning tree works',
       title: 'How a learning tree works',
-      text: 'Topics build on their prerequisites. Green is complete, blue is ready to learn, and faded topics unlock as you go. Drag to pan, scroll to zoom, and click the blue topic to open it.',
-      mobileText: 'Topics build on their prerequisites. Green is done, blue is ready, and faded topics unlock next. Drag to pan, pinch to zoom, or tap the blue topic.',
+      text: 'Topics build on their prerequisites. Green is complete, blue is ready to learn, and faded topics unlock next. Click the blue topic to open it.',
+      mobileText: 'Topics build on their prerequisites. Green is done, blue is ready, and faded topics unlock next. Tap the blue topic.',
       target: '#canvas',
       allow: '#canvas',
       advance: nodeSelector,
@@ -45,10 +69,10 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'Generate a lesson',
       title: 'Generate a lesson with any AI',
-      text: 'Copy this prompt into any AI chat (ChatGPT, Claude, Gemini), then paste or upload the finished .txt lesson back here.',
-      mobileText: 'Copy this prompt into an AI chat, then paste or upload the finished .txt lesson back here.',
+      text: 'Normally you copy this prompt into any AI chat and bring the .txt back here (this demo uses a tiny sample prompt). No need to leave the tour—click Try sample lesson below.',
+      mobileText: 'Normally you copy this prompt into an AI chat and bring the .txt back. No need now—tap Try sample lesson below.',
       phase: 'learn',
-      target: '#modal-backdrop .modal-body',
+      target: '#modal-backdrop .modal-shell',
       allow: `#node-language-input, #btn-copy-prompt, #single-prompt-details, #prompt-box, ${lessonImportButtons}, #single-lesson-manual, #single-lesson-input, #btn-open-single-lesson`,
       advance: lessonImportButtons,
       substitute: true,
@@ -57,48 +81,43 @@ Your answer is saved with this topic. Answering every regular question completes
     {
       name: 'Read and answer',
       title: 'Read, answer, and take notes',
-      text: 'Read the lesson and answer its questions to complete the topic—answers save as you go, and Notes lets you write or sketch beside it. Try answering this question, then click Next.',
+      text: 'Answer questions to complete a topic—progress saves as you go, and Notes lets you write or sketch beside the lesson. Try answering Question 1, then click See toolbar.',
       mobileText: 'Tap an answer to try the quiz—progress saves as you go, and Notes lets you write or sketch beside it.',
       phase: 'lesson',
-      target: '#sv-body .q-card',
+      target: '#sv-window, #sv-notes-panel.open',
       allow: '#sv-body, #btn-toggle-notes, #sv-notes-panel, #sv-notes-ta, #sv-notes-tabs, #sv-notes-drawing',
-      nextLabel: 'Next →'
+      nextLabel: 'See toolbar →'
     },
     {
-      name: 'Mark known and Edit',
-      title: 'Skip what you already know',
-      text: 'Use the Mode menu to switch between Browse, Mark known (click topics you already understand to unlock what follows), and Edit (reshape or add topics). Click the blue topic to mark it done.',
-      mobileText: 'Use Mode to Mark known (skip topics you already know) or Edit the tree. Tap the blue topic to mark it done.',
-      phase: 'known',
-      target: `#btn-mode, ${nodeSelector}`,
-      allow: nodeSelector,
-      nextLabel: 'Explore trees →'
+      name: 'Your toolbar',
+      title: 'Everything lives on the toolbar',
+      text: 'Mode switches Browse / Mark known / Edit, Tree creates or imports custom trees, Account handles sync & settings, and Explore opens ready-made math trees. Click Explore next.',
+      mobileText: 'Use the top bar for Mode, Explore (ready-made trees), My Trees, Tree (new / import), and Account. Tap Explore next.',
+      phase: 'toolbar',
+      target: '#toolbar, .dropdown-menu.open',
+      allow: '#btn-mode, #mode-menu, #mode-menu .dropdown-item, #btn-explore, #btn-tree-menu, #btn-account-menu',
+      advance: '#btn-explore',
+      substitute: true,
+      nextLabel: 'Open Explore →'
     },
     {
       name: 'Explore trees',
-      title: 'Explore ready-made trees & study tracks',
-      text: 'Click Explore on the toolbar anytime to browse ready-made math trees and personalized Study Tracks. Click any card to inspect its preparation links, open built-in trees, or plan a track.',
-      mobileText: 'Tap Explore on the toolbar anytime for ready-made math trees and Study Tracks. Tap any card to inspect links or open a tree.',
+      title: 'Explore trees & study tracks',
+      text: 'Pick a branch or Study Track on the left, filter by difficulty, or click any card to inspect preparation links. Click My Trees in the top-right next.',
+      mobileText: 'Pick a branch or Study Track, or tap any card to see preparation links. Tap My Trees in the top-right next.',
       phase: 'explorer',
-      target: '#explorer-rail, #explorer-canvas',
-      allow: '#explorer-rail button, #explorer-nodes .explorer-node, #explorer-search, #explorer-stage, #explorer-mode-neighbors, #explorer-mode-path, #explorer-back-branch',
-      nextLabel: 'New tree →'
-    },
-    {
-      name: 'Design a custom tree',
-      title: 'Design a custom tree',
-      text: 'Open Tree → New tree to generate a learning tree for any subject—or switch to From a file to turn notes, a paper, or a textbook excerpt into a tree.',
-      mobileText: 'Open Tree → New tree for any subject, or switch to From a file to turn notes, a paper, or a textbook excerpt into a tree.',
-      phase: 'tree',
-      target: '#tree-modal-backdrop .modal-body',
-      allow: '#tree-mode-tab-topic, #tree-mode-tab-file, #tree-topic-input, #tree-language-input, #btn-copy-tree-prompt, #tree-prompt-details, #tree-prompt-box, #btn-copy-tree-file-prompt, #tree-file-prompt-details, #tree-file-prompt-box, #tree-json-manual, #tree-json-paste',
-      nextLabel: 'Save & sync →'
+      target: '#explorer-shell',
+      allow: '#explorer-rail button, #explorer-nodes .explorer-node, #explorer-search, #explorer-results button, #explorer-stage, #explorer-mode-neighbors, #explorer-mode-path, #explorer-back-branch, #explorer-collections, #explorer-open-math, #explorer-library',
+      advance: '#explorer-library',
+      substitute: true,
+      dockBottom: true,
+      nextLabel: 'Open My Trees →'
     },
     {
       name: 'Save and sync',
-      title: 'Save & sync your work',
-      text: 'My Trees keeps your saved trees and study tracks in this browser. Use the Account menu to sign in and sync across devices, switch dark/light mode or language, or replay this tour anytime.',
-      mobileText: 'My Trees stores your trees and study tracks here. Use the Account icon to sign in and sync, change theme or language, or replay this tour.',
+      title: 'Save, build & sync',
+      text: 'My Trees holds your saved trees and study tracks (edits to saved trees sync automatically). Use Tree → New tree for any subject or file, and Account to sync across devices or replay this tour.',
+      mobileText: 'My Trees holds your trees and study tracks. Use Tree → New tree for any subject, and Account to sync or replay this tour.',
       phase: 'library',
       target: '#library-modal-shell',
       allow: '#btn-save-current-tree, #library-grid .lc-actions .btn'
@@ -150,27 +169,29 @@ Your answer is saved with this topic. Answering every regular question completes
     $('sv-notes-panel').classList.remove('open'); $('btn-toggle-notes').classList.remove('active');
     cancelLink(); setMode('browse');
   }
+  function setDockedMode(docked) {
+    if (docked && !isMobileViewport()) {
+      document.body.classList.add('tutorial-docked');
+      card.style.cssText = '';
+      const h = card.getBoundingClientRect().height;
+      document.body.style.setProperty('--tutorial-dock-h', Math.ceil(Math.max(80, h) + 24) + 'px');
+    } else {
+      document.body.classList.remove('tutorial-docked');
+      document.body.style.removeProperty('--tutorial-dock-h');
+    }
+  }
   function enterStep(step, resetSample) {
     resetPanels(); setNotesMode(false);
+    setDockedMode(!!step.dockBottom);
     if (resetSample || !state.nodes.has(2)) prepareSample();
     const phase = step.phase;
     if (phase === 'learn') {
       openLearnModal(2);
+      $('prompt-box').value = uiLanguage === 'es' ? demoPromptEs : demoPromptEn;
     }
     if (phase === 'lesson') {
       if (demoAnswer) state.nodes.get(2)._sessionAnswers = { 1: demoAnswer };
       openViewer(t(demoLesson), 2);
-    }
-    if (phase === 'known') {
-      state.nodes.get(2).done = false;
-      state.nodes.get(3).done = false;
-      updateAllStatuses();
-      setMode('markKnown');
-      const scale = Math.min(1, (window.innerWidth - 40) / nodeW());
-      const node = state.nodes.get(2);
-      state.viewport = { scale, x: (window.innerWidth - nodeW() * scale) / 2 - node.x * scale,
-        y: Math.max(80, $('toolbar').getBoundingClientRect().bottom + 12) - node.y * scale };
-      applyTransform(false);
     }
     if (phase === 'explorer') {
       mathAtlas.miniId = null;
@@ -183,10 +204,6 @@ Your answer is saved with this topic. Answering every regular question completes
       if ($('explorer-stage')) $('explorer-stage').value = '';
       openMathAtlas();
     }
-    if (phase === 'tree') {
-      if (resetSample || !$('tree-topic-input').value) { $('tree-topic-input').value = t('Learning something new'); $('tree-language-input').value = ''; }
-      openTreeModal();
-    }
     if (phase === 'library') {
       state.nodes.get(2)._sessionTxt = t(demoLesson);
       $('library-modal-backdrop').classList.add('open');
@@ -196,29 +213,38 @@ Your answer is saved with this topic. Answering every regular question completes
     document.querySelectorAll('[aria-modal="true"]').forEach(el => el.setAttribute('aria-modal', 'false'));
   }
   function placeCard(target, r) {
-    // Reset only the coachmark. Never reserve space by resizing app windows.
     card.style.cssText = '';
     if (isMobileViewport()) {
+      setDockedMode(false);
       const inset = parseFloat(document.documentElement.style.getPropertyValue('--mobile-keyboard-inset')) || 0;
       const height = Math.ceil(card.getBoundingClientRect().height + inset);
       document.body.style.setProperty('--tutorial-height', height + 'px');
       return;
     }
     document.body.style.removeProperty('--tutorial-height');
+    if (steps[index].dockBottom) {
+      setDockedMode(true);
+      return;
+    }
+    setDockedMode(false);
     const width = window.innerWidth, height = window.innerHeight, margin = 12, gap = 12;
     // Freeze the measured width before switching from right/bottom anchors to
     // left/top; mobile's width:auto would otherwise grow to its content width.
     card.style.width = Math.min(card.getBoundingClientRect().width, width - margin * 2) + 'px';
     const panel = target.closest('.modal-shell, #sv-window, #sv-notes-panel, .dropdown-menu');
-    const obstacle = panel ? panel.getBoundingClientRect() : r;
+    const pr = panel ? panel.getBoundingClientRect() : null;
+    const obstacle = pr ? {
+      left: Math.min(pr.left, r.left),
+      top: Math.min(pr.top, r.top),
+      right: Math.max(pr.right, r.right),
+      bottom: Math.max(pr.bottom, r.bottom),
+    } : r;
     const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
     const clamp = (v, low, high) => Math.max(low, Math.min(v, Math.max(low, high)));
     // A narrower hint can fit beside a full-size dialog on a laptop.
     const sideSpace = Math.max(obstacle.left - margin - gap, width - obstacle.right - margin - gap);
-    if (panel && sideSpace >= 340) {
+    if (panel && sideSpace >= 280) {
       card.style.width = Math.min(card.getBoundingClientRect().width, sideSpace) + 'px';
-      // A hint beside a dialog can use the available screen height. The
-      // overlay height limit otherwise leaves long hints in a tiny scrollbox.
       card.style.maxHeight = (height - margin * 2) + 'px';
     }
     function candidates(bounds) {
@@ -236,13 +262,16 @@ Your answer is saved with this topic. Answering every regular question completes
     const clear = bounds => candidates(bounds).find(c => fits(c) && !overlap(c, bounds));
     let chosen = clear(obstacle);
     if (!chosen) {
-      // Restore the shorter overlay before looking for space over the panel.
       card.style.maxHeight = '';
-      chosen = clear(obstacle) || clear(r);
+      chosen = clear(obstacle);
     }
-    // Small screens can require floating over an unused part of the dialog.
-    // Favor the highlighted control, and keep both Skip and Next available.
-    if (!chosen) chosen = clear(target.getBoundingClientRect());
+    // If a modal or viewer leaves no unobstructed side/vertical room, dock the
+    // card as a slim bottom bar and lift the modal above it so nothing is covered.
+    if (!chosen && panel) {
+      setDockedMode(true);
+      return;
+    }
+    if (!chosen) chosen = clear(r) || clear(target.getBoundingClientRect());
     if (!chosen) {
       const controls = steps[index].allow ? [...document.querySelectorAll(steps[index].allow)].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect()) : [];
       chosen = candidates(r).filter(fits).sort((a, b) => {
@@ -271,7 +300,7 @@ Your answer is saved with this topic. Answering every regular question completes
       const padding = element.id === 'tree-mode-tab-file' ? 0 : 6;
       let left = Math.max(6, bounds.left - padding), top = Math.max(6, bounds.top - padding);
       let right = Math.min(window.innerWidth - 6, bounds.right + padding), bottom = Math.min(window.innerHeight - 6, bounds.bottom + padding);
-      if (isMobileViewport()) bottom = Math.min(bottom, card.getBoundingClientRect().top - 6);
+      if (isMobileViewport() || document.body.classList.contains('tutorial-docked')) bottom = Math.min(bottom, card.getBoundingClientRect().top - 6);
       for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
         if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowY)) {
           const pr = parent.getBoundingClientRect(); top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom);
@@ -351,7 +380,8 @@ Your answer is saved with this topic. Answering every regular question completes
     runId++;
     clearTimeout(advanceTimer); clearTimeout(notesSaveTimer); clearTimeout(scrollSaveTimer); clearTimeout(transformTimer);
     notesSaveTimer = scrollSaveTimer = null;
-    clearInert(); resetPanels();
+    clearInert(); resetPanels(); setDockedMode(false);
+    document.body.style.removeProperty('--tutorial-height');
     const pendingAuth = state.tutorialPendingAuth;
     const refreshProgress = state.tutorialRefreshProgress, refreshLibrary = state.tutorialRefreshLibrary;
     delete state.tutorialPendingAuth; delete state.tutorialRefreshProgress; delete state.tutorialRefreshLibrary;

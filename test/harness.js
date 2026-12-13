@@ -8,14 +8,19 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 
-function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, screenWidth = 0, screenHeight = 0, tutorialSeen = true, uiLanguage = 'en', browserLanguages, storageUnavailable = false } = {}) {
+function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, screenWidth = 0, screenHeight = 0, tutorialSeen = true, uiLanguage = 'en', browserLanguages, storageUnavailable = false, initialStorage = null, url = 'http://localhost/' } = {}) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/' });
+  const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url });
   const { window } = dom;
   // Existing workflow tests represent returning visitors. Tutorial tests opt
   // into a fresh browser or unavailable storage before any app script runs.
   if (tutorialSeen) window.localStorage.setItem('tree-tutorial-seen', '1');
   if (uiLanguage !== null) window.localStorage.setItem('tree-ui-language', uiLanguage);
+  if (initialStorage && typeof initialStorage === 'object') {
+    for (const [k, v] of Object.entries(initialStorage)) {
+      if (v !== null && v !== undefined) window.localStorage.setItem(k, String(v));
+    }
+  }
   if (browserLanguages) Object.defineProperties(window.navigator, {
     languages: { value: browserLanguages, configurable: true },
     language: { value: browserLanguages[0] || '', configurable: true },

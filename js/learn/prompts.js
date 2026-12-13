@@ -186,10 +186,11 @@ function openLearnModal(id) {
   document.getElementById('prompt-box').value = prompt;
   resetCopyButton('btn-copy-prompt');
   document.getElementById('modal-backdrop').classList.add('open');
+  if (typeof saveLastSession === 'function') saveLastSession();
 }
 
 document.getElementById('node-language-input').addEventListener('input', () => {
-  if (_modalNodeId === null) return;
+  if (_modalNodeId === null || state.tutorialActive) return;
   document.getElementById('prompt-box').value = buildPrompt(_modalNodeId, document.getElementById('node-language-input').value.trim());
   resetCopyButton('btn-copy-prompt');
 });
@@ -235,6 +236,7 @@ function closeModal() {
   document.getElementById('modal-backdrop').classList.remove('open');
   clearSingleLessonFeedback();
   _modalNodeId = null;
+  if (typeof saveLastSession === 'function') saveLastSession();
 }
 
 document.getElementById('modal-close').addEventListener('click', closeModal);

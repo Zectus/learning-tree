@@ -869,3 +869,63 @@ test('horizontal scroll hints mark only overflowing display equations and track 
     app.dom.window.close();
   }
 });
+
+test('leaving and re-entering restores the open tree, open lesson viewer, and notes panel', async () => {
+  const first = loadApp();
+  let snapshot;
+  try {
+    loadTree(first, 'mini-tree.json');
+    first.ev('openViewer(state.nodes.get(2)._sessionTxt, 2); toggleNotesPanel();');
+    first.window.dispatchEvent(new first.window.Event('pagehide'));
+    await tick(10);
+    snapshot = Object.fromEntries(Object.keys(first.window.localStorage).map(k => [k, first.window.localStorage.getItem(k)]));
+    assert.ok(snapshot['tree-last-session']);
+  } finally {
+    first.dom.window.close();
+  }
+
+  const second = loadApp({ initialStorage: snapshot });
+  try {
+    await tick(20);
+    assert.equal(second.ev('state.nodes.size'), 4);
+    assert.equal(second.document.getElementById('session-viewer').classList.contains('sv-open'), true);
+    assert.equal(second.ev('state.nodes.get(viewer.nodeId).slug'), 'b');
+    assert.equal(second.document.getElementById('sv-notes-panel').classList.contains('open'), true);
+  } finally {
+    second.dom.window.close();
+  }
+
+  // Deep link to #explore=... must not be stomped by session restore.
+  const deepLinked = loadApp({ initialStorage: snapshot, url: 'http://localhost/#explore=math_algebra_and_functions' });
+  try {
+    await tick(20);
+    assert.equal(deepLinked.ev('state.nodes.size'), 0);
+    assert.equal(deepLinked.document.getElementById('session-viewer').classList.contains('sv-open'), false);
+  } finally {
+    deepLinked.dom.window.close();
+  }
+});
+
+test('leaving and re-entering restores an open node learn modal', async () => {
+  const first = loadApp();
+  let snapshot;
+  try {
+    loadTree(first, 'mini-tree.json');
+    first.ev('openLearnModal(1)');
+    first.window.dispatchEvent(new first.window.Event('pagehide'));
+    await tick(10);
+    snapshot = Object.fromEntries(Object.keys(first.window.localStorage).map(k => [k, first.window.localStorage.getItem(k)]));
+  } finally {
+    first.dom.window.close();
+  }
+
+  const second = loadApp({ initialStorage: snapshot });
+  try {
+    await tick(20);
+    assert.equal(second.ev('state.nodes.size'), 4);
+    assert.equal(second.document.getElementById('modal-backdrop').classList.contains('open'), true);
+    assert.equal(second.ev('state.nodes.get(_modalNodeId).slug'), 'a');
+  } finally {
+    second.dom.window.close();
+  }
+});
