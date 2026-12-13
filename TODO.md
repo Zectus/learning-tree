@@ -1,7 +1,7 @@
 # Remaining Work & Handoff Notes
 
 ## 1. Current Backlog
-- **Tutorial cleanup (deferred — not yet):** Clean up and drastically shorten the interactive tutorial (`js/core/tutorial.js`). Boil it down to the true essentials — nobody is going to sit through ~30 slides.
+- Completed tutorial overhaul (`js/core/tutorial.js`): boiled down from 25 slides to 7 high-signal interactive steps (map → lesson prompt → quiz & notes → mark known → Explore trees & study tracks → New tree → My Trees & sync).
 - Completed audit hardening items from `opus-5.5-review.md`:
   - Stable `treeId` UUID + node slug progress identity with backward-compatible legacy migration (`io.js`, `progress.js`, `library.js`, `catalog/index.json`).
   - Strict `<meta http-equiv="Content-Security-Policy">` with zero inline scripts/handlers in `index.html`, verified live against KaTeX, JSXGraph 2D, Plotly 3D, Firebase Auth, and Firebase RTDB.

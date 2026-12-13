@@ -379,8 +379,7 @@ test('tutorial sample imports never replace real checkpoint output or saved-tree
     el(app, 'generation-replace-existing').checked = true;
     el(app, 'menu-tutorial').click();
     const { goToStep } = require('./tutorial-navigation');
-    await goToStep(app, 7);
-    el(app, 'btn-import-generation').click(); await tick();
+    await goToStep(app, 2);
     assert.equal(app.window.localStorage.getItem('tree-library'), library);
     el(app, 'tutorial-skip').click(); await tick();
     assert.equal(el(app, 'generation-modal-backdrop').classList.contains('open'), true);

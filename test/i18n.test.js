@@ -141,11 +141,11 @@ test('complete Spanish tutorial, language switching mid-tour, and restoration ke
    assert.notEqual(el(app,'tutorial-title').textContent,english);
    assert.notEqual(el(app,'tutorial-intro').textContent,el(app,'tutorial-intro').dataset.uiText);
   }
-  await goToStep(app,count-2);
-  el(app,'menu-language').click();
+  await goToStep(app,count-1);
+  app.ev("setUILanguage('en')");
   assert.equal(app.document.documentElement.lang,'en');
-  assert.equal(el(app,'tutorial-title').textContent,'Account settings');
-  el(app,'menu-language').click();
+  assert.equal(el(app,'tutorial-title').textContent,'Save & sync your work');
+  app.ev("setUILanguage('es')");
   el(app,'tutorial-skip').click(); await tick();
   assert.equal(app.document.documentElement.lang,'es');
   assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');

@@ -86,10 +86,7 @@ test('mobile tour restores an open editor, original fields, and live prerequisit
     el(app,'node-editor-prerequisites').open=true;
     const originalChoice = app.document.querySelector('#node-editor-links input[data-node-id="1"]');
     el(app,'menu-tutorial').click();
-    await goToStep(app,13);
-    app.ev('state.nodes.get(2).el.click()');
-    el(app,'node-editor-name').value='Only the demo';
-    el(app,'node-editor-name').dispatchEvent(new app.window.Event('input'));
+    await goToStep(app,3);
     el(app,'tutorial-skip').click();
     assert.equal(app.ev('mobileEditId'),2);
     assert.equal(el(app,'node-editor-name').value,'Next');

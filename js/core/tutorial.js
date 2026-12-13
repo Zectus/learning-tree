@@ -26,285 +26,87 @@ Your answer is saved with this topic. Answering every regular question completes
     { id: 'next', label: 'Your next topic', requires: ['foundations'], explanation: 'Build on the foundations.' },
     { id: 'advanced', label: 'The next unlock', requires: ['next'] }
   ] };
-  const click = id => $(id).click();
   const menu = id => setMenuOpen($(id), true);
-  const demoNode = () => state.nodes.get(2).el;
   const nodeSelector = '#world .node[data-id="2"]';
-  const treeImportButtons = '#btn-paste-tree-json, #tree-modal-backdrop .single-upload-btn';
   const lessonImportButtons = '#btn-paste-single-lesson, #modal-backdrop .single-upload-btn';
 
   const steps = [
     {
-      name: 'Tree menu',
-      title: 'Start here: Tree',
-      text: 'Click Tree to explore ready-made math trees, design a custom tree, or import and export files.',
-      mobileText: 'Tap Tree to explore ready-made trees, design a new one, or import a file. This tour uses a sample so you can try everything safely.',
-      target: '#btn-tree-menu',
-      allow: '#btn-tree-menu',
-      advance: '#btn-tree-menu',
-      show: () => click('btn-tree-menu')
+      name: 'How a learning tree works',
+      title: 'How a learning tree works',
+      text: 'Topics build on their prerequisites. Green is complete, blue is ready to learn, and faded topics unlock as you go. Drag to pan, scroll to zoom, and click the blue topic to open it.',
+      mobileText: 'Topics build on their prerequisites. Green is done, blue is ready, and faded topics unlock next. Drag to pan, pinch to zoom, or tap the blue topic.',
+      target: '#canvas',
+      allow: '#canvas',
+      advance: nodeSelector,
+      map: true,
+      nextLabel: 'Open topic →'
+    },
+    {
+      name: 'Generate a lesson',
+      title: 'Generate a lesson with any AI',
+      text: 'Copy this prompt into any AI chat (ChatGPT, Claude, Gemini), then paste or upload the finished .txt lesson back here. Need several topics at once? Use Generate multiple lessons below.',
+      mobileText: 'Copy this prompt into an AI chat, then paste or upload the finished .txt lesson back here.',
+      phase: 'learn',
+      target: '#modal-backdrop .modal-body',
+      allow: `#node-language-input, #btn-copy-prompt, #single-prompt-details, #prompt-box, ${lessonImportButtons}, #single-lesson-manual, #single-lesson-input, #btn-open-single-lesson`,
+      advance: lessonImportButtons,
+      substitute: true,
+      nextLabel: 'Try sample lesson →'
+    },
+    {
+      name: 'Read and answer',
+      title: 'Read, answer, and take notes',
+      text: 'Read the lesson and answer its questions to complete the topic—answers save as you go, and Notes lets you write or sketch beside it. Try answering this question, then click Next.',
+      mobileText: 'Tap an answer to try the quiz—progress saves as you go, and Notes lets you write or sketch beside it.',
+      phase: 'lesson',
+      target: '#sv-body .q-card',
+      allow: '#sv-body, #btn-toggle-notes, #sv-notes-panel, #sv-notes-ta, #sv-notes-tabs, #sv-notes-drawing',
+      nextLabel: 'Next →'
+    },
+    {
+      name: 'Mark known and Edit',
+      title: 'Skip what you already know',
+      text: 'Use the Mode menu to switch between Browse, Mark known (click topics you already understand to unlock what follows), and Edit (reshape or add topics). Click the blue topic to mark it done.',
+      mobileText: 'Use Mode to Mark known (skip topics you already know) or Edit the tree. Tap the blue topic to mark it done.',
+      phase: 'known',
+      target: `#btn-mode, ${nodeSelector}`,
+      allow: nodeSelector,
+      nextLabel: 'Explore trees →'
     },
     {
       name: 'Explore trees',
-      title: 'Explore ready-made trees',
-      text: 'Choose Explore trees to browse the Mathematics collection and curated tracks—including ready-to-open bilingual trees. New tree designs a custom one.',
-      mobileText: 'Tap Explore trees to browse ready-made math trees and curated tracks. New tree designs a custom one.',
-      menu: 'tree-menu',
-      target: '#tree-menu',
-      allow: '#menu-explore-trees',
-      advance: '#menu-explore-trees',
-      show: () => click('menu-explore-trees')
-    },
-    {
-      name: 'Branch map',
-      title: 'Browse branches and difficulty',
-      text: 'Explore trees opens Mathematics directly. Pick a curated collection or branch on the left; each card’s 10-bar meter shows difficulty, and arrows trace recommended preparation. Click any tree to inspect its links.',
-      mobileText: 'Pick a collection or branch in the bar above. Each card’s 10-bar meter shows difficulty. Tap any tree to inspect its links.',
-      phase: 'explorer-branch',
+      title: 'Explore ready-made trees & study tracks',
+      text: 'Explore trees (in Tree or My Trees) has ready-made math trees and personalized Study Tracks. Click any card to see its recommended preparation, open built-in trees directly, or design a Study Track.',
+      mobileText: 'Browse ready-made math trees and Study Tracks here. Tap any card to inspect preparation links or open a tree.',
+      phase: 'explorer',
       target: '#explorer-rail, #explorer-canvas',
-      allow: '#explorer-rail button, #explorer-nodes .explorer-node, #explorer-search, #explorer-stage',
-      advance: '#explorer-nodes .explorer-node',
-      show: () => focusMathItem('math_complex_numbers'),
-      nextLabel: 'Inspect tree →'
-    },
-    {
-      name: 'Prerequisites and path',
-      title: 'Prerequisites, unlocks, and Full path',
-      text: 'Solid lines link the same branch; dashed lines cross into other branches. Switch to Full path to trace every ancestor behind a tree, or open ready-made trees directly.',
-      mobileText: 'Solid lines stay in the same branch; dashed lines cross branches. Switch to Full path to trace every prerequisite behind a tree.',
-      phase: 'explorer-node',
-      target: '#explorer-graph-bar, #explorer-canvas',
-      allow: '#explorer-mode-neighbors, #explorer-mode-path, #explorer-nodes .explorer-node, #explorer-back-branch',
+      allow: '#explorer-rail button, #explorer-nodes .explorer-node, #explorer-search, #explorer-stage, #explorer-mode-neighbors, #explorer-mode-path, #explorer-back-branch',
       nextLabel: 'New tree →'
     },
     {
-      name: 'Topic prompt',
+      name: 'Design a custom tree',
       title: 'Design a custom tree',
-      text: 'To build a tree on any subject, enter a topic and optional language, then click Copy prompt to paste into an AI chat. Open View prompt anytime to inspect the prompt text.',
-      mobileText: 'Enter any topic and optional language, then tap Copy prompt for an AI chat. Open View prompt if you want to inspect it.',
+      text: 'Open Tree → New tree to generate a learning tree for any subject—or switch to From a file to turn notes, a paper, or a textbook excerpt into a tree.',
+      mobileText: 'Open Tree → New tree for any subject, or switch to From a file to turn notes, a paper, or a textbook excerpt into a tree.',
       phase: 'tree',
-      target: '#tree-mode-topic-panel',
-      allow: '#tree-topic-input, #tree-language-input, #btn-copy-tree-prompt, #tree-prompt-details, #tree-prompt-box'
+      target: '#tree-modal-backdrop .modal-body',
+      allow: '#tree-mode-tab-topic, #tree-mode-tab-file, #tree-topic-input, #tree-language-input, #btn-copy-tree-prompt, #tree-prompt-details, #tree-prompt-box, #btn-copy-tree-file-prompt, #tree-file-prompt-details, #tree-file-prompt-box, #tree-json-manual, #tree-json-paste',
+      nextLabel: 'Save & sync →'
     },
     {
-      name: 'From a file',
-      title: 'Start from a file',
-      text: 'Choose From a file to turn notes, a paper, or a problem photo into a tree. Copy the prompt and attach your file(s) in the AI chat.',
-      mobileText: 'Have notes or a paper? Copy this prompt and attach your file(s) in an AI chat. No upload is needed during this tour.',
-      phase: 'file',
-      target: '#tree-mode-tab-file, #tree-mode-file-panel:not(.hidden), #tree-mode-topic-panel:not(.hidden)',
-      allow: '#tree-mode-tab-file, #tree-mode-tab-topic, #btn-copy-tree-file-prompt, #tree-file-prompt-details, #tree-file-prompt-box, #tree-topic-input, #tree-language-input, #btn-copy-tree-prompt, #tree-prompt-details, #tree-prompt-box'
-    },
-    {
-      name: 'Import the result',
-      title: 'Bring your tree back',
-      text: 'When the AI returns your tree, use Paste from clipboard, Upload .json file, or open Paste manually. Here, Next or either import button loads our sample tree.',
-      mobileText: 'Use Paste from clipboard, Upload .json file, or Paste manually to load the AI’s tree. Tap Next to load our sample tree.',
-      phase: 'tree-import',
-      target: '#tree-modal-backdrop .tree-import-step',
-      allow: `${treeImportButtons}, #tree-json-manual, #tree-json-paste, #btn-load-pasted-tree`,
-      advance: treeImportButtons,
-      substitute: true
-    },
-    {
-      name: 'Tree and navigation',
-      title: 'Explore your tree',
-      text: 'Green is complete, blue is available, and faded is locked. Arrows show prerequisites. Drag to pan; scroll or pinch to zoom.',
-      mobileText: 'Drag to explore; pinch to zoom. Green topics are complete, blue topics are ready, and faded topics need prerequisites.',
-      target: '#canvas',
-      allow: '#canvas',
-      map: true,
-      nextLabel: 'Choose a topic →'
-    },
-    {
-      name: 'Choose a topic',
-      title: 'Open a topic',
-      text: 'Click a blue topic to learn. Complete its prerequisites to unlock the topics that follow.',
-      mobileText: 'Tap the blue topic to open its lesson controls. You can also tap Next to open it for you.',
-      target: nodeSelector,
-      allow: nodeSelector,
-      advance: nodeSelector,
-      show: () => demoNode().click()
-    },
-    {
-      name: 'Single lesson',
-      title: 'Get a single lesson',
-      text: 'Click Copy prompt into an AI chat (open View prompt to inspect it), then bring the lesson back with Paste from clipboard, Upload .txt file, or Paste manually. Or choose Generate multiple lessons… below.',
-      mobileText: 'Tap Copy prompt for an AI chat, then bring the lesson back with Paste from clipboard, Upload .txt file, or Paste manually.',
-      phase: 'learn',
-      target: '#modal-backdrop .modal-body',
-      allow: `#node-language-input, #btn-copy-prompt, #single-prompt-details, #prompt-box, ${lessonImportButtons}, #single-lesson-manual, #single-lesson-input, #btn-open-single-lesson, #btn-generate-tree-lessons`,
-      advance: '#btn-generate-tree-lessons',
-      substituteToLesson: lessonImportButtons,
-      show: () => click('btn-generate-tree-lessons'),
-      nextLabel: 'Multiple lessons →'
-    },
-    {
-      name: 'Generate lessons',
-      title: 'Generate multiple lessons',
-      text: 'Need several topics at once? Download one AI work file with the lesson rules included once, then import finished lessons together—even after a cut-off reply. Try lesson imports this prepared example.',
-      mobileText: 'Download one AI work file for several topics and import finished lessons even if a reply cuts off. Tap Try lesson for our sample.',
-      phase: 'generation',
-      target: '#generation-modal-backdrop .modal-body',
-      allow: '#generation-language, #generation-reply-size, #generation-effort, #generation-count, #generation-selection-mode, #generation-start-message, #btn-copy-generation-message, #generation-output, #btn-import-generation',
-      advance: '#btn-import-generation',
-      show: () => click('btn-import-generation'),
-      nextLabel: 'Try lesson →'
-    },
-    {
-      name: 'Try a question',
-      title: 'Answer a question',
-      text: 'Choose an answer. Lessons can also include interactive tables, timelines, callout references, equations, and graphs.',
-      mobileText: 'Tap an answer to try the quiz. Your answers save as you go.',
-      phase: 'lesson',
-      target: '#sv-body .q-card',
-      allow: '#sv-body .q-opt',
-      advance: '#sv-body .q-opt',
-      show: () => $('sv-body').querySelector('.q-opt[data-letter="' + viewer.questions.get(1).correct + '"]').click()
-    },
-    {
-      name: 'Feedback and progress',
-      title: 'Track your progress',
-      text: 'Answer every regular question to complete a topic. A perfect score isn’t required; bonus practice is optional.',
-      phase: 'answered',
-      target: '#sv-score, #sv-progress-wrap',
-      allow: '#sv-body',
-      nextLabel: 'Notes →'
-    },
-    {
-      name: 'Open notes',
-      title: 'Keep your own notes',
-      text: 'Click Notes to write reminders beside the lesson. Notes and lesson progress save automatically.',
-      mobileText: 'Tap Notes to write or draw something you want to remember.',
-      phase: 'answered',
-      target: '#btn-toggle-notes',
-      allow: '#btn-toggle-notes',
-      advance: '#btn-toggle-notes',
-      show: () => click('btn-toggle-notes')
-    },
-    {
-      name: 'Write a note',
-      title: 'Write or draw a note',
-      text: 'Write reminders, or switch to Draw to sketch using ink colors, an eraser, and undo. Your notes save with this topic. Edit tree returns to the tree next.',
-      mobileText: 'Write a note, or tap Draw to sketch with ink, eraser, and undo. Edit tree returns to the tree next.',
-      phase: 'notes',
-      target: '#sv-notes-panel',
-      allow: '#sv-notes-ta, #sv-notes-tabs, #sv-notes-drawing',
-      nextLabel: 'Edit tree →'
-    },
-    {
-      name: 'Edit mode',
-      title: 'Edit your tree',
-      text: 'Choose Edit to change topics and their prerequisites.',
-      menu: 'mode-menu',
-      target: '#mode-menu',
-      allow: '#mode-edit-item',
-      advance: '#mode-edit-item',
-      show: () => click('mode-edit-item')
-    },
-    {
-      name: 'Try editing',
-      title: 'Change topics and links',
-      text: 'Use + Node to add a topic. Edit its label or scope, or mark it optional. Link prereq connects topics; Delete TXT clears a lesson, and Delete removes a topic.',
-      mobileText: 'Tap a topic to edit its name, scope, or prerequisites. Use + to add a topic. Changes here only affect the sample.',
-      phase: 'edit',
-      target: nodeSelector,
-      allow: '#btn-add-node, #canvas',
-      edit: true,
-      nextLabel: 'Mark known →'
-    },
-    {
-      name: 'Mark known mode',
-      title: 'Skip what you know',
-      text: 'Choose Mark known to complete topics you already understand.',
-      menu: 'mode-menu',
-      target: '#mode-menu',
-      allow: '#mode-mark-known-item',
-      advance: '#mode-mark-known-item',
-      show: () => click('mode-mark-known-item')
-    },
-    {
-      name: 'Mark a topic',
-      title: 'Mark a topic complete',
-      text: 'Click to complete this topic and unlock the next one. Click again to undo it and reset dependent topics.',
-      mobileText: 'Tap this topic to mark it complete. Tap it again to undo.',
-      phase: 'known',
-      target: nodeSelector,
-      allow: nodeSelector,
-      advance: nodeSelector,
-      show: () => demoNode().click()
-    },
-    {
-      name: 'See the unlock',
-      title: 'Unlock the next topic',
-      text: 'Completing a topic unlocks the blue topic that follows it. Now open My Trees to save this tree.',
-      mobileText: 'This topic is now unlocked. Tap My Trees to save your tree, or use My Trees below to open it for you.',
-      phase: 'unlocked',
-      target: '#world .node[data-id="3"], #btn-my-trees',
-      allow: '#btn-my-trees',
-      advance: '#btn-my-trees',
-      show: () => click('btn-my-trees'),
-      nextLabel: 'My Trees →'
-    },
-    {
-      name: 'Save a tree',
-      title: 'Save your tree',
-      text: 'This is My Trees. Choose Save current tree. In this tour, it saves as Tutorial tree; for your own trees, you choose a name.',
-      mobileText: 'You’re in My Trees. Tap Save current tree. We name this sample Tutorial tree; for your own trees, you choose a name.',
+      name: 'Save and sync',
+      title: 'Save & sync your work',
+      text: 'My Trees keeps your saved trees and study tracks in this browser. Use the Account menu to sign in and sync across devices, switch dark/light mode or language, or replay this tour anytime.',
+      mobileText: 'My Trees stores your trees and study tracks here. Use the Account icon to sign in and sync, change theme or language, or replay this tour.',
       phase: 'library',
-      target: '#library-modal-title, #btn-save-current-tree',
-      allow: '#btn-save-current-tree',
-      advance: '#btn-save-current-tree',
-      show: () => saveCurrentTreeToLibrary(),
-      nextLabel: 'Save sample →'
-    },
-    {
-      name: 'Your saved trees',
-      title: 'Manage saved trees',
-      text: 'Your sample is saved here. Open returns to the tree; Rename, Duplicate, and Delete manage copies. Bilingual built-in trees saved here automatically switch language with your interface setting.',
-      mobileText: 'Your sample is saved here. Open returns to it, and bilingual built-in trees follow your chosen language. Tap Open tree to continue.',
-      phase: 'saved',
-      target: '#library-grid .library-card, #library-empty:not(.hidden)',
-      allow: '#library-grid .lc-actions .btn',
-      advance: '#library-grid .lc-open',
-      show: () => { const id = state.libraryId || Object.keys(libraryCache)[0]; if (id) openLibraryEntry(id); },
-      nextLabel: 'Open tree →'
-    },
-    {
-      name: 'Export',
-      title: 'Export your tree',
-      text: 'Back on the tree, use Tree to export a file. Structure only includes topics and links; Structure + content includes lessons too. Account opens settings next.',
-      menu: 'tree-menu',
-      target: '#tree-menu',
-      allow: '',
-      nextLabel: 'Account →'
-    },
-    {
-      name: 'Account settings',
-      title: 'Account settings',
-      text: 'Switch the theme or interface language here (bilingual built-in trees swap automatically). Account opens sign-in and sync. View tutorial appears here after finishing or skipping.',
-      menu: 'account-menu',
-      target: '#account-menu',
-      allow: '#menu-dark-mode, #menu-language, #menu-account',
-      advance: '#menu-account',
-      show: () => click('menu-account'),
-      theme: true,
-      nextLabel: 'Sign in →'
-    },
-    {
-      name: 'Account and sync',
-      title: 'Sync across devices',
-      text: 'Sign in or create an account to sync your saved trees and progress across devices.',
-      mobileText: 'Sign in to sync your trees and progress across devices. You can also use the app without an account. Tap Finish to start.',
-      phase: 'account',
-      target: '#account-modal-shell',
-      allow: ''
+      target: '#library-modal-shell',
+      allow: '#btn-save-current-tree, #library-grid .lc-actions .btn'
     }
   ];
 
-  const lessonStepIndex = steps.findIndex(s => s.phase === 'lesson');
-  let index = 0, saved = null, inert = [], busy = false, frame = null, advanceTimer = null, demoAnswer = null, editId = 2, runId = 0;
-  const targetElement = () => steps[index].edit ? (isMobileViewport() && nodeEditor.classList.contains('open') ? $('node-editor-shell') : state.nodes.get(editId)?.el || world.querySelector('.node') || canvas) : document.querySelector(steps[index].target);
+  let index = 0, saved = null, inert = [], busy = false, frame = null, advanceTimer = null, demoAnswer = null, runId = 0;
+  const targetElement = () => document.querySelector(steps[index].target);
   const treeKeys = ['nodes', 'edges', 'prereqs', 'dependents', 'nextId', 'viewport', 'drag', 'mode', 'linkSource', 'language', 'topic', 'treeId', 'libraryId', 'collectionId', 'builtinId', 'builtinLocale', 'builtinVersion', 'builtinBaseKey'];
   let seen = false;
   try { seen = localStorage.getItem(KEY) === '1'; } catch {}
@@ -352,7 +154,25 @@ Your answer is saved with this topic. Answering every regular question completes
     resetPanels(); setNotesMode(false);
     if (resetSample || !state.nodes.has(2)) prepareSample();
     const phase = step.phase;
-    if (phase === 'explorer-branch') {
+    if (phase === 'learn') {
+      openLearnModal(2);
+    }
+    if (phase === 'lesson') {
+      if (demoAnswer) state.nodes.get(2)._sessionAnswers = { 1: demoAnswer };
+      openViewer(t(demoLesson), 2);
+    }
+    if (phase === 'known') {
+      state.nodes.get(2).done = false;
+      state.nodes.get(3).done = false;
+      updateAllStatuses();
+      setMode('markKnown');
+      const scale = Math.min(1, (window.innerWidth - 40) / nodeW());
+      const node = state.nodes.get(2);
+      state.viewport = { scale, x: (window.innerWidth - nodeW() * scale) / 2 - node.x * scale,
+        y: Math.max(80, $('toolbar').getBoundingClientRect().bottom + 12) - node.y * scale };
+      applyTransform(false);
+    }
+    if (phase === 'explorer') {
       mathAtlas.miniId = null;
       mathAtlas.branchId = 'math_algebra_and_functions';
       mathAtlas.selectedId = null;
@@ -363,69 +183,14 @@ Your answer is saved with this topic. Answering every regular question completes
       if ($('explorer-stage')) $('explorer-stage').value = '';
       openMathAtlas();
     }
-    if (phase === 'explorer-node') {
-      const targetId = (!resetSample && mathAtlas.selectedId && mathItems.has(mathAtlas.selectedId))
-        ? mathAtlas.selectedId
-        : 'math_complex_numbers';
-      mathAtlas.mode = 'neighbors';
-      openMathAtlas({ target: targetId });
-    }
-    if (['tree', 'file', 'tree-import'].includes(phase)) {
+    if (phase === 'tree') {
       if (resetSample || !$('tree-topic-input').value) { $('tree-topic-input').value = t('Learning something new'); $('tree-language-input').value = ''; }
-      openTreeModal(); if (phase === 'file') setTreeMode('file');
+      openTreeModal();
     }
-    if (phase === 'learn') {
-      openLearnModal(2);
-    }
-    if (phase === 'generation') {
-      openGenerationModal();
-      $('generation-output').value = JSON.stringify({ format: LESSON_RECORD_FORMAT, treeKey: generationTreeKey(buildTreeJSON(false)), id: 'next', content: t(demoLesson) });
-      refreshGenerationImportControls();
-    }
-    if (['lesson', 'answered', 'notes'].includes(phase)) {
-      if (phase !== 'lesson') state.nodes.get(2)._sessionAnswers = { 1: demoAnswer || 'A' };
-      openViewer(t(demoLesson), 2);
-      if (phase === 'notes') {
-        toggleNotesPanel(); if (!state.nodes.get(2)._notes) $('sv-notes-ta').value = t('My sample note…');
-        // Center the two full-size panels together when there is room. Moving
-        // the demo viewer keeps the notes visible without changing either size.
-        if (!isMobileViewport()) {
-          const combined = $('sv-window').offsetWidth + $('sv-notes-panel').offsetWidth + 10;
-          if (combined + 24 <= window.innerWidth) {
-            $('sv-window').style.left = (window.innerWidth - combined) / 2 + 'px';
-            syncNotesPanelPosition();
-          }
-        }
-      }
-    }
-    if (phase === 'edit') { editId = 2; setMode('edit'); if (!isMobileViewport()) demoNode().classList.add('actions-open'); }
-    if (phase === 'known') setMode('markKnown');
-    if (phase === 'unlocked') { state.nodes.get(2).done = true; updateAllStatuses(); }
-    if (phase === 'unlocked') {
-      const node = state.nodes.get(3);
-      if (node) {
-        const scale = Math.min(1, (window.innerWidth - 40) / nodeW());
-        state.viewport = {scale, x: window.innerWidth / 2 - (node.x + nodeW() / 2) * scale,
-          y: Math.max(100, $('toolbar').getBoundingClientRect().bottom + 24) - node.y * scale};
-        applyTransform(false);
-      }
-    }
-    if (['library', 'saved'].includes(phase)) {
+    if (phase === 'library') {
       state.nodes.get(2)._sessionTxt = t(demoLesson);
-      if (phase === 'saved') {
-        if (!Object.keys(libraryCache).length) libraryCache['tutorial-example'] = { name: t('Tutorial tree'), savedAt: Date.now(), data: buildTreeJSON(true) };
-        if (!state.libraryId || !libraryCache[state.libraryId]) state.libraryId = Object.keys(libraryCache)[0];
-      }
-      $('library-modal-backdrop').classList.add('open'); renderLibraryGrid();
-    }
-    if (phase === 'account') $('account-modal-backdrop').classList.add('open');
-    if (step.menu) menu(step.menu);
-    if (step.target === nodeSelector) {
-      const scale = Math.min(1, (window.innerWidth - 40) / nodeW());
-      const node = state.nodes.get(2);
-      state.viewport = { scale, x: (window.innerWidth - nodeW() * scale) / 2 - node.x * scale,
-        y: Math.max(80, $('toolbar').getBoundingClientRect().bottom + 12) - node.y * scale };
-      applyTransform(false);
+      $('library-modal-backdrop').classList.add('open');
+      renderLibraryGrid();
     }
     // The tour exposes real dialog controls alongside its coachmark.
     document.querySelectorAll('[aria-modal="true"]').forEach(el => el.setAttribute('aria-modal', 'false'));
@@ -659,34 +424,11 @@ Your answer is saved with this topic. Answering every regular question completes
     if (!state.tutorialActive || card.contains(e.target)) return;
     if (!allowed(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     const step = steps[index];
-    if (step.theme && e.target.closest('#menu-dark-mode')) {
-      e.preventDefault(); e.stopImmediatePropagation(); setDarkMode(!document.documentElement.classList.contains('dark'), false); return;
-    }
-    if (step.substituteToLesson && e.target.closest(step.substituteToLesson)) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      const origin = index, run = runId;
-      clearTimeout(advanceTimer);
-      advanceTimer = setTimeout(() => { if (state.tutorialActive && index === origin && runId === run && !busy && lessonStepIndex >= 0) go(lessonStepIndex); }, 0);
-      return;
-    }
     if (step.advance && e.target.closest(step.advance)) {
       if (step.substitute) { e.preventDefault(); e.stopImmediatePropagation(); }
       const origin = index, run = runId;
       clearTimeout(advanceTimer);
       advanceTimer = setTimeout(() => { if (state.tutorialActive && index === origin && runId === run && !busy) go(origin + 1); }, 0);
-    }
-    if (step.edit && e.target.closest('#btn-add-node')) {
-      const origin = index, run = runId;
-      setTimeout(() => {
-        if (!state.tutorialActive || index !== origin || runId !== run) return;
-        editId = state.nextId - 1;
-        const node = state.nodes.get(editId);
-        if (!node) return;
-        node.el.classList.add('actions-open');
-        state.viewport.x = (window.innerWidth - nodeW() * state.viewport.scale) / 2 - node.x * state.viewport.scale;
-        state.viewport.y = Math.max(80, $('toolbar').getBoundingClientRect().bottom + 12) - node.y * state.viewport.scale;
-        applyTransform(false); schedulePosition();
-      }, 0);
     }
     const origin = index;
     setTimeout(() => { if (state.tutorialActive && index === origin) { protectPage(); schedulePosition(); } }, 0);
