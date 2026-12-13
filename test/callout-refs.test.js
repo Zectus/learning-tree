@@ -275,3 +275,40 @@ Check?
     assert.match(parsed.body, /^Let \\\( V \\\)/);
   } finally { app.window.close(); }
 });
+
+test('numbered list items containing display equations stay grouped in one list', () => {
+  const app = loadApp();
+  try {
+    app.window.__txt = `=== SECTION 1: Rules ===
+
+Three immediate rules:
+
+1. Conjugate-linearity:
+\\[
+\\langle u, \\alpha v \\rangle = \\overline{\\alpha}\\langle u, v \\rangle.
+\\]
+Follow-up sentence inside item 1.
+
+2. Pairing with zero: \\( \\langle 0, v \\rangle = 0 \\).
+
+3. Why conjugation matters:
+\\[
+\\langle u, v \\rangle = v^* u.
+\\]
+Follow-up sentence inside item 3.
+
+[QUESTION 1]
+[ANSWER: A]
+Ok?
+(A) Yes
+(B) No
+[/QUESTION]`;
+    const blocks = JSON.parse(app.ev('JSON.stringify(parseProseBlocks(parseTxtSession(__txt).sections[0].body))'));
+    const lists = blocks.filter(b => b.type === 'list');
+    assert.equal(lists.length, 1);
+    assert.equal(lists[0].items.length, 3);
+    assert.deepEqual(lists[0].items.map(i => i.num), ['1', '2', '3']);
+    assert.match(lists[0].items[0].text, /Follow-up sentence inside item 1/);
+    assert.match(lists[0].items[2].text, /Follow-up sentence inside item 3/);
+  } finally { app.window.close(); }
+});

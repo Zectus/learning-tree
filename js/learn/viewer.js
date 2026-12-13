@@ -215,7 +215,6 @@ function parseProseBlocks(text, anchorPrefix = '') {
           break;
         }
         const curTrim = lines[i].trim();
-        if (/^\\\[[\s\S]*?\\\]$/.test(curTrim)) break;
         const nextItem = matchListItemLine(curTrim);
         if (nextItem && nextItem.kind === listKind) {
           items.push({ num: nextItem.num, marker: nextItem.marker, lines: [nextItem.text], rawLines: [curTrim] });
