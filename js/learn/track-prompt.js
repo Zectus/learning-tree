@@ -189,7 +189,7 @@ HOW TO USE THIS COLLECTION CONTEXT
 function renderTrackPrompt({ goal, fileSlug, language, languageClause, targetContext = '', catalogText = '' }) {
   return `You are designing a personalized multi-tree Study Track (collection of learning trees) for the goal: ${goal}
 
-Deliver this as a downloadable file named ${fileSlug}-track.json — not as JSON pasted into chat as text. Do all planning and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
+Deliver this as a downloadable file named ${fileSlug}-track.json — NOT pasted into the chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write ${fileSlug}-track.json to disk and reply with only the file link.) Do all planning and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
 ${languageClause}${targetContext ? `\n${targetContext}\n` : ''}
 CALIBRATE THE LEARNER'S STARTING POINT AND GOAL
 
@@ -213,7 +213,7 @@ function renderTrackPromptFromFile({ catalogText = '' } = {}) {
 
 Read every attached file in full before designing the track. Identify the full set of subjects required to cover the material and map math topics onto existing catalog IDs wherever they fit, creating custom trees for non-math or specialized topics.
 
-Deliver this as a downloadable file named <short_snake_case_slug>-track.json — not as JSON pasted into chat as text. Do all reading, planning, and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
+Deliver this as a downloadable file named <short_snake_case_slug>-track.json — NOT pasted into the chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write the .json file to disk and reply with only the file link.) Do all reading, planning, and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
 
 Use the source's language for track name, tagline, description, notes, and custom tree fields (keeping JSON keys and "math_..." catalog IDs in exact ASCII).
 

@@ -129,7 +129,7 @@ The finished tree should cover the agreed subject at the intended level from tha
 
   return `You are designing a prerequisite tree for the subject: ${topic}
 
-Deliver this as a downloadable file named ${fileSlug}-tree.json — not as JSON pasted into the chat as text. Do all planning and double-checking in your thinking; ${fixedCollection ? "your final message should contain nothing but the downloadable file itself, with no preamble or commentary." : TREE_FINAL_MESSAGE_RULE}
+Deliver this as a downloadable file named ${fileSlug}-tree.json — NOT pasted into the chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write ${fileSlug}-tree.json to disk and reply with only the file link.) Do all planning and double-checking in your thinking; ${fixedCollection ? "your final message should contain nothing but the file itself, with no preamble or commentary." : TREE_FINAL_MESSAGE_RULE}
 
 ${TREE_NODE_FRAMING}${languageClause}
 
@@ -162,7 +162,7 @@ function renderTreePromptFromFile() {
 
 Read every attached file in full before designing the tree. If necessary material is missing or unreadable, ask for it rather than inventing its content. Identify the specific result, passage, argument, or problem the material is built around, rather than just its broad field. Treat related files as one body of material. If unrelated files leave the intended destination unclear, clarify which material the tree should cover.
 
-Deliver this as a downloadable file named after a short lowercase snake_case slug derived from that topic, followed by -tree.json. Do not paste the JSON into chat as text. Do all reading, planning, and double-checking in your thinking; ${TREE_FINAL_MESSAGE_RULE}
+Deliver this as a downloadable file named after a short lowercase snake_case slug derived from that topic, followed by -tree.json — NOT pasted into chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write the .json file to disk and reply with only the file link.) Do all reading, planning, and double-checking in your thinking; ${TREE_FINAL_MESSAGE_RULE}
 
 ${TREE_NODE_FRAMING}
 

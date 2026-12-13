@@ -51,7 +51,7 @@
 function renderNodePrompt({ topic, nodeId, prereqLine, leadsToLine, treeTopicLine, explanationLine, languageClause, deliveryInstruction }) {
   return `You are producing a plain-text learning document (.txt) for the topic: ${topic}
 
-${deliveryInstruction || `Deliver this as a downloadable file named ${nodeId}.txt — that keeps it unambiguous which node in the tree this document belongs to when there are many. Do all planning, drafting, and double-checking in your thinking; your visible output should contain nothing but the file itself — no preamble, no summary, no commentary before or after it.`}
+${deliveryInstruction || `Deliver this as a downloadable file named ${nodeId}.txt — NOT pasted into the chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write ${nodeId}.txt to disk and reply with only the file link.) Do all planning, drafting, and double-checking in your thinking; your visible reply should contain nothing but the file itself — no preamble, no summary, no commentary before or after it.`}
 
 Write for an average student encountering this node's material for the first time, with the background in CONTEXT. Aim for motivation, accessible examples, mathematical/factual correctness, readable markup, and a manageable sequence. Plan before drafting; let length follow the learning goal.
 
