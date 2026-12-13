@@ -988,22 +988,63 @@ test('signed-in session restores instantly from cache before Firebase resolves, 
   }
 });
 
-test('clicking a locked node explains how to unlock in Browse mode and cascades prerequisites in Mark known mode', () => {
+test('clicking a locked node nudges Mode, offers inline Mark known action, and Mark known cascades prerequisites', () => {
   const app = loadApp();
   try {
     loadTree(app, 'mini-tree.json');
     const gammaId = nodeIdByLabel(app, 'Gamma');
     assert.equal(app.ev(`nodeStatus(${gammaId})`), 'locked');
-    // In Browse mode, clicking a locked node shows a helpful toast.
+    // In Browse mode, clicking a locked node lights up #btn-mode and shows a toast with a Mark known action button.
     app.ev(`state.nodes.get(${gammaId}).el.click()`);
+    assert.equal(app.document.getElementById('btn-mode').classList.contains('tbtn-nudge'), true);
     assert.match(app.toasts().join(' '), /Mark known/);
     assert.equal(app.ev(`state.nodes.get(${gammaId}).done`), false);
+    // Clicking the inline toast action switches straight to Mark known and shows the bottom mode pill.
+    app.document.querySelector('#toast-host .toast-action').click();
+    assert.equal(app.ev('state.mode'), 'markKnown');
+    assert.equal(app.document.getElementById('mode-status-bar').classList.contains('hidden'), false);
     // In Mark known mode, clicking a locked node auto-marks its prerequisites + itself as done.
-    app.ev("setMode('markKnown')");
     app.ev(`state.nodes.get(${gammaId}).el.click()`);
     assert.equal(app.ev(`state.nodes.get(${nodeIdByLabel(app, 'Alpha')}).done`), true);
     assert.equal(app.ev(`state.nodes.get(${nodeIdByLabel(app, 'Beta')}).done`), true);
     assert.equal(app.ev(`state.nodes.get(${gammaId}).done`), true);
+    // Clicking Done on the mode pill returns to Browse mode.
+    app.document.getElementById('mode-status-action').click();
+    assert.equal(app.ev('state.mode'), 'browse');
+    assert.equal(app.document.getElementById('mode-status-bar').classList.contains('hidden'), true);
+  } finally {
+    app.dom.window.close();
+  }
+});
+
+test('desktop Edit mode selects on click, toggles lesson-clear visibility, and highlights existing prerequisites while linking', () => {
+  const app = loadApp();
+  try {
+    loadTree(app, 'mini-tree.json');
+    const alphaId = nodeIdByLabel(app, 'Alpha');
+    const betaId = nodeIdByLabel(app, 'Beta');
+    app.ev("setMode('edit')");
+    assert.equal(app.document.getElementById('mode-status-bar').classList.contains('hidden'), false);
+    // Alpha has no lesson; Beta has one in mini-tree.json.
+    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('node-has-lesson')`), false);
+    assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('node-has-lesson')`), true);
+    // Clicking Beta selects only Beta (no hover explosion).
+    app.ev(`state.nodes.get(${betaId}).el.click()`);
+    assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('editing-selected')`), true);
+    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('editing-selected')`), false);
+    // Starting link on Beta highlights its existing prerequisite Alpha and updates the status pill.
+    app.ev(`state.nodes.get(${betaId}).el.querySelector('.node-link-btn').click()`);
+    assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('link-source')`), true);
+    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('link-existing')`), true);
+    assert.match(app.document.getElementById('mode-status-text').textContent, /Beta/);
+    // Cancel button on the status pill exits linking cleanly.
+    app.document.getElementById('mode-status-action').click();
+    assert.equal(app.ev('state.linkSource'), null);
+    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('link-existing')`), false);
+    // Escape deselects the selected node while staying in Edit mode.
+    app.press('Escape');
+    assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('editing-selected')`), false);
+    assert.equal(app.ev('state.mode'), 'edit');
   } finally {
     app.dom.window.close();
   }

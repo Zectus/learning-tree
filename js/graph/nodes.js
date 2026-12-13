@@ -26,6 +26,15 @@ function syncOptionalButton(btn, optional) {
   const use = btn?.querySelector('use');
   if (use) use.setAttribute('href', optional ? '#ico-star-filled' : '#ico-star');
   else if (btn) setIconButton(btn, optional ? '#ico-star-filled' : '#ico-star', 'Optional');
+  btn?.classList.toggle('active', !!optional);
+}
+function selectEditNode(id) {
+  document.querySelectorAll('.node.editing-selected').forEach(el => {
+    if (id === null || Number(el.dataset.id) !== id) el.classList.remove('editing-selected');
+  });
+  if (id !== null && state.mode === 'edit') {
+    state.nodes.get(id)?.el?.classList.add('editing-selected');
+  }
 }
 
 function buildEl(node, parent = world) {
@@ -53,14 +62,19 @@ function buildEl(node, parent = world) {
   actions.className = 'node-actions';
 
   const linkBtn = document.createElement('button');
-  linkBtn.className = 'btn';
-  setIconButton(linkBtn, '#ico-link', 'Link prereq');
-  uiAttr(linkBtn, 'title', 'Click, then click a prerequisite node');
-  linkBtn.addEventListener('click', e => { e.stopPropagation(); startLink(node.id); });
+  linkBtn.className = 'btn node-link-btn';
+  setIconButton(linkBtn, '#ico-link', 'Link');
+  uiAttr(linkBtn, 'title', 'Link or unlink a prerequisite');
+  linkBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (state.linkSource === node.id) cancelLink();
+    else startLink(node.id);
+  });
 
   const optBtn = document.createElement('button');
   optBtn.className = 'btn';
   setIconButton(optBtn, node.optional ? '#ico-star-filled' : '#ico-star', 'Optional');
+  optBtn.classList.toggle('active', !!node.optional);
   optBtn.addEventListener('click', e => {
     e.stopPropagation();
     node.optional = !node.optional;
@@ -70,14 +84,15 @@ function buildEl(node, parent = world) {
   });
 
   const delTxtBtn = document.createElement('button');
-  delTxtBtn.className = 'btn danger';
-  setIconButton(delTxtBtn, '#ico-trash', 'Delete TXT');
+  delTxtBtn.className = 'btn danger node-del-txt-btn';
+  setIconButton(delTxtBtn, '#ico-trash', 'Clear lesson');
   uiAttr(delTxtBtn, 'title', "Clear this node's generated lesson & quiz progress");
   delTxtBtn.addEventListener('click', e => { e.stopPropagation(); deleteNodeTxt(node.id); });
 
   const delBtn = document.createElement('button');
-  delBtn.className = 'btn danger';
+  delBtn.className = 'btn danger node-del-btn';
   setIconButton(delBtn, '#ico-x', 'Delete');
+  uiAttr(delBtn, 'title', 'Delete topic');
   delBtn.addEventListener('click', e => { e.stopPropagation(); deleteNode(node.id); });
 
   actions.append(linkBtn, optBtn, delTxtBtn, delBtn);
@@ -87,7 +102,7 @@ function buildEl(node, parent = world) {
 
   const explLabel = document.createElement('div');
   explLabel.className = 'node-explanation-label';
-  uiText(explLabel, 'Explanation (private — sent to the lesson prompt, never shown to the learner)');
+  uiText(explLabel, 'Scope (for AI prompt)');
 
   const explTa = document.createElement('textarea');
   explTa.className = 'node-explanation-ta';
@@ -154,7 +169,10 @@ function buildEl(node, parent = world) {
     if (state.mode === 'edit') {
       if (state.linkSource !== null) finishLink(node.id);
       else if (isMobileViewport()) openNodeEditor(node.id);
-      else textEl.focus();
+      else {
+        selectEditNode(node.id);
+        if (!e.target.closest('.node-explanation-wrap')) textEl.focus();
+      }
     } else if (state.mode === 'markKnown') {
       if (nodeStatus(node.id) === 'locked') {
         const markAncestors = id => {
@@ -179,7 +197,11 @@ function buildEl(node, parent = world) {
       else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') void openBuiltinNodeLesson(node);
       else openLearnModal(node.id);
     } else {
-      showToast('Complete its prerequisites first — or switch to Mark known to skip topics you already know.', 4000);
+      if (typeof nudgeModeButton === 'function') nudgeModeButton();
+      showToast('Complete its prerequisites first, or switch to Mark known to skip ahead.', 4500, {
+        actionLabel: 'Mark known',
+        onAction: () => { if (typeof setMode === 'function') setMode('markKnown'); },
+      });
     }
   });
   // Keyboard equivalent of clicking the card (only when the card itself has focus).
@@ -198,9 +220,11 @@ function buildEl(node, parent = world) {
 // Keep lesson availability separate from prerequisite/completion status.
 function refreshNodeLessonIndicator(node) {
   const badge = node.el?.querySelector('.node-badge');
+  const hasLesson = !!(node._sessionTxt?.trim() || node._builtinLesson);
+  node.el?.classList.toggle('node-has-lesson', hasLesson);
   if (!badge) return;
   badge.querySelector('.node-lesson-indicator')?.remove();
-  if (!node._sessionTxt?.trim() && !node._builtinLesson) return;
+  if (!hasLesson) return;
   const indicator = document.createElement('span');
   indicator.className = 'node-lesson-indicator';
   indicator.textContent = '▤';
@@ -240,8 +264,13 @@ function cascadeUncomplete(id) {
 function startLink(sourceId) {
   cancelLink();
   state.linkSource = sourceId;
-  state.nodes.get(sourceId)?.el?.classList.add('link-source');
+  selectEditNode(sourceId);
+  const srcEl = state.nodes.get(sourceId)?.el;
+  srcEl?.classList.add('link-source');
+  srcEl?.querySelector('.node-link-btn')?.classList.add('active');
+  prereqsOf(sourceId).forEach(pid => state.nodes.get(pid)?.el?.classList.add('link-existing'));
   document.body.classList.add('linking-mode');
+  if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 }
 
 function finishLink(targetId) {
@@ -274,10 +303,14 @@ function finishLink(targetId) {
 
 function cancelLink() {
   if (state.linkSource !== null) {
-    state.nodes.get(state.linkSource)?.el?.classList.remove('link-source');
+    const srcEl = state.nodes.get(state.linkSource)?.el;
+    srcEl?.classList.remove('link-source');
+    srcEl?.querySelector('.node-link-btn')?.classList.remove('active');
     state.linkSource = null;
   }
+  document.querySelectorAll('.node.link-existing').forEach(el => el.classList.remove('link-existing'));
   document.body.classList.remove('linking-mode');
+  if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 }
 
 // Would adding from→to create a cycle? Only if `from` is already reachable from `to`.
@@ -338,7 +371,10 @@ function doAddNode() {
     state.viewport.y = canvas.getBoundingClientRect().height / 2 - (node.y + nodeH(node) / 2) * scale;
     applyTransform(false);
     openNodeEditor(id);
-  } else setTimeout(() => node.el?.querySelector('.node-text')?.focus(), 40);
+  } else {
+    selectEditNode(id);
+    setTimeout(() => node.el?.querySelector('.node-text')?.focus(), 40);
+  }
   return node;
 }
 
@@ -369,21 +405,28 @@ function deleteNodeTxt(id) {
   delete node._drawing;
   if (node.done) { node.done = false; cascadeUncomplete(id); }
   if (viewer.nodeId === id) { closeViewer(); viewer.nodeId = null; }
+  refreshNodeLessonIndicator(node);
   updateAllStatuses();
   autoSaveProgress();
   showToast(`TXT and lesson progress cleared for "${node.label || 'Untitled topic'}".`, 3500);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TOUCH ACTION-ROW CLEANUP — tapping outside an open node, or Escape,
-   closes its action row (the opening half is the moreBtn above).
+   EDIT SELECTION & TOUCH ACTION-ROW CLEANUP — clicking outside a selected
+   node, or pressing Escape, closes its inline edit tray cleanly.
 ═══════════════════════════════════════════════════════════ */
 document.addEventListener('click', e => {
-  if (e.target.closest('.node.actions-open')) return;
-  document.querySelectorAll('.node.actions-open').forEach(el => el.classList.remove('actions-open'));
+  if (!e.target.closest('.node.actions-open')) {
+    document.querySelectorAll('.node.actions-open').forEach(el => el.classList.remove('actions-open'));
+  }
+  if (state.mode === 'edit' && state.linkSource === null && !e.target.closest('.node') && !e.target.closest('#toolbar') && !e.target.closest('#mode-status-bar')) {
+    selectEditNode(null);
+  }
 });
 onEscape(10, () => {
   const open = document.querySelectorAll('.node.actions-open');
   open.forEach(el => el.classList.remove('actions-open'));
-  return open.length > 0;
+  const selected = document.querySelectorAll('.node.editing-selected');
+  if (selected.length) selectEditNode(null);
+  return open.length > 0 || selected.length > 0;
 });

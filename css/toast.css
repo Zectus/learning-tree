@@ -3,6 +3,10 @@
    modal (z-index 400) and viewer (300) so an error is never hidden behind
    the thing that caused it.
 ═══════════════════════════════════════════════════════════ */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 #toast-host {
   position: fixed;
   left: 50%;
@@ -11,18 +15,47 @@
   z-index: var(--z-toast, 1000);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  width: min(30rem, 92vw);
+  align-items: center;
+  gap: 0.45rem;
+  max-width: calc(100vw - 24px);
   pointer-events: none;
+  transition: bottom .16s ease;
+}
+body.edit-mode #toast-host,
+body.mark-known-mode #toast-host {
+  bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 3.25rem);
 }
 .toast {
   pointer-events: auto;
   cursor: pointer;
-  background: var(--invert-bg);
-  color: var(--invert-text);
-  border-radius: 0.5rem;
-  padding: 0.6875rem 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: min(28rem, calc(100vw - 24px));
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-h);
+  border-radius: 0.625rem;
+  padding: 0.5625rem 0.875rem;
   font-size: 0.8125rem;
   line-height: 1.45;
-  box-shadow: 0 8px 28px rgba(0,0,0,.28);
+  box-shadow: 0 10px 30px rgba(0,0,0,.22), 0 0 0 1px rgba(0,0,0,.04);
+  animation: toast-in .16s cubic-bezier(.22,1,.36,1);
 }
+.toast-msg { min-width: 0; }
+.toast-action {
+  flex-shrink: 0;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--invert-bg);
+  background: var(--invert-bg);
+  color: var(--invert-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .12s;
+}
+.toast-action:hover { opacity: .88; }

@@ -57,10 +57,23 @@
 .node.status-available:hover { box-shadow: 0 8px 22px rgba(42,106,191,.25); }
 .node.status-locked { opacity: .72; }
 
-/* link-source orange ring */
+/* link-source & existing-prereq rings in linking mode */
 .node.link-source {
-  outline: 2.5px solid var(--edge-link);
+  outline: 2px solid var(--edge-link);
   outline-offset: 2px;
+}
+.node.link-existing {
+  outline: 2px dashed var(--avail-bdr);
+  outline-offset: 2px;
+}
+body.edit-mode .node.editing-selected {
+  border-color: var(--border-h) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.18), 0 0 0 1.5px var(--border-h);
+  z-index: 20;
+}
+body.edit-mode .node.status-done.editing-selected {
+  border-color: var(--done-bdr) !important;
+  box-shadow: 0 10px 28px rgba(26,102,64,.32), 0 0 0 1.5px rgba(255,255,255,.35);
 }
 
 /* ── status badge ── */
@@ -128,51 +141,76 @@ body.edit-mode .node-text {
 .node.status-available .node-tag { color: var(--avail-bdr); }
 .node.status-locked .node-tag    { color: var(--lock-text); }
 
-/* ── node actions (edit mode only) ── */
+/* ── node actions (edit mode — shown only on selected/active node, never hover-exploding) ── */
 .node-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 0.25rem;
   margin-top: 0;
+  padding-top: 0;
+  border-top: 1px solid transparent;
   max-height: 0;
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .14s, max-height .14s ease, margin-top .14s ease;
+  transition: opacity .14s ease, max-height .16s ease, margin-top .14s ease, padding-top .14s ease;
 }
-.node:hover .node-actions,
+.node.editing-selected .node-actions,
 .node.link-source .node-actions,
 .node.actions-open .node-actions {
   opacity: 1;
-  max-height: 5.625rem;
+  max-height: 3.5rem;
   margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top-color: var(--border);
   pointer-events: auto;
+}
+.node.status-done.editing-selected .node-actions,
+.node.status-done.link-source .node-actions,
+.node.status-done.actions-open .node-actions {
+  border-top-color: rgba(255,255,255,.2);
+}
+.node-actions .node-del-txt-btn { display: none; }
+.node.node-has-lesson .node-actions .node-del-txt-btn { display: inline-flex; }
+.node-actions .node-del-btn { margin-left: auto; }
+.node-actions .btn.active {
+  background: var(--invert-bg);
+  border-color: var(--invert-bg);
+  color: var(--invert-text);
+}
+.node.status-done .node-actions .btn.active {
+  background: #fff;
+  border-color: #fff;
+  color: #14532d;
 }
 body:not(.edit-mode) .node-actions { display: none !important; }
 
-/* ── explanation (scope note) — same reveal as .node-actions, just below it, edit mode only ── */
+/* ── scope note — revealed alongside .node-actions on the selected edit node ── */
 .node-explanation-wrap {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .14s, max-height .14s ease, margin-top .14s ease;
+  transition: opacity .14s ease, max-height .16s ease, margin-top .14s ease;
 }
-.node:hover .node-explanation-wrap,
+.node.editing-selected .node-explanation-wrap,
 .node.link-source .node-explanation-wrap,
 .node.actions-open .node-explanation-wrap {
   opacity: 1;
-  max-height: 8.75rem;
-  margin-top: 0.5rem;
+  max-height: 7.5rem;
+  margin-top: 0.45rem;
   pointer-events: auto;
 }
 body:not(.edit-mode) .node-explanation-wrap { display: none !important; }
 .node-explanation-label {
-  font-size: 0.59375rem;
-  line-height: 1.4;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--text-m);
   margin-bottom: 0.25rem;
 }
+.node.status-done .node-explanation-label { color: rgba(255,255,255,.78); }
 .node-explanation-ta {
   display: block;
   width: 100%;
@@ -205,7 +243,8 @@ body:not(.edit-mode) .node-explanation-wrap { display: none !important; }
 
 /* Hovering in edit mode makes the node taller (see .node-actions); lift it
    above its neighbours so the growth isn't clipped. */
-body.edit-mode .node:hover,
+body.edit-mode .node:hover { z-index: 15; }
+body.edit-mode .node.editing-selected,
 body.edit-mode .node.link-source,
 body.edit-mode .node.actions-open { z-index: 20; }
 

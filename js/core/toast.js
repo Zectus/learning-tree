@@ -3,7 +3,7 @@
    the person needs to know (a file that couldn't be loaded, a save that
    failed) instead of failing silently.
 ═══════════════════════════════════════════════════════════ */
-function showToast(message, duration = 7000) {
+function showToast(message, duration = 7000, options = null) {
   let host = document.getElementById('toast-host');
   if (!host) {
     host = document.createElement('div');
@@ -12,7 +12,7 @@ function showToast(message, duration = 7000) {
     host.setAttribute('aria-live', 'polite');
     document.body.appendChild(host);
   }
-  const existing = [...host.children].find(toast => toast.dataset.uiText === message);
+  const existing = [...host.children].find(toast => toast.dataset.toastKey === message);
   if (existing) {
     clearTimeout(existing.dismissTimer);
     existing.dismissTimer = setTimeout(() => existing.remove(), duration);
@@ -20,9 +20,26 @@ function showToast(message, duration = 7000) {
   }
   const toast = document.createElement('div');
   toast.className = 'toast';
-  uiText(toast, message);
+  toast.dataset.toastKey = message;
+  const msgEl = document.createElement('span');
+  msgEl.className = 'toast-msg';
+  uiText(msgEl, message);
+  toast.appendChild(msgEl);
+  if (options?.actionLabel && typeof options.onAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    uiText(btn, options.actionLabel);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      clearTimeout(toast.dismissTimer);
+      toast.remove();
+      options.onAction();
+    });
+    toast.appendChild(btn);
+  }
   uiAttr(toast, 'title', 'Click to dismiss');
-  toast.addEventListener('click', () => toast.remove());
+  toast.addEventListener('click', () => { clearTimeout(toast.dismissTimer); toast.remove(); });
   host.appendChild(toast);
   toast.dismissTimer = setTimeout(() => toast.remove(), duration);
 }

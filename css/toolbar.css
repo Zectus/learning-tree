@@ -71,8 +71,57 @@ label.tbtn { cursor: pointer; }
   border-color: var(--avail-bdr);
 }
 .tbtn.active:hover { border-color: var(--avail-bdr); }
+@keyframes tbtn-nudge-pulse {
+  0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.07), 0 0 0 0 rgba(59,130,246,0); border-color: var(--border); }
+  25%, 70% { box-shadow: 0 4px 16px rgba(0,0,0,.14), 0 0 0 3px color-mix(in srgb, var(--avail-bdr) 40%, transparent); border-color: var(--avail-bdr); }
+}
+.tbtn.tbtn-nudge {
+  animation: tbtn-nudge-pulse 1.5s ease-in-out;
+}
 #btn-add-node { display: none; }
 body.edit-mode #btn-add-node { display: inline-flex; }
+
+/* ── mode status pill (Edit / Linking / Mark known) ── */
+.mode-status-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-toolbar, 100);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: calc(100vw - 24px);
+  padding: 0.4375rem 0.5rem 0.4375rem 0.875rem;
+  background: var(--surface);
+  color: var(--text-m);
+  border: 1px solid var(--border-h);
+  border-radius: 999px;
+  font-size: 0.78125rem;
+  line-height: 1.35;
+  box-shadow: 0 8px 26px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.04);
+  user-select: none;
+}
+.mode-status-bar.hidden { display: none; }
+body.linking-mode .mode-status-bar {
+  border-color: var(--edge-link);
+  color: var(--text);
+}
+.mode-status-btn {
+  flex-shrink: 0;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6875rem;
+  border-radius: 999px;
+  border: 1px solid var(--invert-bg);
+  background: var(--invert-bg);
+  color: var(--invert-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .12s;
+}
+.mode-status-btn:hover { opacity: .88; }
 
 /* ── grouped dropdowns (Mode ▾ / Tree ▾ / Account ▾) ──
    One shared mechanism (see toolbar.js) for all three: a

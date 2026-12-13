@@ -91,6 +91,48 @@ function updateModeLabel() {
   document.querySelectorAll('#mode-menu .dropdown-item').forEach(el => el.classList.toggle('current', el.id === ui.item));
 }
 
+let modeNudgeTimer = null;
+function nudgeModeButton() {
+  const btn = document.getElementById('btn-mode');
+  if (!btn) return;
+  clearTimeout(modeNudgeTimer);
+  btn.classList.remove('tbtn-nudge');
+  void btn.offsetWidth; // restart pulse cleanly on repeat clicks
+  btn.classList.add('tbtn-nudge');
+  modeNudgeTimer = setTimeout(() => { btn.classList.remove('tbtn-nudge'); }, 1600);
+}
+
+function updateModeStatusBar() {
+  const bar = document.getElementById('mode-status-bar');
+  const txt = document.getElementById('mode-status-text');
+  const btn = document.getElementById('mode-status-action');
+  if (!bar || !txt || !btn) return;
+  if (state.mode === 'browse') {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  if (state.linkSource !== null) {
+    const src = state.nodes.get(state.linkSource);
+    const label = src?.label || t('Untitled topic');
+    delete txt.dataset.uiText;
+    txt.textContent = t('Linking prerequisites for "{label}" — click a topic to connect or disconnect', { label });
+    uiText(btn, 'Cancel');
+  } else if (state.mode === 'edit') {
+    uiText(txt, isMobileViewport() ? 'Edit mode · Tap a topic to edit' : 'Edit mode · Click a topic to rename, link, or edit scope');
+    uiText(btn, 'Done');
+  } else if (state.mode === 'markKnown') {
+    uiText(txt, 'Mark known · Click any topic you already know');
+    uiText(btn, 'Done');
+  }
+}
+
+document.getElementById('mode-status-action')?.addEventListener('click', () => {
+  if (state.linkSource !== null) cancelLink();
+  else setMode('browse');
+});
+document.addEventListener('ui-language-change', updateModeStatusBar);
+
 function setMode(mode) {
   const wasEditing = state.mode === 'edit';
   state.mode = mode;
@@ -106,10 +148,12 @@ function setMode(mode) {
   if (wasEditing && !editing) {
     closeNodeEditor();
     cancelLink();
+    selectEditNode(null);
     document.activeElement?.blur?.();
     document.querySelectorAll('.node.actions-open').forEach(el => el.classList.remove('actions-open'));
   }
   updateModeLabel();
+  updateModeStatusBar();
   updateAllStatuses(); // node roles/labels differ between edit and non-edit modes
 }
 
