@@ -1286,10 +1286,59 @@ function formatSavedAt(ts) {
   return new Date(ts).toLocaleDateString(uiLanguage);
 }
 
+function renderLibraryTracks(hasSavedTrees) {
+  const section = document.getElementById('library-tracks-section');
+  const row = document.getElementById('library-tracks-row');
+  const treesHeading = document.getElementById('library-trees-heading');
+  if (!section || !row) return;
+  const tracks = !state.tutorialActive && typeof getCustomTrackMinis === 'function' ? getCustomTrackMinis() : [];
+  section.classList.toggle('hidden', tracks.length === 0);
+  if (treesHeading) treesHeading.classList.toggle('hidden', tracks.length === 0 || !hasSavedTrees);
+  if (!tracks.length) {
+    row.replaceChildren();
+    return;
+  }
+  row.innerHTML = tracks.map(track => {
+    const prog = typeof mathMiniProgress === 'function'
+      ? mathMiniProgress(track)
+      : { completed: 0, started: 0, total: track.count };
+    const pct = prog.total ? Math.round((prog.completed / prog.total) * 100) : 0;
+    const statusText = prog.completed > 0 && prog.completed >= prog.total
+      ? uiHTML('✓ Completed')
+      : prog.completed > 0
+        ? uiHTML('{done}/{total} completed', { done: prog.completed, total: prog.total })
+        : prog.started > 0
+          ? uiHTML('{started}/{total} started', { started: prog.started, total: prog.total })
+          : uiHTML('{n} learning trees', { n: track.count });
+    const meta = prog.started > 0 || prog.completed > 0
+      ? `${uiHTML('{n} learning trees', { n: track.count })} · ${statusText}`
+      : statusText;
+    return `<button class="library-track-card" type="button" data-library-track-id="${track.id}">
+      <span class="lt-top">
+        <span class="lt-icon" aria-hidden="true">✦</span>
+        <span class="lt-name">${svEsc(track.name)}</span>
+        <span class="lt-arrow" aria-hidden="true">↗</span>
+      </span>
+      ${prog.completed > 0 ? `<span class="lc-progress-track"><span class="lc-progress-bar" style="width:${pct}%"></span></span>` : ''}
+      <span class="lt-meta">${meta}</span>
+    </button>`;
+  }).join('');
+  row.querySelectorAll('.library-track-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const trackId = btn.dataset.libraryTrackId;
+      if (trackId && typeof openMathAtlas === 'function') {
+        openMathAtlas({ target: trackId, returnTo: 'library' });
+      }
+    });
+  });
+}
+
 function renderLibraryGrid() {
   const grid  = document.getElementById('library-grid');
   const empty = document.getElementById('library-empty');
   const ids   = Object.keys(libraryCache).sort((a, b) => (libraryCache[b].savedAt || 0) - (libraryCache[a].savedAt || 0));
+
+  renderLibraryTracks(ids.length > 0);
 
   uiText(document.getElementById('library-modal-meta'), state.accountUser
     ? (libraryLoadFailed
@@ -1434,6 +1483,10 @@ document.getElementById('library-modal-backdrop').addEventListener('click', e =>
 });
 document.getElementById('btn-save-current-tree').addEventListener('click', saveCurrentTreeToLibrary);
 document.getElementById('btn-save-current-tree-copy').addEventListener('click', saveCurrentTreeAsNewCopy);
+document.getElementById('library-new-track')?.addEventListener('click', () => {
+  closeLibraryModal();
+  if (typeof openTrackModal === 'function') openTrackModal({ returnTo: 'library' });
+});
 
 onEscape(100, () => {
   if (!document.getElementById('library-modal-backdrop').classList.contains('open')) return false;
@@ -1452,6 +1505,9 @@ window.addEventListener('storage', e => {
 });
 
 document.addEventListener('ui-language-change', renderLibraryGrid);
+document.addEventListener('tracks-updated', () => {
+  if (document.getElementById('library-modal-backdrop')?.classList.contains('open')) renderLibraryGrid();
+});
 document.addEventListener('catalog-loaded', () => {
   if (document.getElementById('library-modal-backdrop')?.classList.contains('open')) renderLibraryGrid();
 });

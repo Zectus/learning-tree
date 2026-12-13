@@ -455,8 +455,80 @@ function inducedParentsOf(subsetIds) {
   return id => [...subsetAncestors(id)];
 }
 
+function mathLeafProgress(leaf) {
+  if (!leaf) return { saved: false, built: false, done: 0, total: 0, completed: false, started: false };
+  const entryPair = mathEntry(leaf.id);
+  const entry = entryPair?.[1] || null;
+  const builtinMeta = !leaf._isCustomTree && typeof getCatalogEntry === 'function' ? getCatalogEntry(leaf.id) : null;
+
+  let done = 0;
+  let total = 0;
+  let built = false;
+
+  if (entry) {
+    if (entry.builtinId && builtinMeta) {
+      total = builtinMeta.nodeCount || 0;
+      built = total > 0;
+    } else if (Array.isArray(entry.data?.nodes) && entry.data.nodes.length > 0) {
+      total = entry.data.nodes.length;
+      built = true;
+    } else if (entry._summaryOnly && typeof entry._meta?.nodeCount === 'number' && entry._meta.nodeCount > 0) {
+      total = entry._meta.nodeCount;
+      built = true;
+    }
+    if (built && typeof libraryProgressFor === 'function') {
+      const activeTreeId = entryPair[0] === state.libraryId && state.treeId ? state.treeId : null;
+      done = libraryProgressFor(entry, activeTreeId).done || 0;
+    }
+  }
+
+  if (builtinMeta && typeof progressCache !== 'undefined') {
+    const btTotal = builtinMeta.nodeCount || 0;
+    let btDone = 0;
+    const canonicalKey = typeof getCatalogTreeId === 'function' ? getCatalogTreeId(leaf.id, builtinMeta) : `builtin:${leaf.id}`;
+    const canonical = progressCache[canonicalKey];
+    if (canonical) {
+      btDone = Object.values(canonical).filter(r => r?.done).length;
+    } else {
+      const sigs = [];
+      if (typeof getCatalogSignature === 'function') {
+        const curSig = getCatalogSignature(builtinMeta);
+        if (curSig) sigs.push(curSig);
+      }
+      if (builtinMeta.signature && !sigs.includes(builtinMeta.signature)) sigs.push(builtinMeta.signature);
+      for (const loc of Object.values(builtinMeta.locales || {})) {
+        if (loc?.signature && !sigs.includes(loc.signature)) sigs.push(loc.signature);
+      }
+      for (const sig of sigs) {
+        const rec = progressCache[sig];
+        if (rec) { btDone = Object.values(rec).filter(r => r?.done).length; break; }
+      }
+    }
+    if (btDone > done || (!total && btTotal > 0)) {
+      done = Math.max(done, btDone);
+      if (!total) total = btTotal;
+    }
+  }
+
+  const completed = total > 0 && done >= total;
+  const started = !!(entry || done > 0);
+  return { saved: !!entry, built: built || !!builtinMeta, done, total, completed, started };
+}
+
+function mathMiniProgress(mini) {
+  let completed = 0;
+  let started = 0;
+  for (const leaf of (mini?.leaves || [])) {
+    const p = mathLeafProgress(leaf);
+    if (p.completed) completed++;
+    if (p.started) started++;
+  }
+  return { completed, started, total: mini?.count || 0 };
+}
+
 function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, showBranchTag = false, dim = false, subFocus = false, showExtBadge = false }) {
-  const saved = !!mathEntry(leaf.id);
+  const prog = mathLeafProgress(leaf);
+  const saved = prog.saved;
   const hasBuiltin = !leaf._isCustomTree && typeof getCatalogEntry === 'function' && !!getCatalogEntry(leaf.id);
   const extCount = showExtBadge ? externalLinkCount(leaf) : 0;
   const color = leaf._isCustomTree ? 'var(--text-m)' : MATH_COLORS[leaf.family];
@@ -478,8 +550,15 @@ function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, 
   const badges = [];
   if (leaf._trackOptional) badges.push(`<span class="explorer-node-optional" title="${svEsc(t('Optional in this track'))}">${uiHTML('Optional')}</span>`);
   if (branchTag) badges.push(`<span class="explorer-diff" title="${svEsc(diffTitle)}">${renderDifficultyBars(leaf.difficulty, { compact: true })}</span>`);
-  if (hasBuiltin && !saved) badges.push(`<span class="explorer-node-ready" title="${svEsc(t('Built-in tree ready to open'))}"></span>`);
-  if (saved) badges.push(`<span class="explorer-node-saved" title="${svEsc(t('✓ In My Trees'))}">✓</span>`);
+  if (prog.completed) {
+    badges.push(`<span class="explorer-node-completed" title="${svEsc(t('{done}/{total} lessons completed', { done: prog.done, total: prog.total }))}">✓</span>`);
+  } else if (prog.done > 0 && prog.total > 0) {
+    badges.push(`<span class="explorer-node-prog" title="${svEsc(t('{done}/{total} lessons completed', { done: prog.done, total: prog.total }))}">${prog.done}/${prog.total}</span>`);
+  } else if (saved) {
+    badges.push(`<span class="explorer-node-saved" title="${svEsc(t('✓ In My Trees'))}">✓</span>`);
+  } else if (hasBuiltin) {
+    badges.push(`<span class="explorer-node-ready" title="${svEsc(t('Built-in tree ready to open'))}"></span>`);
+  }
   if (extCount > 0) badges.push(`<span class="explorer-node-ext-badge" title="${svEsc(t('{n} cross-branch links', { n: extCount }))}">+${extCount}</span>`);
 
   const ariaLabel = branchTag
@@ -619,13 +698,14 @@ function renderGraphBar() {
   if (!mathAtlas.selectedId) {
     if (mini) {
       const matching = mini.leaves.filter(mathMatchesStage).length;
-      const savedCount = mini.leaves.filter(l => !!mathEntry(l.id)).length;
+      const prog = mathMiniProgress(mini);
       const readyCount = typeof getCatalogEntry === 'function'
         ? mini.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
         : 0;
       const pills = [];
       if (readyCount > 0) pills.push(`<span class="explorer-bar-pill explorer-bar-pill-ready">${uiHTML('{n} ready to open', { n: readyCount })}</span>`);
-      if (savedCount > 0) pills.push(`<span class="explorer-bar-pill">${uiHTML('{saved}/{total} in My Trees', { saved: savedCount, total: mini.count })}</span>`);
+      if (prog.completed > 0) pills.push(`<span class="explorer-bar-pill explorer-bar-pill-ready">${uiHTML('{done}/{total} completed', { done: prog.completed, total: prog.total })}</span>`);
+      else if (prog.started > 0) pills.push(`<span class="explorer-bar-pill">${uiHTML('{started}/{total} started', { started: prog.started, total: prog.total })}</span>`);
       const icon = mini.isCustom ? '✦' : '◈';
       const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
       bar.innerHTML = `<div class="explorer-bar-left">
@@ -973,25 +1053,27 @@ function renderMathDetail() {
     const mini = mathCurrentMini();
     if (mini) {
       const matching = mini.leaves.filter(mathMatchesStage).length;
-      const savedCount = mini.leaves.filter(l => !!mathEntry(l.id)).length;
-      const remaining = mini.count - savedCount;
+      const prog = mathMiniProgress(mini);
       const readyCount = typeof getCatalogEntry === 'function'
         ? mini.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
         : 0;
-      const addLabel = mathAtlas.busy
-        ? uiHTML('Saving…')
-        : savedCount === 0
-          ? uiHTML('Add all to My Trees')
-          : uiHTML('Add remaining ({n}) to My Trees', { n: remaining });
       const icon = mini.isCustom ? '✦' : '◈';
       const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
       const descHtml = mini.isCustom ? svEsc(mini.description) : uiHTML(mini.description);
+      const progressBadge = prog.completed > 0 && prog.completed >= prog.total
+        ? `<span class="explorer-saved-label">${uiHTML('✓ Completed')}</span>`
+        : prog.completed > 0
+          ? `<span class="explorer-saved-label">${uiHTML('{done}/{total} completed', { done: prog.completed, total: prog.total })}</span>`
+          : prog.started > 0
+            ? `<span class="explorer-stage-badge">${uiHTML('{started}/{total} started', { started: prog.started, total: prog.total })}</span>`
+            : '';
       const trackActions = mini.isCustom
-        ? `<button id="explorer-track-export" class="btn">${uiHTML('Export')}</button>
-           <button id="explorer-track-rename" class="btn">${uiHTML('Rename')}</button>
-           <button id="explorer-track-delete" class="btn danger" data-shift-confirm title="${svEsc(t('Delete — hold Shift to skip confirmation'))}">${uiHTML('Delete')}</button>`
+        ? `<div class="explorer-detail-actions">
+             <button id="explorer-track-export" class="btn">${uiHTML('Export')}</button>
+             <button id="explorer-track-rename" class="btn">${uiHTML('Rename')}</button>
+             <button id="explorer-track-delete" class="btn danger" data-shift-confirm title="${svEsc(t('Delete — hold Shift to skip confirmation'))}">${uiHTML('Delete')}</button>
+           </div>`
         : '';
-      const hasActions = remaining > 0 || mini.isCustom;
       detail.innerHTML = `<div class="explorer-detail-main">
         <div class="explorer-detail-head">
           <span class="explorer-mini-icon" aria-hidden="true">${icon}</span>
@@ -999,20 +1081,13 @@ function renderMathDetail() {
           <span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })}</span>
           ${mini.customCount > 0 ? `<span class="explorer-custom-badge">${uiHTML('{n} custom', { n: mini.customCount })}</span>` : ''}
           ${readyCount > 0 ? `<span class="explorer-ready-badge">${uiHTML('{n} ready to open', { n: readyCount })}</span>` : ''}
-          ${remaining === 0 ? `<span class="explorer-saved-label">${uiHTML('✓ All in My Trees')}</span>` : (savedCount > 0 ? `<span class="explorer-saved-label">${uiHTML('{saved}/{total} in My Trees', { saved: savedCount, total: mini.count })}</span>` : '')}
+          ${progressBadge}
         </div>
         <p class="explorer-description">${descHtml}</p>
-        <p class="explorer-note">${uiHTML('Suggestions, not requirements. You can start any tree.')}</p>
+        <p class="explorer-note">${uiHTML('Click any tree to open or build it — trees are added to My Trees as you start them.')}</p>
       </div>
-      ${hasActions ? `<div class="explorer-detail-actions">
-        ${remaining > 0 ? `<button id="explorer-mini-add-all" class="btn explorer-primary" ${mathAtlas.busy ? 'disabled' : ''}>${addLabel}</button>` : ''}
-        ${trackActions}
-      </div>` : ''}`;
+      ${trackActions}`;
 
-      mathEl('explorer-mini-add-all')?.addEventListener('click', async () => {
-        if (mathAtlas.busy) return;
-        await addMiniCollectionToLibrary(mini.id);
-      });
       mathEl('explorer-track-export')?.addEventListener('click', () => {
         if (typeof exportCustomTrack === 'function') exportCustomTrack(mini.id);
       });
@@ -1335,71 +1410,6 @@ async function addMathTreeToLibrary(id, customLeaf = null) {
     showToast(t('Added "{name}" to My Trees.', { name: label }));
     renderLibraryGrid();
     return libraryId;
-  } finally {
-    mathAtlas.busy = false;
-    if (mathIsOpen()) renderMathExplorer();
-  }
-}
-
-async function addMiniCollectionToLibrary(miniId) {
-  const mini = getMiniCollection(miniId);
-  if (!mini || mathAtlas.busy) return [];
-  mathAtlas.busy = true;
-  renderMathDetail();
-  try {
-    if (typeof loadCatalogIndex === 'function') await loadCatalogIndex();
-    if (!libraryReady) await refreshLibraryFromSource();
-    if (!libraryReady) return [];
-    const cache = libraryCache, owner = mathOwner();
-    const displayName = mini.isCustom ? mini.name : t(mini.name);
-    const missing = mini.leaves.filter(leaf => !mathEntry(leaf.id));
-    if (!missing.length) {
-      showToast(t('All trees from "{name}" are already in My Trees.', { name: displayName }));
-      return [];
-    }
-    const now = Date.now();
-    const added = {};
-    const addedIds = [];
-    missing.forEach((leaf, i) => {
-      const libraryId = genLibraryId();
-      const entry = buildDraftEntryForLeaf(leaf, now + i);
-      cache[libraryId] = entry;
-      added[libraryId] = entry;
-      addedIds.push(libraryId);
-    });
-    let ok = false;
-    if (librarySource === 'cloud' && state.accountUser) {
-      if (typeof window.cloud?.updateLibraryEntries === 'function') {
-        try {
-          const uid = state.accountUser.uid;
-          const payload = JSON.parse(JSON.stringify(added));
-          await queueLibraryCloudWrite(() => window.cloud.updateLibraryEntries(uid, payload));
-          if (typeof syncLibraryIndexEntries === 'function') void syncLibraryIndexEntries(uid, added);
-          ok = true;
-        } catch (e) {
-          console.error('Cloud bulk save failed:', e);
-          showToast("Couldn't save to your account — check your connection and try again.");
-          ok = false;
-        }
-      } else {
-        ok = await persistLibrary();
-      }
-    } else {
-      ok = typeof writeLocalLibraryBatch === 'function'
-        ? await writeLocalLibraryBatch(added, cache)
-        : writeLocalLibrary(cache);
-    }
-    if (!ok) {
-      for (const id of addedIds) delete cache[id];
-      return [];
-    }
-    if (cache !== libraryCache || owner !== mathOwner()) return [];
-    showToast(t(addedIds.length === 1
-      ? 'Added 1 tree from "{name}" to My Trees.'
-      : 'Added {n} trees from "{name}" to My Trees.',
-      { n: addedIds.length, name: displayName }));
-    renderLibraryGrid();
-    return addedIds;
   } finally {
     mathAtlas.busy = false;
     if (mathIsOpen()) renderMathExplorer();

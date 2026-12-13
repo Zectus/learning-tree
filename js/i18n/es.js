@@ -674,5 +674,13 @@ Object.assign(UI_ES, {
   "Tip: hold {key} while clicking to skip this confirmation.": "Consejo: mantén {key} al hacer clic para omitir esta confirmación.",
   "Delete — hold Shift to skip confirmation": "Eliminar — mantén Shift para omitir la confirmación",
   "Deleted \"{name}\".": "Se eliminó «{name}».",
-  "Deleted study track \"{name}\".": "Se eliminó la ruta de estudio «{name}»."
+  "Deleted study track \"{name}\".": "Se eliminó la ruta de estudio «{name}».",
+  "Study tracks": "Rutas de estudio",
+  "+ New track": "+ Nueva ruta",
+  "Trees": "Árboles",
+  "{done}/{total} completed": "{done}/{total} completados",
+  "{started}/{total} started": "{started}/{total} iniciados",
+  "✓ Completed": "✓ Completado",
+  "{done}/{total} lessons completed": "{done}/{total} lecciones completadas",
+  "Click any tree to open or build it — trees are added to My Trees as you start them.": "Haz clic en cualquier árbol para abrirlo o crearlo; los árboles se añaden a Mis árboles a medida que los empiezas."
 });

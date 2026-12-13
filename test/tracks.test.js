@@ -137,10 +137,20 @@ test('custom hybrid study tracks persist, render in Explorer with DAG edges and 
     assert.ok(savedCustom);
     assert.equal(savedCustom.data.nodes.length, 2);
 
-    // Add remaining trees in the track to My Trees + Collections picker lists the track.
-    app.ev(`openMathAtlas({ target: '${imported.id}' })`);
-    await app.ev(`addMiniCollectionToLibrary('${imported.id}')`);
-    assert.equal(app.ev('Object.keys(libraryCache).length'), 3);
+    // Track IS the folder: My Trees keeps only the 1 tree actually started/built,
+    // and shows the study track in its compact Study tracks folder row (clicking opens the track DAG).
+    assert.equal(app.ev('Object.keys(libraryCache).length'), 1);
+    assert.equal(el(app, 'explorer-mini-add-all'), null);
+    await app.ev('openLibraryModal()');
+    assert.equal(el(app, 'library-tracks-section').classList.contains('hidden'), false);
+    const folderCard = el(app, 'library-tracks-row').querySelector(`[data-library-track-id="${imported.id}"]`);
+    assert.ok(folderCard);
+    assert.match(folderCard.textContent, /Fourier to Quantum Signals/);
+    assert.match(folderCard.textContent, /1\/3 started/);
+    folderCard.click();
+    assert.equal(el(app, 'library-modal-backdrop').classList.contains('open'), false);
+    assert.equal(el(app, 'explorer-backdrop').classList.contains('open'), true);
+    assert.equal(app.ev('mathAtlas.miniId'), imported.id);
 
     app.ev('showMathCollections()');
     assert.ok(el(app, 'explorer-user-tracks-grid').querySelector(`[data-mini-id="${imported.id}"]`));
@@ -158,7 +168,7 @@ test('custom hybrid study tracks persist, render in Explorer with DAG edges and 
     app.submitDialog(true);
     await tick();
     assert.equal(app.ev('getCustomTrackMinis().length'), 0);
-    assert.equal(app.ev('Object.keys(libraryCache).length'), 3);
+    assert.equal(app.ev('Object.keys(libraryCache).length'), 1);
   } finally { app.dom.window.close(); }
 });
 

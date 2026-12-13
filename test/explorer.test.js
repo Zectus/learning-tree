@@ -420,15 +420,15 @@ test('selected mini-collection for PUCP 1st semester renders induced DAG, preser
     app.press('Enter',el(app,'explorer-search'));
     assert.equal(app.ev('mathAtlas.miniId'),'pucp_eng_sem1');
 
-    // Spanish localization translates mini-collection chrome and descriptions cleanly
+    // Spanish localization translates mini-collection chrome and descriptions cleanly (no bulk-dump button)
     app.ev("setUILanguage('es',false)");
     assert.equal(el(app,'explorer-detail-title').textContent,'Ingeniería PUCP · 1.er ciclo');
-    assert.equal(el(app,'explorer-mini-add-all').textContent,'Añadir todos a Mis árboles');
+    assert.equal(el(app,'explorer-mini-add-all'),null);
     assert.equal(el(app,'explorer-count').textContent,'15 árboles de aprendizaje');
   } finally {app.dom.window.close();}
 });
 
-test('adding a selected mini-collection to My Trees saves all missing trees as built-in pointers once and rolls back on failure', async () => {
+test('mini-collections show live tree progress without bulk-dumping empty drafts into My Trees', async () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const { ROOT } = require('./harness');
@@ -444,40 +444,23 @@ test('adding a selected mini-collection to My Trees saves all missing trees as b
 
     app.ev("openMathAtlas({target:'pucp_eng_sem1'})");
     await tick();
-    // Pre-add one tree to confirm partial add only adds the remaining 14
+    // No bulk "Add all to My Trees" button: opening a collection never bloats My Trees.
+    assert.equal(el(app,'explorer-mini-add-all'),null);
+    assert.equal(app.ev('Object.keys(libraryCache).length'),0);
+
+    // Starting one tree updates the track overview progress pill and card badge.
     await app.ev("addMathTreeToLibrary('math_complex_numbers')");
     assert.equal(app.ev('Object.keys(libraryCache).length'),1);
-    assert.equal(el(app,'explorer-mini-add-all').textContent,'Add remaining (14) to My Trees');
+    assert.match(el(app,'explorer-detail').textContent,/1\/15 started/);
+    assert.match(el(app,'explorer-graph-bar').textContent,/1\/15 started/);
 
-    // Rollback on storage failure leaves the existing single entry untouched
-    app.ev('const __origWrite = writeLocalLibrary; writeLocalLibrary = () => false');
-    const failed = await app.ev("addMiniCollectionToLibrary('pucp_eng_sem1')");
-    assert.equal(failed.length,0);
-    assert.equal(app.ev('Object.keys(libraryCache).length'),1);
-
-    // Restore storage and click Add remaining (14) to My Trees
-    app.ev('writeLocalLibrary = __origWrite');
-    el(app,'explorer-mini-add-all').click();
-    await tick();
-    await tick();
-    assert.equal(app.ev('Object.keys(libraryCache).length'),15);
-    const stored = JSON.parse(app.window.localStorage.getItem('tree-library'));
-    assert.equal(Object.keys(stored).length,15);
-    assert.equal(Object.values(stored).every(e => !!e.builtinId && e.data.nodes === undefined),true);
-    assert.equal(el(app,'explorer-mini-add-all'),null);
-    assert.match(el(app,'explorer-detail').textContent,/✓ All in My Trees/);
-    assert.ok(app.toasts().some(m => m.includes('Added 14 trees from "PUCP Engineering · 1st Semester" to My Trees.')));
-
-    // Cloud bulk save uses updateLibraryEntries with only the newly added entries
-    let cloudPayload = null;
-    app.window.cloud = {
-      updateLibraryEntries: async (uid, entries) => { cloudPayload = { uid, entries }; }
-    };
-    app.ev("state.accountUser={uid:'pucp_u1'}; librarySource='cloud'; libraryReady=true; libraryCache={}");
-    const cloudAdded = await app.ev("addMiniCollectionToLibrary('pucp_eng_sem1')");
-    assert.equal(cloudAdded.length,15);
-    assert.equal(cloudPayload.uid,'pucp_u1');
-    assert.equal(Object.keys(cloudPayload.entries).length,15);
+    // Recording lesson completion on a built-in tree surfaces as a live progress badge on its track card.
+    const meta = app.ev("getCatalogEntry('math_complex_numbers')");
+    const doneCount = Math.min(2, meta.nodeCount || 2);
+    app.ev(`progressCache['builtin:math_complex_numbers'] = { n1: { done: true }, n2: { done: true } }; renderMathExplorer();`);
+    const card = el(app,'explorer-nodes').querySelector('[data-math-id="math_complex_numbers"]');
+    assert.ok(card.querySelector('.explorer-node-prog') || card.querySelector('.explorer-node-completed'));
+    assert.equal(doneCount > 0, true);
   } finally {app.dom.window.close();}
 });
 
