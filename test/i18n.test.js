@@ -1,4 +1,3 @@
-const { stepCount, goToStep } = require('./tutorial-navigation');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {loadApp} = require('./harness');
@@ -130,52 +129,11 @@ test('dynamic errors, native dialogs, counts, status, metadata, and tooltips are
  } finally {app.window.close();}
 });
 
-test('complete Spanish tutorial, language switching mid-tour, and restoration keep the chosen language',async()=>{
- const app=loadApp({uiLanguage:'es',tutorialSeen:false});
- try {
-  const errors=[]; app.window.addEventListener('error',e=>errors.push(e.error));
-  const count=stepCount(app);
-  for(let i=0;i<count;i++){
-   await goToStep(app,i);
-   const english=el(app,'tutorial-title').dataset.uiText;
-   assert.notEqual(el(app,'tutorial-title').textContent,english);
-   assert.notEqual(el(app,'tutorial-intro').textContent,el(app,'tutorial-intro').dataset.uiText);
-  }
-  await goToStep(app,count-1);
-  app.ev("setUILanguage('en')");
-  assert.equal(app.document.documentElement.lang,'en');
-  assert.equal(el(app,'tutorial-title').textContent,'Save, build & sync');
-  app.ev("setUILanguage('es')");
-  el(app,'tutorial-skip').click(); await tick();
-  assert.equal(app.document.documentElement.lang,'es');
-  assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
-  assert.equal(el(app,'btn-mode').textContent,'Explorar');
-  assert.ok(el(app,'btn-mode').querySelector('svg.ui-ico'));
-  assert.equal(app.window.localStorage.getItem('tree-ui-language'),'es');
-  assert.match(app.toasts().join(' '),/Ver tutorial/);
-  assert.deepEqual(errors,[]);
- } finally {app.window.close();}
-});
-
 test('language switching works when storage is blocked',()=>{
  const app=loadApp({storageUnavailable:true});
  try {
-  el(app,'tutorial-skip').click(); el(app,'menu-language').click();
+  el(app,'menu-language').click();
   assert.equal(app.document.documentElement.lang,'es');
   assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
- } finally {app.window.close();}
-});
-
-test('changing language during a replay also translates a restored prompt window',()=>{
- const app=loadApp();
- try {
-  loadTree(app); app.ev('openLearnModal(2)');
-  assert.match(el(app,'prompt-box').value,/You are producing/);
-  el(app,'menu-tutorial').click();
-  app.ev("setUILanguage('es')");
-  el(app,'tutorial-skip').click();
-  assert.equal(el(app,'modal-backdrop').classList.contains('open'),true);
-  assert.match(el(app,'prompt-box').value,/You are producing/);
-  assert.equal(el(app,'node-language-input').value,'English');
  } finally {app.window.close();}
 });

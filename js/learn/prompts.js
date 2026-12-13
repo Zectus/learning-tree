@@ -190,7 +190,7 @@ function openLearnModal(id) {
 }
 
 document.getElementById('node-language-input').addEventListener('input', () => {
-  if (_modalNodeId === null || state.tutorialActive) return;
+  if (_modalNodeId === null) return;
   document.getElementById('prompt-box').value = buildPrompt(_modalNodeId, document.getElementById('node-language-input').value.trim());
   resetCopyButton('btn-copy-prompt');
 });

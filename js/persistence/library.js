@@ -294,7 +294,7 @@ try {
   if (typeof BroadcastChannel === 'function') {
     localLibraryChannel = new BroadcastChannel(LIBRARY_CHANNEL_NAME);
     localLibraryChannel.addEventListener('message', ev => {
-      if (ev.data?.type === 'library-changed' && ev.data.nonce !== lastLocalSyncNonce && !state.accountUser && !state.tutorialActive) {
+      if (ev.data?.type === 'library-changed' && ev.data.nonce !== lastLocalSyncNonce && !state.accountUser) {
         void refreshLibraryFromSource();
       }
     });
@@ -552,7 +552,6 @@ function libraryProgressFor(entryOrData, activeTreeId = null) {
    Called at load (guest view, before Firebase resolves a persisted session)
    and by handleCloudAuthChange (account.js) on every sign-in/out. */
 async function refreshLibraryFromSource() {
-  if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
   if (state.accountUser) {
     const uid = state.accountUser.uid;
     if (libraryCloudInFlight && libraryCloudInFlight.uid === uid) return libraryCloudInFlight.promise;
@@ -592,7 +591,6 @@ async function refreshLibraryFromSource() {
             : Promise.resolve({});
           const [keysRes, indexRes] = await Promise.allSettled([keysPromise, indexPromise]);
           if (isStale()) return;
-          if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
 
           const keysOk = keysRes.status === 'fulfilled' && Array.isArray(keysRes.value);
           const indexOk = indexRes.status === 'fulfilled' && indexRes.value && typeof indexRes.value === 'object';
@@ -634,7 +632,6 @@ async function refreshLibraryFromSource() {
                 window.cloud.getLibraryEntryMeta(uid, id).then(summary => ({ id, summary }))
               ));
               if (isStale()) return;
-              if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
               let batchChanged = false;
               for (const { id, summary } of results) {
                 if (!summary) {
@@ -677,16 +674,13 @@ async function refreshLibraryFromSource() {
         if (!loadedViaGranular) {
           const data = await window.cloud.getLibrary(uid);
           if (isStale()) return;
-          if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
           libraryCache = data && typeof data === 'object' ? data : {};
         }
 
         await retryTreeExitSaves(uid);
         if (isStale()) return;
-        if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
       } catch (e) {
         if (isStale()) return;
-        if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
         console.error('Could not load cloud library:', e);
         showToast("Couldn't load your saved trees from your account.");
         libraryLoadFailed = true;
@@ -708,7 +702,6 @@ async function refreshLibraryFromSource() {
         }
       }
       if (isStale()) return;
-      if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
       persistCloudLibraryMetaSnapshot(uid);
       libraryLastFetchedAt = Date.now();
       libraryReady = true;
@@ -736,17 +729,15 @@ async function refreshLibraryFromSource() {
     libraryCache = Object.keys(pendingEntries).length ? { ...syncEntries, ...pendingEntries } : syncEntries;
     if (localLibrarySupportsIdb()) {
       libraryReady = true;
-      if (!state.tutorialActive) notifyLibraryChanged();
+      notifyLibraryChanged();
       const hydrated = await readLocalLibraryAsync();
       if (gen !== libraryLoadGen || state.accountUser || librarySource !== 'local') return;
-      if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
       libraryCache = hydrated;
       notifyLibraryChanged();
       scheduleRestoreLastSession();
       return;
     }
   }
-  if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
   libraryReady = true;
   notifyLibraryChanged();
   scheduleRestoreLastSession();
@@ -779,7 +770,7 @@ async function seedCloudLibrary(uid, localEntries) {
 }
 
 function isLibraryReadyForWrite() {
-  return state.tutorialActive || librarySource !== 'cloud' || !state.accountUser || libraryReady;
+  return librarySource !== 'cloud' || !state.accountUser || libraryReady;
 }
 
 async function ensureLibraryReadyForWrite() {
@@ -810,7 +801,6 @@ async function ensureFullLibraryEntry(id) {
 // Writes or deletes a single library entry (entry === null deletes). Resolves to
 // whether the write succeeded; failures are reported to the person.
 async function persistLibraryEntry(id, entry) {
-  if (state.tutorialActive) return true; // demo saves stay in the temporary cache
   if (librarySource === 'cloud' && state.accountUser) {
     if (!libraryReady) {
       showToast("Couldn't reach your saved trees — check your connection and try again.");
@@ -867,7 +857,6 @@ function serializeLibraryMap(map) {
 // Resolves to whether the write succeeded; guarded so an unready cloud cache can
 // never overwrite the account library.
 async function persistLibrary() {
-  if (state.tutorialActive) return true; // demo saves stay in the temporary cache
   if (librarySource === 'cloud' && state.accountUser) {
     if (!libraryReady) {
       showToast("Couldn't reach your saved trees — check your connection and try again.");
@@ -939,7 +928,6 @@ async function sendTreeExitSave(uid, id, entry) {
 async function retryTreeExitSaves(uid) {
   const queue = readTreeExitQueue(uid);
   for (const [id, entry] of Object.entries(queue)) {
-    if (state.tutorialActive) { state.tutorialRefreshLibrary = true; return; }
     libraryCache[id] = entry;
     await sendTreeExitSave(uid, id, entry);
   }
@@ -960,7 +948,7 @@ function buildLibraryEntryPayload(name, savedAt = Date.now(), { ensureId = true 
 }
 
 function autosaveTreeOnPageExit() {
-  if (state.tutorialActive || !libraryReady) return;
+  if (!libraryReady) return;
   if (!state.nodes.size) return;
   const previous = state.libraryId && libraryCache[state.libraryId];
   const unmodifiedBuiltin = typeof isUnmodifiedBuiltinTree === 'function' && isUnmodifiedBuiltinTree();
@@ -1124,7 +1112,7 @@ function writeLastSessionCache(meta, activeNode) {
 }
 
 function saveLastSession() {
-  if (state.tutorialActive || lastSessionRestoring) return;
+  if (lastSessionRestoring) return;
   try {
     if (!state.nodes.size) {
       clearLastSession();
@@ -1194,7 +1182,7 @@ function restoreOpenNodeFromSession(saved, activeLesson = null) {
 // Instant 0ms restore from localStorage snapshot — runs immediately after
 // scripts load, before IndexedDB, Firebase auth, or catalog HTTP fetches finish.
 function tryRestoreLastSessionFromCache() {
-  if (lastSessionRestored || lastSessionRestoring || state.tutorialActive) return false;
+  if (lastSessionRestored || lastSessionRestoring) return false;
   if (state.nodes.size > 0) { lastSessionRestored = true; return false; }
   if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return false; }
   if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return false; }
@@ -1288,7 +1276,7 @@ async function hydratePartialCachedTree() {
   if (!entry || entry.builtinId) return;
   try {
     const full = entry._summaryOnly ? await ensureFullLibraryEntry(id) : entry;
-    if (!full?.data?.nodes || state.libraryId !== id || state.tutorialActive) return;
+    if (!full?.data?.nodes || state.libraryId !== id) return;
     const bySlug = new Map(full.data.nodes.map(n => [String(n.id ?? ''), n]));
     state.nodes.forEach(node => {
       if (node._sessionTxt) return;
@@ -1303,7 +1291,7 @@ async function hydratePartialCachedTree() {
 }
 
 async function restoreLastSession() {
-  if (lastSessionRestored || lastSessionRestoring || state.tutorialActive) return;
+  if (lastSessionRestored || lastSessionRestoring) return;
   if (tryRestoreLastSessionFromCache()) return;
   if (state.nodes.size > 0) { lastSessionRestored = true; return; }
   if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return; }
@@ -1381,14 +1369,12 @@ async function saveCurrentTreeToLibrary() {
     return;
   }
 
-  const rawName = state.tutorialActive
-    ? t('Tutorial tree')
-    : await appPrompt({
-        title: t('Save tree'),
-        message: t('Name this tree:'),
-        defaultValue: state.topic || t('Untitled tree'),
-        confirmLabel: t('Save'),
-      });
+  const rawName = await appPrompt({
+    title: t('Save tree'),
+    message: t('Name this tree:'),
+    defaultValue: state.topic || t('Untitled tree'),
+    confirmLabel: t('Save'),
+  });
   const name = (rawName || '').trim();
   if (!name) return;
   const entry = buildLibraryEntryPayload(name);
@@ -1477,7 +1463,7 @@ function openLibraryEntry(id) {
       } finally {
         openingLibraryIds.delete(id);
       }
-      if (reqGen !== openLibraryRequestGen || (state.accountUser?.uid || null) !== uid || state.tutorialActive) {
+      if (reqGen !== openLibraryRequestGen || (state.accountUser?.uid || null) !== uid) {
         if (document.getElementById('library-modal-backdrop')?.classList.contains('open')) renderLibraryGrid();
         return;
       }
@@ -1635,7 +1621,7 @@ function renderLibraryTracks(hasSavedTrees) {
   const row = document.getElementById('library-tracks-row');
   const treesHeading = document.getElementById('library-trees-heading');
   if (!section || !row) return;
-  const tracks = !state.tutorialActive && typeof getCustomTrackMinis === 'function' ? getCustomTrackMinis() : [];
+  const tracks = typeof getCustomTrackMinis === 'function' ? getCustomTrackMinis() : [];
   section.classList.toggle('hidden', tracks.length === 0);
   if (treesHeading) treesHeading.classList.toggle('hidden', tracks.length === 0 || !hasSavedTrees);
   if (!tracks.length) {
@@ -1802,11 +1788,10 @@ function renderLibraryGrid() {
 
 /* ── modal open/close ── */
 async function openLibraryModal() {
-  if (!state.tutorialActive && state.libraryId && libraryCache[state.libraryId]) {
+  if (state.libraryId && libraryCache[state.libraryId]) {
     preserveCurrentTreeBeforeReplace();
   }
   document.getElementById('library-modal-backdrop').classList.add('open');
-  if (state.tutorialActive) { renderLibraryGrid(); return; }
   const expectedSource = state.accountUser ? 'cloud' : 'local';
   if (libraryReady && librarySource === expectedSource) {
     renderLibraryGrid();
@@ -1849,7 +1834,7 @@ setTimeout(() => { tryRestoreLastSessionFromCache(); }, 0);
 refreshLibraryFromSource();
 
 window.addEventListener('storage', e => {
-  if ((e.key === LIBRARY_KEY || e.key === LIBRARY_SYNC_KEY) && !state.accountUser && !state.tutorialActive) {
+  if ((e.key === LIBRARY_KEY || e.key === LIBRARY_SYNC_KEY) && !state.accountUser) {
     if (e.key === LIBRARY_SYNC_KEY && e.newValue === lastLocalSyncNonce) return;
     void refreshLibraryFromSource();
   }

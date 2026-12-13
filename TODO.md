@@ -1,7 +1,7 @@
 # Remaining Work & Handoff Notes
 
 ## 1. Current Backlog
-- Completed tutorial overhaul (`js/core/tutorial.js`): boiled down from 25 slides to 7 high-signal interactive steps (map → lesson prompt → quiz & notes → mark known → Explore trees & study tracks → New tree → My Trees & sync).
+- Retired the interactive tutorial (`tutorial.js`/`tutorial.css`) in favor of the self-explanatory empty-canvas landing card (`#canvas-empty-state`), instant session restore, and just-in-time in-place cues.
 - Completed audit hardening items from `opus-5.5-review.md`:
   - Stable `treeId` UUID + node slug progress identity with backward-compatible legacy migration (`io.js`, `progress.js`, `library.js`, `catalog/index.json`).
   - Strict `<meta http-equiv="Content-Security-Policy">` with zero inline scripts/handlers in `index.html`, verified live against KaTeX, JSXGraph 2D, Plotly 3D, Firebase Auth, and Firebase RTDB.

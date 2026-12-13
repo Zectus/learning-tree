@@ -214,7 +214,7 @@ let catalogSwapSeq = 0;
 // pointers, and any open built-in lesson viewer in place without losing
 // progress, quiz answers, notes, sketches, or library linkage.
 async function swapActiveBuiltinTreeLanguage() {
-  if (state.tutorialActive || !state.builtinId) return false;
+  if (!state.builtinId) return false;
   const id = state.builtinId;
   const meta = getCatalogEntry(id);
   if (!meta) return false;
@@ -230,7 +230,7 @@ async function swapActiveBuiltinTreeLanguage() {
     console.error('Could not switch built-in tree language:', e);
     return false;
   }
-  if (seq !== catalogSwapSeq || state.tutorialActive || state.builtinId !== id) return false;
+  if (seq !== catalogSwapSeq || state.builtinId !== id) return false;
   if (catalogLocaleFor(meta) !== targetLocale || !isUnmodifiedBuiltinTree()) return false;
 
   const bySlug = new Map((treeData.nodes || []).map(n => [String(n.id), n]));
@@ -295,7 +295,7 @@ async function swapActiveBuiltinTreeLanguage() {
     if (openScrollTop != null) openNode._scrollTop = openScrollTop;
     try {
       const txt = await fetchBuiltinLesson(id, openNode.slug, targetLocale);
-      if (seq !== catalogSwapSeq || state.tutorialActive || state.builtinId !== id) return false;
+      if (seq !== catalogSwapSeq || state.builtinId !== id) return false;
       if (!viewerEl?.classList.contains('sv-open') || viewer.nodeId !== activeViewerNodeId) return true;
       if (state.nodes.get(activeViewerNodeId) !== openNode || !openNode._builtinLesson) return true;
       openNode._builtinLesson.loadedTxt = txt;

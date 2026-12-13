@@ -1,4 +1,3 @@
-const { goToStep } = require('./tutorial-navigation');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {loadApp} = require('./harness');
@@ -76,27 +75,6 @@ test('adding a mobile topic opens its editor and changing trees closes the stale
     app.ev('openNodeEditor(2); loadFromJSON({nodes:[{id:1,label:"New tree"}]})');
     assert.equal(app.ev('mobileEditId'),null);
     assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),false);
-  } finally {await dispose(app);}
-});
-
-test('mobile tour restores an open editor, original fields, and live prerequisite controls', async () => {
-  const app = mobileApp();
-  try {
-    app.ev('openNodeEditor(2)');
-    el(app,'node-editor-prerequisites').open=true;
-    const originalChoice = app.document.querySelector('#node-editor-links input[data-node-id="1"]');
-    el(app,'menu-tutorial').click();
-    await goToStep(app,3);
-    el(app,'tutorial-skip').click();
-    assert.equal(app.ev('mobileEditId'),2);
-    assert.equal(el(app,'node-editor-name').value,'Next');
-    assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),true);
-    assert.equal(el(app,'node-editor-prerequisites').open,true);
-    assert.equal(app.document.querySelector('#node-editor-links input[data-node-id="1"]'),originalChoice);
-    originalChoice.click();
-    assert.equal(app.ev('hasEdge(1,2)'),false);
-    assert.equal(app.ev('state.nodes.get(2).label'),'Next');
-    assert.equal(app.document.body.style.getPropertyValue('--tutorial-height'),'');
   } finally {await dispose(app);}
 });
 

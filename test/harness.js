@@ -8,13 +8,10 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 
-function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, screenWidth = 0, screenHeight = 0, tutorialSeen = true, uiLanguage = 'en', browserLanguages, storageUnavailable = false, initialStorage = null, url = 'http://localhost/' } = {}) {
+function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, screenWidth = 0, screenHeight = 0, uiLanguage = 'en', browserLanguages, storageUnavailable = false, initialStorage = null, url = 'http://localhost/' } = {}) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url });
   const { window } = dom;
-  // Existing workflow tests represent returning visitors. Tutorial tests opt
-  // into a fresh browser or unavailable storage before any app script runs.
-  if (tutorialSeen) window.localStorage.setItem('tree-tutorial-seen', '1');
   if (uiLanguage !== null) window.localStorage.setItem('tree-ui-language', uiLanguage);
   if (initialStorage && typeof initialStorage === 'object') {
     for (const [k, v] of Object.entries(initialStorage)) {
@@ -39,7 +36,7 @@ function loadApp({ innerWidth = 1280, screenOrientation, deviceOrientation, scre
 
   // Stylesheets that decide visibility (so computed-style assertions are real).
   // (modals.css is where .hidden is defined; a partial checkout without it gets the same one-line rule.)
-  for (const css of ['css/modals.css', 'css/account.css', 'css/tutorial.css']) {
+  for (const css of ['css/modals.css', 'css/account.css']) {
     const file = path.join(ROOT, css);
     const style = window.document.createElement('style');
     style.textContent = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '.hidden { display: none; }';

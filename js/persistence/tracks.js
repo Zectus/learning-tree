@@ -326,7 +326,6 @@ function getCustomTrackMini(id) {
 
 /* ── Source switching & persistence ── */
 async function refreshTracksFromSource() {
-  if (state.tutorialActive) return;
   const gen = ++tracksLoadGen;
   if (state.accountUser) {
     const uid = state.accountUser.uid;
@@ -340,7 +339,7 @@ async function refreshTracksFromSource() {
     }
     try {
       const data = await window.cloud.getTracks(uid);
-      if (gen !== tracksLoadGen || state.accountUser?.uid !== uid || state.tutorialActive) return;
+      if (gen !== tracksLoadGen || state.accountUser?.uid !== uid) return;
       tracksCache = data && typeof data === 'object' ? data : {};
       // Seed local guest tracks into a brand-new account with no cloud tracks yet.
       if (Object.keys(tracksCache).length === 0) {
@@ -369,7 +368,6 @@ async function refreshTracksFromSource() {
 }
 
 async function persistTrackEntry(id, trackOrNull) {
-  if (state.tutorialActive) return true;
   if (tracksSource === 'cloud' && state.accountUser) {
     if (!tracksReady) {
       showToast("Couldn't reach your saved study tracks — check your connection and try again.");
@@ -704,7 +702,7 @@ onEscape(105, () => {
 });
 
 window.addEventListener('storage', e => {
-  if (e.key === TRACKS_KEY && !state.accountUser && !state.tutorialActive) void refreshTracksFromSource();
+  if (e.key === TRACKS_KEY && !state.accountUser) void refreshTracksFromSource();
 });
 
 refreshTracksFromSource();

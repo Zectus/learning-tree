@@ -70,25 +70,6 @@ test('late usernames cannot replace a newer account or restore a signed-out sess
   }
 });
 
-test('restored session and username stay deferred during the tutorial', async () => {
-  const app = loadApp();
-  try {
-    const reads = cloudSession(app, async () => 'bob');
-    app.document.getElementById('menu-tutorial').click();
-    await app.window.handleCloudAuthChange({ uid: 'u1', email: 'a@b.co' });
-    assert.equal(app.ev('state.accountUser'), null);
-    assert.equal(app.ev('state.tutorialPendingAuth.user.username'), 'bob');
-    assert.deepEqual(reads, []);
-
-    app.document.getElementById('tutorial-skip').click();
-    assert.equal(app.ev('state.accountUser.username'), 'bob');
-    assert.deepEqual(reads, ['library:u1', 'progress:u1']);
-  } finally {
-    await new Promise(resolve => setImmediate(resolve));
-    app.dom.window.close();
-  }
-});
-
 test('auth session hint persists, avoids redundant refreshes, and loads cloud on demand for guests', async () => {
   const app = loadApp();
   try {

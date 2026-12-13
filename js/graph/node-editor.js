@@ -54,7 +54,7 @@ function openNodeEditor(id) {
   editorPrerequisites.open = false;
   document.getElementById('node-editor-delete-lesson').disabled = !node._sessionTxt;
   renderNodeEditorLinks();
-  document.getElementById('node-editor-shell').setAttribute('aria-modal', String(!state.tutorialActive));
+  document.getElementById('node-editor-shell').setAttribute('aria-modal', 'true');
   nodeEditor.classList.add('open');
   document.getElementById('node-editor-shell').scrollTop = 0;
   nodeEditor.querySelector('.modal-body').scrollTop = 0;
@@ -109,7 +109,7 @@ window.addEventListener('resize', () => {
   if (!isMobileViewport()) closeNodeEditor();
 });
 // iOS often resizes only the visual viewport when its keyboard opens. Keep
-// the editor and tutorial navigation above the keyboard in that case too.
+// the editor above the keyboard in that case too.
 function syncMobileVisualViewport() {
   const viewport = window.visualViewport;
   const height = viewport?.height || window.innerHeight;

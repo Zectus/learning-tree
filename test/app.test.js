@@ -987,3 +987,24 @@ test('signed-in session restores instantly from cache before Firebase resolves, 
     expired.dom.window.close();
   }
 });
+
+test('clicking a locked node explains how to unlock in Browse mode and cascades prerequisites in Mark known mode', () => {
+  const app = loadApp();
+  try {
+    loadTree(app, 'mini-tree.json');
+    const gammaId = nodeIdByLabel(app, 'Gamma');
+    assert.equal(app.ev(`nodeStatus(${gammaId})`), 'locked');
+    // In Browse mode, clicking a locked node shows a helpful toast.
+    app.ev(`state.nodes.get(${gammaId}).el.click()`);
+    assert.match(app.toasts().join(' '), /Mark known/);
+    assert.equal(app.ev(`state.nodes.get(${gammaId}).done`), false);
+    // In Mark known mode, clicking a locked node auto-marks its prerequisites + itself as done.
+    app.ev("setMode('markKnown')");
+    app.ev(`state.nodes.get(${gammaId}).el.click()`);
+    assert.equal(app.ev(`state.nodes.get(${nodeIdByLabel(app, 'Alpha')}).done`), true);
+    assert.equal(app.ev(`state.nodes.get(${nodeIdByLabel(app, 'Beta')}).done`), true);
+    assert.equal(app.ev(`state.nodes.get(${gammaId}).done`), true);
+  } finally {
+    app.dom.window.close();
+  }
+});

@@ -1278,7 +1278,7 @@ function renderMathExplorer() {
 
 // ── Navigation & Link Sync ───────────────────────────────────
 function updateMathLink() {
-  if (!mathIsOpen() || state.tutorialActive) return;
+  if (!mathIsOpen()) return;
   const url = new URL(location.href);
   url.hash = 'explore=' + (mathAtlas.selectedId || mathAtlas.miniId || mathAtlas.branchId);
   history.replaceState(history.state, '', url);
@@ -1690,11 +1690,9 @@ function showMathCollections() {
   mathEl('explorer-collection-picker').hidden = false;
   mathEl('explorer-collections').hidden = true;
   uiText(mathEl('explorer-shell').querySelector('.explorer-eyebrow'), 'Collections');
-  if (!state.tutorialActive) {
-    const url = new URL(location.href);
-    url.hash = 'explore=collections';
-    history.replaceState(history.state, '', url);
-  }
+  const url = new URL(location.href);
+  url.hash = 'explore=collections';
+  history.replaceState(history.state, '', url);
   mathEl('explorer-open-math').focus();
 }
 
@@ -1729,11 +1727,9 @@ function closeMathAtlas(restore = true) {
   if (!mathIsOpen()) return;
   mathEl('explorer-backdrop').classList.remove('open');
   mathEl('explorer-results').hidden = true;
-  if (!state.tutorialActive) {
-    const url = new URL(location.href);
-    url.hash = mathAtlas.returnHash;
-    history.replaceState(history.state, '', url);
-  }
+  const url = new URL(location.href);
+  url.hash = mathAtlas.returnHash;
+  history.replaceState(history.state, '', url);
   if (restore && mathAtlas.returnTo === 'library') void openLibraryModal();
 }
 

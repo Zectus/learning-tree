@@ -92,12 +92,6 @@ function showAccountError(msg) {
    modal panel, and (via refreshLibraryFromSource / refreshProgressFromSource)
    which storage source "My Trees" and progress read from. */
 function applyAccountUser(user) {
-  // Firebase may resolve the existing sign-in while the first-visit tour is
-  // running. Apply the latest auth event only after the real tree is restored.
-  if (state.tutorialActive) {
-    state.tutorialPendingAuth = { user };
-    return;
-  }
   const prevUid = state.accountUser?.uid || null;
   const nextUid = user?.uid || null;
   const sameUser = prevUid === nextUid;
@@ -233,7 +227,6 @@ window.handleCloudAuthChange = async function (user) {
   if (gen !== authGeneration) return; // a newer auth event superseded this one
   if (username) {
     writeCachedUsername(user.uid, username);
-    // The same object is retained by the tutorial's deferred auth event too.
     const changed = accountUser.username !== username;
     accountUser.username = username;
     if (state.accountUser === accountUser && changed) {

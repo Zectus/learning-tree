@@ -190,17 +190,6 @@ test('collection drafts use account storage and cannot leak into another source 
   } finally {app.dom.window.close();}
 });
 
-test('the tutorial restores the active collection identity', () => {
-  const app=loadApp();
-  try {
-    app.ev(`loadFromJSON({topic:'Integration Techniques',collectionId:'${integration}',nodes:[{id:'a',label:'Existing'}]})`);
-    el(app,'menu-tutorial').click();
-    el(app,'tutorial-skip').click();
-    assert.equal(app.ev('state.collectionId'),integration);
-    assert.equal(app.ev('buildTreeJSON(true).collectionId'),integration);
-  } finally {app.dom.window.close();}
-});
-
 test('returning to My Trees and reopening preserves atlas selection and mode', async () => {
   const app=loadApp();
   try {

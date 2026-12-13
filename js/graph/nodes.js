@@ -156,16 +156,30 @@ function buildEl(node, parent = world) {
       else if (isMobileViewport()) openNodeEditor(node.id);
       else textEl.focus();
     } else if (state.mode === 'markKnown') {
-      if (nodeStatus(node.id) !== 'locked') {
+      if (nodeStatus(node.id) === 'locked') {
+        const markAncestors = id => {
+          for (const pid of prereqsOf(id)) {
+            const p = state.nodes.get(pid);
+            if (p && !p.done) {
+              p.done = true;
+              markAncestors(pid);
+            }
+          }
+        };
+        markAncestors(node.id);
+        node.done = true;
+      } else {
         node.done = !node.done;
         if (!node.done) cascadeUncomplete(node.id);
-        updateAllStatuses();
-        autoSaveProgress();
       }
+      updateAllStatuses();
+      autoSaveProgress();
     } else if (nodeStatus(node.id) !== 'locked') {
       if (node._sessionTxt) continueViewer(node.id);
       else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') void openBuiltinNodeLesson(node);
       else openLearnModal(node.id);
+    } else {
+      showToast('Complete its prerequisites first — or switch to Mark known to skip topics you already know.', 4000);
     }
   });
   // Keyboard equivalent of clicking the card (only when the card itself has focus).

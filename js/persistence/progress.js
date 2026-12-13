@@ -187,7 +187,6 @@ function refreshLibraryGridIfOpen() {
    resolved a persisted session) and by handleCloudAuthChange on every
    sign-in/out. */
 async function refreshProgressFromSource() {
-  if (state.tutorialActive) return;
   const gen = ++progressLoadGen;
   if (state.accountUser) {
     const uid = state.accountUser.uid;
@@ -207,7 +206,6 @@ async function refreshProgressFromSource() {
         let keys = null;
         try { keys = await window.cloud.getProgressKeys(uid); } catch { keys = null; }
         if (isStale()) return;
-        if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
         if (Array.isArray(keys)) {
           loadedGranular = true;
           progressCache = {};
@@ -225,7 +223,6 @@ async function refreshProgressFromSource() {
               window.cloud.getProgressForTree(uid, enc).then(val => ({ enc, val }))
             ));
             if (isStale()) return;
-            if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
             for (const { enc, val } of activeResults) {
               const sig = fromFirebaseKey(enc);
               if (val && typeof val === 'object' && !dirtyProgressTrees.has(sig)) {
@@ -247,7 +244,6 @@ async function refreshProgressFromSource() {
               window.cloud.getProgressForTree(uid, enc).then(val => ({ enc, val }))
             ));
             if (isStale()) return;
-            if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
             for (const { enc, val } of results) {
               const sig = fromFirebaseKey(enc);
               if (val && typeof val === 'object' && !dirtyProgressTrees.has(sig)) {
@@ -263,13 +259,11 @@ async function refreshProgressFromSource() {
       if (!loadedGranular) {
         const data = await window.cloud.getProgress(uid);
         if (isStale()) return;
-        if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
         progressCache = decodeProgressFromCloud(data);
         progressReady = true;
       }
     } catch (e) {
       if (isStale()) return;
-      if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
       console.error('Could not load cloud progress:', e);
       progressLoadFailed = true;
       progressReady = false;
@@ -291,7 +285,6 @@ async function refreshProgressFromSource() {
       }
     }
     if (isStale()) return;
-    if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
     if (!restoredActiveTree) applyProgressToActiveTree({ preserveViewer: true });
     refreshLibraryGridIfOpen();
     return;
@@ -304,7 +297,6 @@ async function refreshProgressFromSource() {
     progressCache = readLocalProgress();
   }
 
-  if (state.tutorialActive) { state.tutorialRefreshProgress = true; return; }
   // The data may have just changed under the tree on screen (e.g. signing in
   // mid-session): clear every node's in-memory progress, then restore from the
   // new source, so a node done under the old source doesn't stay stuck done.
@@ -396,7 +388,6 @@ window.addEventListener('pagehide', () => { flushProgress(); });
 /* Serializes every node into its record under this tree's stable key, then
    marks a write pending. Called on any change worth remembering. */
 function autoSaveProgress() {
-  if (state.tutorialActive) return;
   if (!state.builtinId && typeof ensureTreeId === 'function') ensureTreeId();
   const perNode = {};
   state.nodes.forEach(node => {
@@ -420,7 +411,6 @@ function autoSaveProgress() {
    checking stable treeId/builtinId keys first and falling back to legacy signature
    and label keys for seamless backward-compatible migration. */
 function autoRestoreProgress(skipStatusUpdate = false) {
-  if (state.tutorialActive) return;
   const candidateRecs = [];
   const seen = new Set();
   for (const k of [progressTreeKey(), ...legacyProgressTreeKeys()]) {
