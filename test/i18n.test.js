@@ -118,7 +118,7 @@ test('dynamic errors, native dialogs, counts, status, metadata, and tooltips are
   assert.match(app.document.querySelector('.lc-meta').textContent,/nodos/);
   assert.match(app.document.querySelectorAll('.lc-meta')[1].textContent,/ahora mismo/);
   assert.match(app.document.querySelector('.node-badge').textContent,/Bloqueado|Disponible|Completado/);
-  assert.match(app.document.querySelector('.node-explanation-ta').placeholder,/Define exactamente/);
+  assert.match(app.document.getElementById('node-editor-scope').placeholder,/Define exactamente/);
   app.ev("deleteLibraryEntry('saved')");
   assert.equal(el(app,'app-dialog-backdrop').classList.contains('open'),true);
   assert.equal(el(app,'app-dialog-message').textContent,'¿Eliminar «My Trees»? Esta acción no se puede deshacer.');

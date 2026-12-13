@@ -252,8 +252,12 @@ async function swapActiveBuiltinTreeLanguage() {
       node.explanation = typeof raw.explanation === 'string' ? raw.explanation.trim() : '';
       const textEl = node.el?.querySelector('.node-text');
       if (textEl) textEl.textContent = node.label;
-      const explTa = node.el?.querySelector('.node-explanation-ta');
-      if (explTa) explTa.value = node.explanation;
+      if (typeof mobileEditId !== 'undefined' && mobileEditId === node.id) {
+        const nameEl = document.getElementById('node-editor-name');
+        const scopeEl = document.getElementById('node-editor-scope');
+        if (nameEl) nameEl.value = node.label;
+        if (scopeEl) scopeEl.value = node.explanation;
+      }
     }
     if (node._builtinLesson && node._sessionTxt === node._builtinLesson.loadedTxt) {
       delete node._sessionTxt;

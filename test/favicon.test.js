@@ -27,10 +27,10 @@ test('icon follows optional toggles, progress changes, tree switching, and clear
     assert.equal(svg(app).querySelectorAll('.topic.complete').length,3);
     app.ev('state.nodes.get(1).done=false;updateAllStatuses();');
     assert.equal(svg(app).querySelectorAll('.topic.complete').length,2);
-    app.ev("setMode('edit'); state.nodes.get(1).el.querySelectorAll('.btn')[1].click();");
+    app.ev("setMode('edit'); state.nodes.get(1).el.click(); document.getElementById('node-editor-optional').click();");
     assert.equal(app.ev('state.nodes.get(1).optional'),true);
     assert.equal(svg(app).querySelectorAll('.topic.complete').length,3);
-    app.ev("state.nodes.get(1).el.querySelectorAll('.btn')[1].click();");
+    app.ev("document.getElementById('node-editor-optional').click();");
     assert.equal(svg(app).querySelectorAll('.topic.complete').length,2);
     app.ev('loadFromJSON({nodes:[{id:"fresh",label:"New"}]});');
     assert.equal(svg(app).querySelectorAll('.topic.complete').length,0);

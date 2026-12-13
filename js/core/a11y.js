@@ -18,14 +18,15 @@
   // Backdrops sit above the session viewer (z-index 400 vs 300), and the site
   // confirmation/prompt dialog (#app-dialog-backdrop) sits above every modal.
   const dialogBackdrop = document.getElementById('app-dialog-backdrop');
+  const isBlockingModal = el => isOpen(el) && !(el.id === 'node-editor-backdrop' && typeof isMobileViewport === 'function' && !isMobileViewport());
   const topModal = () => (dialogBackdrop && isOpen(dialogBackdrop))
     ? dialogBackdrop
-    : (backdrops.find(isOpen) || (isOpen(viewerEl) ? viewerEl : null));
+    : (backdrops.find(isBlockingModal) || (isOpen(viewerEl) ? viewerEl : null));
 
   const observer = new MutationObserver(records => {
     if (!window.document) return; // A queued callback may outlive a closed page.
     for (const { target: el } of records) {
-      if (isOpen(el) && !returnFocus.has(el)) {
+      if (isBlockingModal(el) && !returnFocus.has(el)) {
         returnFocus.set(el, document.activeElement);
         if (!el.contains(document.activeElement)) {
           const shell = el.querySelector('[role="dialog"]');

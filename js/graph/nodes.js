@@ -1,33 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
-   nodes.js — node DOM construction, the linking gesture, add/delete,
-   and the touch "tap ⋯ to reveal actions" mechanism (opening in buildEl,
-   closing at the bottom of this file). Depends on state.js and layout.js.
+   nodes.js — node DOM construction, the linking gesture, and add/delete.
+   Edit controls live in the Topic Inspector (node-editor.js) so node cards
+   stay clean and compact at every zoom level. Depends on state.js and layout.js.
 ═══════════════════════════════════════════════════════════ */
 
-/* ═══════════════════════════════════════════════════════════
-   NODE DOM
-═══════════════════════════════════════════════════════════ */
-function makeIconSvg(href, extraClass = '') {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', extraClass ? `ui-ico ${extraClass}` : 'ui-ico');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', href);
-  svg.appendChild(use);
-  return svg;
-}
-function setIconButton(btn, href, label) {
-  const span = document.createElement('span');
-  uiText(span, label);
-  btn.replaceChildren(makeIconSvg(href, 'ui-ico-sm'), span);
-}
-function syncOptionalButton(btn, optional) {
-  const use = btn?.querySelector('use');
-  if (use) use.setAttribute('href', optional ? '#ico-star-filled' : '#ico-star');
-  else if (btn) setIconButton(btn, optional ? '#ico-star-filled' : '#ico-star', 'Optional');
-  btn?.classList.toggle('active', !!optional);
-}
 function selectEditNode(id) {
   document.querySelectorAll('.node.editing-selected').forEach(el => {
     if (id === null || Number(el.dataset.id) !== id) el.classList.remove('editing-selected');
@@ -58,89 +34,16 @@ function buildEl(node, parent = world) {
   uiAttr(textEl, 'data-placeholder', node.depth === 0 ? 'Root concept…' : 'Topic name…');
   textEl.textContent = node.label;
 
-  const actions = document.createElement('div');
-  actions.className = 'node-actions';
-
-  const linkBtn = document.createElement('button');
-  linkBtn.className = 'btn node-link-btn';
-  setIconButton(linkBtn, '#ico-link', 'Link');
-  uiAttr(linkBtn, 'title', 'Link or unlink a prerequisite');
-  linkBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    if (state.linkSource === node.id) cancelLink();
-    else startLink(node.id);
-  });
-
-  const optBtn = document.createElement('button');
-  optBtn.className = 'btn';
-  setIconButton(optBtn, node.optional ? '#ico-star-filled' : '#ico-star', 'Optional');
-  optBtn.classList.toggle('active', !!node.optional);
-  optBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    node.optional = !node.optional;
-    syncOptionalButton(optBtn, node.optional);
-    refreshTag(el, node);
-    updateTreeIcon();
-  });
-
-  const delTxtBtn = document.createElement('button');
-  delTxtBtn.className = 'btn danger node-del-txt-btn';
-  setIconButton(delTxtBtn, '#ico-trash', 'Clear lesson');
-  uiAttr(delTxtBtn, 'title', "Clear this node's generated lesson & quiz progress");
-  delTxtBtn.addEventListener('click', e => { e.stopPropagation(); deleteNodeTxt(node.id); });
-
-  const delBtn = document.createElement('button');
-  delBtn.className = 'btn danger node-del-btn';
-  setIconButton(delBtn, '#ico-x', 'Delete');
-  uiAttr(delBtn, 'title', 'Delete topic');
-  delBtn.addEventListener('click', e => { e.stopPropagation(); deleteNode(node.id); });
-
-  actions.append(linkBtn, optBtn, delTxtBtn, delBtn);
-
-  const explWrap = document.createElement('div');
-  explWrap.className = 'node-explanation-wrap';
-
-  const explLabel = document.createElement('div');
-  explLabel.className = 'node-explanation-label';
-  uiText(explLabel, 'Scope (for AI prompt)');
-
-  const explTa = document.createElement('textarea');
-  explTa.className = 'node-explanation-ta';
-  explTa.spellcheck = false;
-  explTa.readOnly = !editing;
-  uiAttr(explTa, 'placeholder', 'Pin down exactly what this node covers and where its edges are…');
-  explTa.value = node.explanation || '';
-
-  explWrap.append(explLabel, explTa);
-
-  explTa.addEventListener('click', e => e.stopPropagation());
-  explTa.addEventListener('input', () => { node.explanation = explTa.value; });
-  explTa.addEventListener('keydown', e => {
-    e.stopPropagation();
-    if (e.key === 'Escape') explTa.blur();
-  });
-
-  // Touch equivalent of hover (hidden on real-hover devices — see .node-more-btn
-  // in nodes.css). stopPropagation keeps the tap from also reaching el's click
-  // handler below, which would focus the label or start a link.
-  const moreBtn = document.createElement('button');
-  moreBtn.className = 'node-more-btn';
-  uiText(moreBtn, '⋯');
-  uiAttr(moreBtn, 'title', 'Show actions');
-  uiAttr(moreBtn, 'aria-label', 'Show actions');
-  moreBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const opening = !el.classList.contains('actions-open');
-    document.querySelectorAll('.node.actions-open').forEach(n => { if (n !== el) n.classList.remove('actions-open'); });
-    el.classList.toggle('actions-open', opening);
-  });
-
-  inner.append(badge, textEl, actions, explWrap);
-  el.append(inner, moreBtn);
+  inner.append(badge, textEl);
+  el.appendChild(inner);
 
   // A label is a single plain-text line: no pasted markup, no line breaks.
   textEl.addEventListener('input', () => {
     node.label = textEl.textContent;
+    if (typeof mobileEditId !== 'undefined' && mobileEditId === node.id) {
+      const nameInput = document.getElementById('node-editor-name');
+      if (nameInput && nameInput.value !== node.label) nameInput.value = node.label;
+    }
     if (node.h && measureNodeHeight(node) !== node.h) layout();
   });
   textEl.addEventListener('paste', e => {
@@ -165,14 +68,9 @@ function buildEl(node, parent = world) {
   });
   el.addEventListener('mouseleave', clearEdgeHighlight);
   el.addEventListener('click', e => {
-    if (e.target.closest('.node-actions')) return;
     if (state.mode === 'edit') {
       if (state.linkSource !== null) finishLink(node.id);
-      else if (isMobileViewport()) openNodeEditor(node.id);
-      else {
-        selectEditNode(node.id);
-        if (!e.target.closest('.node-explanation-wrap')) textEl.focus();
-      }
+      else openNodeEditor(node.id);
     } else if (state.mode === 'markKnown') {
       if (nodeStatus(node.id) === 'locked') {
         const markAncestors = id => {
@@ -261,15 +159,24 @@ function cascadeUncomplete(id) {
 /* ═══════════════════════════════════════════════════════════
    LINKING
 ═══════════════════════════════════════════════════════════ */
+function syncLinkButtonUI() {
+  const btn = document.getElementById('node-editor-link-btn');
+  if (!btn) return;
+  const active = state.linkSource !== null && typeof mobileEditId !== 'undefined' && state.linkSource === mobileEditId;
+  btn.classList.toggle('active', active);
+  const label = btn.querySelector('span');
+  if (label) uiText(label, active ? 'Stop linking' : 'Link on canvas');
+}
+
 function startLink(sourceId) {
   cancelLink();
   state.linkSource = sourceId;
   selectEditNode(sourceId);
   const srcEl = state.nodes.get(sourceId)?.el;
   srcEl?.classList.add('link-source');
-  srcEl?.querySelector('.node-link-btn')?.classList.add('active');
   prereqsOf(sourceId).forEach(pid => state.nodes.get(pid)?.el?.classList.add('link-existing'));
   document.body.classList.add('linking-mode');
+  syncLinkButtonUI();
   if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 }
 
@@ -287,6 +194,7 @@ function finishLink(targetId) {
     cancelLink();
     layout();
     updateAllStatuses();
+    if (typeof renderNodeEditorLinks === 'function' && typeof mobileEditId !== 'undefined' && mobileEditId === src) renderNodeEditorLinks();
     return;
   }
   if (wouldCycle(from, to)) {
@@ -299,17 +207,18 @@ function finishLink(targetId) {
   layout();
   updateAllStatuses();
   cancelLink();
+  if (typeof renderNodeEditorLinks === 'function' && typeof mobileEditId !== 'undefined' && mobileEditId === src) renderNodeEditorLinks();
 }
 
 function cancelLink() {
   if (state.linkSource !== null) {
     const srcEl = state.nodes.get(state.linkSource)?.el;
     srcEl?.classList.remove('link-source');
-    srcEl?.querySelector('.node-link-btn')?.classList.remove('active');
     state.linkSource = null;
   }
   document.querySelectorAll('.node.link-existing').forEach(el => el.classList.remove('link-existing'));
   document.body.classList.remove('linking-mode');
+  syncLinkButtonUI();
   if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 }
 
@@ -372,8 +281,8 @@ function doAddNode() {
     applyTransform(false);
     openNodeEditor(id);
   } else {
-    selectEditNode(id);
-    setTimeout(() => node.el?.querySelector('.node-text')?.focus(), 40);
+    openNodeEditor(id);
+    setTimeout(() => document.getElementById('node-editor-name')?.focus(), 40);
   }
   return node;
 }
@@ -412,21 +321,16 @@ function deleteNodeTxt(id) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   EDIT SELECTION & TOUCH ACTION-ROW CLEANUP — clicking outside a selected
-   node, or pressing Escape, closes its inline edit tray cleanly.
+   EDIT SELECTION CLEANUP — clicking empty canvas on desktop closes the
+   non-blocking Topic Inspector cleanly.
 ═══════════════════════════════════════════════════════════ */
 document.addEventListener('click', e => {
-  if (!e.target.closest('.node.actions-open')) {
-    document.querySelectorAll('.node.actions-open').forEach(el => el.classList.remove('actions-open'));
+  if (state.mode === 'edit' && !isMobileViewport() && state.linkSource === null
+    && !e.target.closest('.node')
+    && !e.target.closest('#node-editor-shell')
+    && !e.target.closest('#toolbar')
+    && !e.target.closest('#mode-status-bar')) {
+    if (typeof closeNodeEditor === 'function') closeNodeEditor();
+    else selectEditNode(null);
   }
-  if (state.mode === 'edit' && state.linkSource === null && !e.target.closest('.node') && !e.target.closest('#toolbar') && !e.target.closest('#mode-status-bar')) {
-    selectEditNode(null);
-  }
-});
-onEscape(10, () => {
-  const open = document.querySelectorAll('.node.actions-open');
-  open.forEach(el => el.classList.remove('actions-open'));
-  const selected = document.querySelectorAll('.node.editing-selected');
-  if (selected.length) selectEditNode(null);
-  return open.length > 0 || selected.length > 0;
 });

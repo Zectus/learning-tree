@@ -92,16 +92,14 @@ test('tall nodes in the same column are spaced by their measured heights and kee
   })()`);
   assert.deepEqual([...edgeStartY], [a.cy, c.cy]);
 
-  // Edit-mode expanded action trays must not inflate the resting layout height.
+  // Edit mode measures resting text height cleanly without inflating node heights.
   app.ev(`(() => {
     setMode('edit');
     const first = [...state.nodes.values()][0];
     const inner = first.el.querySelector('.node-inner');
     const textEl = first.el.querySelector('.node-text');
-    const actions = first.el.querySelector('.node-actions');
     Object.defineProperty(first.el, 'offsetHeight', { configurable: true, get: () => 260 });
     Object.defineProperty(first.el, 'clientHeight', { configurable: true, get: () => 257 });
-    Object.defineProperty(actions, 'offsetHeight', { configurable: true, get: () => 80 });
     Object.defineProperty(textEl, 'offsetParent', { configurable: true, get: () => inner });
     Object.defineProperty(textEl, 'offsetTop', { configurable: true, get: () => 28 });
     Object.defineProperty(textEl, 'offsetHeight', { configurable: true, get: () => 90 });
@@ -1017,7 +1015,7 @@ test('clicking a locked node nudges Mode, offers inline Mark known action, and M
   }
 });
 
-test('desktop Edit mode selects on click, toggles lesson-clear visibility, and highlights existing prerequisites while linking', () => {
+test('desktop Edit mode opens the Topic Inspector on click, syncs edits, and highlights prerequisites while linking', () => {
   const app = loadApp();
   try {
     loadTree(app, 'mini-tree.json');
@@ -1025,24 +1023,31 @@ test('desktop Edit mode selects on click, toggles lesson-clear visibility, and h
     const betaId = nodeIdByLabel(app, 'Beta');
     app.ev("setMode('edit')");
     assert.equal(app.document.getElementById('mode-status-bar').classList.contains('hidden'), false);
-    // Alpha has no lesson; Beta has one in mini-tree.json.
-    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('node-has-lesson')`), false);
-    assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('node-has-lesson')`), true);
-    // Clicking Beta selects only Beta (no hover explosion).
+    // Node cards stay clean — no cramped in-node action tray or textarea.
+    assert.equal(app.document.querySelector('.node-actions'), null);
+    assert.equal(app.document.querySelector('.node-explanation-ta'), null);
+    // Clicking Beta selects Beta and opens the non-blocking right-side Topic Inspector.
     app.ev(`state.nodes.get(${betaId}).el.click()`);
     assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('editing-selected')`), true);
-    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('editing-selected')`), false);
-    // Starting link on Beta highlights its existing prerequisite Alpha and updates the status pill.
-    app.ev(`state.nodes.get(${betaId}).el.querySelector('.node-link-btn').click()`);
+    assert.equal(app.document.getElementById('node-editor-backdrop').classList.contains('open'), true);
+    assert.equal(app.document.getElementById('node-editor-name').value, 'Beta');
+    assert.equal(app.document.getElementById('node-editor-delete-lesson').disabled, false);
+    // Switching directly to Alpha updates the inspector (and Alpha has no lesson so Clear lesson is disabled).
+    app.ev(`state.nodes.get(${alphaId}).el.click()`);
+    assert.equal(app.document.getElementById('node-editor-name').value, 'Alpha');
+    assert.equal(app.document.getElementById('node-editor-delete-lesson').disabled, true);
+    // Back to Beta: clicking Link on canvas highlights its existing prerequisite Alpha and updates the status pill.
+    app.ev(`state.nodes.get(${betaId}).el.click()`);
+    app.document.getElementById('node-editor-link-btn').click();
     assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('link-source')`), true);
     assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('link-existing')`), true);
     assert.match(app.document.getElementById('mode-status-text').textContent, /Beta/);
-    // Cancel button on the status pill exits linking cleanly.
-    app.document.getElementById('mode-status-action').click();
-    assert.equal(app.ev('state.linkSource'), null);
-    assert.equal(app.ev(`state.nodes.get(${alphaId}).el.classList.contains('link-existing')`), false);
-    // Escape deselects the selected node while staying in Edit mode.
+    // First Escape cancels linking; second Escape closes the Topic Inspector while staying in Edit mode.
     app.press('Escape');
+    assert.equal(app.ev('state.linkSource'), null);
+    assert.equal(app.document.getElementById('node-editor-backdrop').classList.contains('open'), true);
+    app.press('Escape');
+    assert.equal(app.document.getElementById('node-editor-backdrop').classList.contains('open'), false);
     assert.equal(app.ev(`state.nodes.get(${betaId}).el.classList.contains('editing-selected')`), false);
     assert.equal(app.ev('state.mode'), 'edit');
   } finally {

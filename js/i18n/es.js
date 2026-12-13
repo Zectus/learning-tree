@@ -559,6 +559,8 @@ Object.assign(UI_ES, {
   "Copy the prompt into any AI chat (ChatGPT, Claude, Gemini…)": "Copia el prompt en cualquier chat de IA (ChatGPT, Claude, Gemini…)",
   "Complete its prerequisites first, or switch to Mark known to skip ahead.": "Completa primero sus requisitos previos o cambia a Marcar como conocido para avanzar.",
   "Link": "Enlazar",
+  "Link on canvas": "Enlazar en el mapa",
+  "Stop linking": "Dejar de enlazar",
   "Link or unlink a prerequisite": "Enlazar o desenlazar un requisito previo",
   "Clear lesson": "Borrar lección",
   "Delete topic": "Eliminar tema",

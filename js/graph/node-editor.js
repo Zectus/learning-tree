@@ -45,24 +45,28 @@ function renderNodeEditorLinks() {
 
 function openNodeEditor(id) {
   const node = state.nodes.get(id);
-  if (!node || state.mode !== 'edit' || !isMobileViewport()) return;
+  if (!node || state.mode !== 'edit') return;
   cancelLink(); closeAllDropdowns();
   mobileEditId = id;
+  selectEditNode(id);
   editorName.value = node.label;
   editorScope.value = node.explanation || '';
   editorOptional.checked = !!node.optional;
   editorPrerequisites.open = false;
-  document.getElementById('node-editor-delete-lesson').disabled = !node._sessionTxt;
+  document.getElementById('node-editor-delete-lesson').disabled = !(node._sessionTxt || node._builtinLesson);
   renderNodeEditorLinks();
-  document.getElementById('node-editor-shell').setAttribute('aria-modal', 'true');
+  if (typeof syncLinkButtonUI === 'function') syncLinkButtonUI();
+  document.getElementById('node-editor-shell').setAttribute('aria-modal', String(isMobileViewport()));
   nodeEditor.classList.add('open');
   document.getElementById('node-editor-shell').scrollTop = 0;
   nodeEditor.querySelector('.modal-body').scrollTop = 0;
 }
 function closeNodeEditor() {
+  cancelLink();
   nodeEditor.classList.remove('open');
   editorPrerequisites.open = false;
   mobileEditId = null;
+  selectEditNode(null);
   if (nodeEditor.contains(document.activeElement)) document.activeElement.blur();
 }
 editorName.addEventListener('input', () => {
@@ -70,6 +74,7 @@ editorName.addEventListener('input', () => {
   if (!node) return;
   node.label = editorName.value;
   userText(node.el.querySelector('.node-text'), node.label);
+  if (node.h && measureNodeHeight(node) !== node.h) layout();
   updateAllStatuses();
 });
 editorName.addEventListener('keydown', e => {
@@ -79,14 +84,17 @@ editorScope.addEventListener('input', () => {
   const node = state.nodes.get(mobileEditId);
   if (!node) return;
   node.explanation = editorScope.value;
-  node.el.querySelector('.node-explanation-ta').value = node.explanation;
 });
 editorOptional.addEventListener('change', () => {
   const node = state.nodes.get(mobileEditId);
   if (!node) return;
   node.optional = editorOptional.checked;
-  syncOptionalButton(node.el.querySelectorAll('.node-actions .btn')[1], node.optional);
   refreshTag(node.el, node); updateTreeIcon();
+});
+document.getElementById('node-editor-link-btn')?.addEventListener('click', () => {
+  if (mobileEditId === null) return;
+  if (state.linkSource === mobileEditId) cancelLink();
+  else startLink(mobileEditId);
 });
 document.getElementById('node-editor-done').addEventListener('click', closeNodeEditor);
 nodeEditor.addEventListener('click', e => { if (e.target === nodeEditor) closeNodeEditor(); });
@@ -99,6 +107,7 @@ document.getElementById('node-editor-delete').addEventListener('click', () => {
   closeNodeEditor(); deleteNode(id);
 });
 onEscape(100, () => {
+  if (state.linkSource !== null) { cancelLink(); return true; }
   if (!nodeEditor.classList.contains('open')) return false;
   closeNodeEditor(); return true;
 });
@@ -106,7 +115,9 @@ window.addEventListener('resize', () => {
   state.nodes.forEach(node => {
     if (node.el) node.el.querySelector('.node-text').contentEditable = state.mode === 'edit' && !isMobileViewport() ? 'true' : 'false';
   });
-  if (!isMobileViewport()) closeNodeEditor();
+  if (nodeEditor.classList.contains('open')) {
+    document.getElementById('node-editor-shell').setAttribute('aria-modal', String(isMobileViewport()));
+  }
 });
 // iOS often resizes only the visual viewport when its keyboard opens. Keep
 // the editor above the keyboard in that case too.
