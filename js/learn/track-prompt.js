@@ -1,10 +1,9 @@
 /* ═══════════════════════════════════════════════════════════
    STUDY TRACK PROMPT — purpose-built text templates for designing
    personalized multi-tree study tracks (hybrid catalog + custom trees).
-   Uses rich context from MATH_COLLECTION, catalogIndex (built-in trees),
-   and libraryCache/progressCache (the learner's existing trees) so
-   targeted tracks give the AI real structural awareness rather than a
-   plain title.
+   Uses structured context from MATH_COLLECTION and catalogIndex
+   (built-in trees) so targeted tracks give the AI real structural
+   awareness rather than a plain title.
 ═══════════════════════════════════════════════════════════ */
 
 const TRACK_SCHEMA_SUMMARY = `{
@@ -185,35 +184,11 @@ HOW TO USE THIS COLLECTION CONTEXT
 - Include only the trees the learner genuinely needs, plus optional stretch/follow-up trees marked "optional": true where helpful.`;
 }
 
-function buildLearnerLibraryContext() {
-  if (typeof libraryCache === 'undefined' || !libraryCache) return '';
-  const entries = Object.values(libraryCache).filter(Boolean);
-  if (!entries.length) return '';
-  const lines = [];
-  for (const entry of entries.slice(0, 20)) {
-    const name = typeof libraryEntryDisplayName === 'function' ? libraryEntryDisplayName(entry) : (entry.name || entry.data?.topic || 'Untitled');
-    const cid = entry.data?.collectionId || entry.builtinId || '';
-    const cidTag = cid ? ` (id: ${cid})` : '';
-    let status = 'saved';
-    const nodes = entry.data?.nodes;
-    if (Array.isArray(nodes) && nodes.length === 0 && !entry.builtinId) {
-      status = 'saved draft (not yet built)';
-    } else if (typeof libraryProgressFor === 'function') {
-      const prog = libraryProgressFor(entry);
-      if (prog && prog.total > 0) status = `${prog.done}/${prog.total} lessons completed`;
-    }
-    lines.push(`- ${name}${cidTag}: ${status}`);
-  }
-  if (!lines.length) return '';
-  return `LEARNER'S EXISTING TREES IN THIS APP (clues about what they already have or completed — still verify during calibration)\n${lines.join('\n')}`;
-}
-
-function renderTrackPrompt({ goal, fileSlug, language, languageClause, targetContext = '', learnerContext = '', catalogText = '' }) {
-  const contextBlocks = [targetContext, learnerContext].filter(Boolean).join('\n\n');
+function renderTrackPrompt({ goal, fileSlug, language, languageClause, targetContext = '', catalogText = '' }) {
   return `You are designing a personalized multi-tree Study Track (collection of learning trees) for the goal: ${goal}
 
 Deliver this as a downloadable file named ${fileSlug}-track.json — not as JSON pasted into chat as text. Do all planning and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
-${languageClause}${contextBlocks ? `\n${contextBlocks}\n` : ''}
+${languageClause}${targetContext ? `\n${targetContext}\n` : ''}
 CALIBRATE THE LEARNER'S STARTING POINT AND GOAL
 
 ${TRACK_CALIBRATION_METHOD}
@@ -231,7 +206,7 @@ ${TRACK_SCHEMA_SUMMARY.replace('"English"', JSON.stringify(language || 'English'
 Begin with calibration and wait for the person's answers. Once their starting point and destination are clear, design, validate, and deliver the track JSON (or a single-tree JSON if they choose that instead) in this conversation.`;
 }
 
-function renderTrackPromptFromFile({ learnerContext = '', catalogText = '' } = {}) {
+function renderTrackPromptFromFile({ catalogText = '' } = {}) {
   return `You are designing a personalized multi-tree Study Track (collection of learning trees) based on the file(s) attached to this conversation — such as a university syllabus, curriculum guide, exam reading list, textbook table of contents, or broad project brief.
 
 Read every attached file in full before designing the track. Identify the full set of subjects required to cover the material and map math topics onto existing catalog IDs wherever they fit, creating custom trees for non-math or specialized topics.
@@ -239,7 +214,7 @@ Read every attached file in full before designing the track. Identify the full s
 Deliver this as a downloadable file named <short_snake_case_slug>-track.json — not as JSON pasted into chat as text. Do all reading, planning, and double-checking in your thinking; ${TRACK_FINAL_DELIVERY_RULE}
 
 Use the source's language for track name, tagline, description, notes, and custom tree fields (keeping JSON keys and "math_..." catalog IDs in exact ASCII).
-${learnerContext ? `\n${learnerContext}\n` : ''}
+
 CALIBRATE THE LEARNER, NOT JUST THE SYLLABUS
 
 Use the attached file(s) to identify what subjects the curriculum requires, then ask concise checkpoint questions to see which foundations the learner already has and whether they want the full syllabus or only the gaps leading to a specific part.
@@ -282,14 +257,12 @@ function buildTrackPrompt(goal, language, targetId = null) {
     filterIds = collectMathAncestorCone(target.id);
     targetContext = buildTargetedCatalogBrief(target, filterIds);
   }
-  const learnerContext = buildLearnerLibraryContext();
   const catalogText = buildMathCatalogReference(filterIds);
-  return renderTrackPrompt({ goal: cleanGoal, fileSlug, language: lang, languageClause, targetContext, learnerContext, catalogText });
+  return renderTrackPrompt({ goal: cleanGoal, fileSlug, language: lang, languageClause, targetContext, catalogText });
 }
 
 function buildTrackPromptFromFile() {
   return renderTrackPromptFromFile({
-    learnerContext: buildLearnerLibraryContext(),
     catalogText: buildMathCatalogReference(null),
   });
 }

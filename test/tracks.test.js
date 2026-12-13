@@ -170,10 +170,10 @@ test('Plan my path here builds a rich catalog-contextualized track prompt, Copy 
     configurable: true,
   });
   try {
-    // Seed one saved tree in My Trees so learner context appears in the track prompt
+    // Seed a private saved tree in My Trees and verify it does NOT leak into track prompts
     app.ev(`
       libraryCache = {
-        c1: { name: 'Complex Numbers', savedAt: 100, data: { topic: 'Complex Numbers', collectionId: 'math_complex_numbers', nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] } }
+        c1: { name: 'Private Scratch Tree', savedAt: 100, data: { topic: 'Private Scratch Tree', nodes: [{ id: 'a', label: 'A' }] } }
       };
       libraryReady = true;
     `);
@@ -194,8 +194,7 @@ test('Plan my path here builds a rich catalog-contextualized track prompt, Copy 
     assert.match(targetedPrompt, /DIRECT RECOMMENDED PREPARATION/);
     assert.match(targetedPrompt, /NEARBY ALTERNATIVES IN "Fourier Analysis"/);
     assert.match(targetedPrompt, /PREREQUISITE LADDER BY STAGE/);
-    assert.match(targetedPrompt, /LEARNER'S EXISTING TREES IN THIS APP/);
-    assert.match(targetedPrompt, /Complex Numbers \(id: math_complex_numbers\)/);
+    assert.doesNotMatch(targetedPrompt, /Private Scratch Tree|EXISTING TREES IN THIS APP/);
     assert.match(targetedPrompt, /math_fourier_transforms_and_convolution/);
     assert.match(targetedPrompt, /math_fourier_series_and_convergence/);
     assert.match(targetedPrompt, /math_classical_fourier_series_and_transforms/);
