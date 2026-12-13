@@ -397,10 +397,12 @@ function fitExplorerView(animated = false) {
   const boxW = Math.max(1, maxX - minX);
   const boxH = Math.max(1, maxY - minY);
 
+  const selectedBox = mathAtlas.selectedId ? explorerPositions.get(mathAtlas.selectedId) : null;
+
   if (mobile) {
-    const selectedBox = mathAtlas.selectedId ? explorerPositions.get(mathAtlas.selectedId) : null;
     if (selectedBox) {
-      const scale = Math.min(1.0, Math.max(0.55, Math.min((vw - margin * 2) / selectedBox.w, (vh - margin * 2) / boxH)));
+      const maxCardFit = (vw - margin * 2) / selectedBox.w;
+      const scale = Math.min(1.0, maxCardFit, Math.max(0.72, Math.min(maxCardFit, (vh - margin * 2) / boxH)));
       explorerViewport.scale = scale;
       explorerViewport.x = vw / 2 - (selectedBox.x + selectedBox.w / 2) * scale;
       explorerViewport.y = vh / 2 - (selectedBox.y + selectedBox.h / 2) * scale;
@@ -414,7 +416,8 @@ function fitExplorerView(animated = false) {
       const colW = leftCol[0].w;
       const leftMinY = Math.min(...leftCol.map(b => b.y));
       const leftMaxY = Math.max(...leftCol.map(b => b.y + b.h));
-      const scale = Math.min(1.0, Math.max(0.55, Math.min((vw - margin * 2) / colW, (vh - margin * 2) / boxH)));
+      const maxCardFit = (vw - margin * 2) / colW;
+      const scale = Math.min(1.0, maxCardFit, Math.max(0.72, Math.min(maxCardFit, (vh - margin * 2) / boxH)));
       explorerViewport.scale = scale;
       explorerViewport.x = vw / 2 - (leftX + colW / 2) * scale;
       explorerViewport.y = (vh - (leftMaxY - leftMinY) * scale) / 2 - leftMinY * scale;
@@ -423,10 +426,49 @@ function fitExplorerView(animated = false) {
     }
   }
 
-  const scale = Math.max(0.01, Math.min((vw - margin * 2) / boxW, (vh - margin * 2) / boxH, 1.0));
+  // Keep cards comfortably readable by default instead of shrinking wide branches
+  // or tracks down to tiny unreadable tiles; users can pan or zoom out freely.
+  const MIN_DESKTOP_SCALE = 0.85;
+  const fitScale = Math.min((vw - margin * 2) / boxW, (vh - margin * 2) / boxH, 1.0);
+  const scale = Math.min(1.0, Math.max(fitScale, MIN_DESKTOP_SCALE));
   explorerViewport.scale = scale;
-  explorerViewport.x = (vw - boxW * scale) / 2 - minX * scale;
-  explorerViewport.y = (vh - boxH * scale) / 2 - minY * scale;
+
+  const scaledW = boxW * scale;
+  const scaledH = boxH * scale;
+  if (scaledW <= vw - margin * 2) {
+    explorerViewport.x = (vw - scaledW) / 2 - minX * scale;
+  } else if (selectedBox) {
+    const rawX = mathAtlas.mode === 'path'
+      ? vw - margin - (selectedBox.x + selectedBox.w) * scale
+      : vw / 2 - (selectedBox.x + selectedBox.w / 2) * scale;
+    const minAllowedX = vw - margin - maxX * scale;
+    const maxAllowedX = margin - minX * scale;
+    explorerViewport.x = Math.max(minAllowedX, Math.min(maxAllowedX, rawX));
+  } else {
+    explorerViewport.x = margin - minX * scale;
+  }
+
+  if (scaledH <= vh - margin * 2) {
+    explorerViewport.y = (vh - scaledH) / 2 - minY * scale;
+  } else {
+    let focusCy = minY + boxH / 2;
+    if (selectedBox) {
+      focusCy = selectedBox.y + selectedBox.h / 2;
+    } else {
+      const allBoxes = [...explorerPositions.values()];
+      if (allBoxes.length) {
+        const leftX = Math.min(...allBoxes.map(b => b.x));
+        const leftCol = allBoxes.filter(b => b.x === leftX);
+        const leftMinY = Math.min(...leftCol.map(b => b.y));
+        const leftMaxY = Math.max(...leftCol.map(b => b.y + b.h));
+        focusCy = (leftMinY + leftMaxY) / 2;
+      }
+    }
+    const rawY = vh / 2 - focusCy * scale;
+    const minAllowedY = vh - margin - maxY * scale;
+    const maxAllowedY = margin - minY * scale;
+    explorerViewport.y = Math.max(minAllowedY, Math.min(maxAllowedY, rawY));
+  }
   applyExplorerTransform(animated);
 }
 

@@ -474,10 +474,11 @@ test('explorer canvas uses the same pan, wheel-zoom, touch, fit, and spacious la
     canvas.hasPointerCapture = () => false;
     canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 600, right: 1000, bottom: 600 });
 
-    // Opening a branch fits and centers the graph cleanly in the viewport
+    // Opening a wide branch starts zoomed in at a readable scale anchored to the starting column
     el(app, 'explorer-rail').querySelector('[data-math-id="math_calculus_and_analysis"]').click();
     const fitScale = app.ev('explorerViewport.scale');
-    assert.ok(fitScale > 0 && fitScale <= 1);
+    assert.ok(fitScale >= 0.85 && fitScale <= 1);
+    assert.ok(app.ev('explorerViewport.x') >= 0);
     assert.match(graph.style.transform, /translate\(.+\) scale\(.+\)/);
 
     // Spacious vertical spacing between cards in the same column
