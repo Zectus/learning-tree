@@ -370,6 +370,22 @@ function updateViewerScore() {
 }
 
 /* ── Open / Close ── */
+function centerViewerWindow() {
+  const win = document.getElementById('sv-window');
+  if (!win || !document.getElementById('session-viewer')?.classList.contains('sv-open')) return false;
+  const w = win.offsetWidth;
+  const h = win.offsetHeight;
+  if (!w || !h) {
+    win.style.left = '';
+    win.style.top = '';
+    return false;
+  }
+  win.style.left = Math.max(0, (window.innerWidth  - w) / 2) + 'px';
+  win.style.top  = Math.max(0, (window.innerHeight - h) / 2) + 'px';
+  syncNotesPanelPosition();
+  return true;
+}
+
 function openViewer(txtContent, nodeId) {
   const node = state.nodes.get(nodeId);
   const parsed = parseTxtSession(txtContent);
@@ -437,10 +453,10 @@ function openViewer(txtContent, nodeId) {
   document.getElementById('session-viewer').classList.add('sv-open');
 
   // Everything below measures layout, so it must run after the viewer is visible
-  // (a display:none ancestor makes every size read as 0).
-  const win = document.getElementById('sv-window');
-  win.style.left = Math.max(0, (window.innerWidth  - win.offsetWidth)  / 2) + 'px';
-  win.style.top  = Math.max(0, (window.innerHeight - win.offsetHeight) / 2) + 'px';
+  // (a display:none ancestor makes every size read as 0). If opened before
+  // stylesheets/layout settle (e.g. instant session restore), leave CSS default
+  // centering in place and re-measure on the next frame and on window load.
+  centerViewerWindow();
   body.scrollTop = node?._scrollTop || 0; // resume this node's own reading position
 
   // Tools that attach a live widget (Plotly) mount now that they can measure.
@@ -452,7 +468,16 @@ function openViewer(txtContent, nodeId) {
   computeCheckpoints();
   updateSessionProgress();
   syncHorizontalScrollHints(body);
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => syncHorizontalScrollHints(body));
+  const settleLayout = () => {
+    if (viewer.nodeId !== nodeId || !document.getElementById('session-viewer')?.classList.contains('sv-open')) return;
+    if (!svUserPositioned) centerViewerWindow();
+    if (!body.scrollTop && node?._scrollTop) body.scrollTop = node._scrollTop;
+    computeCheckpoints();
+    updateSessionProgress();
+    syncHorizontalScrollHints(body);
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(settleLayout);
+  if (document.readyState !== 'complete') window.addEventListener('load', settleLayout, { once: true });
   // Graphs load their libraries asynchronously; re-measure once they've settled.
   Promise.allSettled(mounts).then(() => {
     if (viewer.nodeId === nodeId) { computeCheckpoints(); updateSessionProgress(); }

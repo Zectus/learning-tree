@@ -889,6 +889,8 @@ test('leaving and re-entering restores the open tree, open lesson viewer, and no
     await tick(20);
     assert.equal(second.ev('state.nodes.size'), 4);
     assert.equal(second.document.getElementById('session-viewer').classList.contains('sv-open'), true);
+    assert.equal(second.document.getElementById('sv-window').style.left, '');
+    assert.equal(second.document.getElementById('sv-window').style.top, '');
     assert.equal(second.ev('state.nodes.get(viewer.nodeId).slug'), 'b');
     assert.equal(second.document.getElementById('sv-notes-panel').classList.contains('open'), true);
   } finally {
@@ -948,6 +950,8 @@ test('signed-in session restores instantly from cache before Firebase resolves, 
     assert.equal(second.ev('state.nodes.size'), 4);
     assert.equal(second.ev('state.nodes.get(1).done'), true);
     assert.equal(second.document.getElementById('session-viewer').classList.contains('sv-open'), true);
+    assert.equal(second.document.getElementById('sv-window').style.left, '');
+    assert.equal(second.document.getElementById('sv-window').style.top, '');
     assert.equal(second.ev('state.nodes.get(viewer.nodeId).slug'), 'b');
     assert.equal(second.document.getElementById('sv-notes-panel').classList.contains('open'), true);
 
