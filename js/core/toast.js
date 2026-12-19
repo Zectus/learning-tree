@@ -39,7 +39,7 @@ function showToast(message, duration = 7000, options = null) {
     toast.appendChild(btn);
   }
   uiAttr(toast, 'title', 'Click to dismiss');
-  toast.addEventListener('click', () => { clearTimeout(toast.dismissTimer); toast.remove(); });
+  toast.addEventListener('click', e => { e.stopPropagation(); clearTimeout(toast.dismissTimer); toast.remove(); });
   host.appendChild(toast);
   toast.dismissTimer = setTimeout(() => toast.remove(), duration);
 }

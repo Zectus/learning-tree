@@ -122,8 +122,14 @@ test('dynamic errors, native dialogs, counts, status, metadata, and tooltips are
   app.ev("deleteLibraryEntry('saved')");
   assert.equal(el(app,'app-dialog-backdrop').classList.contains('open'),true);
   assert.equal(el(app,'app-dialog-message').textContent,'¿Eliminar «My Trees»? Esta acción no se puede deshacer.');
+  assert.equal(el(app,'app-dialog-cancel').textContent,'Cancelar');
   assert.match(el(app,'app-dialog-hint').textContent,/Shift/);
   app.submitDialog(false);
+  app.ev('openNodeEditor(2); startLink(2)');
+  assert.equal(el(app,'mode-status-action').textContent,'Cancelar');
+  app.ev(`state.nodes.get(2).label=''; deleteNodeTxt(2)`);
+  assert.match(app.toasts().join(' '),/Tema sin título/);
+  assert.equal(app.ev(`t('Copied fix prompt.')`),'Prompt de corrección copiado.');
   app.ev(`showToast('Loaded, but ignored: 2 repeated ids; 1 link that would form a loop.');`);
   assert.match(app.toasts().join(' '),/2 identificadores repetidos; 1 enlace que crearía un ciclo/);
  } finally {app.window.close();}

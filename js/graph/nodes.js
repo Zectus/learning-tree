@@ -45,6 +45,8 @@ function buildEl(node, parent = world) {
       if (nameInput && nameInput.value !== node.label) nameInput.value = node.label;
     }
     if (node.h && measureNodeHeight(node) !== node.h) layout();
+    updateAllStatuses();
+    if (state.linkSource === node.id && typeof updateModeStatusBar === 'function') updateModeStatusBar();
   });
   textEl.addEventListener('paste', e => {
     e.preventDefault();
@@ -55,7 +57,7 @@ function buildEl(node, parent = world) {
   textEl.addEventListener('keydown', e => {
     if (state.mode !== 'edit') return;
     if (e.key === 'Enter')  { e.preventDefault(); textEl.blur(); }
-    if (e.key === 'Escape') { textEl.blur(); cancelLink(); }
+    if (e.key === 'Escape') { textEl.blur(); }
     if (e.key === 'Tab')    { e.preventDefault(); doAddNode(); }
   });
 
@@ -301,7 +303,7 @@ function deleteNode(id) {
 function deleteNodeTxt(id) {
   const node = state.nodes.get(id);
   if (!node) return;
-  if (!node._sessionTxt && !node._builtinLesson) {
+  if (!node._sessionTxt?.trim() && !node._builtinLesson) {
     showToast('This topic has no TXT to delete.', 3000);
     return;
   }
@@ -315,9 +317,13 @@ function deleteNodeTxt(id) {
   if (node.done) { node.done = false; cascadeUncomplete(id); }
   if (viewer.nodeId === id) { closeViewer(); viewer.nodeId = null; }
   refreshNodeLessonIndicator(node);
+  if (typeof mobileEditId !== 'undefined' && mobileEditId === id) {
+    const clearBtn = document.getElementById('node-editor-delete-lesson');
+    if (clearBtn) clearBtn.disabled = true;
+  }
   updateAllStatuses();
   autoSaveProgress();
-  showToast(`TXT and lesson progress cleared for "${node.label || 'Untitled topic'}".`, 3500);
+  showToast(`TXT and lesson progress cleared for "${node.label || t('Untitled topic')}".`, 3500);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -329,7 +335,8 @@ document.addEventListener('click', e => {
     && !e.target.closest('.node')
     && !e.target.closest('#node-editor-shell')
     && !e.target.closest('#toolbar')
-    && !e.target.closest('#mode-status-bar')) {
+    && !e.target.closest('#mode-status-bar')
+    && !e.target.closest('#toast-host')) {
     if (typeof closeNodeEditor === 'function') closeNodeEditor();
     else selectEditNode(null);
   }

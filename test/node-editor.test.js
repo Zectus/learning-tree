@@ -94,3 +94,66 @@ test('dragging on a mobile topic pans the canvas without opening its editor', as
     assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),false);
   } finally {await dispose(app);}
 });
+
+test('desktop Topic Inspector Escape priority, re-click preservation, Clear lesson sync, and breakpoint transitions', async () => {
+  const app = loadApp({innerWidth:1280});
+  try {
+    app.ev(`loadFromJSON({nodes:[{id:'a',label:'Foundation'}, {id:'b',label:'Next',requires:['a'],content:'=== SECTION 1: S ===\\nBody\\n[QUESTION 1]\\nQ?\\n(A) Yes\\n[ANSWER: A]\\n[/QUESTION]\\n'}]}); setMode('edit');`);
+    // Open desktop Topic Inspector on node 2 and expand prerequisites.
+    app.ev('state.nodes.get(2).el.click()');
+    assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),true);
+    assert.equal(el(app,'node-editor-shell').getAttribute('aria-modal'),'false');
+    el(app,'node-editor-prerequisites').open = true;
+
+    // Re-clicking the same node preserves the expanded prerequisites disclosure.
+    app.ev('state.nodes.get(2).el.click()');
+    assert.equal(el(app,'node-editor-prerequisites').open,true);
+
+    // If a blocking modal opens over the non-blocking desktop inspector, Escape closes the modal first.
+    app.ev('openAccountModal()');
+    assert.equal(el(app,'account-modal-backdrop').classList.contains('open'),true);
+    app.press('Escape');
+    assert.equal(el(app,'account-modal-backdrop').classList.contains('open'),false);
+    assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),true);
+
+    // Clicking a toast does not dismiss the desktop Topic Inspector.
+    app.ev(`showToast('Heads up')`);
+    app.document.querySelector('#toast-host .toast').click();
+    assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),true);
+
+    // Start linking: renaming the link source updates the mode status pill live.
+    el(app,'node-editor-link-btn').click();
+    assert.equal(app.ev('state.linkSource'),2);
+    el(app,'node-editor-name').value = 'Renamed Next';
+    el(app,'node-editor-name').dispatchEvent(new app.window.Event('input'));
+    assert.match(el(app,'mode-status-text').textContent,/Renamed Next/);
+
+    // Pressing Escape while focused in inline .node-text cancels linking without closing the inspector on the same keypress.
+    const textEl = app.ev('state.nodes.get(2).el.querySelector(".node-text")');
+    textEl.focus();
+    app.press('Escape', textEl);
+    assert.equal(app.ev('state.linkSource'),null);
+    assert.equal(el(app,'node-editor-backdrop').classList.contains('open'),true);
+
+    // Resizing from desktop to mobile while linking cancels linking, flips aria-modal, and updates mode pill copy.
+    el(app,'node-editor-link-btn').click();
+    assert.equal(app.ev('state.linkSource'),2);
+    app.window.innerWidth = 390;
+    app.window.dispatchEvent(new app.window.Event('resize'));
+    assert.equal(app.ev('state.linkSource'),null);
+    assert.equal(el(app,'node-editor-shell').getAttribute('aria-modal'),'true');
+    assert.match(el(app,'mode-status-text').textContent,/Tap a topic to edit/);
+
+    // Resizing back to desktop restores desktop mode pill copy and non-blocking aria-modal.
+    app.window.innerWidth = 1280;
+    app.window.dispatchEvent(new app.window.Event('resize'));
+    assert.equal(el(app,'node-editor-shell').getAttribute('aria-modal'),'false');
+    assert.match(el(app,'mode-status-text').textContent,/Click a topic to rename/);
+
+    // Clear lesson clears the lesson and disables the Clear lesson button.
+    assert.equal(el(app,'node-editor-delete-lesson').disabled,false);
+    el(app,'node-editor-delete-lesson').click();
+    assert.equal(el(app,'node-editor-delete-lesson').disabled,true);
+    assert.equal(app.ev('state.nodes.get(2)._sessionTxt'),undefined);
+  } finally {await dispose(app);}
+});

@@ -268,7 +268,16 @@ async function swapActiveBuiltinTreeLanguage() {
       delete node._builtinLesson;
     }
     refreshNodeLessonIndicator(node);
+    if (typeof mobileEditId !== 'undefined' && mobileEditId === node.id) {
+      const clearBtn = document.getElementById('node-editor-delete-lesson');
+      if (clearBtn) clearBtn.disabled = !(node._sessionTxt?.trim() || node._builtinLesson);
+    }
   });
+
+  if (typeof renderNodeEditorLinks === 'function' && typeof mobileEditId !== 'undefined' && mobileEditId !== null) {
+    renderNodeEditorLinks();
+  }
+  if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 
   state.builtinBaseKey = builtinStructureKey(buildTreeJSON(false));
   layout();

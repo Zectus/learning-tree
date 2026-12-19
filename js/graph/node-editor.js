@@ -46,20 +46,26 @@ function renderNodeEditorLinks() {
 function openNodeEditor(id) {
   const node = state.nodes.get(id);
   if (!node || state.mode !== 'edit') return;
-  cancelLink(); closeAllDropdowns();
+  const sameNode = mobileEditId === id && nodeEditor.classList.contains('open');
+  if (!sameNode) cancelLink();
+  closeAllDropdowns();
   mobileEditId = id;
   selectEditNode(id);
-  editorName.value = node.label;
-  editorScope.value = node.explanation || '';
+  if (editorName.value !== node.label) editorName.value = node.label;
+  if (editorScope.value !== (node.explanation || '')) editorScope.value = node.explanation || '';
   editorOptional.checked = !!node.optional;
-  editorPrerequisites.open = false;
-  document.getElementById('node-editor-delete-lesson').disabled = !(node._sessionTxt || node._builtinLesson);
-  renderNodeEditorLinks();
+  document.getElementById('node-editor-delete-lesson').disabled = !(node._sessionTxt?.trim() || node._builtinLesson);
+  if (!sameNode) {
+    editorPrerequisites.open = false;
+    renderNodeEditorLinks();
+  }
   if (typeof syncLinkButtonUI === 'function') syncLinkButtonUI();
   document.getElementById('node-editor-shell').setAttribute('aria-modal', String(isMobileViewport()));
   nodeEditor.classList.add('open');
-  document.getElementById('node-editor-shell').scrollTop = 0;
-  nodeEditor.querySelector('.modal-body').scrollTop = 0;
+  if (!sameNode) {
+    document.getElementById('node-editor-shell').scrollTop = 0;
+    nodeEditor.querySelector('.modal-body').scrollTop = 0;
+  }
 }
 function closeNodeEditor() {
   cancelLink();
@@ -76,6 +82,7 @@ editorName.addEventListener('input', () => {
   userText(node.el.querySelector('.node-text'), node.label);
   if (node.h && measureNodeHeight(node) !== node.h) layout();
   updateAllStatuses();
+  if (state.linkSource === node.id && typeof updateModeStatusBar === 'function') updateModeStatusBar();
 });
 editorName.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); closeNodeEditor(); }
@@ -99,6 +106,7 @@ document.getElementById('node-editor-link-btn')?.addEventListener('click', () =>
 document.getElementById('node-editor-done').addEventListener('click', closeNodeEditor);
 nodeEditor.addEventListener('click', e => { if (e.target === nodeEditor) closeNodeEditor(); });
 document.getElementById('node-editor-delete-lesson').addEventListener('click', () => {
+  if (mobileEditId === null) return;
   deleteNodeTxt(mobileEditId);
   document.getElementById('node-editor-delete-lesson').disabled = true;
 });
@@ -106,17 +114,21 @@ document.getElementById('node-editor-delete').addEventListener('click', () => {
   const id = mobileEditId;
   closeNodeEditor(); deleteNode(id);
 });
-onEscape(100, () => {
+// Priority 40 sits below blocking modals (100+) and dropdowns (50) so Escape
+// closes an open modal/menu over the non-blocking desktop inspector first.
+onEscape(40, () => {
   if (state.linkSource !== null) { cancelLink(); return true; }
   if (!nodeEditor.classList.contains('open')) return false;
   closeNodeEditor(); return true;
 });
 window.addEventListener('resize', () => {
+  const mobile = isMobileViewport();
   state.nodes.forEach(node => {
-    if (node.el) node.el.querySelector('.node-text').contentEditable = state.mode === 'edit' && !isMobileViewport() ? 'true' : 'false';
+    if (node.el) node.el.querySelector('.node-text').contentEditable = state.mode === 'edit' && !mobile ? 'true' : 'false';
   });
+  if (mobile && state.linkSource !== null) cancelLink();
   if (nodeEditor.classList.contains('open')) {
-    document.getElementById('node-editor-shell').setAttribute('aria-modal', String(isMobileViewport()));
+    document.getElementById('node-editor-shell').setAttribute('aria-modal', String(mobile));
   }
 });
 // iOS often resizes only the visual viewport when its keyboard opens. Keep

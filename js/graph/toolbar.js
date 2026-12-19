@@ -132,6 +132,7 @@ document.getElementById('mode-status-action')?.addEventListener('click', () => {
   else setMode('browse');
 });
 document.addEventListener('ui-language-change', updateModeStatusBar);
+window.addEventListener('resize', updateModeStatusBar);
 
 function setMode(mode) {
   const wasEditing = state.mode === 'edit';
