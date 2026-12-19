@@ -316,3 +316,61 @@ test('bilingual built-in trees in My Trees and on the canvas swap languages auto
     app.dom.window.close();
   }
 });
+
+test('catalog lessons have no raw [REF:] in [CALLOUT] titles and no unescaped $ in [GRAPH] axis labels', () => {
+  const catalogDir = path.join(ROOT, 'catalog');
+  const lessonFiles = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.txt')) lessonFiles.push(full);
+    }
+  })(catalogDir);
+
+  assert.ok(lessonFiles.length > 0, 'Expected at least one catalog lesson file');
+
+  const calloutHeaderRe = /^(id|label|title|tone|collapsed):\s*(.*)$/i;
+  const rawTitleRefs = [];
+  const unescapedAxisDollars = [];
+
+  for (const file of lessonFiles) {
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+    const content = fs.readFileSync(file, 'utf8');
+
+    for (const [, rawBody] of content.matchAll(/\[CALLOUT\]([\s\S]*?)\[\/CALLOUT\]/gi)) {
+      const lines = rawBody.replace(/\r\n?/g, '\n').split('\n');
+      let i = 0;
+      while (i < lines.length && !lines[i].trim()) i++;
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) { i++; continue; }
+        const m = trimmed.match(calloutHeaderRe);
+        if (!m) break;
+        if (m[1].toLowerCase() === 'title' && /\[REF:/i.test(m[2])) {
+          rawTitleRefs.push(`${rel}: title: ${m[2].trim()}`);
+        }
+        i++;
+      }
+    }
+
+    for (const [, body] of content.matchAll(/\[GRAPH\]([\s\S]*?)\[\/GRAPH\]/gi)) {
+      for (const [, axis, val] of body.matchAll(/^(xlabel|ylabel):\s*(.*)$/gim)) {
+        if (/(^|[^\\])\$/.test(val)) {
+          unescapedAxisDollars.push(`${rel}: ${axis.toLowerCase()}: ${val.trim()}`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(
+    rawTitleRefs,
+    [],
+    `Found raw [REF:] markup in [CALLOUT] title:\n${rawTitleRefs.join('\n')}`
+  );
+  assert.deepEqual(
+    unescapedAxisDollars,
+    [],
+    `Found unescaped "$" in [GRAPH] xlabel/ylabel (stripped by plainMathText()):\n${unescapedAxisDollars.join('\n')}`
+  );
+});
