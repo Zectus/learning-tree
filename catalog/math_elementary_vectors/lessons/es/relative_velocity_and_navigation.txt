@@ -1,6 +1,6 @@
 === SECTION 1: Vectores de velocidad, rumbos y medios en movimiento ===
 
-Cuando un avión vuela a través del viento o un bote cruza un río con corriente, la dirección a la que apunta la proa o el morro normalmente NO es la dirección en que el vehículo se desplaza realmente respecto al suelo. Un piloto que apunta exactamente al Norte bajo un viento cruzado hacia el Este es arrastrado en diagonal hacia el noreste; un nadador que apunta perpendicularmente a través de una corriente rápida desembarca muy río abajo. Los vectores de velocidad nos permiten predecir tanto la derrota real como la corrección exacta del rumbo necesaria para mantenerse en ruta.
+Cuando un avión vuela a través del viento o un bote cruza un río con corriente, la dirección a la que apunta la proa o el morro normalmente no es la dirección en que el vehículo se desplaza realmente respecto al suelo. Un piloto que apunta exactamente al Norte bajo un viento cruzado hacia el Este es arrastrado en diagonal hacia el noreste; un nadador que apunta perpendicularmente a través de una corriente rápida desembarca muy río abajo. Los vectores de velocidad nos permiten predecir tanto la derrota real como la corrección exacta del rumbo necesaria para mantenerse en ruta.
 
 Una velocidad constante en 2D \(\mathbf{v}\) es un vector cuya magnitud \(\|\mathbf{v}\|\) es la rapidez (por ejemplo, en \(\text{km/h}\) o \(\text{m/s}\)) y cuya dirección es la dirección de desplazamiento. En navegación plana, alineamos el Este con el semieje \(+x\) y el Norte con el semieje \(+y\), y convertimos cualquier rumbo de brújula de tres cifras \(\beta\) (medido en sentido horario desde el Norte franco) en su ángulo matemático estándar \(\theta\) (medido en sentido antihorario desde el Este franco) mediante
 \[
@@ -29,10 +29,10 @@ Cuando un vehículo se mueve con velocidad \(\mathbf{v}_{\mathrm{craft}}\) respe
 [CALLOUT]
 id: wind-direction-trap
 label: Error frecuente
-title: Distingue HACIA DÓNDE sopla un viento de DESDE DÓNDE sopla
+title: Distingue hacia dónde sopla un viento de desde dónde sopla
 tone: caution
 
-Verifica siempre la redacción de la dirección de un viento o corriente. Un viento que sopla hacia el Este (rumbo \(090^\circ\)) tiene vector velocidad \(\langle +w, 0 \rangle\). Sin embargo, en meteorología, un «viento del oeste» o un viento «desde \(270^\circ\)» significa aire que viene DESDE el Oeste y por tanto sopla HACIA el Este (\(\langle +w, 0 \rangle\)), \(180^\circ\) opuesto a su rumbo de origen. Nunca introduzcas directamente un rumbo «desde» en \(\mathbf{v}_{\mathrm{medium}}\) sin invertirlo \(180^\circ\) primero.
+Verifica siempre la redacción de la dirección de un viento o corriente. Un viento que sopla hacia el Este (rumbo \(090^\circ\)) tiene vector velocidad \(\langle +w, 0 \rangle\). Sin embargo, en meteorología, un «viento del oeste» o un viento «desde \(270^\circ\)» significa aire que viene desde el Oeste y por tanto sopla hacia el Este (\(\langle +w, 0 \rangle\)), \(180^\circ\) opuesto a su rumbo de origen. Nunca introduzcas directamente un rumbo «desde» en \(\mathbf{v}_{\mathrm{medium}}\) sin invertirlo \(180^\circ\) primero.
 [/CALLOUT]
 
 Resolvamos un ejemplo directo de navegación. Una avioneta pone proa al Norte franco (rumbo \(000^\circ\), ángulo estándar \(90^\circ\)) a una rapidez respecto al aire de \(200\text{ km/h}\) mientras sopla un viento constante de \(50\text{ km/h}\) hacia el rumbo \(120^\circ\) (\(\text{S } 60^\circ \text{ E}\)). Halla la rapidez respecto al suelo y la derrota real de la avioneta.
@@ -80,17 +80,20 @@ Un planeador vuela con una rapidez respecto al aire de \(40\text{ km/h}\) con ru
 (C) \(\langle 30,\; -10\sqrt{3} \rangle\)
 (D) \(\langle 10,\; 40 + 10\sqrt{3} \rangle\)
 (E) \(\langle 50,\; -10\sqrt{3} \rangle\)
+[WHY]
+La velocidad propia del planeador es \(\langle 40, 0 \rangle\). El rumbo del viento se mide desde el Norte, así que su parte hacia el Este es \(20\sin 30^\circ = 10\) y su parte hacia el Norte es \(20\cos 30^\circ = 10\sqrt{3}\). Juntas dan \(\langle 50, 10\sqrt{3} \rangle\). Medir los \(30^\circ\) desde el Este intercambia las dos partes del viento.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Corrección de deriva y el umbral de imposibilidad ===
 
-En la navegación real, el problema suele plantearse al revés: conoces la derrota respecto al suelo que QUIERES seguir (digamos, cruzar recto un río hasta un muelle situado directamente enfrente, o volar recto hacia un aeropuerto de destino) y conoces la rapidez de tu vehículo \(v_c = \|\mathbf{v}_{\mathrm{craft}}\|\) y el viento o corriente \(\mathbf{v}_{\mathrm{medium}}\). ¿Qué ángulo de rumbo debes tomar contra el viento cruzado o la corriente para cancelar por completo la deriva lateral?
+En la navegación real, el problema suele plantearse al revés: conoces la derrota respecto al suelo que quieres seguir (digamos, cruzar recto un río hasta un muelle situado directamente enfrente, o volar recto hacia un aeropuerto de destino) y conoces la rapidez de tu vehículo \(v_c = \|\mathbf{v}_{\mathrm{craft}}\|\) y el viento o corriente \(\mathbf{v}_{\mathrm{medium}}\). ¿Qué ángulo de rumbo debes tomar contra el viento cruzado o la corriente para cancelar por completo la deriva lateral?
 
-Analicemos un cruce de río. Un transbordador con rapidez respecto al agua \(v_b = 10\text{ km/h}\) quiere desplazarse exactamente hacia el Norte franco cruzando un río cuya corriente fluye hacia el Este franco a rapidez \(v_r = 6\text{ km/h}\) (\(\mathbf{v}_{\mathrm{river}} = \langle 6, 0 \rangle\)). Para evitar ser arrastrado hacia el Este, el capitán debe orientar la proa al OESTE del Norte un ángulo de corrección desconocido \(\phi \in (0^\circ, 90^\circ)\) (rumbo de brújula \(360^\circ - \phi\), ángulo estándar \(90^\circ + \phi\)). En componentes:
+Analicemos un cruce de río. Un transbordador con rapidez respecto al agua \(v_b = 10\text{ km/h}\) quiere desplazarse exactamente hacia el Norte franco cruzando un río cuya corriente fluye hacia el Este franco a rapidez \(v_r = 6\text{ km/h}\) (\(\mathbf{v}_{\mathrm{river}} = \langle 6, 0 \rangle\)). Para evitar ser arrastrado hacia el Este, el capitán debe orientar la proa al oeste del Norte un ángulo de corrección desconocido \(\phi \in (0^\circ, 90^\circ)\) (rumbo de brújula \(360^\circ - \phi\), ángulo estándar \(90^\circ + \phi\)). En componentes:
 \[
 \mathbf{v}_{\mathrm{boat}} = \langle -v_b\sin\phi,\; v_b\cos\phi \rangle, \qquad \mathbf{v}_{\mathrm{ground}} = \langle v_r - v_b\sin\phi,\; v_b\cos\phi \rangle.
 \]
-Seguir una derrota real exactamente hacia el Norte significa que deben cumplirse DOS condiciones:
+Seguir una derrota real exactamente hacia el Norte significa que deben cumplirse dos condiciones:
 1. Velocidad lateral (Este–Oeste) nula: \(v_r - v_b\sin\phi = 0 \implies \sin\phi = \frac{v_r}{v_b}\).
 2. Avance positivo hacia adelante (Norte): \(v_{\mathrm{ground}} = v_b\cos\phi > 0\).
 
@@ -98,17 +101,17 @@ Sustituir \(v_r = 6\) y \(v_b = 10\) da \(\sin\phi = \frac{6}{10} = 0.6\), así 
 \[
 v_{\mathrm{ground}} = v_b\cos\phi = \sqrt{v_b^2 - v_r^2} = \sqrt{10^2 - 6^2} = 8\text{ km/h}.
 \]
-Observa que los vectores \(\mathbf{v}_{\mathrm{boat}}\), \(\mathbf{v}_{\mathrm{river}}\) y \(\mathbf{v}_{\mathrm{ground}}\) forman un triángulo rectángulo cuya HIPOTENUSA es la propia rapidez del vehículo \(v_b\), ¡no la rapidez respecto al suelo!
+Observa que los vectores \(\mathbf{v}_{\mathrm{boat}}\), \(\mathbf{v}_{\mathrm{river}}\) y \(\mathbf{v}_{\mathrm{ground}}\) forman un triángulo rectángulo cuya hipotenusa es la propia rapidez del vehículo \(v_b\), no la rapidez respecto al suelo.
 
 Examina ahora con atención \(\sin\phi = \frac{v_r}{v_b}\). Como \(\sin\phi\) nunca puede superar \(1\), ¿qué sucede si la rapidez de la corriente transversal \(v_r\) iguala o supera la rapidez máxima del bote \(v_b\)?
 - Si \(v_r = v_b\), entonces \(\sin\phi = 1 \implies \phi = 90^\circ\): el bote debe apuntar recto hacia el Oeste solo para mantener su posición contra la corriente, dando \(v_{\mathrm{ground}} = 0\) (sin avance hacia el Norte).
-- Si \(v_r > v_b\), entonces \(\frac{v_r}{v_b} > 1\), de modo que \(\sin\phi = \frac{v_r}{v_b}\) NO tiene ninguna solución real: incluso apuntando directamente río arriba, la corriente vence al bote y lo arrastra hacia el Este.
+- Si \(v_r > v_b\), entonces \(\frac{v_r}{v_b} > 1\), de modo que \(\sin\phi = \frac{v_r}{v_b}\) no tiene ninguna solución real: incluso apuntando directamente río arriba, la corriente vence al bote y lo arrastra hacia el Este.
 
-La misma lógica funciona para CUALQUIER derrota deseada respecto al suelo, no solo hacia el Norte. Descompón el viento o la corriente en dos componentes: \(w_\perp\) perpendicular a la derrota deseada (componente transversal) y \(w_\parallel\) a lo largo de la derrota deseada (positiva para viento de cola, negativa para viento de frente). Para cancelar \(w_\perp\), el vehículo debe dedicar una componente perpendicular \(-w_\perp\), lo cual es posible únicamente si \(|w_\perp| \le v_c\). Lo que queda de la rapidez del vehículo para avanzar a lo largo de la derrota es \(\sqrt{v_c^2 - w_\perp^2}\), así que la rapidez de avance sobre el suelo a lo largo de la derrota deseada es
+La misma lógica funciona para cualquier derrota deseada respecto al suelo, no solo hacia el Norte. Descompón el viento o la corriente en dos componentes: \(w_\perp\) perpendicular a la derrota deseada (componente transversal) y \(w_\parallel\) a lo largo de la derrota deseada (positiva para viento de cola, negativa para viento de frente). Para cancelar \(w_\perp\), el vehículo debe dedicar una componente perpendicular \(-w_\perp\), lo cual es posible únicamente si \(|w_\perp| \le v_c\). Lo que queda de la rapidez del vehículo para avanzar a lo largo de la derrota es \(\sqrt{v_c^2 - w_\perp^2}\), así que la rapidez de avance sobre el suelo a lo largo de la derrota deseada es
 \[
 v_{\mathrm{ground}} = \sqrt{v_c^2 - w_\perp^2} + w_\parallel,
 \]
-y un avance positivo a lo largo de la trayectoria prevista requiere AMBAS condiciones: \(|w_\perp| \le v_c\) Y \(\sqrt{v_c^2 - w_\perp^2} + w_\parallel > 0\).
+y un avance positivo a lo largo de la trayectoria prevista requiere ambas condiciones: \(|w_\perp| \le v_c\) Y \(\sqrt{v_c^2 - w_\perp^2} + w_\parallel > 0\).
 
 [CALLOUT]
 id: drift-correction
@@ -151,13 +154,16 @@ Una persona en kayak puede remar a \(5\text{ km/h}\) en aguas tranquilas y quier
 (C) Rumbo \(030^\circ\) (\(\text{N } 30^\circ \text{ E}\)), rapidez respecto al suelo \(\frac{5\sqrt{3}}{2}\text{ km/h}\)
 (D) Rumbo \(030^\circ\) (\(\text{N } 30^\circ \text{ E}\)), rapidez respecto al suelo \(\frac{5\sqrt{5}}{2}\text{ km/h}\)
 (E) Rumbo \(030^\circ\) (\(\text{N } 30^\circ \text{ E}\)), rapidez respecto al suelo \(2.5\text{ km/h}\)
+[WHY]
+El río empuja hacia el Oeste a \(2.5\) km/h, así que al remar hay que incluir \(2.5\) km/h hacia el Este. Eso significa \(5\sin\beta = 2.5\), de modo que \(\beta = 30^\circ\) al Este del Norte. Lo que queda apunta al Norte: \(5\cos 30^\circ = \frac{5\sqrt{3}}{2}\) km/h. Un rumbo de \(330^\circ\) se inclina hacia el mismo lado que empuja el río, y el kayak se desviaría aún más rápido hacia el Oeste.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Velocidad relativa entre dos objetos en movimiento ===
 
 Hasta aquí combinamos la velocidad de un vehículo con la velocidad de su medio. Planteemos ahora una pregunta estrechamente relacionada: supongamos que dos objetos independientes \(A\) y \(B\) se mueven con velocidades constantes respecto al suelo \(\mathbf{v}_A\) y \(\mathbf{v}_B\). ¿Con qué rapidez y en qué dirección parece moverse \(A\) visto por un observador que viaja sobre \(B\)?
 
-Sean \(\mathbf{r}_A(0)\) y \(\mathbf{r}_B(0)\) sus vectores de posición iniciales. Después de un tiempo transcurrido \(t > 0\), sus posiciones son \(\mathbf{r}_A(t) = \mathbf{r}_A(0) + t\mathbf{v}_A\) y \(\mathbf{r}_B(t) = \mathbf{r}_B(0) + t\mathbf{v}_B\). El vector de desplazamiento que apunta DESDE el observador \(B\) HACIA el objetivo \(A\) es
+Sean \(\mathbf{r}_A(0)\) y \(\mathbf{r}_B(0)\) sus vectores de posición iniciales. Después de un tiempo transcurrido \(t > 0\), sus posiciones son \(\mathbf{r}_A(t) = \mathbf{r}_A(0) + t\mathbf{v}_A\) y \(\mathbf{r}_B(t) = \mathbf{r}_B(0) + t\mathbf{v}_B\). El vector de desplazamiento que apunta desde el observador \(B\) hacia el objetivo \(A\) es
 \[
 \mathbf{r}_A(t) - \mathbf{r}_B(t) = \bigl(\mathbf{r}_A(0) - \mathbf{r}_B(0)\bigr) + t(\mathbf{v}_A - \mathbf{v}_B).
 \]
@@ -179,7 +185,7 @@ Si los objetos \(A\) y \(B\) se mueven con velocidades \(\mathbf{v}_A\) y \(\mat
 Intercambiar observador y objetivo invierte el vector: \(\mathbf{v}_{B/A} = \mathbf{v}_B - \mathbf{v}_A = -\mathbf{v}_{A/B}\). Observa también cómo [REF: vel-comp | la composición de velocidades] es simplemente la reordenación \(\mathbf{v}_{A/\text{suelo}} = \mathbf{v}_{A/\text{medio}} + \mathbf{v}_{\text{medio}/\text{suelo}}\).
 [/CALLOUT]
 
-Comprueba siempre el orden de la resta con una prueba mental rápida: resta la velocidad del OBSERVADOR. Si conduces hacia el Este a \(60\text{ km/h}\) (\(\mathbf{v}_B = \langle 60, 0 \rangle\)) y un automóvil más rápido te adelanta rumbo al Este a \(80\text{ km/h}\) (\(\mathbf{v}_A = \langle 80, 0 \rangle\)), avanza respecto a ti a \(\mathbf{v}_{A/B} = \langle 80, 0 \rangle - \langle 60, 0 \rangle = \langle +20, 0 \rangle\text{ km/h}\), mientras que una señal al borde de la carretera (\(\mathbf{v}_S = \mathbf{0}\)) pasa velozmente junto a ti hacia el Oeste a \(\mathbf{0} - \langle 60, 0 \rangle = \langle -60, 0 \rangle\text{ km/h}\).
+Comprueba siempre el orden de la resta con una prueba mental rápida: resta la velocidad del observador. Si conduces hacia el Este a \(60\text{ km/h}\) (\(\mathbf{v}_B = \langle 60, 0 \rangle\)) y un automóvil más rápido te adelanta rumbo al Este a \(80\text{ km/h}\) (\(\mathbf{v}_A = \langle 80, 0 \rangle\)), avanza respecto a ti a \(\mathbf{v}_{A/B} = \langle 80, 0 \rangle - \langle 60, 0 \rangle = \langle +20, 0 \rangle\text{ km/h}\), mientras que una señal al borde de la carretera (\(\mathbf{v}_S = \mathbf{0}\)) pasa velozmente junto a ti hacia el Oeste a \(\mathbf{0} - \langle 60, 0 \rangle = \langle -60, 0 \rangle\text{ km/h}\).
 
 Para un ejemplo resuelto bidimensional, supongamos que el barco \(A\) navega hacia el Norte franco a \(12\text{ km/h}\) (\(\mathbf{v}_A = \langle 0, 12 \rangle\)) mientras que el barco \(B\) navega hacia el Este franco a \(16\text{ km/h}\) (\(\mathbf{v}_B = \langle 16, 0 \rangle\)). Por [REF: rel-vel | la fórmula de velocidad relativa], la velocidad del barco \(A\) observada desde el barco \(B\) es
 \[
@@ -203,17 +209,23 @@ El ciclista \(A\) avanza hacia el Sur franco a \(15\text{ km/h}\), mientras que 
 (C) \(\langle 20, 15 \rangle\text{ km/h}\), rapidez relativa \(25\text{ km/h}\)
 (D) \(\langle 20, -15 \rangle\text{ km/h}\), rapidez relativa \(35\text{ km/h}\)
 (E) \(\langle 20, -15 \rangle\text{ km/h}\), rapidez relativa \(25\text{ km/h}\)
+[WHY]
+Lo que ve \(B\) es la velocidad de \(A\) menos la suya: \(\langle 0, -15 \rangle - \langle -20, 0 \rangle = \langle 20, -15 \rangle\), con rapidez \(\sqrt{400 + 225} = 25\) km/h. Tiene sentido: \(B\) avanza hacia el Oeste, así que todo lo demás parece moverse hacia el Este. La resta al revés, \(\langle -20, 15 \rangle\), es cómo \(A\) ve a \(B\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
 [ANSWER: D]
-Un dron pequeño tiene una rapidez máxima respecto al aire de \(30\text{ km/h}\) y debe volar siguiendo una derrota real respecto al suelo hacia el Norte franco (rumbo \(000^\circ\)) con rapidez positiva hacia el Norte. Tomando el Este como \(+x\) y el Norte como \(+y\), ¿bajo cuál de los siguientes vectores de viento \(\mathbf{w}\) (en \(\text{km/h}\)) es IMPOSIBLE que el dron logre esto?
+Un dron pequeño tiene una rapidez máxima respecto al aire de \(30\text{ km/h}\) y debe volar siguiendo una derrota real respecto al suelo hacia el Norte franco (rumbo \(000^\circ\)) con rapidez positiva hacia el Norte. Tomando el Este como \(+x\) y el Norte como \(+y\), ¿bajo cuál de los siguientes vectores de viento \(\mathbf{w}\) (en \(\text{km/h}\)) es imposible que el dron logre esto?
 
 (A) \(\mathbf{w} = \langle -24,\; 35 \rangle\)
 (B) \(\mathbf{w} = \langle 18,\; -20 \rangle\)
 (C) \(\mathbf{w} = \langle 0,\; -29 \rangle\)
 (D) \(\mathbf{w} = \langle 18,\; -25 \rangle\)
 (E) \(\mathbf{w} = \langle -29,\; 10 \rangle\)
+[WHY]
+El dron usa primero parte de sus \(30\) km/h para anular el viento lateral, y lo que queda debe superar cualquier viento en contra. Con \(18\) km/h de viento lateral quedan \(\sqrt{30^2 - 18^2} = 24\) km/h para ir al Norte. Un viento en contra de \(25\) km/h es mayor, así que el dron retrocedería a \(1\) km/h. Con \(20\) km/h en contra todavía avanza a \(4\) km/h, y con \(\langle 0, -29 \rangle\) avanza a \(1\) km/h.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -225,4 +237,7 @@ Un dron mensajero con rapidez respecto al aire de \(50\text{ km/h}\) vuela \(120
 (C) Disminuye de \(4.8\text{ h}\) a \(4.0\text{ h}\)
 (D) Aumenta de \(4.8\text{ h}\) a \(7.5\text{ h}\)
 (E) Aumenta de \(4.8\text{ h}\) a \(5.4\text{ h}\)
+[WHY]
+Para no salirse de la ruta, el dron gasta \(30\) km/h de su rapidez en anular el viento, y le quedan \(\sqrt{50^2 - 30^2} = 40\) km/h a lo largo del camino en ambos sentidos. El viaje dura \(\frac{240}{40} = 6.0\) h en vez de \(\frac{240}{50} = 4.8\) h. Un viento lateral también cuesta tiempo, porque el dron debe apuntar siempre un poco contra él.
+[/WHY]
 [/BONUS]
