@@ -354,17 +354,20 @@ function renderLessonFinish() {
   const missed = missedQuestions().length;
   const [next, ...others] = nextTopicsAfter(viewer.nodeId);
   const allDone = [...state.nodes.values()].every(n => n.done);
-  const topicButton = (node, cls, prefix = '') =>
-    `<button class="btn ${cls}" type="button" data-next-topic="${node.id}">${prefix}<span>${svEsc(node.label || t('Untitled topic'))}</span></button>`;
-  box.innerHTML = `<div class="sv-finish-title">${missed
-      ? uiHTML('{right} of {total} right', { right: viewer.total - missed, total: viewer.total })
-      : uiHTML('All {total} right', { total: viewer.total })}</div>
-    ${!next ? `<p>${uiHTML(allDone ? 'That was the last topic in this tree.' : 'Nothing else is unlocked yet.')}</p>` : ''}
-    <div class="sv-finish-actions">
-      ${next ? topicButton(next, 'sv-finish-next', `<span class="sv-finish-label">${uiHTML('Next topic')}</span>`) : ''}
-      ${missed ? `<button class="btn" type="button" data-retry-missed>${uiHTML(missed === 1 ? 'Try the one I missed again' : 'Try the {n} I missed again', { n: missed })}</button>` : ''}
+  const topicName = node => svEsc(node.label || t('Untitled topic'));
+  box.innerHTML = `<div class="sv-finish-head">
+      <span class="sv-finish-title">${missed
+        ? uiHTML('{right} of {total} right', { right: viewer.total - missed, total: viewer.total })
+        : uiHTML('All {total} right', { total: viewer.total })}</span>
+      ${missed ? `<button class="sv-finish-link" type="button" data-retry-missed>${uiHTML(missed === 1 ? 'Try the one I missed again' : 'Try the {n} I missed again', { n: missed })}</button>` : ''}
     </div>
-    ${others.length ? `<div class="sv-finish-others"><span>${uiHTML('Also open:')}</span>${others.slice(0, 3).map(n => topicButton(n, 'sv-finish-other')).join('')}</div>` : ''}`;
+    ${next
+      ? `<button class="sv-finish-next" type="button" data-next-topic="${next.id}">
+          <span class="sv-finish-text"><span class="sv-finish-label">${uiHTML('Next topic')}</span><span class="sv-finish-name">${topicName(next)}</span></span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>`
+      : `<p>${uiHTML(allDone ? 'That was the last topic in this tree.' : 'Nothing else is unlocked yet.')}</p>`}
+    ${others.length ? `<div class="sv-finish-others"><span>${uiHTML('Also open:')}</span>${others.slice(0, 3).map(n => `<button class="sv-finish-link" type="button" data-next-topic="${n.id}">${topicName(n)}</button>`).join('')}</div>` : ''}`;
 }
 function retryMissedQuestions() {
   const node = state.nodes.get(viewer.nodeId), missed = missedQuestions();
