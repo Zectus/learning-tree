@@ -93,9 +93,7 @@ function buildEl(node, parent = world) {
       updateAllStatuses();
       autoSaveProgress();
     } else if (nodeStatus(node.id) !== 'locked') {
-      if (node._sessionTxt) continueViewer(node.id);
-      else if (node._builtinLesson && typeof openBuiltinNodeLesson === 'function') void openBuiltinNodeLesson(node);
-      else openLearnModal(node.id);
+      openTopic(node);
     } else {
       if (typeof nudgeModeButton === 'function') nudgeModeButton();
       showToast('Complete its prerequisites first, or switch to Mark known to skip ahead.', 4500, {
@@ -117,10 +115,18 @@ function buildEl(node, parent = world) {
   parent.appendChild(el);
 }
 
+// Opens a topic's lesson, or the window for getting one written.
+function openTopic(node) {
+  if (node._sessionTxt) continueViewer(node.id);
+  else if (node._builtinLesson) void openBuiltinNodeLesson(node);
+  else if (node._lessonPending) openPendingLesson(node);
+  else openLearnModal(node.id);
+}
+
 // Keep lesson availability separate from prerequisite/completion status.
 function refreshNodeLessonIndicator(node) {
   const badge = node.el?.querySelector('.node-badge');
-  const hasLesson = !!(node._sessionTxt?.trim() || node._builtinLesson);
+  const hasLesson = !!(node._sessionTxt?.trim() || node._builtinLesson || node._lessonPending);
   node.el?.classList.toggle('node-has-lesson', hasLesson);
   if (!badge) return;
   badge.querySelector('.node-lesson-indicator')?.remove();
@@ -290,6 +296,7 @@ function doAddNode() {
 }
 
 function deleteNode(id) {
+  if (state.nodes.has(id)) forgetNodeProgress(state.nodes.get(id));
   removeEdgesOf(id);
   state.nodes.get(id)?.el?.remove();
   state.nodes.delete(id);
@@ -303,12 +310,13 @@ function deleteNode(id) {
 function deleteNodeTxt(id) {
   const node = state.nodes.get(id);
   if (!node) return;
-  if (!node._sessionTxt?.trim() && !node._builtinLesson) {
+  if (!node._sessionTxt?.trim() && !node._builtinLesson && !node._lessonPending) {
     showToast('This topic has no TXT to delete.', 3000);
     return;
   }
   delete node._sessionTxt;
   delete node._builtinLesson;
+  delete node._lessonPending;
   delete node._sessionAnswers;
   delete node._bonusAnswers;
   delete node._scrollTop;

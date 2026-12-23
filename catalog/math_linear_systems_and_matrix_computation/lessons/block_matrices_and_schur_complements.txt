@@ -17,7 +17,7 @@ where \(E, F\) have \(n_1\) rows and \(G, H\) have \(n_2\) rows. Look at any sin
 \[
 (MN)_{ij} = \sum_{k=1}^{n_1} m_{ik} n_{kj} + \sum_{k=n_1+1}^{n_1+n_2} m_{ik} n_{kj} = (AE)_{ij} + (BG)_{ij} = (AE + BG)_{ij}.
 \]
-The exact same split holds in all four quadrants! Therefore block multiplication follows the exact same row-by-column formula as ordinary \(2 \times 2\) matrix multiplication—with ONE non-negotiable rule: keep the left-to-right order of every block product intact, because matrix blocks do NOT generally commute (\(AE \neq EA\))!
+The exact same split holds in all four quadrants. Therefore block multiplication follows the exact same row-by-column formula as ordinary \(2 \times 2\) matrix multiplication—with one non-negotiable rule: keep the left-to-right order of every block product intact, because matrix blocks do not generally commute (\(AE \neq EA\)).
 
 [CALLOUT]
 id: block-rules
@@ -40,10 +40,10 @@ Let \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) and \(N = \begin{bmatri
 =
 \begin{bmatrix} A^T & C^T \\ B^T & D^T \end{bmatrix}.
 \]
-Notice that taking the transpose of a block matrix BOTH transposes the block layout (swapping off-diagonal positions \(B\) and \(C\)) AND transposes every individual submatrix inside!
+Notice that taking the transpose of a block matrix both transposes the block layout (swapping off-diagonal positions \(B\) and \(C\)) and transposes every individual submatrix inside.
 [/CALLOUT]
 
-Why does [REF: block-rules.2 | the block transpose rule] require transposing every individual submatrix? Check dimensions! If \(B\) is \(m_1 \times n_2\) sitting in block position \((1, 2)\) of \(M\), then entry \((i, n_1 + j)\) of \(M\) moves to entry \((n_1 + j, i)\) of \(M^T\), which sits in block position \((2, 1)\) with row and column indices swapped—that is literally \(B^T\) (of size \(n_2 \times m_1\)). Leaving \(B\) untransposed in slot \((2, 1)\) would not even have the right dimensions when \(m_1 \neq n_2\)!
+Why does [REF: block-rules.2 | the block transpose rule] require transposing every individual submatrix? Check dimensions. If \(B\) is \(m_1 \times n_2\) sitting in block position \((1, 2)\) of \(M\), then entry \((i, n_1 + j)\) of \(M\) moves to entry \((n_1 + j, i)\) of \(M^T\), which sits in block position \((2, 1)\) with row and column indices swapped—that is literally \(B^T\) (of size \(n_2 \times m_1\)). Leaving \(B\) untransposed in slot \((2, 1)\) would not even have the right dimensions when \(m_1 \neq n_2\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -58,7 +58,7 @@ Let \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) be a \(5 \times 5\) par
 
 === SECTION 2: Inverting block diagonal and block triangular matrices ===
 
-Before tackling a general \(2 \times 2\) block matrix, let us derive exact inverse formulas for the two simplest structured block shapes: block diagonal and block triangular matrices, where the diagonal blocks \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are SQUARE.
+Before tackling a general \(2 \times 2\) block matrix, let us derive exact inverse formulas for the two simplest structured block shapes: block diagonal and block triangular matrices, where the diagonal blocks \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square.
 
 First, consider a block diagonal matrix \(M = \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}\). If both \(A\) and \(D\) are invertible, direct block multiplication gives
 \[
@@ -70,13 +70,13 @@ First, consider a block diagonal matrix \(M = \begin{bmatrix} A & 0 \\ 0 & D \en
 \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}
 = I_{p+q}.
 \]
-Conversely, if \(M\) is invertible with partitioned inverse \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\), then \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix} = \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}\) gives \(AW = I_p\) and \(DZ = I_q\). Because \(A\) and \(D\) are square, one-sided inverses guarantee that BOTH \(A\) and \(D\) are invertible! Thus a block diagonal matrix is invertible if and only if every diagonal block is invertible.
+Conversely, if \(M\) is invertible with partitioned inverse \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\), then \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix} = \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}\) gives \(AW = I_p\) and \(DZ = I_q\). Because \(A\) and \(D\) are square, one-sided inverses guarantee that both \(A\) and \(D\) are invertible. Thus a block diagonal matrix is invertible if and only if every diagonal block is invertible.
 
 Second, consider a block upper-triangular matrix
 \[
 M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix},
 \]
-where \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square and invertible, and \(B\) is \(p \times q\). Instead of guessing its inverse, let us SOLVE for the unknown blocks of \(M^{-1} = \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\) directly from \(M M^{-1} = I_{p+q}\):
+where \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square and invertible, and \(B\) is \(p \times q\). Instead of guessing its inverse, let us solve for the unknown blocks of \(M^{-1} = \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\) directly from \(M M^{-1} = I_{p+q}\):
 \[
 \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}
 \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}
@@ -89,11 +89,11 @@ Solve from the bottom block-row upward:
 1. \(DY = 0\): left-multiply by \(D^{-1}\) to get \(Y = 0\).
 2. \(DZ = I_q\): left-multiply by \(D^{-1}\) to get \(Z = D^{-1}\).
 3. \(AW + BY = I_p\): since \(Y = 0\), this simplifies to \(AW = I_p\), so \(W = A^{-1}\).
-4. \(AX + BZ = 0\): substitute \(Z = D^{-1}\) to get \(AX = -B D^{-1}\), then left-multiply by \(A^{-1}\) (preserving order carefully!) to obtain
+4. \(AX + BZ = 0\): substitute \(Z = D^{-1}\) to get \(AX = -B D^{-1}\), then left-multiply by \(A^{-1}\) (preserving order carefully) to obtain
 \[
 X = -A^{-1} B D^{-1}.
 \]
-Notice the exact order: \(A^{-1}\) sits on the LEFT of \(B\), and \(D^{-1}\) sits on the RIGHT of \(B\)! Even when \(p = q\), reversing them to \(-D^{-1} B A^{-1}\) is generally WRONG because matrices do not commute.
+Notice the exact order: \(A^{-1}\) sits on the left of \(B\), and \(D^{-1}\) sits on the right of \(B\). Even when \(p = q\), reversing them to \(-D^{-1} B A^{-1}\) is generally wrong because matrices do not commute.
 
 An identical top-down derivation for a block lower-triangular matrix \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\) produces the lower-left block \(-D^{-1} C A^{-1}\).
 
@@ -103,7 +103,7 @@ label: Theorem
 title: Inverses of block diagonal and block triangular matrices
 tone: key
 
-Let \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) be square matrices. Each block matrix below is invertible if and only if BOTH \(A\) and \(D\) are invertible, in which case:
+Let \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) be square matrices. Each block matrix below is invertible if and only if both \(A\) and \(D\) are invertible, in which case:
 
 (1) Block diagonal:
 \[
@@ -123,7 +123,7 @@ Let \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) be square matrices. Each b
 =
 \begin{bmatrix} A^{-1} & 0 \\ -D^{-1} C A^{-1} & D^{-1} \end{bmatrix}.
 \]
-In particular, unit block-triangular matrices (with \(A = I_p\) and \(D = I_q\)) are ALWAYS invertible, and inverting them simply negates the off-diagonal block:
+In particular, unit block-triangular matrices (with \(A = I_p\) and \(D = I_q\)) are always invertible, and inverting them simply negates the off-diagonal block:
 \[
 \begin{bmatrix} I_p & B \\ 0 & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & -B \\ 0 & I_q \end{bmatrix}, \qquad
 \begin{bmatrix} I_p & 0 \\ C & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & 0 \\ -C & I_q \end{bmatrix}.
@@ -153,7 +153,7 @@ Therefore
 =
 \begin{bmatrix} 1 & -2 & -7 & 11 \\ 0 & 1 & 3 & -5 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & -1 & 2 \end{bmatrix}.
 \]
-We inverted a \(4 \times 4\) matrix using only two \(2 \times 2\) inverses and two \(2 \times 2\) multiplications!
+We inverted a \(4 \times 4\) matrix using only two \(2 \times 2\) inverses and two \(2 \times 2\) multiplications.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -178,9 +178,9 @@ Now take a general \(2 \times 2\) block matrix
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix},
 \]
-where the leading diagonal block \(A\) (\(p \times p\)) is square and INVERTIBLE, \(D\) is \(q \times q\), \(B\) is \(p \times q\), and \(C\) is \(q \times p\).
+where the leading diagonal block \(A\) (\(p \times p\)) is square and invertible, \(D\) is \(q \times q\), \(B\) is \(p \times q\), and \(C\) is \(q \times p\).
 
-How do we eliminate the lower-left block \(C\)—just as scalar Gaussian elimination eliminates entry \(c\) below pivot \(a\) by subtracting \((c/a)\) times row \(1\) from row \(2\)? In block form, division on the right by \(a\) becomes right-multiplication by \(A^{-1}\), so the block multiplier is \(C A^{-1}\)! Left-multiply \(M\) by the unit block lower-triangular matrix \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\):
+How do we eliminate the lower-left block \(C\)—just as scalar Gaussian elimination eliminates entry \(c\) below pivot \(a\) by subtracting \((c/a)\) times row \(1\) from row \(2\)? In block form, division on the right by \(a\) becomes right-multiplication by \(A^{-1}\), so the block multiplier is \(C A^{-1}\). Left-multiply \(M\) by the unit block lower-triangular matrix \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\):
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -195,7 +195,7 @@ S = D - C A^{-1} B,
 \]
 called the Schur complement of \(A\) in \(M\).
 
-Now take one more step! To clear the upper-right block \(B\) as well, right-multiply by the unit block upper-triangular matrix \(\begin{bmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{bmatrix}\):
+Now take one more step. To clear the upper-right block \(B\) as well, right-multiply by the unit block upper-triangular matrix \(\begin{bmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{bmatrix}\):
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -214,8 +214,8 @@ M =
 \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}.
 \]
 
-From that single factorization, BOTH the invertibility criterion AND the full \(2 \times 2\) block inverse formula fall straight into our lap!
-1. Invertibility criterion: the outer factors \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) and \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\) are ALWAYS invertible. Therefore \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) is invertible if and only if the middle block-diagonal factor \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\) is invertible. Since \(A\) is already invertible, \(M\) is invertible if and only if the Schur complement \(S\) is invertible!
+From that single factorization, both the invertibility criterion and the full \(2 \times 2\) block inverse formula fall straight into our lap.
+1. Invertibility criterion: the outer factors \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) and \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\) are always invertible. Therefore \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) is invertible if and only if the middle block-diagonal factor \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\) is invertible. Since \(A\) is already invertible, \(M\) is invertible if and only if the Schur complement \(S\) is invertible.
 2. Explicit \(2 \times 2\) block inverse: when \(S\) is invertible, invert \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) in reverse order:
 \[
 M^{-1} = U_B^{-1} \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix} L_B^{-1}
@@ -256,7 +256,7 @@ M^{-1} =
 \]
 [/CALLOUT]
 
-Notice how [REF: schur-theorem.3 | the explicit block inverse] generalizes the scalar \(2 \times 2\) inverse formula \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\)! When \(p = q = 1\), \(S = d - c a^{-1} b = (ad - bc)/a\), so \(S^{-1} = a/(ad - bc)\), \(-S^{-1} c a^{-1} = -c/(ad - bc)\), \(-a^{-1} b S^{-1} = -b/(ad - bc)\), and \(a^{-1} + a^{-1} b S^{-1} c a^{-1} = d/(ad - bc)\)!
+Notice how [REF: schur-theorem.3 | the explicit block inverse] generalizes the scalar \(2 \times 2\) inverse formula \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). When \(p = q = 1\), \(S = d - c a^{-1} b = (ad - bc)/a\), so \(S^{-1} = a/(ad - bc)\), \(-S^{-1} c a^{-1} = -c/(ad - bc)\), \(-a^{-1} b S^{-1} = -b/(ad - bc)\), and \(a^{-1} + a^{-1} b S^{-1} c a^{-1} = d/(ad - bc)\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -278,7 +278,7 @@ For which real values of \(k\) is \(M\) invertible?
 
 === SECTION 4: Reducing coupled block linear systems ===
 
-In practice, you rarely need to form the entire inverse \(M^{-1}\)—just as in ordinary \(LU\) factorization, block elimination solves a coupled block linear system directly by shrinking it to a smaller Schur-complement system!
+In practice, you rarely need to form the entire inverse \(M^{-1}\)—just as in ordinary \(LU\) factorization, block elimination solves a coupled block linear system directly by shrinking it to a smaller Schur-complement system.
 
 Consider the coupled system
 \[
@@ -343,7 +343,7 @@ Stage 3: Back-solve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\):
 \implies
 \mathbf{x} = A^{-1} \begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.
 \]
-Check in the original equations: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) and \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\). Exact!
+Check in the original equations: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) and \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\). Exact.
 
 [QUESTION 4]
 [ANSWER: A]

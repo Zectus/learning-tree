@@ -1,18 +1,18 @@
 === SECTION 1: Upper-bounded integer compositions via Inclusion–Exclusion ===
 
-In the Stars-and-Bars lesson, we saw that lower bounds \(x_i \ge a_i\) on an integer equation \(x_1 + x_2 + \cdots + x_n = k\) are effortless to handle by shifting variables, whereas simultaneous UPPER bounds \(x_i \le b_i\) resist shifting. The Principle of Inclusion–Exclusion (PIE) resolves upper-bounded compositions completely by turning every upper-bound violation into a lower bound!
+In the Stars-and-Bars lesson, we saw that lower bounds \(x_i \ge a_i\) on an integer equation \(x_1 + x_2 + \cdots + x_n = k\) are effortless to handle by shifting variables, whereas simultaneous upper bounds \(x_i \le b_i\) resist shifting. The Principle of Inclusion–Exclusion (PIE) resolves upper-bounded compositions completely by turning every upper-bound violation into a lower bound.
 
-Set the universe \(U\) to be ALL nonnegative integer solutions to \(x_1 + x_2 + \cdots + x_n = k\), so \(\lvert U \rvert = \binom{k + n - 1}{n - 1}\). For each variable \(x_i\) with an upper bound \(x_i \le b_i\), define the forbidden property \(A_i\) to be the violation:
+Set the universe \(U\) to be all nonnegative integer solutions to \(x_1 + x_2 + \cdots + x_n = k\), so \(\lvert U \rvert = \binom{k + n - 1}{n - 1}\). For each variable \(x_i\) with an upper bound \(x_i \le b_i\), define the forbidden property \(A_i\) to be the violation:
 \[
 A_i = \{ (x_1, \dots, x_n) \in U : x_i \ge b_i + 1 \}.
 \]
-Notice the strict shift \(b_i + 1\) (not \(b_i\)!): the negation of \(x_i \le b_i\) for an integer \(x_i\) is \(x_i \ge b_i + 1\).
+Notice the strict shift \(b_i + 1\) (not \(b_i\)): the negation of \(x_i \le b_i\) for an integer \(x_i\) is \(x_i \ge b_i + 1\).
 
-Now look at ANY intersection \(A_{i_1} \cap \cdots \cap A_{i_r}\). It consists of nonnegative integer solutions to \(x_1 + \cdots + x_n = k\) satisfying the simultaneous LOWER bounds \(x_{i_1} \ge b_{i_1} + 1, \dots, x_{i_r} \ge b_{i_r} + 1\). Shifting those \(r\) variables reduces the right-hand side by \(s = (b_{i_1} + 1) + \cdots + (b_{i_r} + 1)\), so
+Now look at any intersection \(A_{i_1} \cap \cdots \cap A_{i_r}\). It consists of nonnegative integer solutions to \(x_1 + \cdots + x_n = k\) satisfying the simultaneous lower bounds \(x_{i_1} \ge b_{i_1} + 1, \dots, x_{i_r} \ge b_{i_r} + 1\). Shifting those \(r\) variables reduces the right-hand side by \(s = (b_{i_1} + 1) + \cdots + (b_{i_r} + 1)\), so
 \[
 \lvert A_{i_1} \cap \cdots \cap A_{i_r} \rvert = \binom{k - s + n - 1}{n - 1} \qquad (\text{or } 0 \text{ whenever } k - s < 0).
 \]
-Notice how rapidly high-order intersections vanish once the shifted total \(k - s\) turns negative!
+Notice how rapidly high-order intersections vanish once the shifted total \(k - s\) turns negative.
 
 Worked example: Count nonnegative integer solutions to \(x_1 + x_2 + x_3 = 11\) with \(x_1 \le 3\), \(x_2 \le 4\), and \(x_3 \le 6\).
 
@@ -33,7 +33,7 @@ By PIE, the number of valid solutions is
 \[
 \lvert U \rvert - S_1 + S_2 - S_3 = 78 - 79 + 7 - 0 = 6.
 \]
-If a problem also imposes lower bounds \(a_i \le x_i \le b_i\), shift out all lower bounds FIRST via \(y_i = x_i - a_i\) (converting each constraint to \(0 \le y_i \le b_i - a_i\)), and THEN apply PIE to the upper bounds on \(y_i\).
+If a problem also imposes lower bounds \(a_i \le x_i \le b_i\), shift out all lower bounds first via \(y_i = x_i - a_i\) (converting each constraint to \(0 \le y_i \le b_i - a_i\)), and then apply PIE to the upper bounds on \(y_i\).
 
 [CALLOUT]
 id: bounded-compositions
@@ -69,15 +69,15 @@ We already know two basic function counts from an \(m\)-element domain \(M = \{1
 
 Why can we not pick \(n\) elements of \(M\) to hit the \(n\) targets first and then send the remaining \(m - n\) elements anywhere? That falls straight into the designated-representative overcounting trap: whenever a target receives two or more inputs, we count the same function multiple times depending on which input was picked first.
 
-PIE makes the count effortless! Let \(U\) be the set of ALL \(n^m\) functions \(f : M \to N\). For each target element \(i \in \{1, \dots, n\}\), define the forbidden property
+PIE makes the count effortless. Let \(U\) be the set of all \(n^m\) functions \(f : M \to N\). For each target element \(i \in \{1, \dots, n\}\), define the forbidden property
 \[
 A_i = \{ f \in U : i \text{ is omitted from the image of } f \}.
 \]
-Then a function is surjective if and only if it misses NO target element—that is, it belongs to \(\bigcap_{i=1}^n A_i^c\).
+Then a function is surjective if and only if it misses no target element—that is, it belongs to \(\bigcap_{i=1}^n A_i^c\).
 
-Now compute the size of any \(j\)-fold intersection \(A_{i_1} \cap \cdots \cap A_{i_j}\) (where \(0 \le j \le n\)). A function belongs to this intersection if and only if it avoids all \(j\) forbidden targets \(i_1, \dots, i_j\), meaning every one of the \(m\) inputs must map into the remaining \(n - j\) targets. By the Product Rule, there are \((n - j)^m\) such functions! Since all \(\binom{n}{j}\) choices of \(j\) omitted targets yield the exact same count \((n - j)^m\), we have \(S_j = \binom{n}{j}(n - j)^m\). Plugging into the complement form of PIE gives the surjection formula.
+Now compute the size of any \(j\)-fold intersection \(A_{i_1} \cap \cdots \cap A_{i_j}\) (where \(0 \le j \le n\)). A function belongs to this intersection if and only if it avoids all \(j\) forbidden targets \(i_1, \dots, i_j\), meaning every one of the \(m\) inputs must map into the remaining \(n - j\) targets. By the Product Rule, there are \((n - j)^m\) such functions. Since all \(\binom{n}{j}\) choices of \(j\) omitted targets yield the exact same count \((n - j)^m\), we have \(S_j = \binom{n}{j}(n - j)^m\). Plugging into the complement form of PIE gives the surjection formula.
 
-Now apply the Division Rule to drop the labels on the \(n\) targets! Every surjective function \(f : M \to \{1, \dots, n\}\) partitions the \(m\)-element labeled set \(M\) into \(n\) nonempty blocks—namely the preimages \(f^{-1}(1), f^{-1}(2), \dots, f^{-1}(n)\)—ordered by their target labels \(1, \dots, n\). Reordering those \(n\) labels in any of \(n!\) ways produces \(n!\) distinct surjections that induce the EXACT same UNLABELED partition of \(M\) into \(n\) nonempty blocks. Dividing \(\operatorname{surj}(m, n)\) by \(n!\) defines one of combinatorics' most important families of numbers: the Stirling numbers of the second kind, written \(S(m, n)\) or \(\genfrac{\{}{\}}{0pt}{}{m}{n}\).
+Now apply the Division Rule to drop the labels on the \(n\) targets. Every surjective function \(f : M \to \{1, \dots, n\}\) partitions the \(m\)-element labeled set \(M\) into \(n\) nonempty blocks—namely the preimages \(f^{-1}(1), f^{-1}(2), \dots, f^{-1}(n)\)—ordered by their target labels \(1, \dots, n\). Reordering those \(n\) labels in any of \(n!\) ways produces \(n!\) distinct surjections that induce the exact same unlabeled partition of \(M\) into \(n\) nonempty blocks. Dividing \(\operatorname{surj}(m, n)\) by \(n!\) defines one of combinatorics' most important families of numbers: the Stirling numbers of the second kind, written \(S(m, n)\) or \(\genfrac{\{}{\}}{0pt}{}{m}{n}\).
 
 [CALLOUT]
 id: surjections-stirling
@@ -91,7 +91,7 @@ For positive integers \(m\) and \(n\):
 \[
 \operatorname{surj}(m, n) = \sum_{j=0}^n (-1)^j \binom{n}{j} (n - j)^m.
 \]
-(2) The Stirling number of the second kind \(S(m, n)\)—the number of ways to partition an \(m\)-element labeled set into \(n\) nonempty UNLABELED blocks—satisfies
+(2) The Stirling number of the second kind \(S(m, n)\)—the number of ways to partition an \(m\)-element labeled set into \(n\) nonempty unlabeled blocks—satisfies
 \[
 S(m, n) = \frac{\operatorname{surj}(m, n)}{n!} = \frac{1}{n!} \sum_{j=0}^n (-1)^j \binom{n}{j} (n - j)^m.
 \]
@@ -101,7 +101,7 @@ Let us test [REF: surjections-stirling | both formulas] on \(m = 4\) labeled ite
 \[
 \operatorname{surj}(4, 3) = \binom{3}{0} 3^4 - \binom{3}{1} 2^4 + \binom{3}{2} 1^4 - \binom{3}{3} 0^4 = 81 - 48 + 3 - 0 = 36,
 \]
-and therefore \(S(4, 3) = \frac{36}{3!} = \frac{36}{6} = 6\). Check directly: partitioning \(4\) labeled items into \(3\) nonempty unlabeled blocks forces block sizes \(2, 1, 1\), which is uniquely determined by picking the pair of items that share a block—\(\binom{4}{2} = 6\) ways! Also check what happens when \(m < n\): no function can hit all \(n\) targets, so [REF: surjections-stirling.1 | the surjection formula] evaluates to \(0\) automatically (for instance, at \(m = 2, n = 3\): \(9 - 12 + 3 - 0 = 0\)).
+and therefore \(S(4, 3) = \frac{36}{3!} = \frac{36}{6} = 6\). Check directly: partitioning \(4\) labeled items into \(3\) nonempty unlabeled blocks forces block sizes \(2, 1, 1\), which is uniquely determined by picking the pair of items that share a block—\(\binom{4}{2} = 6\) ways. Also check what happens when \(m < n\): no function can hit all \(n\) targets, so [REF: surjections-stirling.1 | the surjection formula] evaluates to \(0\) automatically (for instance, at \(m = 2, n = 3\): \(9 - 12 + 3 - 0 = 0\)).
 
 [QUESTION 2]
 [ANSWER: C]
@@ -116,7 +116,7 @@ How many surjective (onto) functions exist from the \(5\)-element set \(\{1, 2, 
 
 [QUESTION 3]
 [ANSWER: B]
-In how many ways can \(6\) distinct research tasks be partitioned into \(3\) nonempty, UNLABELED teams?
+In how many ways can \(6\) distinct research tasks be partitioned into \(3\) nonempty, unlabeled teams?
 
 (A) \(75\)
 (B) \(90\)
@@ -127,7 +127,7 @@ In how many ways can \(6\) distinct research tasks be partitioned into \(3\) non
 
 === SECTION 3: Derangements — permutations with no fixed points ===
 
-Suppose \(n\) people toss their hats into the air and each picks up a hat at random. How many permutations \(\sigma\) of \(\{1, 2, \dots, n\}\) leave NOBODY with their own hat—that is, satisfy \(\sigma(i) \neq i\) for every \(i = 1, \dots, n\)? Such a fixed-point-free permutation is called a derangement, and we denote the number of derangements of \(n\) elements by \(D_n\).
+Suppose \(n\) people toss their hats into the air and each picks up a hat at random. How many permutations \(\sigma\) of \(\{1, 2, \dots, n\}\) leave nobody with their own hat—that is, satisfy \(\sigma(i) \neq i\) for every \(i = 1, \dots, n\)? Such a fixed-point-free permutation is called a derangement, and we denote the number of derangements of \(n\) elements by \(D_n\).
 
 Set the universe \(U\) to be all \(n!\) permutations of \(\{1, 2, \dots, n\}\). For each \(i \in \{1, \dots, n\}\), define the forbidden property
 \[
@@ -169,13 +169,13 @@ Let us tabulate the first six values of \(D_n\) alongside the fraction \(D_n / n
 \(6\) | \(720\) | \(265\) | \(0.368056\)
 [/TABLE]
 
-Look at the last column: the proportion \(D_n / n! = \sum_{k=0}^n (-1)^k / k!\) is the \(n\)-th partial sum of the Maclaurin series for \(e^{-1} \approx 0.367879\). Because \(1/k!\) shrinks so rapidly, \(D_n / n!\) is already within \(0.0002\) of \(1/e\) by \(n = 6\)! Whether \(10\) guests or \(10{,}000\) guests scramble their hats, the chance that nobody gets their own hat back stays virtually locked at \(1/e \approx 36.8\%\).
+Look at the last column: the proportion \(D_n / n! = \sum_{k=0}^n (-1)^k / k!\) is the \(n\)-th partial sum of the Maclaurin series for \(e^{-1} \approx 0.367879\). Because \(1/k!\) shrinks so rapidly, \(D_n / n!\) is already within \(0.0002\) of \(1/e\) by \(n = 6\). Whether \(10\) guests or \(10{,}000\) guests scramble their hats, the chance that nobody gets their own hat back stays virtually locked at \(1/e \approx 36.8\%\).
 
-We can also combine [REF: derangements-formula | derangements] with ordinary combinations to count permutations with an EXACT number \(r\) of fixed points: choose which \(r\) elements stay fixed in \(\binom{n}{r}\) ways, and derange the remaining \(n - r\) elements in \(D_{n - r}\) ways, yielding \(\binom{n}{r} D_{n - r}\). Notice why there is no overcounting here: specifying the EXACT set of fixed points partitions all \(n!\) permutations into disjoint cases, giving the neat identity \(\sum_{r=0}^n \binom{n}{r} D_{n - r} = n!\).
+We can also combine [REF: derangements-formula | derangements] with ordinary combinations to count permutations with an exact number \(r\) of fixed points: choose which \(r\) elements stay fixed in \(\binom{n}{r}\) ways, and derange the remaining \(n - r\) elements in \(D_{n - r}\) ways, yielding \(\binom{n}{r} D_{n - r}\). Notice why there is no overcounting here: specifying the exact set of fixed points partitions all \(n!\) permutations into disjoint cases, giving the neat identity \(\sum_{r=0}^n \binom{n}{r} D_{n - r} = n!\).
 
 [QUESTION 4]
 [ANSWER: E]
-Six guests check their coats at a restaurant. In how many ways can the coats be returned so that EXACTLY \(2\) guests receive their own coats and the other \(4\) guests do NOT receive their own coats?
+Six guests check their coats at a restaurant. In how many ways can the coats be returned so that exactly \(2\) guests receive their own coats and the other \(4\) guests do NOT receive their own coats?
 
 (A) \(9\)
 (B) \(265\)
@@ -208,7 +208,7 @@ Six distinct servers are assigned to \(4\) labeled clusters so that every cluste
 
 [BONUS 3]
 [ANSWER: A]
-Five distinct letters are placed into five correspondingly addressed envelopes, one letter per envelope. In how many ways can this be done so that AT LEAST \(4\) letters go into the WRONG envelopes?
+Five distinct letters are placed into five correspondingly addressed envelopes, one letter per envelope. In how many ways can this be done so that at least \(4\) letters go into the wrong envelopes?
 
 (A) \(89\)
 (B) \(44\)

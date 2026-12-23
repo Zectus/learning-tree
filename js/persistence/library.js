@@ -564,6 +564,7 @@ async function refreshLibraryFromSource() {
     }
     librarySource = 'cloud';
     const switchedUid = libraryCacheUid !== uid;
+    const hadLibrary = !switchedUid && libraryLastFetchedAt > 0;
     libraryCacheUid = uid;
     const localMeta = readCloudLibraryMetaCache(uid);
     if (switchedUid) {
@@ -682,24 +683,35 @@ async function refreshLibraryFromSource() {
       } catch (e) {
         if (isStale()) return;
         console.error('Could not load cloud library:', e);
-        showToast("Couldn't load your saved trees from your account.");
         libraryLoadFailed = true;
         libraryLoading = false;
-        libraryCache = {};
+        if (hadLibrary) libraryReady = true; // a failed refresh leaves the list from last time usable
+        else {
+          libraryCache = {};
+          showToast("Couldn't load your saved trees from your account.");
+        }
         notifyLibraryChanged();
         return;
       }
-      // A fresh account with an empty cloud library but trees saved locally
-      // before signing in gets those merged up via per-entry writes rather
-      // than a whole-blob overwrite.
-      if (Object.keys(libraryCache).length === 0) {
+      // Trees made in this browser before signing in come along: always into an
+      // empty account, otherwise once per sign-in. The guest copies stay put.
+      const isEmptyAccount = Object.keys(libraryCache).length === 0;
+      if (isEmptyAccount || state.accountUser.isNewSignIn) {
         const local = await readLocalLibraryAsync();
         if (isStale()) return;
-        if (Object.keys(local).length > 0) {
-          const seeded = await seedCloudLibrary(uid, local);
+        const broughtBefore = isEmptyAccount ? new Set() : readBroughtGuestTrees(uid);
+        const bring = Object.fromEntries(Object.entries(local).filter(([id]) => !libraryCache[id] && !broughtBefore.has(id)));
+        const count = Object.keys(bring).length;
+        if (count > 0) {
+          const seeded = await seedCloudLibrary(uid, bring);
           if (isStale()) return;
-          if (seeded) libraryCache = local;
+          if (seeded) {
+            Object.assign(libraryCache, bring);
+            rememberBroughtGuestTrees(uid, Object.keys(bring));
+            if (!isEmptyAccount) showToast(count === 1 ? 'Added 1 tree from this browser to your account.' : t('Added {n} trees from this browser to your account.', { n: count }), 5000);
+          }
         }
+        state.accountUser.isNewSignIn = false;
       }
       if (isStale()) return;
       persistCloudLibraryMetaSnapshot(uid);
@@ -708,7 +720,7 @@ async function refreshLibraryFromSource() {
       libraryLoading = false;
       libraryLoadFailed = false;
       notifyLibraryChanged();
-      void hydratePartialCachedTree();
+      void syncOpenTreeWithLibrary();
       scheduleRestoreLastSession();
     })();
     libraryCloudInFlight = { uid, promise };
@@ -734,6 +746,7 @@ async function refreshLibraryFromSource() {
       if (gen !== libraryLoadGen || state.accountUser || librarySource !== 'local') return;
       libraryCache = hydrated;
       notifyLibraryChanged();
+      void syncOpenTreeWithLibrary();
       scheduleRestoreLastSession();
       return;
     }
@@ -741,6 +754,16 @@ async function refreshLibraryFromSource() {
   libraryReady = true;
   notifyLibraryChanged();
   scheduleRestoreLastSession();
+}
+
+// Guest trees already copied into an account, so deleting one there keeps it deleted.
+function broughtGuestTreesKey(uid) { return 'tree-library-brought-' + uid; }
+function readBroughtGuestTrees(uid) {
+  try { return new Set(JSON.parse(localStorage.getItem(broughtGuestTreesKey(uid)) || '[]')); }
+  catch { return new Set(); }
+}
+function rememberBroughtGuestTrees(uid, ids) {
+  try { localStorage.setItem(broughtGuestTreesKey(uid), JSON.stringify([...readBroughtGuestTrees(uid), ...ids])); } catch {}
 }
 
 async function seedCloudLibrary(uid, localEntries) {
@@ -894,11 +917,95 @@ function treeContentKey(data) {
     optional: !!n.optional, content: n.content || '',
     requires: [...(n.requires || [])].map(String).sort(),
   })).sort((a, b) => a.id.localeCompare(b.id));
-  return JSON.stringify({ treeId: data.treeId || '', topic: data.topic || '', language: data.language || '', collectionId: data.collectionId || '', nodes });
+  const catalogSlugs = [...(data.catalogLessons?.slugs || [])].sort();
+  return JSON.stringify({ treeId: data.treeId || '', topic: data.topic || '', language: data.language || '', collectionId: data.collectionId || '', catalogSlugs, nodes });
 }
 
-// A per-account outbox survives interrupted network writes on page exit.
-// Only the changed entry is sent, avoiding overwriting other saved trees.
+/* ── what the canvas is a copy of ──
+   state.savedTree describes the stored version the canvas last matched:
+   { savedAt, key, lessons }. Autosave writes only when the canvas has moved away
+   from it. Comparing against the library instead would mistake a newer version
+   from another device for an unsaved edit here, and overwrite it.
+   null means the tree was never stored; key null means "edited since". */
+function canvasTreeJSON() { return buildTreeJSON(true, { catalogText: false }); }
+function markTreeSaved(savedAt = null) {
+  const lessons = new Map();
+  state.nodes.forEach(n => { if (n._sessionTxt && !isCatalogLessonText(n)) lessons.set(n.slug, n._sessionTxt); });
+  state.savedTree = { savedAt, key: treeContentKey(canvasTreeJSON()), lessons };
+}
+function treeHasUnsavedChanges() {
+  if (!state.nodes.size) return false;
+  return !state.savedTree || state.savedTree.key !== treeContentKey(canvasTreeJSON());
+}
+function hasPendingLessons() {
+  for (const node of state.nodes.values()) if (node._lessonPending) return true;
+  return false;
+}
+
+/* A tree too big for the session cache comes back without the lesson text the
+   library already holds (node._lessonPending). This puts it back. */
+function fillPendingLessons(data) {
+  if (!data?.nodes || !hasPendingLessons()) return;
+  const wasClean = !treeHasUnsavedChanges();
+  const stored = new Map(data.nodes.map(n => [String(n.id ?? ''), n.content]));
+  let opening = null;
+  state.nodes.forEach(node => {
+    if (!node._lessonPending) return;
+    if (node._lessonPending === 'open') opening = node;
+    delete node._lessonPending;
+    const text = stored.get(node.slug);
+    if (!node._sessionTxt && typeof text === 'string' && text) {
+      node._sessionTxt = text;
+      state.savedTree?.lessons.set(node.slug, text);
+    }
+    refreshNodeLessonIndicator(node);
+  });
+  if (wasClean) markTreeSaved(state.savedTree.savedAt);
+  if (opening?._sessionTxt) continueViewer(opening.id);
+}
+function openPendingLesson(node) {
+  state.nodes.forEach(n => { if (n._lessonPending) n._lessonPending = true; });
+  node._lessonPending = 'open'; // fillPendingLessons() opens it on arrival
+  showToast('Loading this lesson…', 2500);
+  void syncOpenTreeWithLibrary();
+}
+
+/* Puts a stored tree on the canvas and links the two. */
+function showLibraryTree(id, entry) {
+  if (!loadFromJSON(entry.data)) return false; // clearMap() inside resets state.libraryId to null…
+  state.libraryId = id;                        // …so re-link it: this load really is that entry
+  markTreeSaved(entry.savedAt);
+  if (typeof reconnectCatalogTree === 'function') void reconnectCatalogTree(entry.data);
+  return true;
+}
+
+/* Runs after every library load. The canvas may hold a cached copy of a tree
+   that has changed since (another device, another tab), or one whose lesson
+   text was left out of the cache. */
+async function syncOpenTreeWithLibrary() {
+  const id = state.libraryId;
+  const entry = id && libraryCache[id];
+  if (!entry || entry.builtinId || !state.nodes.size) return;
+  if (!hasPendingLessons() && state.savedTree && state.savedTree.savedAt === entry.savedAt) return;
+  let full = null;
+  try { full = entry._summaryOnly ? await ensureFullLibraryEntry(id) : entry; } catch {}
+  if (!full?.data?.nodes?.length || state.libraryId !== id) return;
+  fillPendingLessons(full.data);
+  if (state.savedTree?.savedAt === full.savedAt) return;
+  if (treeContentKey(canvasTreeJSON()) === treeContentKey(full.data)) { markTreeSaved(full.savedAt); return; }
+  if (treeHasUnsavedChanges()) return; // edited on both sides: autosave will keep both versions
+  const open = describeOpenNode(), viewport = { ...state.viewport };
+  if (typeof flushViewerSaves === 'function') flushViewerSaves();
+  if (!showLibraryTree(id, full)) return;
+  Object.assign(state.viewport, viewport);
+  applyTransform(false);
+  restoreOpenNodeFromSession(open);
+}
+
+/* ── saving on the way out, signed in ──
+   A per-account outbox survives interrupted network writes on page exit.
+   Only the changed entry is sent, avoiding overwriting other saved trees.
+   Each queued entry carries baseSavedAt, the version it was edited from. */
 function treeExitQueueKey(uid) { return 'tree-library-exit-' + uid; }
 function readTreeExitQueue(uid) {
   try { return JSON.parse(localStorage.getItem(treeExitQueueKey(uid)) || '{}'); }
@@ -911,26 +1018,69 @@ function writeTreeExitQueue(uid, queue) {
     return true;
   } catch { return false; }
 }
-async function sendTreeExitSave(uid, id, entry) {
-  const clean = serializeLibraryEntry(entry);
+function dropQueuedTree(uid, id, queued) {
+  const queue = readTreeExitQueue(uid);
+  // A newer queued edit must survive completion of an earlier request.
+  if (JSON.stringify(queue[id]) !== JSON.stringify(queued)) return;
+  delete queue[id];
+  writeTreeExitQueue(uid, queue);
+}
+async function sendQueuedTree(uid, id, queued, targetId = id) {
+  const clean = serializeLibraryEntry(queued);
   try {
-    await queueLibraryCloudWrite(() => window.cloud.setLibraryEntry(uid, id, clean));
-    void syncLibraryIndexEntry(uid, id, clean);
-    const queue = readTreeExitQueue(uid);
-    // A newer queued edit must survive completion of an earlier request.
-    if (JSON.stringify(queue[id]) === JSON.stringify(entry)) {
-      delete queue[id];
-      writeTreeExitQueue(uid, queue);
-    }
+    await queueLibraryCloudWrite(() => window.cloud.setLibraryEntry(uid, targetId, clean));
+    void syncLibraryIndexEntry(uid, targetId, clean);
+    dropQueuedTree(uid, id, queued);
     return true;
   } catch { return false; } // Retain the outbox for the next page load.
 }
-async function retryTreeExitSaves(uid) {
-  const queue = readTreeExitQueue(uid);
-  for (const [id, entry] of Object.entries(queue)) {
-    libraryCache[id] = entry;
-    await sendTreeExitSave(uid, id, entry);
+// True when every topic and lesson of `older` is still there, unchanged, in `newer`.
+function treeContains(newer, older) {
+  const byId = new Map((newer?.nodes || []).map(n => [String(n.id), n]));
+  return (older?.nodes || []).every(n => {
+    const m = byId.get(String(n.id));
+    return m && m.label === n.label && (m.explanation || '') === (n.explanation || '') && (!n.content || m.content === n.content);
+  });
+}
+function otherVersionName(name) { return t('{name} (other version)', { name }); }
+function announceOtherVersion(name) {
+  showToast(t('"{name}" was changed in two places. Both versions are in My Trees.', { name }), 7000);
+}
+/* The account's copy may have changed (or been deleted) since a queued edit was
+   made, so check before writing over it. */
+async function settleQueuedTree(uid, id, queued) {
+  const current = libraryCache[id];
+  const base = queued.baseSavedAt;
+  if (!current) {
+    if (base) { dropQueuedTree(uid, id, queued); return; } // saved before, gone now: deleted on another device
+    if (await sendQueuedTree(uid, id, queued)) libraryCache[id] = serializeLibraryEntry(queued);
+    return;
   }
+  let stored = null;
+  try { stored = await window.cloud.getLibraryEntry(uid, id); } catch { return; }
+  if (state.accountUser?.uid !== uid) return;
+  const storedAt = stored?.savedAt ?? current.savedAt;
+  if (storedAt === queued.savedAt) { dropQueuedTree(uid, id, queued); return; } // it did arrive
+  if (base ? storedAt === base : storedAt < queued.savedAt) {
+    libraryCache[id] = serializeLibraryEntry(queued);
+    await sendQueuedTree(uid, id, queued);
+    return;
+  }
+  if (treeContains(stored?.data, queued.data)) { dropQueuedTree(uid, id, queued); return; }
+  const copyId = genLibraryId(), name = queued.name;
+  const copy = { ...queued, name: otherVersionName(name), customName: true };
+  if (copy.data?.treeId) copy.data = { ...copy.data, treeId: generateTreeId() };
+  try {
+    const clean = serializeLibraryEntry(copy);
+    await queueLibraryCloudWrite(() => window.cloud.setLibraryEntry(uid, copyId, clean));
+    void syncLibraryIndexEntry(uid, copyId, clean);
+    libraryCache[copyId] = clean;
+    dropQueuedTree(uid, id, queued);
+    announceOtherVersion(name);
+  } catch {}
+}
+async function retryTreeExitSaves(uid) {
+  for (const [id, queued] of Object.entries(readTreeExitQueue(uid))) await settleQueuedTree(uid, id, queued);
 }
 function buildLibraryEntryPayload(name, savedAt = Date.now(), { ensureId = true } = {}) {
   if (typeof isUnmodifiedBuiltinTree === 'function' && isUnmodifiedBuiltinTree()) {
@@ -942,45 +1092,64 @@ function buildLibraryEntryPayload(name, savedAt = Date.now(), { ensureId = true 
     };
   }
   if (ensureId && typeof ensureTreeId === 'function') ensureTreeId();
-  const snapshot = buildTreeJSON(true);
+  const snapshot = canvasTreeJSON();
   if (!snapshot) return null;
   return { name, savedAt, data: snapshot };
 }
 
 function autosaveTreeOnPageExit() {
-  if (!libraryReady) return;
-  if (!state.nodes.size) return;
-  const previous = state.libraryId && libraryCache[state.libraryId];
-  const unmodifiedBuiltin = typeof isUnmodifiedBuiltinTree === 'function' && isUnmodifiedBuiltinTree();
-  if (unmodifiedBuiltin) {
-    // Pointer already saved for this built-in tree: nothing changed, zero bytes to write.
-    if (previous && previous.builtinId === state.builtinId && !previous.data?.nodes?.length) return;
+  if (!libraryReady || !state.nodes.size) return;
+  const previous = state.libraryId ? libraryCache[state.libraryId] : null;
+  if (hasPendingLessons()) {
+    if (!previous || previous._summaryOnly) return; // the session cache still says what's missing
+    fillPendingLessons(previous.data);
   }
+  const unmodifiedBuiltin = typeof isUnmodifiedBuiltinTree === 'function' && isUnmodifiedBuiltinTree();
+  const newBuiltin = unmodifiedBuiltin && !state.libraryId && !state.savedTree?.deleted;
+  if (!newBuiltin && !treeHasUnsavedChanges()) return;
   const entry = buildLibraryEntryPayload(previous ? previous.name : (state.topic || t('Untitled tree')), Date.now(), { ensureId: false });
   if (!entry) return;
-  if (!unmodifiedBuiltin && previous && !previous.builtinId && !previous._summaryOnly && treeContentKey(previous.data) === treeContentKey(entry.data)) return;
+  if (previous?.customName) entry.customName = true;
   if (!unmodifiedBuiltin && typeof ensureTreeId === 'function') {
-    entry.data.treeId = ensureTreeId();
+    const treeId = ensureTreeId();
+    if (treeId) entry.data.treeId = treeId;
   }
-  const id = previous ? state.libraryId : genLibraryId();
+  const base = previous ? (state.savedTree?.savedAt ?? null) : null;
+  const changedElsewhere = !!previous && base !== previous.savedAt;
+  let id = previous ? state.libraryId : genLibraryId();
   if (librarySource === 'cloud' && state.accountUser) {
     const uid = state.accountUser.uid;
     const queue = readTreeExitQueue(uid);
-    queue[id] = entry;
+    // An edit still waiting to be sent keeps the version it started from.
+    const queued = { ...entry, baseSavedAt: queue[id] && Object.hasOwn(queue[id], 'baseSavedAt') ? queue[id].baseSavedAt : base };
+    queue[id] = queued;
     if (!writeTreeExitQueue(uid, queue)) {
       showToast("Couldn't keep a backup of your tree. Save it manually before closing.");
       return;
     }
-    libraryCache[id] = entry;
     state.libraryId = id;
-    void sendTreeExitSave(uid, id, entry);
-  } else if (localLibrarySupportsIdb()) {
+    if (changedElsewhere) void settleQueuedTree(uid, id, queued).then(notifyLibraryChanged);
+    else {
+      libraryCache[id] = entry;
+      void sendQueuedTree(uid, id, queued);
+    }
+    markTreeSaved(entry.savedAt);
+    return;
+  }
+  if (changedElsewhere) {
+    id = genLibraryId();
+    announceOtherVersion(previous.name);
+    entry.name = otherVersionName(previous.name);
+    entry.customName = true;
+  }
+  if (localLibrarySupportsIdb()) {
     const clean = serializeLibraryEntry(entry);
     const pending = readLocalPendingSaves();
     pending[id] = clean;
     writeLocalPendingSaves(pending);
     libraryCache = { ...libraryCache, [id]: entry };
     state.libraryId = id;
+    markTreeSaved(entry.savedAt);
     void openLocalLibraryDb().then(db => {
       if (!db) {
         if (writeLocalLibrary(libraryCache)) clearLocalPendingEntry(id, clean);
@@ -996,6 +1165,7 @@ function autosaveTreeOnPageExit() {
     if (writeLocalLibrary(next)) {
       libraryCache = next;
       state.libraryId = id;
+      markTreeSaved(entry.savedAt);
     }
   }
 }
@@ -1005,7 +1175,7 @@ const LAST_SESSION_CACHE_MAX_CHARS = 1200000;
 let lastSessionRestoring = false;
 let lastSessionRestored = false;
 let lastSessionTimer = null;
-let sessionRestoredFromCache = null; // { uid, libraryId, builtinId, partial, savedAt }
+let sessionRestoredFromCache = null; // { uid, libraryId, builtinId }
 
 function scheduleRestoreLastSession() {
   if (lastSessionRestored || lastSessionRestoring) return;
@@ -1038,114 +1208,75 @@ function clearLastSession() {
   } catch {}
 }
 
-function buildSessionProgressSnapshot() {
-  const out = {};
-  state.nodes.forEach(n => {
-    const key = typeof progressNodeKey === 'function' ? progressNodeKey(n) : (n.slug || n.label);
-    if (!key) return;
-    const rec = {};
-    if (n.done) rec.done = true;
-    if (n._sessionAnswers && Object.keys(n._sessionAnswers).length) rec.answers = n._sessionAnswers;
-    if (n._bonusAnswers && Object.keys(n._bonusAnswers).length) rec.bonus = n._bonusAnswers;
-    if (n._notes) rec.notes = n._notes;
-    if (Array.isArray(n._drawing) && n._drawing.length) rec.drawing = n._drawing;
-    if (n._scrollTop) rec.scrollTop = n._scrollTop;
-    if (Object.keys(rec).length) out[key] = rec;
-  });
-  return out;
-}
-
-function applySessionProgressSnapshot(snapshot) {
-  if (!snapshot || typeof snapshot !== 'object') return;
-  state.nodes.forEach(n => {
-    const key = typeof progressNodeKey === 'function' ? progressNodeKey(n) : (n.slug || n.label);
-    const rec = (key && Object.hasOwn(snapshot, key) ? snapshot[key] : null)
-      || (n.slug && Object.hasOwn(snapshot, n.slug) ? snapshot[n.slug] : null)
-      || (n.label && Object.hasOwn(snapshot, n.label) ? snapshot[n.label] : null);
-    if (!rec || typeof rec !== 'object') return;
-    if (rec.done) n.done = true;
-    if (rec.answers && typeof rec.answers === 'object') n._sessionAnswers = { ...rec.answers };
-    if (rec.bonus && typeof rec.bonus === 'object') n._bonusAnswers = { ...rec.bonus };
-    if (typeof rec.notes === 'string' && rec.notes) n._notes = rec.notes;
-    if (Array.isArray(rec.drawing) && rec.drawing.length) n._drawing = rec.drawing;
-    if (typeof rec.scrollTop === 'number' && rec.scrollTop > 0) n._scrollTop = rec.scrollTop;
-  });
-  updateAllStatuses();
-}
-
 function writeLastSessionCache(meta, activeNode) {
   if (typeof buildTreeJSON !== 'function') return;
-  const builtinLessonSlugs = state.builtinId
-    ? [...state.nodes.values()].filter(n => n._builtinLesson).map(n => n.slug).filter(Boolean)
-    : [];
-  const activeLesson = activeNode?._sessionTxt || null;
-  const progress = buildSessionProgressSnapshot();
-  const basePayload = {
+  const progress = {};
+  state.nodes.forEach(n => {
+    const rec = nodeProgressRecord(n);
+    if (!isEmptyProgressRecord(rec)) progress[progressNodeKey(n)] = rec;
+  });
+  const payload = {
+    v: 2,
     uid: meta.uid,
     libraryId: meta.libraryId,
     builtinId: meta.builtinId,
     builtinLocale: state.builtinLocale || null,
     builtinVersion: state.builtinVersion ?? null,
     builtinBaseKey: state.builtinBaseKey || null,
-    builtinLessonSlugs,
     nodeSlug: meta.nodeSlug,
-    activeLesson,
+    activeLesson: activeNode?._sessionTxt || null,
     progress,
-    savedAt: meta.savedAt,
+    saved: state.savedTree ? { savedAt: state.savedTree.savedAt, edited: treeHasUnsavedChanges() } : null,
+    tree: canvasTreeJSON(),
+    pending: [...state.nodes.values()].filter(n => n._lessonPending).map(n => n.slug),
   };
-  try {
-    const fullTree = buildTreeJSON(true);
-    const fullStr = JSON.stringify({ ...basePayload, tree: fullTree, partial: false });
-    if (fullStr.length <= LAST_SESSION_CACHE_MAX_CHARS) {
-      localStorage.setItem(LAST_SESSION_CACHE_KEY, fullStr);
-      return;
+  let text = JSON.stringify(payload);
+  if (text.length > LAST_SESSION_CACHE_MAX_CHARS) {
+    // Leave out lesson text the library already holds; it's filled back in on return.
+    for (const node of payload.tree.nodes) {
+      if (node.content && state.savedTree?.lessons.get(node.id) === node.content) {
+        delete node.content;
+        payload.pending.push(node.id);
+      }
     }
-  } catch {}
-  // Fallback for very large trees: cache structure + active node's lesson so
-  // the tree canvas and currently open lesson still appear instantaneously.
-  try {
-    const lightTree = buildTreeJSON(false);
-    localStorage.setItem(LAST_SESSION_CACHE_KEY, JSON.stringify({ ...basePayload, tree: lightTree, partial: true }));
-  } catch {
-    try { localStorage.removeItem(LAST_SESSION_CACHE_KEY); } catch {}
+    text = JSON.stringify(payload);
   }
+  try { localStorage.setItem(LAST_SESSION_CACHE_KEY, text); }
+  catch {
+    try { localStorage.removeItem(LAST_SESSION_CACHE_KEY); } catch {}
+    if (!state.savedTree) autosaveTreeOnPageExit(); // too big to stage here and stored nowhere else
+  }
+}
+
+function describeOpenNode() {
+  const viewerOpen = !!document.getElementById('session-viewer')?.classList.contains('sv-open')
+    && typeof viewer !== 'undefined' && viewer.nodeId != null && state.nodes.has(viewer.nodeId);
+  const learnOpen = !viewerOpen && !!document.getElementById('modal-backdrop')?.classList.contains('open')
+    && typeof _modalNodeId !== 'undefined' && _modalNodeId != null && state.nodes.has(_modalNodeId);
+  const node = viewerOpen ? state.nodes.get(viewer.nodeId) : (learnOpen ? state.nodes.get(_modalNodeId) : null);
+  const notesOpen = viewerOpen && !!document.getElementById('sv-notes-panel')?.classList.contains('open');
+  return { nodeSlug: node?.slug || null, viewerOpen, learnOpen, notesOpen };
 }
 
 function saveLastSession() {
   if (lastSessionRestoring) return;
   try {
-    if (!state.nodes.size) {
+    if (!state.nodes.size || (state.savedTree?.deleted && !treeHasUnsavedChanges())) {
       clearLastSession();
       return;
     }
     const libraryId = state.libraryId || null;
     const builtinId = state.builtinId || null;
-    if (!libraryId && !builtinId) return;
-    const viewerOpen = !!document.getElementById('session-viewer')?.classList.contains('sv-open')
-      && typeof viewer !== 'undefined' && viewer.nodeId != null && state.nodes.has(viewer.nodeId);
-    const learnOpen = !viewerOpen && !!document.getElementById('modal-backdrop')?.classList.contains('open')
-      && typeof _modalNodeId !== 'undefined' && _modalNodeId != null && state.nodes.has(_modalNodeId);
-    const activeNode = viewerOpen
-      ? state.nodes.get(viewer.nodeId)
-      : (learnOpen ? state.nodes.get(_modalNodeId) : null);
-    const notesOpen = viewerOpen && !!document.getElementById('sv-notes-panel')?.classList.contains('open');
+    const open = describeOpenNode();
     // Keep the cached signed-in uid while Firebase auth is still booting so an
     // early click doesn't downgrade a signed-in session pointer to guest (null).
     const uid = state.accountUser?.uid
       || (sessionRestoredFromCache?.uid && sessionRestoredFromCache.libraryId === libraryId && sessionRestoredFromCache.builtinId === builtinId
         ? sessionRestoredFromCache.uid
         : null);
-    const meta = {
-      uid,
-      libraryId,
-      builtinId,
-      nodeSlug: activeNode?.slug || null,
-      viewerOpen,
-      learnOpen,
-      notesOpen,
-      savedAt: Date.now(),
-    };
+    const meta = { uid, libraryId, builtinId, ...open, savedAt: Date.now() };
     localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(meta));
+    const activeNode = open.nodeSlug ? [...state.nodes.values()].find(n => n.slug === open.nodeSlug) : null;
     writeLastSessionCache(meta, activeNode);
   } catch {}
 }
@@ -1185,11 +1316,12 @@ function tryRestoreLastSessionFromCache() {
   if (lastSessionRestored || lastSessionRestoring) return false;
   if (state.nodes.size > 0) { lastSessionRestored = true; return false; }
   if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return false; }
-  if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return false; }
   const saved = readLastSession();
   const cache = readLastSessionCache();
   if (!saved || !cache || !cache.tree || !Array.isArray(cache.tree.nodes) || !cache.tree.nodes.length) return false;
   if (cache.uid !== saved.uid || cache.libraryId !== saved.libraryId || cache.builtinId !== saved.builtinId) return false;
+  // Caches from before v2 can't tell catalog lesson text from the learner's own; reopen those trees normally.
+  if (cache.v !== 2 && (cache.builtinId || cache.partial)) return false;
   let cloudHint = false;
   try { cloudHint = localStorage.getItem('tree-cloud-session') === '1'; } catch {}
   const curUid = state.accountUser?.uid || null;
@@ -1211,38 +1343,32 @@ function tryRestoreLastSessionFromCache() {
       state.builtinLocale = cache.builtinLocale || null;
       state.builtinVersion = cache.builtinVersion ?? null;
       state.builtinBaseKey = cache.builtinBaseKey || null;
-      const lessonSet = new Set(Array.isArray(cache.builtinLessonSlugs) ? cache.builtinLessonSlugs : []);
-      state.nodes.forEach(node => {
-        if (lessonSet.has(node.slug)) {
-          node._builtinLesson = {
-            builtinId: cache.builtinId,
-            slug: node.slug,
-            locale: cache.builtinLocale || 'en',
-            loadedTxt: (node.slug === saved.nodeSlug && cache.activeLesson) ? cache.activeLesson : null,
-          };
-          if (typeof refreshNodeLessonIndicator === 'function') refreshNodeLessonIndicator(node);
-        }
-      });
       if (typeof loadCatalogIndex === 'function') void loadCatalogIndex();
     }
+    const pending = new Set(cache.pending || []);
+    if (pending.size) state.nodes.forEach(node => {
+      if (!pending.has(node.slug) || node._sessionTxt) return;
+      node._lessonPending = true;
+      refreshNodeLessonIndicator(node);
+    });
+    if (cache.v !== 2 && cache.libraryId) state.savedTree = { savedAt: null, key: null, lessons: new Map() };
+    else if (cache.saved) {
+      markTreeSaved(cache.saved.savedAt);
+      if (cache.saved.edited) Object.assign(state.savedTree, { key: null, lessons: new Map() });
+    }
     if (saved.uid) {
-      // Signed-in progress hasn't arrived from Firebase yet — apply cached
-      // progress directly onto nodes so completions, answers, and notes render at t=0.
-      applySessionProgressSnapshot(cache.progress);
-    } else if (cache.progress && Object.keys(cache.progress).length) {
-      // Guest progress is already restored from localStorage inside loadFromJSON;
-      // overlay only if progressCache was empty.
-      const hasLocal = typeof progressCache !== 'undefined' && Object.keys(progressCache).length > 0;
-      if (!hasLocal) applySessionProgressSnapshot(cache.progress);
+      // Signed-in progress hasn't arrived from Firebase yet: start from what was
+      // on screen last time so completions, answers and notes show at once.
+      startWithCachedProgress(saved.uid, cache.progress);
+      applyProgressToActiveTree();
     }
     restoreOpenNodeFromSession(saved, cache.activeLesson || null);
     sessionRestoredFromCache = {
       uid: saved.uid || null,
       libraryId: cache.libraryId || null,
       builtinId: cache.builtinId || null,
-      partial: !!cache.partial,
-      savedAt: cache.savedAt || 0,
     };
+    if (libraryReady) void syncOpenTreeWithLibrary();
     return true;
   } catch (e) {
     console.error('Could not restore cached session:', e);
@@ -1255,11 +1381,19 @@ function tryRestoreLastSessionFromCache() {
 
 function reconcileCachedSessionForUser(user) {
   if (!sessionRestoredFromCache) return;
-  const nextUid = user?.uid || null;
-  if (sessionRestoredFromCache.uid === nextUid) return;
+  const nextUid = user?.uid || null, cachedUid = sessionRestoredFromCache.uid;
+  if (cachedUid === nextUid) return;
+  sessionRestoredFromCache = null;
+  if (!cachedUid) return; // a guest signing in keeps the tree they are studying
   // Auth resolved to a different user (or session expired -> signed out):
   // discard the speculatively rendered cached tree and clear stale cache.
-  sessionRestoredFromCache = null;
+  if (treeHasUnsavedChanges() && !hasPendingLessons()) {
+    // Edits that were never sent wait for that account's next sign-in.
+    const queue = readTreeExitQueue(cachedUid);
+    const id = state.libraryId || genLibraryId();
+    const entry = buildLibraryEntryPayload(state.topic || t('Untitled tree'));
+    if (entry) writeTreeExitQueue(cachedUid, { ...queue, [id]: { ...entry, baseSavedAt: state.savedTree?.savedAt ?? null } });
+  }
   lastSessionRestored = false;
   try {
     if (typeof closeViewer === 'function') closeViewer();
@@ -1269,33 +1403,11 @@ function reconcileCachedSessionForUser(user) {
   clearLastSession();
 }
 
-async function hydratePartialCachedTree() {
-  if (!sessionRestoredFromCache?.partial || !state.libraryId || state.libraryId !== sessionRestoredFromCache.libraryId) return;
-  const id = state.libraryId;
-  const entry = libraryCache[id];
-  if (!entry || entry.builtinId) return;
-  try {
-    const full = entry._summaryOnly ? await ensureFullLibraryEntry(id) : entry;
-    if (!full?.data?.nodes || state.libraryId !== id) return;
-    const bySlug = new Map(full.data.nodes.map(n => [String(n.id ?? ''), n]));
-    state.nodes.forEach(node => {
-      if (node._sessionTxt) return;
-      const src = bySlug.get(node.slug);
-      if (src && typeof src.content === 'string' && src.content) {
-        node._sessionTxt = src.content;
-        if (typeof refreshNodeLessonIndicator === 'function') refreshNodeLessonIndicator(node);
-      }
-    });
-    sessionRestoredFromCache.partial = false;
-  } catch {}
-}
-
 async function restoreLastSession() {
   if (lastSessionRestored || lastSessionRestoring) return;
   if (tryRestoreLastSessionFromCache()) return;
   if (state.nodes.size > 0) { lastSessionRestored = true; return; }
   if (location.hash && location.hash.startsWith('#explore=')) { lastSessionRestored = true; return; }
-  if (/^[\w-]{16,80}$/.test(new URLSearchParams(location.search).get('lt_handoff') || '')) { lastSessionRestored = true; return; }
   const saved = readLastSession();
   if (!saved || (!saved.libraryId && !saved.builtinId)) { lastSessionRestored = true; return; }
   const curUid = state.accountUser?.uid || null;
@@ -1329,13 +1441,28 @@ window.addEventListener('pagehide', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveLastSession();
+  else refreshCloudLibraryIfStale();
 });
+window.addEventListener('online', refreshCloudLibraryIfStale);
+// Coming back to a signed-in tab picks up what other devices saved meanwhile.
+function refreshCloudLibraryIfStale() {
+  if (!state.accountUser || libraryLoading) return;
+  if (libraryLoadFailed || Date.now() - libraryLastFetchedAt > LIBRARY_REFRESH_TTL_MS) void refreshLibraryFromSource();
+}
 
 // Preserves unsaved edits to the active tree before another tree replaces the
 // canvas (My Trees → Open, Load JSON, catalog open, or tree designer import).
 // Uses the same structural diff as pagehide autosave so unmodified trees do zero work.
 function preserveCurrentTreeBeforeReplace() {
   autosaveTreeOnPageExit();
+}
+
+// Saving or exporting needs every lesson's text on the canvas first.
+async function ensurePendingLessonsLoaded() {
+  if (hasPendingLessons()) await syncOpenTreeWithLibrary();
+  if (!hasPendingLessons()) return true;
+  showToast("Couldn't load this tree's lessons — check your connection and try again.");
+  return false;
 }
 
 /* ── save ──
@@ -1346,6 +1473,7 @@ function preserveCurrentTreeBeforeReplace() {
 async function saveCurrentTreeToLibrary() {
   if (!state.nodes.size) { showToast('Add a topic before saving the tree.', 3000); return; }
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
+  if (!(await ensurePendingLessonsLoaded())) return;
 
   if (state.libraryId && libraryCache[state.libraryId]) {
     const id = state.libraryId;
@@ -1364,7 +1492,10 @@ async function saveCurrentTreeToLibrary() {
       if (before.builtinId) entry.builtinId = before.builtinId; else delete entry.builtinId;
       if (before._summaryOnly) entry._summaryOnly = before._summaryOnly;
       if (before._meta) entry._meta = before._meta;
-    } else showToast(`Saved changes to "${libraryEntryDisplayName(entry)}".`, 3000);
+    } else {
+      markTreeSaved(entry.savedAt);
+      showToast(`Saved changes to "${libraryEntryDisplayName(entry)}".`, 3000);
+    }
     renderLibraryGrid();
     return;
   }
@@ -1383,6 +1514,7 @@ async function saveCurrentTreeToLibrary() {
   libraryCache[id] = entry;
   if (await persistLibraryEntry(id, entry)) {
     state.libraryId = id;
+    markTreeSaved(entry.savedAt);
     saveLastSession();
   }
   else delete libraryCache[id];
@@ -1394,6 +1526,7 @@ async function saveCurrentTreeToLibrary() {
 async function saveCurrentTreeAsNewCopy() {
   if (!state.nodes.size) { showToast('Add a topic before saving the tree.', 3000); return; }
   if (!isLibraryReadyForWrite() && !(await ensureLibraryReadyForWrite())) return;
+  if (!(await ensurePendingLessonsLoaded())) return;
   const rawName = await appPrompt({
     title: t('Save as new copy'),
     message: t('Name this copy:'),
@@ -1413,6 +1546,7 @@ async function saveCurrentTreeAsNewCopy() {
   if (await persistLibraryEntry(id, entry)) {
     state.libraryId = id;
     if (!entry.builtinId && entry.data.treeId) state.treeId = entry.data.treeId;
+    markTreeSaved(entry.savedAt);
     saveLastSession();
   } else {
     delete libraryCache[id];
@@ -1483,16 +1617,14 @@ function openLibraryEntry(id) {
         openMathTreeBuilder(hydrated.data.collectionId, id);
         return;
       }
-      if (state.libraryId !== id) preserveCurrentTreeBeforeReplace();
-      if (!loadFromJSON(hydrated.data)) { renderLibraryGrid(); return; }
-      state.libraryId = id;
+      preserveCurrentTreeBeforeReplace();
+      if (!showLibraryTree(id, libraryCache[id]?._summaryOnly ? hydrated : (libraryCache[id] || hydrated))) { renderLibraryGrid(); return; }
       saveLastSession();
       closeLibraryModal();
     })();
   }
-  if (state.libraryId !== id) preserveCurrentTreeBeforeReplace();
-  if (!loadFromJSON(entry.data)) return; // clearMap() inside resets state.libraryId to null…
-  state.libraryId = id;                  // …so re-link it: this load really is that entry
+  preserveCurrentTreeBeforeReplace();
+  if (!showLibraryTree(id, libraryCache[id] || entry)) return;
   saveLastSession();
   closeLibraryModal();
 }
@@ -1510,8 +1642,9 @@ async function renameLibraryEntry(id) {
   const name = (rawName || '').trim();
   if (!name) return;
 
-  if (entry._summaryOnly && librarySource === 'cloud' && state.accountUser) {
+  if (librarySource === 'cloud' && state.accountUser && (entry._summaryOnly || typeof window.cloud?.patchLibraryEntryMeta === 'function')) {
     const uid = state.accountUser.uid;
+    // Only the name goes out: this browser's copy of the tree itself may be out of date.
     if (typeof window.cloud?.patchLibraryEntryMeta === 'function') {
       const before = entry.name, beforeCustom = entry.customName;
       entry.name = name;
@@ -1596,6 +1729,7 @@ async function deleteLibraryEntry(id, event = null) {
   else {
     if (state.libraryId === id) {
       state.libraryId = null;
+      if (state.savedTree) state.savedTree.deleted = true; // leaving must not save it right back
       const saved = readLastSession();
       if (saved?.libraryId === id) clearLastSession();
     }
@@ -1643,7 +1777,7 @@ function renderLibraryTracks(hasSavedTrees) {
     const meta = prog.started > 0 || prog.completed > 0
       ? `${uiHTML('{n} learning trees', { n: track.count })} · ${statusText}`
       : statusText;
-    return `<button class="library-track-card" type="button" data-library-track-id="${track.id}">
+    return `<button class="library-track-card" type="button" data-library-track-id="${svEsc(track.id)}">
       <span class="lt-top">
         <span class="lt-icon" aria-hidden="true">✦</span>
         <span class="lt-name">${svEsc(track.name)}</span>
@@ -1788,16 +1922,14 @@ function renderLibraryGrid() {
 
 /* ── modal open/close ── */
 async function openLibraryModal() {
-  if (state.libraryId && libraryCache[state.libraryId]) {
-    preserveCurrentTreeBeforeReplace();
-  }
+  // The ready-made tree being studied belongs in the list from the start; a tree
+  // someone is still building gets there through "Save current tree", with a name.
+  if (state.libraryId ? libraryCache[state.libraryId] : isUnmodifiedBuiltinTree()) preserveCurrentTreeBeforeReplace();
   document.getElementById('library-modal-backdrop').classList.add('open');
   const expectedSource = state.accountUser ? 'cloud' : 'local';
   if (libraryReady && librarySource === expectedSource) {
     renderLibraryGrid();
-    if (state.accountUser && Date.now() - libraryLastFetchedAt > LIBRARY_REFRESH_TTL_MS) {
-      void refreshLibraryFromSource();
-    }
+    refreshCloudLibraryIfStale();
     return;
   }
   renderLibraryGrid();

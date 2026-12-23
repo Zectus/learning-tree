@@ -387,3 +387,59 @@ test('cloud progress loads the active tree first and streams remaining trees pro
     app.dom.window.close();
   }
 });
+
+test('a forgotten password can be reset by email, without revealing which emails have accounts', async () => {
+  const app = loadApp();
+  try {
+    const sent = [];
+    app.window.cloud = { sendPasswordReset: async email => { sent.push(email); if (email === 'nobody@example.com') throw Object.assign(new Error('x'), { code: 'auth/user-not-found' }); } };
+    const press = () => app.ev('submitPasswordReset()');
+    await press();
+    assert.deepEqual(sent, []);
+    assert.match(app.document.getElementById('account-error').textContent, /Type your email/);
+    for (const email of ['ada@example.com', 'nobody@example.com']) {
+      app.document.getElementById('account-email-input').value = email;
+      await press();
+      assert.equal(app.document.getElementById('account-error').classList.contains('hidden'), true);
+    }
+    assert.deepEqual(sent, ['ada@example.com', 'nobody@example.com']);
+    assert.match(app.toasts().join(' '), /If that email has an account/);
+  } finally { app.dom.window.close(); }
+});
+
+test('deleting an account asks twice, erases it, and leaves nothing of it in the browser', async () => {
+  const app = loadApp();
+  const settle = () => new Promise(resolve => setTimeout(resolve, 5));
+  try {
+    const calls = [];
+    app.window.cloud = { signsInWithPassword: () => true, deleteAccount: async args => { calls.push({ ...args }); if (args.password !== 'right') throw Object.assign(new Error('x'), { code: 'auth/wrong-password' }); } };
+    app.ev("state.accountUser = { uid: 'u1', email: 'a@example.com', username: 'Ada' }; showSignedInPanel(state.accountUser)");
+    assert.equal(app.document.getElementById('btn-delete-account').classList.contains('hidden'), false);
+    app.window.localStorage.setItem('tree-library-exit-u1', '{}');
+    app.window.localStorage.setItem('tree-progress-unsent-u1', '[]');
+    app.ev("loadFromJSON({ nodes: [{ id: 'a', label: 'A' }] })");
+
+    let done = app.ev('submitDeleteAccount()');
+    await settle(); app.submitDialog(false); await done;
+    assert.deepEqual(calls, []);
+
+    for (const password of ['wrong', 'right']) {
+      done = app.ev('submitDeleteAccount()');
+      await settle(); app.submitDialog(true);
+      await settle();
+      assert.equal(app.document.getElementById('app-dialog-input').type, 'password');
+      app.submitDialog(password);
+      await done;
+      if (password === 'wrong') {
+        assert.match(app.document.getElementById('account-error').textContent, /incorrect/);
+        assert.equal(app.ev('state.nodes.size'), 1);
+      }
+    }
+    assert.deepEqual(calls.at(-1), { password: 'right', username: 'Ada' });
+    assert.equal(app.ev('state.nodes.size'), 0);
+    assert.equal(app.window.localStorage.getItem('tree-library-exit-u1'), null);
+    assert.equal(app.window.localStorage.getItem('tree-progress-unsent-u1'), null);
+    app.ev("showSignedOutPanel()");
+    assert.equal(app.document.getElementById('btn-delete-account').classList.contains('hidden'), true);
+  } finally { app.dom.window.close(); }
+});

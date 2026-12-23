@@ -1,10 +1,10 @@
 === SECTION 1: Empaquetar la eliminación gaussiana como \(A = LU\) ===
 
-Suponga que una simulación en ingeniería necesita resolver \(A\mathbf{x} = \mathbf{b}_1\), luego \(A\mathbf{x} = \mathbf{b}_2\) y finalmente \(A\mathbf{x} = \mathbf{b}_{100}\), donde la matriz de coeficientes \(A\) permanece fija y solo llega un lado derecho \(\mathbf{b}_j\) a la vez. ¡Ejecutar la eliminación gaussiana desde cero sobre \([A \mid \mathbf{b}_j]\) repite exactamente el mismo trabajo sobre \(A\) cien veces! Por otro lado, ya vimos que calcular \(A^{-1}\) explícitamente cuesta el triple de aritmética por adelantado que una sola eliminación gaussiana. ¿Existe una manera de registrar UNA SOLA VEZ los pasos de eliminación efectuados sobre \(A\), en una factorización triangular compacta, de modo que cada nuevo lado derecho \(\mathbf{b}_j\) pueda resolverse rápidamente sin volver a reducir \(A\) jamás?
+Suponga que una simulación en ingeniería necesita resolver \(A\mathbf{x} = \mathbf{b}_1\), luego \(A\mathbf{x} = \mathbf{b}_2\) y finalmente \(A\mathbf{x} = \mathbf{b}_{100}\), donde la matriz de coeficientes \(A\) permanece fija y solo llega un lado derecho \(\mathbf{b}_j\) a la vez. Ejecutar la eliminación gaussiana desde cero sobre \([A \mid \mathbf{b}_j]\) repite exactamente el mismo trabajo sobre \(A\) cien veces. Por otro lado, ya vimos que calcular \(A^{-1}\) explícitamente cuesta el triple de aritmética por adelantado que una sola eliminación gaussiana. ¿Existe una manera de registrar una sola vez los pasos de eliminación efectuados sobre \(A\), en una factorización triangular compacta, de modo que cada nuevo lado derecho \(\mathbf{b}_j\) pueda resolverse rápidamente sin volver a reducir \(A\) jamás?
 
 Esa factorización es \(A = LU\).
 
-Suponga primero que la eliminación gaussiana hacia adelante reduce una matriz \(m \times n\) (o cuadrada \(n \times n\)) \(A\) a una matriz escalonada por filas triangular superior \(U\) usando ÚNICAMENTE operaciones de reemplazo de fila hacia abajo —sin intercambios de filas y sin escalar filas pivote—. En concreto, en la columna \(1\) despejamos debajo del pivote \(a_{11}\) aplicando \(R_i \leftarrow R_i - l_{i1} R_1\) para \(i = 2, \dots, m\), donde \(l_{i1} = a_{i1} / a_{11}\) es el multiplicador de eliminación; luego, en la columna \(2\) despejamos debajo del pivote actualizado \(u_{22}\) aplicando \(R_i \leftarrow R_i - l_{i2} R_2\) para \(i = 3, \dots, m\); y así sucesivamente de izquierda a derecha.
+Suponga primero que la eliminación gaussiana hacia adelante reduce una matriz \(m \times n\) (o cuadrada \(n \times n\)) \(A\) a una matriz escalonada por filas triangular superior \(U\) usando únicamente operaciones de reemplazo de fila hacia abajo —sin intercambios de filas y sin escalar filas pivote—. En concreto, en la columna \(1\) despejamos debajo del pivote \(a_{11}\) aplicando \(R_i \leftarrow R_i - l_{i1} R_1\) para \(i = 2, \dots, m\), donde \(l_{i1} = a_{i1} / a_{11}\) es el multiplicador de eliminación; luego, en la columna \(2\) despejamos debajo del pivote actualizado \(u_{22}\) aplicando \(R_i \leftarrow R_i - l_{i2} R_2\) para \(i = 3, \dots, m\); y así sucesivamente de izquierda a derecha.
 
 Traduzca esos \(k\) reemplazos de fila hacia abajo en matrices elementales \(E_1, E_2, \dots, E_k\):
 \[
@@ -14,11 +14,11 @@ Cada \(E_r\) es triangular inferior unitaria (\(1\)'s en la diagonal principal, 
 \[
 A = L U, \qquad \text{donde } L = E_1^{-1} E_2^{-1} \cdots E_k^{-1}.
 \]
-¡Cada matriz elemental inversa \(E_r^{-1}\) simplemente cambia el signo de su única entrada fuera de la diagonal de \(-l_{ij}\) a \(+l_{ij}\)!
+Cada matriz elemental inversa \(E_r^{-1}\) simplemente cambia el signo de su única entrada fuera de la diagonal de \(-l_{ij}\) a \(+l_{ij}\).
 
-Ahora llega el milagro algebraico crucial que hace que la factorización \(LU\) sea directa a mano y en código: al multiplicar \(E_1^{-1} E_2^{-1} \cdots E_k^{-1}\) en ese orden exacto de eliminación hacia adelante, NO se forma ningún término cruzado: ¡cada multiplicador \(l_{ij}\) cae directamente en la posición \((i, j)\) de \(L\) sin alterarse!
+Ahora llega el milagro algebraico crucial que hace que la factorización \(LU\) sea directa a mano y en código: al multiplicar \(E_1^{-1} E_2^{-1} \cdots E_k^{-1}\) en ese orden exacto de eliminación hacia adelante, no se forma ningún término cruzado: cada multiplicador \(l_{ij}\) cae directamente en la posición \((i, j)\) de \(L\) sin alterarse.
 
-Demostremos POR QUÉ ningún término cruzado contamina a \(L\) (y por qué SÍ aparecen si se multiplica en el orden inverso \(E_k \cdots E_1\)). Considere el caso \(3 \times 3\), donde la eliminación aplica:
+Demostremos por qué ningún término cruzado contamina a \(L\) (y por qué sí aparecen si se multiplica en el orden inverso \(E_k \cdots E_1\)). Considere el caso \(3 \times 3\), donde la eliminación aplica:
 1. \(E_1\) (\(R_2 \leftarrow R_2 - l_{21} R_1\)),
 2. \(E_2\) (\(R_3 \leftarrow R_3 - l_{31} R_1\)),
 3. \(E_3\) (\(R_3 \leftarrow R_3 - l_{32} R_2\)).
@@ -31,17 +31,17 @@ L = E_1^{-1} E_2^{-1} E_3^{-1}
   \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & l_{32} & 1 \end{bmatrix}.
 \]
 Multiplique de derecha a izquierda y observe lo que hace cada multiplicación por la izquierda:
-- Primero, \(E_2^{-1}\) actúa sobre \(E_3^{-1}\) sumando \(l_{31}\) veces la FILA \(1\) de \(E_3^{-1}\) a la fila \(3\) de \(E_3^{-1}\). Como la fila \(1\) de \(E_3^{-1}\) es \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\) —¡tiene CERO en la columna \(2\)!—, sumar \(l_{31}\) veces la fila \(1\) coloca \(l_{31}\) en la posición \((3, 1)\) dejando completamente intacto \(l_{32}\) en la posición \((3, 2)\):
+- Primero, \(E_2^{-1}\) actúa sobre \(E_3^{-1}\) sumando \(l_{31}\) veces la fila \(1\) de \(E_3^{-1}\) a la fila \(3\) de \(E_3^{-1}\). Como la fila \(1\) de \(E_3^{-1}\) es \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\) —tiene cero en la columna \(2\)—, sumar \(l_{31}\) veces la fila \(1\) coloca \(l_{31}\) en la posición \((3, 1)\) dejando completamente intacto \(l_{32}\) en la posición \((3, 2)\):
 \[
 E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}.
 \]
-- Luego, \(E_1^{-1}\) actúa sobre \(E_2^{-1} E_3^{-1}\) sumando \(l_{21}\) veces la FILA \(1\) a la fila \(2\). Nuevamente la fila \(1\) es \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), por lo que coloca \(l_{21}\) en la posición \((2, 1)\) y no toca nada más:
+- Luego, \(E_1^{-1}\) actúa sobre \(E_2^{-1} E_3^{-1}\) sumando \(l_{21}\) veces la fila \(1\) a la fila \(2\). Nuevamente la fila \(1\) es \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), por lo que coloca \(l_{21}\) en la posición \((2, 1)\) y no toca nada más:
 \[
 L = E_1^{-1} E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ l_{21} & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}!
 \]
-Exactamente la misma demostración funciona para cualquier tamaño \(m \times m\): cada vez que un factor anterior \(E_{\text{ant}}^{-1}\) (que opera desde la columna \(p\)) multiplica por la izquierda al producto acumulado de todos los factores posteriores (que solo guardan multiplicadores en columnas \(q \ge p\), nunca en la fila \(p\)), la fila \(p\) de ese producto derecho SIGUE siendo la fila estándar intacta \(\mathbf{e}_p^T\). Por lo tanto, sumar \(l_{ip}\) veces la fila \(p\) a la fila \(i\) escribe \(l_{ip}\) en la posición \((i, p)\) y suma \(0\) en todo lo demás.
+Exactamente la misma demostración funciona para cualquier tamaño \(m \times m\): cada vez que un factor anterior \(E_{\text{ant}}^{-1}\) (que opera desde la columna \(p\)) multiplica por la izquierda al producto acumulado de todos los factores posteriores (que solo guardan multiplicadores en columnas \(q \ge p\), nunca en la fila \(p\)), la fila \(p\) de ese producto derecho sigue siendo la fila estándar intacta \(\mathbf{e}_p^T\). Por lo tanto, sumar \(l_{ip}\) veces la fila \(p\) a la fila \(i\) escribe \(l_{ip}\) en la posición \((i, p)\) y suma \(0\) en todo lo demás.
 
-En contraste, si calcula \(L^{-1} = E_3 E_2 E_1\), \(E_3\) actúa por la izquierda restando \(l_{32}\) veces la fila \(2\) (¡que YA contiene \(-l_{21}\) en la columna \(1\)!) de la fila \(3\), creando un término cruzado \(+l_{32} l_{21}\) en la entrada \((3, 1)\). Por eso factorizamos \(A = LU\) en lugar de almacenar \(L^{-1} A = U\): \(L\) conserva cada multiplicador de eliminación limpio en su lugar.
+En contraste, si calcula \(L^{-1} = E_3 E_2 E_1\), \(E_3\) actúa por la izquierda restando \(l_{32}\) veces la fila \(2\) (que ya contiene \(-l_{21}\) en la columna \(1\)) de la fila \(3\), creando un término cruzado \(+l_{32} l_{21}\) en la entrada \((3, 1)\). Por eso factorizamos \(A = LU\) en lugar de almacenar \(L^{-1} A = U\): \(L\) conserva cada multiplicador de eliminación limpio en su lugar.
 
 [CALLOUT]
 id: lu-theorem
@@ -49,7 +49,7 @@ label: Teorema
 title: Factorización \(LU\) sin intercambios de filas
 tone: key
 
-Si la eliminación gaussiana hacia adelante reduce \(A\) a una matriz triangular superior (escalonada por filas) \(U\) usando ÚNICAMENTE reemplazos de fila hacia abajo \(R_i \leftarrow R_i - l_{ij} R_j\) (\(i > j\), avanzando de izquierda a derecha por las columnas), entonces
+Si la eliminación gaussiana hacia adelante reduce \(A\) a una matriz triangular superior (escalonada por filas) \(U\) usando únicamente reemplazos de fila hacia abajo \(R_i \leftarrow R_i - l_{ij} R_j\) (\(i > j\), avanzando de izquierda a derecha por las columnas), entonces
 \[
 A = LU,
 \]
@@ -80,7 +80,7 @@ Verifique multiplicando \(LU\):
 \begin{bmatrix} 2 & 4 & -2 \\ 0 & 1 & 1 \\ 0 & 0 & 4 \end{bmatrix}
 = \begin{bmatrix} 2 & 4 & -2 \\ 4 & 9 & -3 \\ -2 & -3 & 7 \end{bmatrix} = A.
 \]
-Cuide la convención de signos: el multiplicador registrado en \(L\) es el número RESTADO en \(R_i \leftarrow R_i - l_{ij} R_j\). Como en la fila \(3\) se usó \(R_3 + R_1 = R_3 - (-1) R_1\), ¡la entrada \(l_{31}\) es \(-1\), NO \(+1\)!
+Cuide la convención de signos: el multiplicador registrado en \(L\) es el número restado en \(R_i \leftarrow R_i - l_{ij} R_j\). Como en la fila \(3\) se usó \(R_3 + R_1 = R_3 - (-1) R_1\), la entrada \(l_{31}\) es \(-1\), no \(+1\).
 
 [QUESTION 1]
 [ANSWER: B]
@@ -127,7 +127,7 @@ x_2 + 1 &= 4 \implies x_2 = 3, \\
 2x_1 + 4(3) - 2(1) &= 2 \implies 2x_1 = -8 \implies x_1 = -4.
 \end{aligned}
 \]
-Compruebe directamente: \(A\mathbf{x} = \begin{bmatrix} 2(-4) + 4(3) - 2(1) \\ 4(-4) + 9(3) - 3(1) \\ -2(-4) - 3(3) + 7(1) \end{bmatrix} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\). ¡Exacto!
+Compruebe directamente: \(A\mathbf{x} = \begin{bmatrix} 2(-4) + 4(3) - 2(1) \\ 4(-4) + 9(3) - 3(1) \\ -2(-4) - 3(3) + 7(1) \end{bmatrix} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\). Exacto.
 
 Ahora cuente las operaciones de punto flotante (sumas, restas, multiplicaciones y divisiones) para un sistema grande \(n \times n\):
 - Calcular \(A = LU\) una sola vez toma aproximadamente \(\frac{2}{3} n^3\) operaciones —crecimiento cúbico, escrito \(O(n^3)\)—.
@@ -135,9 +135,9 @@ Ahora cuente las operaciones de punto flotante (sumas, restas, multiplicaciones 
 
 Cuando resuelve \(A\mathbf{x}_j = \mathbf{b}_j\) para \(k\) lados derechos diferentes:
 - La eliminación gaussiana desde cero cada vez cuesta \(\approx \frac{2}{3} k n^3\).
-- Factorizar \(A = LU\) UNA VEZ y ejecutar \(k\) pares de resoluciones triangulares cuesta \(\approx \frac{2}{3} n^3 + 2 k n^2\).
+- Factorizar \(A = LU\) una vez y ejecutar \(k\) pares de resoluciones triangulares cuesta \(\approx \frac{2}{3} n^3 + 2 k n^2\).
 
-Para \(n = 1000\) y \(k = 20\), la eliminación repetida necesita \(\approx 1.33 \times 10^{10}\) operaciones, mientras que una \(LU\) más \(20\) resoluciones triangulares necesita solo \(\approx 7.07 \times 10^8\) operaciones —¡casi \(19\) veces más rápido!—. Incluso en comparación con calcular \(A^{-1}\) una vez (\(\approx 2 n^3\)) más \(k\) productos matriz-vector (\(\approx 2 k n^2\)), \(LU\) ahorra aproximadamente \(\frac{4}{3} n^3\) operaciones al inicio manteniendo el mismo costo \(2 n^2\) por cada lado derecho adicional.
+Para \(n = 1000\) y \(k = 20\), la eliminación repetida necesita \(\approx 1.33 \times 10^{10}\) operaciones, mientras que una \(LU\) más \(20\) resoluciones triangulares necesita solo \(\approx 7.07 \times 10^8\) operaciones —casi \(19\) veces más rápido—. Incluso en comparación con calcular \(A^{-1}\) una vez (\(\approx 2 n^3\)) más \(k\) productos matriz-vector (\(\approx 2 k n^2\)), \(LU\) ahorra aproximadamente \(\frac{4}{3} n^3\) operaciones al inicio manteniendo el mismo costo \(2 n^2\) por cada lado derecho adicional.
 
 Arrastre el deslizador \(k\) en la gráfica siguiente para comparar el trabajo total (en miles de operaciones) en función del tamaño de la matriz \(n\) desde \(10\) hasta \(80\).
 
@@ -174,7 +174,7 @@ No toda matriz invertible admite una factorización \(A = LU\) sin intercambios.
 \[
 A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.
 \]
-Si \(A = LU\) con \(L = \begin{bmatrix} 1 & 0 \\ l & 1 \end{bmatrix}\) triangular inferior unitaria y \(U = \begin{bmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{bmatrix}\) triangular superior, entonces la entrada \((1, 1)\) obliga a que \(u_{11} = 0\), lo cual hace que la entrada \((2, 1) = l u_{11} = 0 \neq 1\): ¡imposible! La eliminación hacia adelante requiere un intercambio de filas siempre que aparezca un cero en una posición pivote necesaria (y, como veremos en el condicionamiento numérico, los intercambios de filas también se usan para evitar pivotes diminutos).
+Si \(A = LU\) con \(L = \begin{bmatrix} 1 & 0 \\ l & 1 \end{bmatrix}\) triangular inferior unitaria y \(U = \begin{bmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{bmatrix}\) triangular superior, entonces la entrada \((1, 1)\) obliga a que \(u_{11} = 0\), lo cual hace que la entrada \((2, 1) = l u_{11} = 0 \neq 1\): imposible. La eliminación hacia adelante requiere un intercambio de filas siempre que aparezca un cero en una posición pivote necesaria (y, como veremos en el condicionamiento numérico, los intercambios de filas también se usan para evitar pivotes diminutos).
 
 Para incorporar limpiamente los intercambios de filas dentro de la factorización matricial, registramos todos los intercambios mediante una matriz de permutación.
 
@@ -192,11 +192,11 @@ P^{-1} = P^T.
 \]
 [/CALLOUT]
 
-¡Demostremos \(P^{-1} = P^T\) en una línea! Toda matriz elemental de intercambio de filas \(E\) es tanto simétrica (\(E^T = E\)) como su propia inversa (\(E^{-1} = E\)). Escribir \(P = E_r \cdots E_2 E_1\) y aplicar la inversión del orden tanto para inversas como para transpuestas da
+Demostremos \(P^{-1} = P^T\) en una línea. Toda matriz elemental de intercambio de filas \(E\) es tanto simétrica (\(E^T = E\)) como su propia inversa (\(E^{-1} = E\)). Escribir \(P = E_r \cdots E_2 E_1\) y aplicar la inversión del orden tanto para inversas como para transpuestas da
 \[
 P^{-1} = E_1^{-1} E_2^{-1} \cdots E_r^{-1} = E_1^T E_2^T \cdots E_r^T = (E_r \cdots E_2 E_1)^T = P^T.
 \]
-Cuidado: aunque un ÚNICO intercambio satisface \(P^{-1} = P\), un producto de dos o más intercambios NO necesariamente cumple \(P^{-1} = P\): ¡debe tomar la transpuesta \(P^T\)!
+Cuidado: aunque un único intercambio satisface \(P^{-1} = P\), un producto de dos o más intercambios no necesariamente cumple \(P^{-1} = P\): debe tomar la transpuesta \(P^T\).
 
 Suponga ahora que aplicamos eliminación gaussiana a una matriz general \(A\), intercambiando filas siempre que se encuentre un pivote cero. El resultado es una factorización
 \[
@@ -204,12 +204,12 @@ P A = L U,
 \]
 donde \(P\) registra los intercambios de filas acumulados, \(L\) es triangular inferior unitaria y \(U\) está en forma escalonada por filas (triangular superior). Piense en \(PA = LU\) como decir: «si hubiéramos conocido de antemano todos los intercambios de filas necesarios y permutado previamente las filas de \(A\) para formar \(PA\), entonces \(PA\) se habría reducido limpiamente a \(U\) sin ningún intercambio».
 
-Hay UNA regla contable crucial al construir \(P\), \(L\) y \(U\) simultáneamente sobre la marcha: siempre que intercambie las filas \(i\) y \(j\) en el paso \(k\), DEBE intercambiar:
+Hay una regla contable crucial al construir \(P\), \(L\) y \(U\) simultáneamente sobre la marcha: siempre que intercambie las filas \(i\) y \(j\) en el paso \(k\), debe intercambiar:
 1. Las filas \(i\) y \(j\) de la matriz de trabajo \(U\);
 2. Las filas \(i\) y \(j\) de \(P\) (comenzando desde \(P = I_m\));
-3. Los multiplicadores subdiagonales YA REGISTRADOS en las filas \(i\) y \(j\) de \(L\) (únicamente las entradas en las columnas \(1, \dots, k - 1\); ¡mantenga intactos los \(1\)'s de la diagonal principal y los \(0\)'s por encima!).
+3. Los multiplicadores subdiagonales ya registrados en las filas \(i\) y \(j\) de \(L\) (únicamente las entradas en las columnas \(1, \dots, k - 1\); mantenga intactos los \(1\)'s de la diagonal principal y los \(0\)'s por encima).
 
-Veamos POR QUÉ importa la regla 3 en un ejemplo concreto \(3 \times 3\) donde el intercambio ocurre en la columna \(2\), DESPUÉS de haber registrado los multiplicadores de la columna \(1\):
+Veamos por qué importa la regla 3 en un ejemplo concreto \(3 \times 3\) donde el intercambio ocurre en la columna \(2\), después de haber registrado los multiplicadores de la columna \(1\):
 \[
 A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 5 \\ -1 & 1 & 3 \end{bmatrix}.
 \]
@@ -220,7 +220,7 @@ U^{(1)} = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 3 \\ 0 & 3 & 4 \end{bmatrix}, \qq
 \text{col. 1 registrada de } L: \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & * & 1 \end{bmatrix}, \qquad
 P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.
 \]
-- Columna \(2\): la entrada \((2, 2)\) es \(0\), ¡así que debemos intercambiar \(R_2 \leftrightarrow R_3\)! Aplicar las tres actualizaciones de intercambio (incluyendo intercambiar \(2\) y \(-1\) en la columna \(1\) de \(L\), ¡dejando los \(1\)'s de la diagonal en su sitio!) produce:
+- Columna \(2\): la entrada \((2, 2)\) es \(0\), así que debemos intercambiar \(R_2 \leftrightarrow R_3\). Aplicar las tres actualizaciones de intercambio (incluyendo intercambiar \(2\) y \(-1\) en la columna \(1\) de \(L\), dejando los \(1\)'s de la diagonal en su sitio) produce:
 \[
 U = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 3 \end{bmatrix}, \qquad
 L = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2 & 0 & 1 \end{bmatrix}, \qquad
@@ -238,7 +238,7 @@ Por último, ¿cómo resolvemos \(A\mathbf{x} = \mathbf{b}\) una vez que tenemos
 \[
 PA\mathbf{x} = P\mathbf{b} \implies LU\mathbf{x} = P\mathbf{b}.
 \]
-¡Así que simplemente permuta el lado derecho para obtener \(P\mathbf{b}\), resuelve \(L\mathbf{y} = P\mathbf{b}\) por sustitución hacia adelante y resuelve \(U\mathbf{x} = \mathbf{y}\) por sustitución hacia atrás!
+Así que simplemente permuta el lado derecho para obtener \(P\mathbf{b}\), resuelve \(L\mathbf{y} = P\mathbf{b}\) por sustitución hacia adelante y resuelve \(U\mathbf{x} = \mathbf{y}\) por sustitución hacia atrás.
 
 [TABLE]
 Etapa al resolver \(A\mathbf{x} = \mathbf{b}\) vía \(PA = LU\) | Operación | Costo

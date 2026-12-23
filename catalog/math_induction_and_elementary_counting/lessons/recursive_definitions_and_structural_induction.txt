@@ -21,7 +21,7 @@ a_{k+1} = (5 \cdot 2 - 6)2^{k-1} + (5 \cdot 3 - 6)3^{k-1} = 4 \cdot 2^{k-1} + 9 
 \]
 By strong induction, \(a_n = 2^n + 3^n\) holds for all integers \(n \ge 0\).
 
-Notice why both base cases are indispensable. Any formula of the form \(c_1 2^n + c_2 3^n\) satisfies the recurrence \(a_{k+1} = 5a_k - 6a_{k-1}\) identically! Checking \(n = 0\) alone would not distinguish \(2^n + 3^n\) from \(2 \cdot 2^n + 0 \cdot 3^n\) (which also equals \(2\) at \(n = 0\), yet gives \(4 \ne 5\) at \(n = 1\)). Both base cases are needed to lock in the unique sequence.
+Notice why both base cases are indispensable. Any formula of the form \(c_1 2^n + c_2 3^n\) satisfies the recurrence \(a_{k+1} = 5a_k - 6a_{k-1}\) identically. Checking \(n = 0\) alone would not distinguish \(2^n + 3^n\) from \(2 \cdot 2^n + 0 \cdot 3^n\) (which also equals \(2\) at \(n = 0\), yet gives \(4 \ne 5\) at \(n = 1\)). Both base cases are needed to lock in the unique sequence.
 
 Strong induction also verifies identities linking two recursively defined sequences. Recall the Fibonacci sequence \(F_0 = 0\), \(F_1 = 1\), \(F_n = F_{n-1} + F_{n-2}\) (\(n \ge 2\)), and define the companion Lucas sequence by the exact same recurrence with different seeds:
 \[
@@ -126,7 +126,7 @@ Let \(S\) be a recursively defined set satisfying [REF: recursive-set-def | the 
 Then \(P(x)\) holds for every \(x \in S\).
 [/CALLOUT]
 
-Why is [REF: structural-induction | structural induction] guaranteed to be sound? Because it reduces directly to strong induction on the natural numbers!
+Why is [REF: structural-induction | structural induction] guaranteed to be sound? Because it reduces directly to strong induction on the natural numbers.
 
 [CALLOUT]
 id: structural-soundness
@@ -180,7 +180,7 @@ For (b), any prefix \(p\) of \(uv\) is either a prefix of \(u\) (handled by (b) 
 \]
 By [REF: structural-induction | structural induction], every string in \(B\) satisfies both (a) and (b).
 
-Watch what happened in Constructor 2: proving property (b) for \(uq\) actually USED property (a) for \(u\)! That is why proving (a) and (b) together in one combined invariant works so cleanly.
+Watch what happened in Constructor 2: proving property (b) for \(uq\) actually used property (a) for \(u\). That is why proving (a) and (b) together in one combined invariant works so cleanly.
 
 [QUESTION 3]
 [ANSWER: D]
@@ -195,7 +195,7 @@ Define the height \(h(T)\) of a full binary tree \(T \in \mathcal{T}\) recursive
 
 === SECTION 4: Unambiguous recursive definitions and common pitfalls ===
 
-Defining a set recursively is forgiving—having two ways to build the same element does not harm membership. Defining a FUNCTION recursively on a set, however, requires extra care: if an element \(w\) can be constructed in two different ways, a recursive function \(f(w)\) is well-defined only if both construction histories assign \(w\) the exact same value.
+Defining a set recursively is forgiving—having two ways to build the same element does not harm membership. Defining a function recursively on a set, however, requires extra care: if an element \(w\) can be constructed in two different ways, a recursive function \(f(w)\) is well-defined only if both construction histories assign \(w\) the exact same value.
 
 [CALLOUT]
 id: recursion-pitfalls
@@ -203,7 +203,7 @@ label: Common Pitfalls
 title: Pitfalls in recursive definitions and structural induction
 tone: caution
 
-(1) Ambiguous function recursion: On the balanced strings \(B\) from Section 2, trying to define a function by \(f(\varepsilon) = 1\), \(f((u)) = f(u) + 1\), and \(f(uv) = f(u) + f(v)\) is ill-defined! Because \(\varepsilon = \varepsilon \varepsilon\), the third rule forces \(f(\varepsilon) = f(\varepsilon) + f(\varepsilon)\), giving \(1 = 2\). By contrast, full binary trees \(\mathcal{T}\) have unique parsing: every non-leaf tree has a unique left subtree \(T_1\) and unique right subtree \(T_2\), so recursive definitions like \(L(T)\), \(I(T)\), and \(h(T)\) are automatically unambiguous.
+(1) Ambiguous function recursion: On the balanced strings \(B\) from Section 2, trying to define a function by \(f(\varepsilon) = 1\), \(f((u)) = f(u) + 1\), and \(f(uv) = f(u) + f(v)\) is ill-defined. Because \(\varepsilon = \varepsilon \varepsilon\), the third rule forces \(f(\varepsilon) = f(\varepsilon) + f(\varepsilon)\), giving \(1 = 2\). By contrast, full binary trees \(\mathcal{T}\) have unique parsing: every non-leaf tree has a unique left subtree \(T_1\) and unique right subtree \(T_2\), so recursive definitions like \(L(T)\), \(I(T)\), and \(h(T)\) are automatically unambiguous.
 (2) Missing a constructor case: If a set has two constructors (or multiple seeds), every single seed and every single constructor must be checked in structural induction.
 (3) Changing the constructors changes the invariants: Adding a new constructor can invalidate an earlier invariant unless the new rule also preserves it.
 [/CALLOUT]
@@ -212,11 +212,11 @@ To see [REF: recursion-pitfalls.3 | how constructors control invariants], return
 \[
 \text{number of operand occurrences} = (\text{number of binary operators}) + 1.
 \]
-Now suppose we enrich \(\mathcal{E}\) by adding a unary negation constructor: if \(E \in \mathcal{E}\), then \((-E) \in \mathcal{E}\). Does the invariant "operands = operators + 1" survive? No: if \(E = x\) has \(1\) operand and \(0\) operators, then \((-x)\) still has \(1\) operand, yet now has \(1\) operator! The unary constructor adds \(1\) operator while adding \(0\) operands, breaking the equation. What DOES survive is the refined invariant:
+Now suppose we enrich \(\mathcal{E}\) by adding a unary negation constructor: if \(E \in \mathcal{E}\), then \((-E) \in \mathcal{E}\). Does the invariant "operands = operators + 1" survive? No: if \(E = x\) has \(1\) operand and \(0\) operators, then \((-x)\) still has \(1\) operand, yet now has \(1\) operator. The unary constructor adds \(1\) operator while adding \(0\) operands, breaking the equation. What does survive is the refined invariant:
 \[
 \text{number of operand occurrences} = (\text{number of binary operators}) + 1,
 \]
-because the unary constructor changes neither the number of operands nor the number of binary operators!
+because the unary constructor changes neither the number of operands nor the number of binary operators.
 
 [TABLE]
 Object family | Seeds | Constructors | Key structural invariant
@@ -233,7 +233,7 @@ Suppose we enlarge the family of full binary trees \(\mathcal{T}\) to a family \
 - Constructor 1 (binary internal node): If \(T_1, T_2 \in \mathcal{T}_3\), then \(\operatorname{bin}(T_1, T_2) \in \mathcal{T}_3\).
 - Constructor 2 (ternary internal node): If \(T_1, T_2, T_3 \in \mathcal{T}_3\), then \(\operatorname{ter}(T_1, T_2, T_3) \in \mathcal{T}_3\).
 
-Let \(L(T)\) be the number of leaves, \(I_2(T)\) the number of binary internal nodes, and \(I_3(T)\) the number of ternary internal nodes in \(T \in \mathcal{T}_3\). Which invariant holds for EVERY tree \(T \in \mathcal{T}_3\)?
+Let \(L(T)\) be the number of leaves, \(I_2(T)\) the number of binary internal nodes, and \(I_3(T)\) the number of ternary internal nodes in \(T \in \mathcal{T}_3\). Which invariant holds for every tree \(T \in \mathcal{T}_3\)?
 
 (A) \(L(T) = I_2(T) + 2I_3(T) + 1\)
 (B) \(L(T) = I_2(T) + 3I_3(T) + 1\)
@@ -264,7 +264,7 @@ A set \(M\) of binary strings over \(\{0, 1\}\) is defined recursively by:
 - Constructors: If \(w \in M\), then \(0w11 \in M\) and \(1w01 \in M\) and \(11w0 \in M\).
 - Extremal clause: Nothing else belongs to \(M\).
 
-For a string \(w \in M\), let \(z(w)\) be the number of \(0\)'s in \(w\) and \(o(w)\) be the number of \(1\)'s in \(w\). Which pair of conditions holds for EVERY string \(w \in M\)?
+For a string \(w \in M\), let \(z(w)\) be the number of \(0\)'s in \(w\) and \(o(w)\) be the number of \(1\)'s in \(w\). Which pair of conditions holds for every string \(w \in M\)?
 
 (A) \(o(w) = 2z(w)\) and \(w\) cannot start with \(1\)
 (B) \(o(w) = z(w) + 2\) and \(|w|\) is even

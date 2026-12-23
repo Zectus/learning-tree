@@ -338,3 +338,31 @@ test('signed-in tracks sync via window.cloud and seed local tracks into an empty
     assert.equal(Object.hasOwn(cloudTracks, cloudRes.id), false);
   } finally { app.dom.window.close(); }
 });
+
+test('ids from a shared track file are text, never markup', async () => {
+  const app = loadApp();
+  try {
+    app.window.__track = { kind: 'track', name: 'Shared', trees: [
+      { id: 'x"><b id="injected">hi</b><i a="', name: 'First', scope: 'S' },
+      { id: 'y', name: 'Second', scope: 'S', requires: ['x"><b id="injected">hi</b><i a="'] },
+    ] };
+    await app.ev('importTrackJSONObject(__track, { openExplorer: true })');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    app.ev("document.querySelector('#explorer-nodes .explorer-node').click()");
+    app.document.getElementById('explorer-search').value = 'first';
+    app.ev('searchMathCollection(); openLibraryModal()');
+    assert.equal(app.document.getElementById('injected'), null);
+    assert.equal(app.ev("[...document.querySelectorAll('#explorer-nodes .explorer-node')].some(n => n.dataset.mathId.startsWith('x\"'))"), true, 'the card still works under its odd id');
+  } finally { app.dom.window.close(); }
+});
+
+test('only the exact CDN files the app uses may run', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const scriptSrc = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/script-src ([^;]+)/)[1].split(' ');
+  assert.equal(scriptSrc.some(src => /^https:\/\/cdn\.[^/]+\/?$/.test(src)), false, 'a whole public CDN would let anyone host a script there');
+  const tools = fs.readFileSync(path.join(root, 'js/learn/tools.js'), 'utf8');
+  for (const [, url] of tools.matchAll(/_(?:JS|URL)\s*=\s*'(https:[^']+)'/g)) {
+    assert.ok(scriptSrc.some(src => (src.endsWith('/') ? url.startsWith(src) : url === src)), url);
+  }
+});

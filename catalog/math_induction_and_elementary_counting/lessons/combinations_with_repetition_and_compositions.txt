@@ -11,14 +11,14 @@ More generally, an unordered selection of \(k\) items chosen from \(n\) distinct
 x_1 + x_2 + \cdots + x_n = k.
 \]
 
-Why can we not simply take the ordered-with-repetition count \(n^k\) and divide by \(k!\)? Because different multisets have different numbers of distinct orderings! For example, choosing six apple pastries corresponds to only \(1\) ordered sequence, whereas choosing two apple, two blueberry, one cherry, and one date corresponds to \(\frac{6!}{2!\,2!\,1!\,1!} = 180\) ordered sequences. Since the multiplicity varies from multiset to multiset, the Division Rule cannot be applied directly.
+Why can we not simply take the ordered-with-repetition count \(n^k\) and divide by \(k!\)? Because different multisets have different numbers of distinct orderings. For example, choosing six apple pastries corresponds to only \(1\) ordered sequence, whereas choosing two apple, two blueberry, one cherry, and one date corresponds to \(\frac{6!}{2!\,2!\,1!\,1!} = 180\) ordered sequences. Since the multiplicity varies from multiset to multiset, the Division Rule cannot be applied directly.
 
 Instead, we build an explicit bijection to an object we already know how to count: binary strings of fixed length and weight. Represent the \(k\) chosen items as \(k\) identical stars (\(\star\)), and separate the \(n\) types into \(n\) bins along a line using \(n - 1\) identical vertical bars (\(\vert\)). For our bakery example (\(n = 4\) varieties, \(k = 6\) pastries), we use \(6\) stars and \(4 - 1 = 3\) bars:
 - \((2, 1, 3, 0)\) encodes as \(\star\star \vert \star \vert \star\star\star \vert\) (an empty fourth bin appears after the last bar).
 - \((0, 4, 0, 2)\) encodes as \(\vert \star\star\star\star \vert \vert \star\star\) (leading or adjacent bars record bins with \(0\) stars).
 - \((6, 0, 0, 0)\) encodes as \(\star\star\star\star\star\star \vert \vert \vert\).
 
-Read this mapping in reverse as well: given ANY string consisting of \(k\) stars and \(n - 1\) bars, let \(x_1\) be the number of stars before the first bar, \(x_2\) the number of stars between the first and second bars, and so on up to \(x_n\), the number of stars after the \((n - 1)\)-st bar. Every \(x_i\) is a nonnegative integer, and since all \(k\) stars fall into exactly one of the \(n\) regions created by the \(n - 1\) bars, \(x_1 + x_2 + \cdots + x_n = k\). Two distinct strings differ in the position of at least one bar and therefore produce different tuples \((x_1, \dots, x_n)\).
+Read this mapping in reverse as well: given any string consisting of \(k\) stars and \(n - 1\) bars, let \(x_1\) be the number of stars before the first bar, \(x_2\) the number of stars between the first and second bars, and so on up to \(x_n\), the number of stars after the \((n - 1)\)-st bar. Every \(x_i\) is a nonnegative integer, and since all \(k\) stars fall into exactly one of the \(n\) regions created by the \(n - 1\) bars, \(x_1 + x_2 + \cdots + x_n = k\). Two distinct strings differ in the position of at least one bar and therefore produce different tuples \((x_1, \dots, x_n)\).
 
 Thus nonnegative integer solutions to \(x_1 + \cdots + x_n = k\) are in bijection with strings of length \(k + n - 1\) containing \(k\) stars and \(n - 1\) bars. Choosing which \(n - 1\) of the \(k + n - 1\) positions hold bars (or equivalently, which \(k\) positions hold stars) yields the Stars-and-Bars formula.
 
@@ -57,7 +57,7 @@ A bakery offers \(5\) flavors of macarons, with unlimited supply of each flavor.
 
 === SECTION 2: Positive compositions, lower bounds, and inequality sums ===
 
-What if the bakery requires you to include at least one pastry of every variety? That turns the condition \(x_i \ge 0\) into \(x_i \ge 1\). An ordered \(n\)-tuple of POSITIVE integers \((x_1, x_2, \dots, x_n)\) satisfying \(x_1 + x_2 + \cdots + x_n = k\) is called a strong composition (or simply a composition) of \(k\) into \(n\) parts. Clearly we need \(k \ge n \ge 1\) for any solution to exist.
+What if the bakery requires you to include at least one pastry of every variety? That turns the condition \(x_i \ge 0\) into \(x_i \ge 1\). An ordered \(n\)-tuple of positive integers \((x_1, x_2, \dots, x_n)\) satisfying \(x_1 + x_2 + \cdots + x_n = k\) is called a strong composition (or simply a composition) of \(k\) into \(n\) parts. Clearly we need \(k \ge n \ge 1\) for any solution to exist.
 
 There are two illuminating ways to count strong compositions, and both give the exact same formula:
 
@@ -72,13 +72,13 @@ By [REF: stars-and-bars | Stars and Bars] with total \(k - n\) and \(n\) variabl
 \binom{(k - n) + n - 1}{n - 1} = \binom{k - 1}{n - 1}.
 \]
 
-The beauty of the variable-shift method is that it handles ARBITRARY individual lower bounds \(x_i \ge a_i\) (for any given integers \(a_1, \dots, a_n\), whether positive, zero, or even negative!). Set \(y_i = x_i - a_i\). Then \(x_i \ge a_i\) is equivalent to \(y_i \ge 0\), and substituting \(x_i = y_i + a_i\) converts \(x_1 + \cdots + x_n = k\) into
+The beauty of the variable-shift method is that it handles arbitrary individual lower bounds \(x_i \ge a_i\) (for any given integers \(a_1, \dots, a_n\), whether positive, zero, or even negative). Set \(y_i = x_i - a_i\). Then \(x_i \ge a_i\) is equivalent to \(y_i \ge 0\), and substituting \(x_i = y_i + a_i\) converts \(x_1 + \cdots + x_n = k\) into
 \[
 y_1 + y_2 + \cdots + y_n = k - (a_1 + a_2 + \cdots + a_n).
 \]
 As long as the remaining total \(k' = k - \sum_{i=1}^n a_i\) is nonnegative, the solutions are counted by \(\binom{k' + n - 1}{n - 1}\) (and if \(k' < 0\), there are \(0\) solutions).
 
-A second transformation handles INEQUALITY sums of the form
+A second transformation handles inequality sums of the form
 \[
 x_1 + x_2 + \cdots + x_n \le k, \qquad x_i \ge 0.
 \]
@@ -90,7 +90,7 @@ because \(x_{n + 1}\) uniquely absorbs whatever portion of \(k\) goes unused. We
 \[
 \binom{k + (n + 1) - 1}{(n + 1) - 1} = \binom{k + n}{n} = \binom{k + n}{k}.
 \]
-Notice that summing the counts for \(j = 0, 1, \dots, k\) recovers the Hockey-Stick Identity \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\)—the slack variable proves that sum in a single bijection!
+Notice that summing the counts for \(j = 0, 1, \dots, k\) recovers the Hockey-Stick Identity \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\)—the slack variable proves that sum in a single bijection.
 
 [CALLOUT]
 id: constraint-transforms
@@ -111,9 +111,9 @@ label: Common Pitfall
 title: Why upper bounds \(x_i \le b_i\) cannot be solved by shifting alone
 tone: caution
 
-Suppose a problem asks for nonnegative integer solutions to \(x_1 + x_2 + x_3 = 12\) subject to upper bounds such as \(x_1 \le 4\), \(x_2 \le 5\), and \(x_3 \le 6\). Trying to shift via \(z_i = b_i - x_i \ge 0\) does NOT eliminate the difficulty: the original condition \(x_i \ge 0\) becomes \(z_i \le b_i\), so you have merely traded one upper bound for another.
+Suppose a problem asks for nonnegative integer solutions to \(x_1 + x_2 + x_3 = 12\) subject to upper bounds such as \(x_1 \le 4\), \(x_2 \le 5\), and \(x_3 \le 6\). Trying to shift via \(z_i = b_i - x_i \ge 0\) does not eliminate the difficulty: the original condition \(x_i \ge 0\) becomes \(z_i \le b_i\), so you have merely traded one upper bound for another.
 
-When only ONE variable carries an upper bound \(x_1 \le b_1\), you can apply the Complement Rule: take all unrestricted solutions and subtract the violating solutions with \(x_1 \ge b_1 + 1\) (which IS a lower bound!). When TWO OR MORE variables carry simultaneous upper bounds, subtracting each violation separately double-counts solutions that break two bounds at once—resolving those overlaps is one of the flagship uses of the Principle of Inclusion–Exclusion in a later lesson.
+When only one variable carries an upper bound \(x_1 \le b_1\), you can apply the Complement Rule: take all unrestricted solutions and subtract the violating solutions with \(x_1 \ge b_1 + 1\) (which is a lower bound). When two or more variables carry simultaneous upper bounds, subtracting each violation separately double-counts solutions that break two bounds at once—resolving those overlaps is one of the flagship uses of the Principle of Inclusion–Exclusion in a later lesson.
 [/CALLOUT]
 
 [QUESTION 2]
@@ -145,8 +145,8 @@ How many integer solutions \((x_1, x_2, x_3)\) satisfy the inequality \(x_1 + x_
 === SECTION 3: Synthesizing the four elementary selection regimes ===
 
 With Stars and Bars in place, we have completed all four elementary counting formulas for selecting \(k\) items from \(n\) distinct types. Every basic selection problem is governed by two independent binary questions:
-1. Does the ORDER of selection matter?
-2. Is REPETITION of types allowed?
+1. Does the order of selection matter?
+2. Is repetition of types allowed?
 
 [TABLE]
 Order matters? | Repetition allowed? | Formula (\(k\) from \(n\)) | Canonical interpretation
@@ -158,9 +158,9 @@ No (unordered) | Yes (allowed) | \(\binom{k + n - 1}{k} = \binom{k + n - 1}{n - 
 
 Two habits prevent almost every modeling mistake across these four regimes:
 
-First, identify WHICH number is \(n\) (the number of available types or bins) and WHICH number is \(k\) (the number of items selected or stars distributed) before plugging into any formula. Notice that in the two repetition-allowed cells, \(k\) is allowed to exceed \(n\): you can easily buy \(k = 12\) pastries from \(n = 4\) types (\(\binom{12 + 4 - 1}{3} = \binom{15}{3} = 455\)), or roll a \(6\)-sided die \(10\) times (\(6^{10}\) sequences). Swapping \(n\) and \(k\) produces a completely wrong answer (for example, \(\binom{15}{11} = \binom{15}{4} = 1365 \neq 455\)).
+First, identify which number is \(n\) (the number of available types or bins) and which number is \(k\) (the number of items selected or stars distributed) before plugging into any formula. Notice that in the two repetition-allowed cells, \(k\) is allowed to exceed \(n\): you can easily buy \(k = 12\) pastries from \(n = 4\) types (\(\binom{12 + 4 - 1}{3} = \binom{15}{3} = 455\)), or roll a \(6\)-sided die \(10\) times (\(6^{10}\) sequences). Swapping \(n\) and \(k\) produces a completely wrong answer (for example, \(\binom{15}{11} = \binom{15}{4} = 1365 \neq 455\)).
 
-Second, check whether identical-looking word problems secretly enforce order or conceal repetition. Distributing \(k\) IDENTICAL coins to \(n\) DISTINCT children (with empty hands allowed) is unordered selection with repetition: each coin selects one child's bin, and swapping two identical coins changes nothing, giving \(\binom{k + n - 1}{n - 1}\). By contrast, distributing \(k\) DISTINCT books to \(n\) DISTINCT children gives \(n^k\), because each labeled book independently chooses one of the \(n\) children.
+Second, check whether identical-looking word problems secretly enforce order or conceal repetition. Distributing \(k\) identical coins to \(n\) distinct children (with empty hands allowed) is unordered selection with repetition: each coin selects one child's bin, and swapping two identical coins changes nothing, giving \(\binom{k + n - 1}{n - 1}\). By contrast, distributing \(k\) distinct books to \(n\) distinct children gives \(n^k\), because each labeled book independently chooses one of the \(n\) children.
 
 [QUESTION 4]
 [ANSWER: A]

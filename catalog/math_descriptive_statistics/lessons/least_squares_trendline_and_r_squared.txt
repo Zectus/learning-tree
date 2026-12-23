@@ -8,13 +8,13 @@ where \(b_0\) is the vertical intercept, \(b_1\) is the slope, and \(\hat{y}_i =
 \[
 e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i).
 \]
-Notice the sign convention: \(e_i > 0\) when the observed point sits ABOVE the line, and \(e_i < 0\) when it sits BELOW the line.
+Notice the sign convention: \(e_i > 0\) when the observed point sits above the line, and \(e_i < 0\) when it sits below the line.
 
 How should we choose \(b_0\) and \(b_1\) so the line fits the point cloud best? Simply minimizing \(\sum e_i\) fails because huge positive and negative residuals cancel out. Instead, the ordinary least-squares (OLS) criterion chooses \((b_0, b_1)\) to minimize the sum of squared vertical residuals (sum of squared errors):
 \[
 \text{SSE}(b_0, b_1) = \sum_{i=1}^n e_i^2 = \sum_{i=1}^n (y_i - b_0 - b_1 x_i)^2.
 \]
-We can find the unique minimizing pair \((b_0, b_1)\) completely algebraically—without calculus—by completing the square twice! First rewrite each residual by adding and subtracting \(\bar{y}\) and \(b_1 \bar{x}\), and set \(c = \bar{y} - b_0 - b_1 \bar{x}\):
+We can find the unique minimizing pair \((b_0, b_1)\) completely algebraically—without calculus—by completing the square twice. First rewrite each residual by adding and subtracting \(\bar{y}\) and \(b_1 \bar{x}\), and set \(c = \bar{y} - b_0 - b_1 \bar{x}\):
 \[
 y_i - b_0 - b_1 x_i = \big[(y_i - \bar{y}) - b_1(x_i - \bar{x})\big] + c.
 \]
@@ -23,7 +23,7 @@ Square both sides and sum over \(i = 1, \dots, n\). Because \(\sum_{i=1}^n (y_i 
 \text{SSE}(b_0, b_1) = \sum_{i=1}^n \big[(y_i - \bar{y}) - b_1(x_i - \bar{x})\big]^2 + n c^2.
 \]
 Look at the two nonnegative terms:
-1. For ANY slope \(b_1\), the term \(n c^2 \ge 0\) is minimized uniquely when \(c = 0\), which forces
+1. For any slope \(b_1\), the term \(n c^2 \ge 0\) is minimized uniquely when \(c = 0\), which forces
 \[
 b_0 = \bar{y} - b_1 \bar{x}.
 \]
@@ -49,7 +49,7 @@ b_1 = \frac{S_{xy}}{S_{xx}} = \frac{s_{xy}}{s_x^2} = r\,\frac{s_y}{s_x}.
 \[
 b_0 = \bar{y} - b_1 \bar{x}.
 \]
-(3) Centroid and residual orthogonality: the fitted line ALWAYS passes through \((\bar{x}, \bar{y})\), and its residuals \(e_i = y_i - \hat{y}_i\) satisfy both \(\sum_{i=1}^n e_i = 0\) and \(\sum_{i=1}^n x_i e_i = 0\) (and hence \(\sum_{i=1}^n \hat{y}_i e_i = 0\)).
+(3) Centroid and residual orthogonality: the fitted line always passes through \((\bar{x}, \bar{y})\), and its residuals \(e_i = y_i - \hat{y}_i\) satisfy both \(\sum_{i=1}^n e_i = 0\) and \(\sum_{i=1}^n x_i e_i = 0\) (and hence \(\sum_{i=1}^n \hat{y}_i e_i = 0\)).
 [/CALLOUT]
 
 Let us verify [REF: ols-formulas.3 | the two residual identities] directly from \(b_0 = \bar{y} - b_1 \bar{x}\) and \(b_1 = S_{xy} / S_{xx}\):
@@ -114,9 +114,9 @@ Substitute \(b_0 = \bar{y} - b_1 \bar{x}\) and \(b_1 = r(s_y / s_x)\) into \(\ha
 \]
 This remarkably compact standardized equation explains two phenomena that frequently surprise newcomers.
 
-First, regression toward the mean: whenever \(|r| < 1\), multiplying \(z_x\) by \(r\) shrinks the magnitude toward zero! If \(r = 0.50\) between parents' heights \(x\) and adult children's heights \(y\), a parent who is \(z_x = +2.0\) standard deviations taller than average has a predicted child height only \(z_{\hat{y}} = 0.50(2.0) = +1.0\) standard deviation above average—closer to the mean in standardized units. This is a purely mathematical property of imperfect linear correlation (\(|r| < 1\)), not a biological force pushing heights toward homogeneity.
+First, regression toward the mean: whenever \(|r| < 1\), multiplying \(z_x\) by \(r\) shrinks the magnitude toward zero. If \(r = 0.50\) between parents' heights \(x\) and adult children's heights \(y\), a parent who is \(z_x = +2.0\) standard deviations taller than average has a predicted child height only \(z_{\hat{y}} = 0.50(2.0) = +1.0\) standard deviation above average—closer to the mean in standardized units. This is a purely mathematical property of imperfect linear correlation (\(|r| < 1\)), not a biological force pushing heights toward homogeneity.
 
-Second, switching the roles of \(x\) and \(y\) produces a DIFFERENT line! Regressing \(y\) on \(x\) minimizes VERTICAL squared residuals and gives \(z_{\hat{y}} = r\, z_x\) (slope \(r\) in standardized coordinates). Regressing \(x\) on \(y\) minimizes HORIZONTAL squared residuals and gives \(z_{\hat{x}} = r\, z_y\), which rearranges to \(z_y = (1 / r)\, z_{\hat{x}}\) (slope \(1 / r\) in standardized coordinates). Because \(r \ne 1 / r\) whenever \(0 < |r| < 1\), you must NEVER algebraically solve \(\hat{y} = b_0 + b_1 x\) backward for \(x\) to predict \(x\) from \(y\)—always refit \(x\) on \(y\) using \(b_{x|y} = r (s_x / s_y)\).
+Second, switching the roles of \(x\) and \(y\) produces a different line. Regressing \(y\) on \(x\) minimizes vertical squared residuals and gives \(z_{\hat{y}} = r\, z_x\) (slope \(r\) in standardized coordinates). Regressing \(x\) on \(y\) minimizes horizontal squared residuals and gives \(z_{\hat{x}} = r\, z_y\), which rearranges to \(z_y = (1 / r)\, z_{\hat{x}}\) (slope \(1 / r\) in standardized coordinates). Because \(r \ne 1 / r\) whenever \(0 < |r| < 1\), you must never algebraically solve \(\hat{y} = b_0 + b_1 x\) backward for \(x\) to predict \(x\) from \(y\)—always refit \(x\) on \(y\) using \(b_{x|y} = r (s_x / s_y)\).
 
 [QUESTION 2]
 [ANSWER: D]
@@ -139,7 +139,7 @@ Square both sides and sum over \(i = 1, \dots, n\):
 \[
 \underbrace{\sum_{i=1}^n (y_i - \bar{y})^2}_{\text{SST}} = \underbrace{\sum_{i=1}^n (\hat{y}_i - \bar{y})^2}_{\text{SSR}} + \underbrace{\sum_{i=1}^n e_i^2}_{\text{SSE}} + 2\sum_{i=1}^n (\hat{y}_i - \bar{y}) e_i.
 \]
-Now inspect the cross-term: because \(\hat{y}_i - \bar{y} = b_1 (x_i - \bar{x})\), we have \(\sum_{i=1}^n (\hat{y}_i - \bar{y}) e_i = b_1 \sum_{i=1}^n (x_i - \bar{x}) e_i = 0\) by [REF: ols-formulas.3 | residual orthogonality]! The cross-term vanishes completely, yielding the exact sum-of-squares decomposition \(\text{SST} = \text{SSR} + \text{SSE}\).
+Now inspect the cross-term: because \(\hat{y}_i - \bar{y} = b_1 (x_i - \bar{x})\), we have \(\sum_{i=1}^n (\hat{y}_i - \bar{y}) e_i = b_1 \sum_{i=1}^n (x_i - \bar{x}) e_i = 0\) by [REF: ols-formulas.3 | residual orthogonality]. The cross-term vanishes completely, yielding the exact sum-of-squares decomposition \(\text{SST} = \text{SSR} + \text{SSE}\).
 
 Moreover, from our completing-the-square minimum in Section 1, the minimized error sum of squares is
 \[
@@ -166,9 +166,9 @@ R^2 = \frac{\text{SSR}}{\text{SST}} = 1 - \frac{\text{SSE}}{\text{SST}} = r^2 \i
 \]
 [/CALLOUT]
 
-Check [REF: r-squared-decomp | this identity] on our Section 1 revenue example: \(\text{SST} = \sum (y_i - 14)^2 = 25 + 9 + 4 + 9 + 49 = 96\), \(\text{SSR} = \sum (\hat{y}_i - 14)^2 = 36 + 9 + 0 + 9 + 36 = 90\), and \(\text{SSE} = 6\). Indeed \(90 + 6 = 96\), and \(R^2 = 90 / 96 = 15 / 16 = 0.9375\) (\(93.75\%\) of the variation in weekly revenue is captured by the linear trendline), with \(r = +\sqrt{15/16} \approx +0.9682\). Remember that because \(R^2 = r^2\) erases the sign, you must check the sign of \(b_1\) to recover the sign of \(r\)!
+Check [REF: r-squared-decomp | this identity] on our Section 1 revenue example: \(\text{SST} = \sum (y_i - 14)^2 = 25 + 9 + 4 + 9 + 49 = 96\), \(\text{SSR} = \sum (\hat{y}_i - 14)^2 = 36 + 9 + 0 + 9 + 36 = 90\), and \(\text{SSE} = 6\). Indeed \(90 + 6 = 96\), and \(R^2 = 90 / 96 = 15 / 16 = 0.9375\) (\(93.75\%\) of the variation in weekly revenue is captured by the linear trendline), with \(r = +\sqrt{15/16} \approx +0.9682\). Remember that because \(R^2 = r^2\) erases the sign, you must check the sign of \(b_1\) to recover the sign of \(r\).
 
-Even a high \(R^2\) (like \(0.92\)) does NOT prove a straight line is the right summary! Always plot the residuals \(e_i\) against \(x_i\) (or \(\hat{y}_i\)) around the horizontal line \(e = 0\). Magnifying the vertical errors exposes four critical pathologies immediately:
+Even a high \(R^2\) (like \(0.92\)) does not prove a straight line is the right summary. Always plot the residuals \(e_i\) against \(x_i\) (or \(\hat{y}_i\)) around the horizontal line \(e = 0\). Magnifying the vertical errors exposes four critical pathologies immediately:
 - Patternless horizontal band around \(0\): supports a linear descriptive trend with roughly uniform spread.
 - Systematic curvature (U-shape or downward arch): signals a curved nonlinear trend—fitting a straight line misses the real form (and points toward re-expression in the next lesson).
 - Funnel or fan shape (residuals widening or narrowing across \(x\)): signals non-constant vertical spread.
@@ -198,7 +198,7 @@ segment: 5, 0, 5, 1.2 | dashed: true | color: #1d4ed8
 [/GRAPH]
 
 Finally, respect two clear boundaries of descriptive OLS:
-1. Never extrapolate blindly: the trendline summarizes linear behavior ONLY across the observed \(x\)-range; outside that range, physical or economic curves often bend sharply, making extrapolated \(\hat{y}\) values unreliable or impossible.
+1. Never extrapolate blindly: the trendline summarizes linear behavior only across the observed \(x\)-range; outside that range, physical or economic curves often bend sharply, making extrapolated \(\hat{y}\) values unreliable or impossible.
 2. Descriptive versus inferential scope: everything here describes the observed dataset alone. Treating \((b_0, b_1)\) as random estimates of population parameters, building confidence intervals for slopes, and running hypothesis tests belong strictly to Statistical Inference.
 
 [QUESTION 3]
@@ -214,7 +214,7 @@ A descriptive OLS trendline fitted to \(n = 30\) vehicles relates highway fuel e
 
 [QUESTION 4]
 [ANSWER: A]
-An engineer fits a descriptive OLS line relating battery cycle life \(y\) to ambient temperature \(x\) over observed data spanning \(x \in [15^\circ\text{C}, 45^\circ\text{C}]\). The fit achieves \(R^2 = 0.91\), but the residual plot exhibits a pronounced downward-opening arch (negative residuals near \(15^\circ\text{C}\) and \(45^\circ\text{C}\), positive residuals near \(30^\circ\text{C}\)). The engineer announces: "Because \(R^2 = 0.91\) is high, the relationship is linear, and we can safely plug in \(x = 85^\circ\text{C}\) to predict battery life." Which critique identifies BOTH flaws?
+An engineer fits a descriptive OLS line relating battery cycle life \(y\) to ambient temperature \(x\) over observed data spanning \(x \in [15^\circ\text{C}, 45^\circ\text{C}]\). The fit achieves \(R^2 = 0.91\), but the residual plot exhibits a pronounced downward-opening arch (negative residuals near \(15^\circ\text{C}\) and \(45^\circ\text{C}\), positive residuals near \(30^\circ\text{C}\)). The engineer announces: "Because \(R^2 = 0.91\) is high, the relationship is linear, and we can safely plug in \(x = 85^\circ\text{C}\) to predict battery life." Which critique identifies both flaws?
 
 (A) High \(R^2\) does not establish linearity when the residual plot shows systematic curvature, and predicting at \(85^\circ\text{C}\) is unsafe extrapolation far outside the observed range \([15^\circ\text{C}, 45^\circ\text{C}]\).
 (B) \(R^2 = 0.91\) is invalid because residuals must all be positive for a linear fit.
@@ -225,7 +225,7 @@ An engineer fits a descriptive OLS line relating battery cycle life \(y\) to amb
 
 [BONUS 1]
 [ANSWER: E]
-An OLS trendline \(\hat{y} = b_0 + b_1 x\) is fitted to \(n = 4\) observations located at \(x_1 = 1, x_2 = 2, x_3 = 4, x_4 = 5\). The first two residuals are \(e_1 = +2\) and \(e_2 = -3\). Using the exact OLS residual orthogonality conditions, what MUST \(e_3\) and \(e_4\) equal?
+An OLS trendline \(\hat{y} = b_0 + b_1 x\) is fitted to \(n = 4\) observations located at \(x_1 = 1, x_2 = 2, x_3 = 4, x_4 = 5\). The first two residuals are \(e_1 = +2\) and \(e_2 = -3\). Using the exact OLS residual orthogonality conditions, what must \(e_3\) and \(e_4\) equal?
 
 (A) \(e_3 = +2\) and \(e_4 = -1\)
 (B) \(e_3 = 0\) and \(e_4 = +1\)
@@ -247,7 +247,7 @@ On a single dataset with \(s_x > 0\) and \(s_y > 0\), the OLS regression of \(y\
 
 [BONUS 3]
 [ANSWER: D]
-A point cloud spans \(x \in [0, 10]\) with centroid \((\bar{x}, \bar{y}) = (5, 7)\) and OLS trendline \(\hat{y} = 2 + x\). Compare adding ONE extra point in two separate scenarios: Point P at \((5, 22)\) (directly above \(\bar{x} = 5\) with vertical residual \(+15\)) versus Point Q at \((25, 2)\) (far outside the observed \(x\)-range and far below the line). How do P and Q differ in their effect on the OLS slope \(b_1\)?
+A point cloud spans \(x \in [0, 10]\) with centroid \((\bar{x}, \bar{y}) = (5, 7)\) and OLS trendline \(\hat{y} = 2 + x\). Compare adding one extra point in two separate scenarios: Point P at \((5, 22)\) (directly above \(\bar{x} = 5\) with vertical residual \(+15\)) versus Point Q at \((25, 2)\) (far outside the observed \(x\)-range and far below the line). How do P and Q differ in their effect on the OLS slope \(b_1\)?
 
 (A) Both P and Q leave the slope \(b_1\) completely unchanged.
 (B) Point P tilts the slope sharply upward while Point Q leaves the slope unchanged.

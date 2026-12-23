@@ -506,8 +506,10 @@ test('sign-out flushes pending progress before revoking auth', async () => {
   const app = loadApp();
   const order = [];
   app.window.cloud = { signOutUser: async () => { order.push('signOut'); } };
-  app.ev(`state.accountUser = { uid: 'u1', email: 'a@b.co', username: 'bob' }; progressSource = 'cloud'; progressPending = true;`);
-  app.window.cloud.setProgress = async () => { order.push('flush'); };
+  app.ev(`state.accountUser = { uid: 'u1', email: 'a@b.co', username: 'bob' }; progressSource = 'cloud'; progressOwner = 'u1'; progressReady = true;`);
+  loadTree(app, 'mini-tree.json');
+  app.ev('state.nodes.get(1).done = true; autoSaveProgress()');
+  app.window.cloud.patchProgress = async () => { order.push('flush'); };
   await app.ev('submitSignOut()');
   assert.deepEqual(order, ['flush', 'signOut']);
 });

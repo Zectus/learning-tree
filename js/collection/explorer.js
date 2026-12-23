@@ -428,9 +428,11 @@ function fitExplorerView(animated = false) {
 
   // Keep cards comfortably readable by default instead of shrinking wide branches
   // or tracks down to tiny unreadable tiles; users can pan or zoom out freely.
-  const MIN_DESKTOP_SCALE = 0.85;
+  // A little smaller is fine when it keeps whole columns from being cut off.
+  const heightFit = (vh - margin) / boxH;
+  const minScale = heightFit * s >= 0.75 ? Math.min(0.85, heightFit) : 0.85; // s: cards are already drawn larger on big screens
   const fitScale = Math.min((vw - margin * 2) / boxW, (vh - margin * 2) / boxH, 1.0);
-  const scale = Math.min(1.0, Math.max(fitScale, MIN_DESKTOP_SCALE));
+  const scale = Math.min(1.0, Math.max(fitScale, minScale));
   explorerViewport.scale = scale;
 
   const scaledW = boxW * scale;
@@ -470,15 +472,6 @@ function fitExplorerView(animated = false) {
     explorerViewport.y = Math.max(minAllowedY, Math.min(maxAllowedY, rawY));
   }
   applyExplorerTransform(animated);
-}
-
-function externalLinkCount(leaf) {
-  if (!leaf || leaf._isCustomTree) return 0;
-  const branchId = leaf.branch?.id;
-  let count = 0;
-  for (const p of leaf.recommendedPreparation) if (mathItems.get(p)?.branch?.id !== branchId) count++;
-  for (const u of leaf.leadsInto) if (mathItems.get(u)?.branch?.id !== branchId) count++;
-  return count;
 }
 
 function inducedParentsOf(subsetIds) {
@@ -568,11 +561,10 @@ function mathMiniProgress(mini) {
   return { completed, started, total: mini?.count || 0 };
 }
 
-function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, showBranchTag = false, dim = false, subFocus = false, showExtBadge = false }) {
+function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, showBranchTag = false, dim = false, subFocus = false, showReady = true }) {
   const prog = mathLeafProgress(leaf);
   const saved = prog.saved;
   const hasBuiltin = !leaf._isCustomTree && typeof getCatalogEntry === 'function' && !!getCatalogEntry(leaf.id);
-  const extCount = showExtBadge ? externalLinkCount(leaf) : 0;
   const color = leaf._isCustomTree ? 'var(--text-m)' : MATH_COLORS[leaf.family];
   const classes = ['explorer-node'];
   if (selected) classes.push('explorer-node-selected');
@@ -598,18 +590,17 @@ function renderNodeCard(leaf, { x, y, w, h, selected = false, external = false, 
     badges.push(`<span class="explorer-node-prog" title="${svEsc(t('{done}/{total} lessons completed', { done: prog.done, total: prog.total }))}">${prog.done}/${prog.total}</span>`);
   } else if (saved) {
     badges.push(`<span class="explorer-node-saved" title="${svEsc(t('✓ In My Trees'))}">✓</span>`);
-  } else if (hasBuiltin) {
-    badges.push(`<span class="explorer-node-ready" title="${svEsc(t('Built-in tree ready to open'))}"></span>`);
+  } else if (hasBuiltin && showReady) {
+    badges.push(`<span class="explorer-node-ready" title="${svEsc(t('Built-in tree ready to open'))}">${uiHTML('Ready')}</span>`);
   }
-  if (extCount > 0) badges.push(`<span class="explorer-node-ext-badge" title="${svEsc(t('{n} cross-branch links', { n: extCount }))}">+${extCount}</span>`);
 
   const ariaLabel = branchTag
     ? `${leafName}, ${branchName}, ${diffTitle}`
     : `${leafName}, ${diffTitle}`;
 
-  return `<button class="${classes.join(' ')}" data-math-id="${leaf.id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="${svEsc(ariaLabel)}"${selected ? ' aria-current="true"' : ''}>
+  return `<button class="${classes.join(' ')}" data-math-id="${svEsc(leaf.id)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="${svEsc(ariaLabel)}"${selected ? ' aria-current="true"' : ''}>
     <span class="explorer-node-top">
-      <span class="explorer-node-dot" style="background:${color}" aria-hidden="true"></span>
+      ${branchTag ? '' : `<span class="explorer-node-dot" style="background:${color}" aria-hidden="true"></span>`}
       <span class="explorer-node-title">${svEsc(leafName)}</span>
     </span>
     <span class="explorer-node-meta">
@@ -635,7 +626,7 @@ function renderCollectionPicker() {
           ? track.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
           : 0;
         const art = (track.art || ['◈', '✦', '→', '◎']).map(sym => `<span>${svEsc(sym)}</span>`).join('');
-        return `<button class="collection-picker-card" data-mini-id="${track.id}">
+        return `<button class="collection-picker-card" data-mini-id="${svEsc(track.id)}">
           <span class="collection-card-art collection-card-art-mini" aria-hidden="true">${art}</span>
           <span class="collection-card-body">
             <strong>${svEsc(track.name)}</strong>
@@ -664,7 +655,7 @@ function renderCollectionPicker() {
       ? mini.leaves.filter(l => !!getCatalogEntry(l.id)).length
       : 0;
     const art = (mini.art || ['◈', '∑', '∠', 'ℝ']).map(sym => `<span>${svEsc(sym)}</span>`).join('');
-    return `<button class="collection-picker-card" data-mini-id="${mini.id}">
+    return `<button class="collection-picker-card" data-mini-id="${svEsc(mini.id)}">
       <span class="collection-card-art collection-card-art-mini" aria-hidden="true">${art}</span>
       <span class="collection-card-body">
         <strong>${uiHTML(mini.name)}</strong>
@@ -695,7 +686,7 @@ function renderBranchRail() {
     const matching = track.leaves.filter(mathMatchesStage).length;
     const active = activeMini?.id === track.id;
     const dim = mathAtlas.stage && matching === 0;
-    parts.push(`<button class="explorer-mini-btn${dim ? ' explorer-dim' : ''}" data-mini-id="${track.id}" aria-current="${active ? 'true' : 'false'}">
+    parts.push(`<button class="explorer-mini-btn${dim ? ' explorer-dim' : ''}" data-mini-id="${svEsc(track.id)}" aria-current="${active ? 'true' : 'false'}">
       <span class="explorer-mini-icon explorer-track-icon" aria-hidden="true">✦</span>
       <span class="explorer-branch-name">${svEsc(track.name)}</span>
       <span class="explorer-branch-count">${mathAtlas.stage ? matching : track.count}</span>
@@ -705,26 +696,26 @@ function renderBranchRail() {
 
   const minis = [...mathMiniCollections.values()];
   if (minis.length) {
-    parts.push(`<div class="explorer-rail-heading">${uiHTML('Selected collections')}</div>`);
+    parts.push(`<div class="explorer-rail-heading">${uiHTML('Ready to study')}</div>`);
     for (const mini of minis) {
       const matching = mini.leaves.filter(mathMatchesStage).length;
       const active = activeMini?.id === mini.id;
       const dim = mathAtlas.stage && matching === 0;
-      parts.push(`<button class="explorer-mini-btn${dim ? ' explorer-dim' : ''}" data-mini-id="${mini.id}" aria-current="${active ? 'true' : 'false'}">
+      parts.push(`<button class="explorer-mini-btn${dim ? ' explorer-dim' : ''}" data-mini-id="${svEsc(mini.id)}" aria-current="${active ? 'true' : 'false'}">
         <span class="explorer-mini-icon" aria-hidden="true">◈</span>
         <span class="explorer-branch-name">${uiHTML(mini.name)}</span>
         <span class="explorer-branch-count">${mathAtlas.stage ? matching : mini.count}</span>
       </button>`);
     }
     parts.push('<div class="explorer-rail-divider" role="separator"></div>');
-    parts.push(`<div class="explorer-rail-heading">${uiHTML('Branches')}</div>`);
+    parts.push(`<div class="explorer-rail-heading">${uiHTML('All subjects')}</div>`);
   }
   for (const branch of MATH_COLLECTION.children) {
     const matching = branch.leaves.filter(mathMatchesStage).length;
     const active = branch.id === activeBranchId;
     const dim = mathAtlas.stage && matching === 0;
     const color = MATH_COLORS[branch.family];
-    parts.push(`<button class="explorer-branch-btn${dim ? ' explorer-dim' : ''}" data-math-id="${branch.id}" aria-current="${active ? 'true' : 'false'}">
+    parts.push(`<button class="explorer-branch-btn${dim ? ' explorer-dim' : ''}" data-math-id="${svEsc(branch.id)}" aria-current="${active ? 'true' : 'false'}">
       <span class="explorer-branch-dot" style="background:${color}" aria-hidden="true"></span>
       <span class="explorer-branch-name">${svEsc(mathName(branch))}</span>
       <span class="explorer-branch-count">${mathAtlas.stage ? matching : branch.count}</span>
@@ -733,47 +724,27 @@ function renderBranchRail() {
   mathEl('explorer-rail').innerHTML = parts.join('');
 }
 
+function readyLeafCount(leaves) {
+  if (typeof getCatalogEntry !== 'function') return 0;
+  return leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length;
+}
+
 function renderGraphBar() {
   const bar = mathEl('explorer-graph-bar');
   const mini = mathCurrentMini();
   const branch = mathCurrentBranch();
-  if (!mathAtlas.selectedId) {
-    if (mini) {
-      const matching = mini.leaves.filter(mathMatchesStage).length;
-      const prog = mathMiniProgress(mini);
-      const readyCount = typeof getCatalogEntry === 'function'
-        ? mini.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
-        : 0;
-      const pills = [];
-      if (readyCount > 0) pills.push(`<span class="explorer-bar-pill explorer-bar-pill-ready">${uiHTML('{n} ready to open', { n: readyCount })}</span>`);
-      if (prog.completed > 0) pills.push(`<span class="explorer-bar-pill explorer-bar-pill-ready">${uiHTML('{done}/{total} completed', { done: prog.completed, total: prog.total })}</span>`);
-      else if (prog.started > 0) pills.push(`<span class="explorer-bar-pill">${uiHTML('{started}/{total} started', { started: prog.started, total: prog.total })}</span>`);
-      const icon = mini.isCustom ? '✦' : '◈';
-      const iconCls = mini.isCustom ? 'explorer-mini-icon explorer-track-icon' : 'explorer-mini-icon';
-      const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
-      bar.innerHTML = `<div class="explorer-bar-left">
-        <span class="${iconCls}" aria-hidden="true">${icon}</span>
-        <span class="explorer-bar-title">${titleHtml}</span>
-        <span class="explorer-bar-hint">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })} · ${uiHTML('Click any tree to see its prerequisites and what it unlocks')}</span>
-      </div>${pills.length ? `<div class="explorer-bar-right">${pills.join('')}</div>` : ''}`;
-      return;
-    }
-    const matching = branch.leaves.filter(mathMatchesStage).length;
-    bar.innerHTML = `<div class="explorer-bar-left">
-      <span class="explorer-branch-dot" style="background:${MATH_COLORS[branch.family]}" aria-hidden="true"></span>
-      <span class="explorer-bar-title">${svEsc(mathName(branch))}</span>
-      <span class="explorer-bar-hint">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : branch.count })} · ${uiHTML('Click any tree to see its prerequisites and what it unlocks')}</span>
-    </div>`;
-    return;
-  }
+  // Only the view of a single tree needs these controls; a whole collection is
+  // already named in the rail and described below the graph.
+  bar.hidden = !mathAtlas.selectedId;
+  if (bar.hidden) { bar.replaceChildren(); return; }
 
   const node = resolveExplorerNode(mathAtlas.selectedId, mini);
   if (!node) return;
   const home = (!node._isCustomTree && node.branch) ? node.branch : branch;
   const isNeighbors = mathAtlas.mode !== 'path';
   const backBtn = mini && mini.leafSet.has(node.id)
-    ? `<button id="explorer-back-branch" class="btn explorer-back-btn" data-mini-id="${mini.id}">← ${mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name)}</button>`
-    : `<button id="explorer-back-branch" class="btn explorer-back-btn" data-math-id="${home.id}">← ${svEsc(mathName(home))}</button>`;
+    ? `<button id="explorer-back-branch" class="btn explorer-back-btn" data-mini-id="${svEsc(mini.id)}">← ${mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name)}</button>`
+    : `<button id="explorer-back-branch" class="btn explorer-back-btn" data-math-id="${svEsc(home.id)}">← ${svEsc(mathName(home))}</button>`;
   bar.innerHTML = `<div class="explorer-bar-left">
       ${backBtn}
     </div>
@@ -838,7 +809,7 @@ function renderMiniCollectionTree(mini) {
   svg.innerHTML = edgeDefsMarkup() + edges.map(([u, v]) => {
     const a = pos.get(u), b = pos.get(v);
     const d = bezierPath(a.x + a.w, a.y + a.h / 2, b.x - 2, b.y + b.h / 2, colOf.get(v) - colOf.get(u));
-    return `<path class="explorer-edge" data-from="${u}" data-to="${v}" d="${d}" marker-end="url(#explorer-arrow-solid)"/>`;
+    return `<path class="explorer-edge" data-from="${svEsc(u)}" data-to="${svEsc(v)}" d="${d}" marker-end="url(#explorer-arrow-solid)"/>`;
   }).join('');
 
   mathEl('explorer-nodes').innerHTML = leaves.map(leaf => {
@@ -847,7 +818,7 @@ function renderMiniCollectionTree(mini) {
       ...p,
       dim: !mathMatchesStage(leaf),
       showBranchTag: true,
-      showExtBadge: true
+      showReady: readyLeafCount(leaves) < leaves.length
     });
   }).join('');
 }
@@ -887,7 +858,7 @@ function renderBranchTree(branch) {
   svg.innerHTML = edgeDefsMarkup() + edges.map(([u, v]) => {
     const a = pos.get(u), b = pos.get(v);
     const d = bezierPath(a.x + a.w, a.y + a.h / 2, b.x - 2, b.y + b.h / 2, colOf.get(v) - colOf.get(u));
-    return `<path class="explorer-edge" data-from="${u}" data-to="${v}" d="${d}" marker-end="url(#explorer-arrow-solid)"/>`;
+    return `<path class="explorer-edge" data-from="${svEsc(u)}" data-to="${svEsc(v)}" d="${d}" marker-end="url(#explorer-arrow-solid)"/>`;
   }).join('');
 
   mathEl('explorer-nodes').innerHTML = leaves.map(leaf => {
@@ -895,8 +866,7 @@ function renderBranchTree(branch) {
     return renderNodeCard(leaf, {
       ...p,
       dim: !mathMatchesStage(leaf),
-      subFocus: !!subFocusSet?.has(leaf.id),
-      showExtBadge: true
+      subFocus: !!subFocusSet?.has(leaf.id)
     });
   }).join('');
 }
@@ -966,12 +936,12 @@ function renderNeighborhood(node) {
   for (const p of leftPlaced) {
     const ext = p.item.branch?.id !== node.branch?.id;
     const d = bezierPath(p.x + p.w, p.y + p.h / 2, centerX - 2, centerY + CARD_H / 2);
-    edges.push(`<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${p.item.id}" data-to="${node.id}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`);
+    edges.push(`<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${svEsc(p.item.id)}" data-to="${svEsc(node.id)}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`);
   }
   for (const u of rightPlaced) {
     const ext = u.item.branch?.id !== node.branch?.id;
     const d = bezierPath(centerX + CENTER_W, centerY + CARD_H / 2, u.x - 2, u.y + u.h / 2);
-    edges.push(`<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${node.id}" data-to="${u.item.id}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`);
+    edges.push(`<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${svEsc(node.id)}" data-to="${svEsc(u.item.id)}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`);
   }
 
   const svg = mathEl('explorer-edges');
@@ -1077,7 +1047,7 @@ function renderFullPath(node) {
     const a = pos.get(u), b = pos.get(v);
     const ext = nodeById.get(u)?.branch?.id !== node.branch?.id || nodeById.get(v)?.branch?.id !== node.branch?.id;
     const d = bezierPath(a.x + a.w, a.y + a.h / 2, b.x - 2, b.y + b.h / 2, colOf.get(v) - colOf.get(u));
-    return `<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${u}" data-to="${v}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`;
+    return `<path class="explorer-edge${ext ? ' explorer-edge-external' : ''}" data-from="${svEsc(u)}" data-to="${svEsc(v)}" d="${d}" marker-end="url(#explorer-arrow-${ext ? 'ext' : 'solid'})"/>`;
   }).join('');
 
   mathEl('explorer-nodes').innerHTML = leaves.map(leaf => {
@@ -1097,9 +1067,10 @@ function renderMathDetail() {
     if (mini) {
       const matching = mini.leaves.filter(mathMatchesStage).length;
       const prog = mathMiniProgress(mini);
-      const readyCount = typeof getCatalogEntry === 'function'
-        ? mini.leaves.filter(l => !l._isCustomTree && !!getCatalogEntry(l.id)).length
-        : 0;
+      const readyCount = readyLeafCount(mini.leaves);
+      const countHtml = readyCount === mini.count && !mathAtlas.stage
+        ? `<span class="explorer-ready-badge">${uiHTML('{n} ready-made trees', { n: readyCount })}</span>`
+        : `<span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })}</span>${readyCount > 0 ? `<span class="explorer-ready-badge">${uiHTML('{n} ready to open', { n: readyCount })}</span>` : ''}`;
       const icon = mini.isCustom ? '✦' : '◈';
       const iconCls = mini.isCustom ? 'explorer-mini-icon explorer-track-icon' : 'explorer-mini-icon';
       const titleHtml = mini.isCustom ? svEsc(mini.name) : uiHTML(mini.name);
@@ -1122,13 +1093,12 @@ function renderMathDetail() {
         <div class="explorer-detail-head">
           <span class="${iconCls}" aria-hidden="true">${icon}</span>
           <h3 id="explorer-detail-title" tabindex="-1">${titleHtml}</h3>
-          <span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : mini.count })}</span>
+          ${countHtml}
           ${mini.customCount > 0 ? `<span class="explorer-custom-badge">${uiHTML('{n} custom', { n: mini.customCount })}</span>` : ''}
-          ${readyCount > 0 ? `<span class="explorer-ready-badge">${uiHTML('{n} ready to open', { n: readyCount })}</span>` : ''}
           ${progressBadge}
         </div>
         <p class="explorer-description">${descHtml}</p>
-        <p class="explorer-note">${uiHTML('Click any tree to open or build it — trees are added to My Trees as you start them.')}</p>
+        <p class="explorer-note">${uiHTML('Pick a tree to see what it needs first and what it leads to.')}</p>
       </div>
       ${trackActions}`;
 
@@ -1155,13 +1125,19 @@ function renderMathDetail() {
 
     const branch = mathCurrentBranch();
     const matching = branch.leaves.filter(mathMatchesStage).length;
+    const ready = readyLeafCount(branch.leaves);
     detail.innerHTML = `<div class="explorer-detail-main">
       <div class="explorer-detail-head">
         <span class="explorer-branch-dot" style="background:${MATH_COLORS[branch.family]}" aria-hidden="true"></span>
         <h3 id="explorer-detail-title" tabindex="-1">${svEsc(mathName(branch))}</h3>
         <span class="explorer-stage-badge">${uiHTML('{n} learning trees', { n: mathAtlas.stage ? matching : branch.count })}</span>
+        ${ready > 0 ? `<span class="explorer-ready-badge">${uiHTML('{n} ready to open', { n: ready })}</span>` : ''}
       </div>
-      <p class="explorer-note">${uiHTML('Suggestions, not requirements. You can start any tree.')}</p>
+      <p class="explorer-note">${uiHTML(ready === 0
+        ? 'None of these is ready-made yet. Pick one to get a prompt that builds it with your AI chat.'
+        : ready < branch.count
+          ? 'Trees marked Ready open with their lessons. The others give you a prompt that builds them with your AI chat.'
+          : 'Pick a tree to see what it needs first and what it leads to.')}</p>
     </div>`;
     return;
   }
@@ -1274,6 +1250,7 @@ function renderMathExplorer() {
   const scopeLeaves = mini ? mini.leaves : MATH_COLLECTION.leaves;
   const count = scopeLeaves.filter(mathMatchesStage).length;
   uiText(mathEl('explorer-count'), `${count} learning trees`);
+  mathEl('explorer-count').classList.toggle('sr-only', !mathAtlas.stage); // the number only says something once a level narrows it
 }
 
 // ── Navigation & Link Sync ───────────────────────────────────
@@ -1399,13 +1376,13 @@ function searchMathCollection() {
       a.depth - b.depth;
   });
   const miniMarkup = foundMinis.map(mini =>
-    `<button class="explorer-result" data-mini-id="${mini.id}"><strong>${mini.isCustom ? '✦ ' + svEsc(mini.name) : '◈ ' + uiHTML(mini.name)}</strong><span>${mini.isCustom ? uiHTML('My study track') : uiHTML('Selected collection')}</span><span class="explorer-result-meta">${uiHTML('{n} learning trees', { n: mini.count })}</span></button>`
+    `<button class="explorer-result" data-mini-id="${svEsc(mini.id)}"><strong>${mini.isCustom ? '✦ ' + svEsc(mini.name) : '◈ ' + uiHTML(mini.name)}</strong><span>${mini.isCustom ? uiHTML('My study track') : uiHTML('Selected collection')}</span><span class="explorer-result-meta">${uiHTML('{n} learning trees', { n: mini.count })}</span></button>`
   ).join('');
   const customMarkup = customLeaves.map(({ leaf, track }) =>
-    `<button class="explorer-result" data-math-id="${leaf.id}"><strong>${svEsc(leaf.name)}</strong><span>${svEsc(track.name)} · ${uiHTML('Custom tree')}</span><span class="explorer-result-meta">${renderDifficultyBars(leaf.difficulty, { compact: true })}<span>${leaf.difficulty}/10 · ${uiHTML(MATH_BANDS[leaf.stage])}</span></span></button>`
+    `<button class="explorer-result" data-math-id="${svEsc(leaf.id)}"><strong>${svEsc(leaf.name)}</strong><span>${svEsc(track.name)} · ${uiHTML('Custom tree')}</span><span class="explorer-result-meta">${renderDifficultyBars(leaf.difficulty, { compact: true })}<span>${leaf.difficulty}/10 · ${uiHTML(MATH_BANDS[leaf.stage])}</span></span></button>`
   ).join('');
   const itemMarkup = found.map(node =>
-    `<button class="explorer-result" data-math-id="${node.id}"><strong>${svEsc(mathName(node))}</strong><span>${svEsc(mathPath(node).slice(0, -1).join(' › '))}</span><span class="explorer-result-meta">${node.children ? uiHTML('{n} learning trees', { n: node.count }) : `${renderDifficultyBars(node.difficulty, { compact: true })}<span>${node.difficulty}/10 · ${uiHTML(MATH_BANDS[node.stage])}</span>`}</span></button>`
+    `<button class="explorer-result" data-math-id="${svEsc(node.id)}"><strong>${svEsc(mathName(node))}</strong><span>${svEsc(mathPath(node).slice(0, -1).join(' › '))}</span><span class="explorer-result-meta">${node.children ? uiHTML('{n} learning trees', { n: node.count }) : `${renderDifficultyBars(node.difficulty, { compact: true })}<span>${node.difficulty}/10 · ${uiHTML(MATH_BANDS[node.stage])}</span>`}</span></button>`
   ).join('');
   results.innerHTML = (foundMinis.length || customLeaves.length || found.length)
     ? miniMarkup + customMarkup + itemMarkup
@@ -1462,12 +1439,11 @@ async function addMathTreeToLibrary(id, customLeaf = null) {
   }
 }
 
-let mathCollectionBuildMode = 'calibrated'; // 'track' | 'calibrated' | 'fixed'
+let mathCollectionBuildMode = 'calibrated'; // 'track' | 'calibrated'
 const COLLECTION_MODE_HELP = {
   track: 'Uses your study track’s calibrated background and notes to build this tree directly — no repeat calibration questions.',
   calibrated: 'The AI asks a few quick checkpoints first so it bridges only the gaps you actually have — no need to finish every preparation tree first.',
-  recalibrate: 'Asks fresh checkpoints first — useful if you skipped earlier trees in this track or your background changed.',
-  fixed: 'Skips calibration and builds the standard bounded collection tree assuming its stated stage background.'
+  recalibrate: 'Asks fresh checkpoints first — useful if you skipped earlier trees in this track or your background changed.'
 };
 
 function syncCollectionModeButtons() {
@@ -1676,6 +1652,7 @@ document.addEventListener('tree-loaded', () => {
   const before = { data: entry.data, savedAt: entry.savedAt }, snapshot = buildTreeJSON(true);
   entry.data = snapshot;
   entry.savedAt = Date.now();
+  markTreeSaved(entry.savedAt);
   void persistLibraryEntry(selection.libraryId, entry).then(ok => {
     if (!ok && libraryCache[selection.libraryId] === entry && entry.data === snapshot) Object.assign(entry, before);
     renderLibraryGrid();
@@ -1696,8 +1673,13 @@ function showMathCollections() {
   mathEl('explorer-open-math').focus();
 }
 
-// Open the mathematics explorer directly (curated mini-collections live in the rail and Collections picker).
-function openTreeExplorer() { openMathAtlas(); }
+// "Explore" starts on the collection whose trees can be opened right away, then
+// stays wherever the learner last was.
+let explorerVisited = false;
+function openTreeExplorer() {
+  const untouched = !explorerVisited && !mathAtlas.selectedId && !mathAtlas.miniId;
+  openMathAtlas(untouched ? { target: [...mathMiniCollections.keys()][0] } : {});
+}
 
 function openMathAtlas({ target, returnTo } = {}) {
   if (typeof loadCatalogIndex === 'function') void loadCatalogIndex();
@@ -1708,6 +1690,7 @@ function openMathAtlas({ target, returnTo } = {}) {
     mathAtlas.returnTo = returnTo || (mathEl('library-modal-backdrop').classList.contains('open') ? 'library' : null);
     mathAtlas.returnHash = location.hash;
   }
+  explorerVisited = true;
   closeLibraryModal();
   mathEl('explorer-backdrop').classList.add('open');
   if (target && getMiniCollection(target)) {
@@ -1937,7 +1920,7 @@ mathEl('tree-collection-mode-calibrated')?.addEventListener('click', () => {
   setMathCollectionBuildMode(mathBuilderSelection?.trackId ? 'track' : 'calibrated');
 });
 mathEl('tree-collection-mode-fixed')?.addEventListener('click', () => {
-  setMathCollectionBuildMode(mathBuilderSelection?.trackId ? 'calibrated' : 'fixed');
+  setMathCollectionBuildMode('calibrated');
 });
 onEscape(110, () => {
   if (!mathIsOpen()) return false;

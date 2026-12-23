@@ -71,6 +71,7 @@ function zoomAbout(mx, my, base, newScale, deferFrame = false) {
    point on purpose: the pieces below are closures, so nothing else in the app
    (a toolbar button, a node click) can yank the user's pan/zoom mid-session.
    The only callers are loadFromJSON() and the startup init at the bottom. */
+const MIN_READABLE_SCALE = 0.85; // the same floor Explore uses
 const resetViewportForTreeLoad = (function () {
   function centerViewport() {
     state.viewport = { x: window.innerWidth / 2, y: window.innerHeight / 2, scale: 1 };
@@ -127,10 +128,19 @@ const resetViewportForTreeLoad = (function () {
     });
     const treeW = maxX - minX, treeH = maxY - minY;
     const vw = window.innerWidth, vh = window.innerHeight;
-    const scale = Math.min((vw - margin * 2) / treeW, (vh - margin * 2) / treeH, 1.0); // never zoom past 100%
+    const fit = Math.min((vw - margin * 2) / treeW, (vh - margin * 2) / treeH, 1.0); // never zoom past 100%
+    const scale = Math.max(fit, MIN_READABLE_SCALE);
+    // A tree too big to read whole opens where the learner is up to: the
+    // first topic they can do next. The rest is a drag or a scroll away.
+    const next = [...state.nodes.values()].filter(d => nodeStatus(d.id) === 'available')
+      .sort((a, b) => a.depth - b.depth || a.y - b.y)[0];
+    const place = (size, min, max, view, focus) => {
+      if (size * scale <= view - margin * 2) return (view - size * scale) / 2 - min * scale;
+      return Math.max(view - margin - max * scale, Math.min(margin - min * scale, view / 2 - focus * scale));
+    };
     state.viewport = {
-      x: (vw - treeW * scale) / 2 - minX * scale,
-      y: (vh - treeH * scale) / 2 - minY * scale,
+      x: place(treeW, minX, maxX, vw, next ? next.x + nodeW() * 1.5 : minX),
+      y: place(treeH, minY, maxY, vh, next ? next.y + nodeH(next) / 2 : (minY + maxY) / 2),
       scale
     };
     applyTransform(true);

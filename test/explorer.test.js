@@ -435,7 +435,7 @@ test('mini-collections show live tree progress without bulk-dumping empty drafts
     await app.ev("addMathTreeToLibrary('math_complex_numbers')");
     assert.equal(app.ev('Object.keys(libraryCache).length'),1);
     assert.match(el(app,'explorer-detail').textContent,/1\/15 started/);
-    assert.match(el(app,'explorer-graph-bar').textContent,/1\/15 started/);
+    assert.equal(el(app,'explorer-graph-bar').hidden,true); // already named in the rail and described below
 
     // Recording lesson completion on a built-in tree surfaces as a live progress badge on its track card.
     const meta = app.ev("getCatalogEntry('math_complex_numbers')");
@@ -460,7 +460,7 @@ test('explorer canvas uses the same pan, wheel-zoom, touch, fit, and spacious la
     // Opening a wide branch starts zoomed in at a readable scale anchored to the starting column
     el(app, 'explorer-rail').querySelector('[data-math-id="math_calculus_and_analysis"]').click();
     const fitScale = app.ev('explorerViewport.scale');
-    assert.ok(fitScale >= 0.85 && fitScale <= 1);
+    assert.ok(fitScale >= 0.75 && fitScale <= 1);
     assert.ok(app.ev('explorerViewport.x') >= 0);
     assert.match(graph.style.transform, /translate\(.+\) scale\(.+\)/);
 

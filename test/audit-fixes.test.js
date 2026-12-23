@@ -93,8 +93,7 @@ test('H2: failed cloud progress load shows error, skips local seeding, and block
     app.window.cloud = {
       getProgress: async () => { throw new Error('network down'); },
       setProgress: async (...args) => { writes.push(['setProgress', ...args]); },
-      updateProgressTrees: async (...args) => { writes.push(['updateProgressTrees', ...args]); },
-      setProgressForTree: async (...args) => { writes.push(['setProgressForTree', ...args]); },
+      patchProgress: async (...args) => { writes.push(['patchProgress', ...args]); },
     };
     app.ev("state.accountUser = { uid: 'u1', email: 'a@b.co' }");
     await app.ev('refreshProgressFromSource()');
@@ -115,7 +114,7 @@ test('H2: failed cloud progress load shows error, skips local seeding, and block
 });
 
 /* ── H3: Per-tree progress writes and fresh-account merge avoid whole-blob clobbering ── */
-test('H3: cloud progress flush updates only dirty trees and fresh-account seeding merges per entry', async () => {
+test('H3: cloud progress flush sends only the changed fields and fresh-account seeding merges per entry', async () => {
   const app = loadApp();
   try {
     const progressPatches = [];
@@ -124,7 +123,7 @@ test('H3: cloud progress flush updates only dirty trees and fresh-account seedin
       getProgress: async () => ({
         other_tree: { Root: { done: true } },
       }),
-      updateProgressTrees: async (uid, patch) => { progressPatches.push({ uid, patch }); },
+      patchProgress: async (uid, patch) => { progressPatches.push({ uid, patch }); },
       setProgress: async () => { throw new Error('Should not overwrite whole progress blob'); },
       getLibrary: async () => ({}),
       updateLibraryEntries: async (uid, entries) => { libraryMerges.push({ uid, entries }); },
@@ -150,8 +149,7 @@ test('H3: cloud progress flush updates only dirty trees and fresh-account seedin
     assert.equal(progressPatches[0].uid, 'u2');
     const expectedKey = app.ev('toFirebaseKey(progressTreeKey())');
     assert.match(expectedKey, /^tree%3A[0-9a-f-]+$/);
-    assert.deepEqual(Object.keys(progressPatches[0].patch), [expectedKey]);
-    assert.equal(progressPatches[0].patch[expectedKey].a.done, true);
+    assert.deepEqual({ ...progressPatches[0].patch }, { [`${expectedKey}/a/done`]: true });
   } finally {
     app.dom.window.close();
   }

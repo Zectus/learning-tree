@@ -37,6 +37,8 @@ const CLOUD_PROFILE_KEY = 'tree-cloud-profile';
 let accountMode = 'signin';
 let authGeneration = 0;
 let pendingGoogleUser = null; // set while the "choose a username" step is showing
+let cloudSessionExpected = false; // was already signed in when the page opened
+try { cloudSessionExpected = localStorage.getItem(CLOUD_SESSION_KEY) === '1'; } catch {}
 
 function rememberCloudSession(signedIn) {
   try { localStorage.setItem(CLOUD_SESSION_KEY, signedIn ? '1' : '0'); } catch {}
@@ -67,6 +69,7 @@ function setAccountMode(mode) {
   accountMode = mode;
   const isSignup = mode === 'signup';
   document.getElementById('account-username-row').classList.toggle('hidden', !isSignup);
+  document.getElementById('account-forgot-row').classList.toggle('hidden', isSignup);
   uiText(document.getElementById('account-modal-title'), isSignup ? 'Create an account' : 'Sign in');
   uiText(document.getElementById('account-submit-btn'), isSignup ? 'Sign up' : 'Sign in');
   uiText(document.getElementById('account-toggle-text'), isSignup ? 'Already have an account? ' : "Don't have an account? ");
@@ -103,6 +106,14 @@ function applyAccountUser(user) {
   // because by the time this runs for a sign-out, auth is already revoked.)
   if (typeof reconcileCachedSessionForUser === 'function') reconcileCachedSessionForUser(user);
   if (!sameUser && typeof flushProgress === 'function') flushProgress();
+  if (user && !sameUser) {
+    // Someone signing in just now, as opposed to a remembered session at page load:
+    // what they did as a guest comes along (library.js, progress.js).
+    user.isNewSignIn = !prevUid && !cloudSessionExpected;
+    if (user.isNewSignIn && typeof autosaveTreeOnPageExit === 'function') autosaveTreeOnPageExit();
+  }
+  if (user && sameUser) user = Object.assign(user, { isNewSignIn: state.accountUser?.isNewSignIn, guestProgressMerged: state.accountUser?.guestProgressMerged });
+  cloudSessionExpected = !!user;
   state.accountUser = user;
   updateAccountButton();
   if (user) showSignedInPanel(user); else showSignedOutPanel();
@@ -150,12 +161,14 @@ function showSignedOutPanel() {
   document.getElementById('account-form-panel').classList.remove('hidden');
   document.getElementById('account-google-username-panel').classList.add('hidden');
   document.getElementById('account-signed-in-panel').classList.add('hidden');
+  document.getElementById('btn-delete-account').classList.add('hidden');
   uiText(document.getElementById('account-modal-meta'), 'Sign in to sync your trees across devices');
 }
 function showSignedInPanel(user) {
   document.getElementById('account-form-panel').classList.add('hidden');
   document.getElementById('account-google-username-panel').classList.add('hidden');
   document.getElementById('account-signed-in-panel').classList.remove('hidden');
+  document.getElementById('btn-delete-account').classList.remove('hidden');
   document.getElementById('account-name-display').textContent = user.username || user.email;
   document.getElementById('account-email-line').textContent = user.username ? user.email : '';
   document.getElementById('account-email-line').classList.toggle('hidden', !user.username);
@@ -372,6 +385,10 @@ async function submitSignOut() {
   const outgoingUid = state.accountUser?.uid || null;
   // Flush while still authenticated: once signOutUser() resolves the database
   // rejects writes, and the flush in applyAccountUser would be too late.
+  if (typeof autosaveTreeOnPageExit === 'function') {
+    autosaveTreeOnPageExit();
+    await libraryCloudWrites.catch(() => {});
+  }
   if (typeof flushProgress === 'function') await flushProgress();
   writeCachedUsername(null);
   if (typeof clearLastSession === 'function') clearLastSession();
@@ -380,6 +397,71 @@ async function submitSignOut() {
   closeAccountModal();
 }
 
+async function submitPasswordReset() {
+  const email = document.getElementById('account-email-input').value.trim();
+  clearAccountError();
+  if (!email) {
+    showAccountError('Type your email above first, then press "Forgot your password?" again.');
+    document.getElementById('account-email-input').focus();
+    return;
+  }
+  const btn = document.getElementById('account-forgot-btn');
+  btn.disabled = true;
+  try {
+    if (!window.cloud && typeof window.ensureCloudLoaded === 'function') {
+      try { await window.ensureCloudLoaded(); } catch {}
+    }
+    if (!window.cloud) { showAccountError('Still connecting — try again in a moment.'); return; }
+    try { await window.cloud.sendPasswordReset(email); }
+    catch (err) { if (err?.code !== 'auth/user-not-found') throw err; } // don't reveal who has an account
+    showToast('If that email has an account, a link to choose a new password is on its way. Check spam too.', 7000);
+  } catch (err) {
+    showAccountError(friendlyAuthError(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function submitDeleteAccount(event) {
+  const user = state.accountUser;
+  if (!user || !window.cloud?.deleteAccount) return;
+  clearAccountError();
+  const ok = await appConfirm({
+    title: t('Delete account'),
+    message: t("This permanently deletes your account with its trees, progress and study tracks. Export any tree you want to keep first. This can't be undone."),
+    confirmLabel: t('Delete account'),
+    danger: true,
+    shiftBypass: false,
+    event,
+  });
+  if (!ok) return;
+  let password = '';
+  if (window.cloud.signsInWithPassword()) {
+    password = await appPrompt({ title: t('Delete account'), message: t('Enter your password to confirm.'), confirmLabel: t('Delete account'), inputType: 'password' });
+    if (!password) return;
+  }
+  const btn = document.getElementById('btn-delete-account');
+  btn.disabled = true;
+  try {
+    await window.cloud.deleteAccount({ password, username: user.username || '' });
+    writeCachedUsername(null);
+    clearLastSession();
+    clearCloudLibraryMetaCache(user.uid);
+    for (const key of [treeExitQueueKey(user.uid), unsentProgressKey(user.uid), broughtGuestTreesKey(user.uid)]) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+    clearMap();
+    closeAccountModal();
+    showToast('Your account was deleted.', 5000);
+  } catch (err) {
+    if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') showAccountError(friendlyAuthError(err));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('account-forgot-btn').addEventListener('click', submitPasswordReset);
+document.getElementById('btn-delete-account').addEventListener('click', submitDeleteAccount);
 document.getElementById('btn-account-menu').addEventListener('click', preloadCloud);
 document.getElementById('menu-account').addEventListener('click', openAccountModal);
 document.getElementById('account-modal-close').addEventListener('click', closeAccountModal);

@@ -15,32 +15,45 @@
    sign-in/out. library.js reads progressCache too, so its done/total
    counts are right for either source.
 
+   MORE THAN ONE DEVICE OR TAB: progressBase remembers what the active source
+   held when it was last read or written. Only the difference between that and
+   progressCache is ever sent, field by field ("this topic, this question"),
+   so a laptop left open since yesterday can't overwrite what a phone did in
+   the meantime. mergeProgressChange() decides the rare case where both
+   changed the very same field.
+
    WRITE BATCHING: autoSaveProgress() runs on every done toggle, quiz answer
    and (debounced upstream) notes edit or scroll — far too often to write
    each time, and a synchronous localStorage write mid-scroll shows up as
    stutter. persistProgress() only marks a write pending; the actual write
    happens when the tab is hidden or unloaded, or immediately through
    persistProgressNow() for one-off deliberate actions (seeding a new
-   account, reset). A failed write leaves the write pending so a later flush
-   retries it.
+   account, reset). Signed in, the unsent changes are first kept in
+   localStorage and dropped once Firebase confirms them, so closing the tab,
+   losing the network or a failed load never loses them.
 
    FIREBASE KEY SAFETY: progressCache is keyed by tree signature and then by
    node label — arbitrary text that may contain characters ('.', '#', '$',
    '[', ']', '/') Firebase keys reject. localStorage doesn't care, so only
    the object sent to / read from the cloud goes through
-   encodeProgressForCloud/decodeProgressFromCloud.
+   toFirebaseKey/decodeProgressFromCloud.
 
    Depends on state.js, toast.js, and viewer.js (closeViewer — only called on
    a click, after everything has loaded).
 ═══════════════════════════════════════════════════════════ */
 const PROGRESS_KEY = 'tree-progress';
 const PROGRESS_BATCH_SIZE = 4;
+const PROGRESS_REFRESH_TTL_MS = 30000;
+const MAX_CLOUD_NOTES = 100000; // database.rules.json rejects longer notes, and one rejected field blocks the whole update
 
 let progressCache  = {};      // in-memory mirror of whichever source is active
+let progressBase   = {};      // what that source is known to hold; the difference is what still has to be written
 let progressSource = 'local'; // 'local' | 'cloud'
+let progressOwner  = null;    // uid that progressCache belongs to, or null for this browser's guest progress
 let progressReady = false;
 let progressLoadFailed = false;
 let progressLoadGen = 0;
+let progressLastFetchedAt = 0;
 const dirtyProgressTrees = new Set();
 let resetAllProgressPending = false;
 
@@ -55,30 +68,111 @@ function writeLocalProgress(obj) {
   }
 }
 
+/* ── field-by-field changes ──
+   A change is { path, from, value }: path is [tree, topic, field] or, for
+   answers, [tree, topic, field, question]; value null means removed. */
+const ANSWER_FIELDS = ['sessionAnswers', 'bonusAnswers'];
+const cloneProgress = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
+// Key order differs between this browser and Firebase, so compare with sorted keys.
+function progressValueKey(value) {
+  return JSON.stringify(value ?? null, (_, v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+}
+function diffProgress(base, current, treeKeys) {
+  const changes = [];
+  const walk = (from, value, path) => {
+    const splits = path.length < 3 || (path.length === 3 && ANSWER_FIELDS.includes(path[2]));
+    if (splits && value && typeof value === 'object') {
+      const before = from && typeof from === 'object' ? from : {};
+      for (const key of new Set([...Object.keys(before), ...Object.keys(value)])) walk(before[key], value[key], [...path, key]);
+    } else if (progressValueKey(from) !== progressValueKey(value)) {
+      changes.push({ path, from: cloneProgress(from) ?? null, value: cloneProgress(value) ?? null });
+    }
+  };
+  for (const key of treeKeys) walk(base[key], current[key], [key]);
+  return changes;
+}
+function setProgressAt(root, path, value) {
+  if (value == null) {
+    const parents = [root];
+    for (const key of path.slice(0, -1)) {
+      const next = parents.at(-1)[key];
+      if (!next || typeof next !== 'object') return;
+      parents.push(next);
+    }
+    // Drop containers this leaves empty, the way Firebase does.
+    for (let i = path.length - 1; i >= 0; i--) {
+      delete parents[i][path[i]];
+      if (Object.keys(parents[i]).length) break;
+    }
+    return;
+  }
+  let at = root;
+  for (const key of path.slice(0, -1)) {
+    if (!at[key] || typeof at[key] !== 'object') at[key] = {};
+    at = at[key];
+  }
+  at[path.at(-1)] = cloneProgress(value);
+}
+// Applies a change to a copy that may have moved on since the change was made.
+function mergeProgressChange(root, { path, from, value }) {
+  const theirs = path.reduce((at, key) => at?.[key], root) ?? null;
+  const changedByBoth = theirs !== null && progressValueKey(theirs) !== progressValueKey(from) && progressValueKey(theirs) !== progressValueKey(value);
+  setProgressAt(root, path, changedByBoth ? combineProgressValues(path[2], theirs, value) : value);
+}
+function combineProgressValues(field, theirs, mine) {
+  if (mine == null) return theirs; // never let an old removal delete something newer
+  if (field === 'done') return theirs || mine;
+  if (field === 'scrollTop') return mine;
+  if (field === 'notes') {
+    if (theirs.includes(mine)) return theirs;
+    return mine.includes(theirs) ? mine : `${theirs}\n\n${mine}`;
+  }
+  if (field === 'drawing' && Array.isArray(theirs) && Array.isArray(mine)) {
+    const known = new Set(theirs.map(progressValueKey));
+    return [...theirs, ...mine.filter(stroke => !known.has(progressValueKey(stroke)))];
+  }
+  return theirs;
+}
+
+/* ── changes waiting for the account ── */
+function unsentProgressKey(uid) { return 'tree-progress-unsent-' + uid; }
+function readUnsentProgress(uid) {
+  try {
+    const list = JSON.parse(localStorage.getItem(unsentProgressKey(uid)) || '[]');
+    return Array.isArray(list) ? list.filter(c => Array.isArray(c?.path) && c.path.length) : [];
+  } catch { return []; }
+}
+function keepUnsentProgress(uid) {
+  if (!uid) return;
+  // Until the account's progress has loaded, earlier leftovers haven't been merged in yet, so keep them too.
+  const byPath = new Map((progressReady ? [] : readUnsentProgress(uid)).map(c => [c.path.join('\n'), c]));
+  for (const change of diffProgress(progressBase, progressCache, dirtyProgressTrees)) {
+    const key = change.path.join('\n');
+    byPath.set(key, byPath.has(key) ? { ...change, from: byPath.get(key).from } : change);
+  }
+  try {
+    if (byPath.size) localStorage.setItem(unsentProgressKey(uid), JSON.stringify([...byPath.values()]));
+    else localStorage.removeItem(unsentProgressKey(uid));
+  } catch {}
+}
+
 /* ── Firebase key sanitization (cloud storage only) ──
    encodeURIComponent escapes '#', '$', '[', ']', '/'; '.' survives it, so it
    needs its own pass. */
 function toFirebaseKey(k)   { return encodeURIComponent(String(k)).replace(/\./g, '%2E'); }
 function fromFirebaseKey(k) { try { return decodeURIComponent(k); } catch { return k; } }
-function encodeTreeProgressForCloud(treeRec) {
-  const perNode = {};
-  for (const label of Object.keys(treeRec || {})) {
-    // Records can hold `undefined` fields; JSON.stringify drops them for
-    // localStorage, but Firebase's set()/update() rejects them, so round-trip here.
-    perNode[toFirebaseKey(label)] = JSON.parse(JSON.stringify(treeRec[label]));
-  }
-  return perNode;
-}
-function encodeProgressForCloud(cache) {
-  const out = {};
-  for (const sig of Object.keys(cache)) {
-    out[toFirebaseKey(sig)] = encodeTreeProgressForCloud(cache[sig]);
-  }
-  return out;
-}
 function decodeTreeProgressFromCloud(treeObj) {
   const perNode = {};
-  for (const encLabel of Object.keys(treeObj || {})) perNode[fromFirebaseKey(encLabel)] = treeObj[encLabel];
+  for (const [encLabel, rec] of Object.entries(treeObj || {})) {
+    if (!rec || typeof rec !== 'object') continue;
+    const out = { ...rec };
+    // Firebase hands maps keyed 1, 2, 3 back as sparse arrays.
+    for (const field of ANSWER_FIELDS) {
+      if (Array.isArray(out[field])) out[field] = Object.fromEntries(Object.entries(out[field]).filter(([, v]) => v != null));
+    }
+    perNode[fromFirebaseKey(encLabel)] = out;
+  }
   return perNode;
 }
 function decodeProgressFromCloud(obj) {
@@ -182,181 +276,208 @@ function refreshLibraryGridIfOpen() {
   }
 }
 
+/* Takes one tree's progress as the source has it now and re-applies whatever
+   this tab (or an earlier visit that never got through) changed on top. */
+function adoptTreeProgress(key, stored, unsent = []) {
+  const merged = { [key]: cloneProgress(stored) || {} };
+  const changes = [...unsent.filter(c => c.path[0] === key), ...diffProgress(progressBase, progressCache, [key])];
+  changes.forEach(change => mergeProgressChange(merged, change));
+  progressBase[key] = cloneProgress(stored) || {};
+  progressCache[key] = merged[key] || {};
+  if (!Object.keys(progressCache[key]).length) delete progressCache[key];
+  if (diffProgress(progressBase, progressCache, [key]).length) dirtyProgressTrees.add(key);
+  else dirtyProgressTrees.delete(key);
+}
+
+// Which progress records the open tree reads from: its own key, then older ones.
+function activeProgressKeys() {
+  return state.nodes.size ? [...new Set([progressTreeKey(), ...legacyProgressTreeKeys()])] : [];
+}
+function activeProgressSnapshot() {
+  return progressValueKey(activeProgressKeys().map(k => progressCache[k]));
+}
+
+/* A signed-in session drawn from the local cache starts with the progress that
+   was on screen last time, before the account's own copy has arrived. */
+function startWithCachedProgress(uid, treeRecord) {
+  progressSource = 'cloud';
+  progressOwner = uid;
+  progressReady = false;
+  dirtyProgressTrees.clear();
+  progressCache = {};
+  if (treeRecord && Object.keys(treeRecord).length) progressCache[progressTreeKey()] = cloneProgress(treeRecord);
+  progressBase = cloneProgress(progressCache);
+}
+
 /* ── source switching ──
    Called once at load (guest view, so progress works before Firebase has
-   resolved a persisted session) and by handleCloudAuthChange on every
-   sign-in/out. */
+   resolved a persisted session), by handleCloudAuthChange on every
+   sign-in/out, and again when a signed-in tab comes back into view. */
 async function refreshProgressFromSource() {
   const gen = ++progressLoadGen;
-  if (state.accountUser) {
-    const uid = state.accountUser.uid;
-    const isStale = () => gen !== progressLoadGen || state.accountUser?.uid !== uid;
-    progressSource = 'cloud';
-    progressReady = false;
-    progressLoadFailed = false;
-    dirtyProgressTrees.clear();
-    resetAllProgressPending = false;
-    let restoredActiveTree = false;
-    try {
-      const hasGranular = typeof window.cloud?.getProgressKeys === 'function'
-        && typeof window.cloud?.getProgressForTree === 'function';
-      let loadedGranular = false;
-
-      if (hasGranular) {
-        let keys = null;
-        try { keys = await window.cloud.getProgressKeys(uid); } catch { keys = null; }
-        if (isStale()) return;
-        if (Array.isArray(keys)) {
-          loadedGranular = true;
-          progressCache = {};
-          const keySet = new Set(keys);
-          const activeEncoded = [];
-          if (state.nodes.size) {
-            const candidates = [progressTreeKey(), ...legacyProgressTreeKeys()];
-            for (const c of candidates) {
-              const enc = toFirebaseKey(c);
-              if (keySet.has(enc) && !activeEncoded.includes(enc)) activeEncoded.push(enc);
-            }
-          }
-          if (activeEncoded.length) {
-            const activeResults = await Promise.all(activeEncoded.map(enc =>
-              window.cloud.getProgressForTree(uid, enc).then(val => ({ enc, val }))
-            ));
-            if (isStale()) return;
-            for (const { enc, val } of activeResults) {
-              const sig = fromFirebaseKey(enc);
-              if (val && typeof val === 'object' && !dirtyProgressTrees.has(sig)) {
-                progressCache[sig] = decodeTreeProgressFromCloud(val);
-              }
-            }
-            applyProgressToActiveTree({ preserveViewer: true });
-            restoredActiveTree = true;
-            refreshLibraryGridIfOpen();
-          } else if (state.nodes.size) {
-            applyProgressToActiveTree({ preserveViewer: true });
-            restoredActiveTree = true;
-          }
-
-          const remaining = keys.filter(enc => !activeEncoded.includes(enc));
-          for (let i = 0; i < remaining.length; i += PROGRESS_BATCH_SIZE) {
-            const batch = remaining.slice(i, i + PROGRESS_BATCH_SIZE);
-            const results = await Promise.all(batch.map(enc =>
-              window.cloud.getProgressForTree(uid, enc).then(val => ({ enc, val }))
-            ));
-            if (isStale()) return;
-            for (const { enc, val } of results) {
-              const sig = fromFirebaseKey(enc);
-              if (val && typeof val === 'object' && !dirtyProgressTrees.has(sig)) {
-                progressCache[sig] = decodeTreeProgressFromCloud(val);
-              }
-            }
-            refreshLibraryGridIfOpen();
-          }
-          progressReady = true;
-        }
-      }
-
-      if (!loadedGranular) {
-        const data = await window.cloud.getProgress(uid);
-        if (isStale()) return;
-        progressCache = decodeProgressFromCloud(data);
-        progressReady = true;
-      }
-    } catch (e) {
-      if (isStale()) return;
-      console.error('Could not load cloud progress:', e);
-      progressLoadFailed = true;
-      progressReady = false;
-      progressCache = {};
-      showToast("Couldn't load your progress from your account — changes won't sync until it reconnects.");
-      return;
-    }
-    // A fresh account with no cloud progress (confirmed by a successful load)
-    // gets local guest progress merged up per tree rather than orphaned.
-    if (Object.keys(progressCache).length === 0) {
-      const local = readLocalProgress();
-      const localSigs = Object.keys(local);
-      if (localSigs.length > 0) {
-        progressCache = local;
-        localSigs.forEach(sig => dirtyProgressTrees.add(sig));
-        await persistProgressNow();
-        if (isStale()) return;
-        restoredActiveTree = false;
-      }
-    }
-    if (isStale()) return;
-    if (!restoredActiveTree) applyProgressToActiveTree({ preserveViewer: true });
-    refreshLibraryGridIfOpen();
-    return;
-  } else {
+  if (!state.accountUser) {
     progressSource = 'local';
+    progressOwner = null;
     progressReady = true;
     progressLoadFailed = false;
     dirtyProgressTrees.clear();
     resetAllProgressPending = false;
     progressCache = readLocalProgress();
+    progressBase = cloneProgress(progressCache);
+    // The data may have just changed under the tree on screen (e.g. signing out
+    // mid-session): clear every node's in-memory progress, then restore from the
+    // new source, so a node done under the old source doesn't stay stuck done.
+    applyProgressToActiveTree();
+    refreshLibraryGridIfOpen();
+    return;
   }
 
-  // The data may have just changed under the tree on screen (e.g. signing in
-  // mid-session): clear every node's in-memory progress, then restore from the
-  // new source, so a node done under the old source doesn't stay stuck done.
-  applyProgressToActiveTree();
+  const uid = state.accountUser.uid;
+  const isStale = () => gen !== progressLoadGen || state.accountUser?.uid !== uid;
+  const firstLoad = progressSource !== 'cloud' || progressOwner !== uid || !progressLastFetchedAt;
+  if (progressSource !== 'cloud' || progressOwner !== uid) {
+    progressCache = {};
+    progressBase = {};
+    dirtyProgressTrees.clear();
+    resetAllProgressPending = false;
+    progressLastFetchedAt = 0;
+  }
+  progressSource = 'cloud';
+  progressOwner = uid;
+  if (resetAllProgressPending) {
+    await persistProgressNow();
+    if (isStale() || resetAllProgressPending) return;
+  }
+  progressReady = false;
+  progressLoadFailed = false;
+  if (typeof flushViewerSaves === 'function') flushViewerSaves(); // notes typed a moment ago count as local changes
+  const unsent = readUnsentProgress(uid);
+  const seen = new Set();
+  const adopt = (key, stored) => { seen.add(key); adoptTreeProgress(key, stored, unsent); };
+  const redraw = before => { if (firstLoad || activeProgressSnapshot() !== before) applyProgressToActiveTree({ preserveViewer: true }); };
+
+  try {
+    let keys = null;
+    if (typeof window.cloud?.getProgressKeys === 'function') {
+      try { keys = await window.cloud.getProgressKeys(uid); } catch { keys = null; }
+      if (isStale()) return;
+    }
+    if (Array.isArray(keys)) {
+      const loadBatch = async batch => {
+        const results = await Promise.all(batch.map(enc => window.cloud.getProgressForTree(uid, enc).then(val => [enc, val])));
+        if (isStale()) return false;
+        for (const [enc, val] of results) adopt(fromFirebaseKey(enc), decodeTreeProgressFromCloud(val));
+        return true;
+      };
+      // The open tree first, so its completions show without waiting for every other tree.
+      const active = [...new Set(activeProgressKeys().map(toFirebaseKey))].filter(enc => keys.includes(enc));
+      const before = activeProgressSnapshot();
+      if (active.length && !(await loadBatch(active))) return;
+      redraw(before);
+      refreshLibraryGridIfOpen();
+      const remaining = keys.filter(enc => !active.includes(enc));
+      for (let i = 0; i < remaining.length; i += PROGRESS_BATCH_SIZE) {
+        if (!(await loadBatch(remaining.slice(i, i + PROGRESS_BATCH_SIZE)))) return;
+        refreshLibraryGridIfOpen();
+      }
+    } else {
+      const data = decodeProgressFromCloud(await window.cloud.getProgress(uid));
+      if (isStale()) return;
+      const before = activeProgressSnapshot();
+      for (const key of Object.keys(data)) adopt(key, data[key]);
+      redraw(before);
+    }
+  } catch (e) {
+    if (isStale()) return;
+    console.error('Could not load cloud progress:', e);
+    progressLoadFailed = true;
+    if (firstLoad) showToast("Couldn't load your progress from your account. What you do now is kept in this browser and synced once it reconnects.");
+    return;
+  }
+
+  const before = activeProgressSnapshot();
+  const isEmptyAccount = !seen.size;
+  // Trees the account has nothing for: either only changed here, or reset on another device.
+  for (const key of new Set([...Object.keys(progressCache), ...unsent.map(c => c.path[0])])) {
+    if (!seen.has(key)) adoptTreeProgress(key, null, unsent);
+  }
+  // Signing in brings along what was done in this browser as a guest.
+  if (isEmptyAccount || (state.accountUser.isNewSignIn && !state.accountUser.guestProgressMerged)) {
+    state.accountUser.guestProgressMerged = true;
+    const guest = readLocalProgress();
+    for (const change of diffProgress({}, guest, Object.keys(guest))) {
+      mergeProgressChange(progressCache, change);
+      dirtyProgressTrees.add(change.path[0]);
+    }
+  }
+  progressReady = true;
+  progressLastFetchedAt = Date.now();
+  if (activeProgressSnapshot() !== before) applyProgressToActiveTree({ preserveViewer: true });
   refreshLibraryGridIfOpen();
+  if (dirtyProgressTrees.size) await persistProgressNow();
+}
+
+function refreshProgressIfStale() {
+  if (!state.accountUser || progressSource !== 'cloud') return;
+  if (!progressReady && !progressLoadFailed) return; // already loading
+  if (progressReady && Date.now() - progressLastFetchedAt < PROGRESS_REFRESH_TTL_MS) return;
+  void refreshProgressFromSource();
+}
+
+// After a write, whatever was sent is what the source holds.
+function settleWrittenProgress(sent) {
+  for (const [key, record] of sent) {
+    if (record) progressBase[key] = record; else delete progressBase[key];
+    if (!diffProgress(progressBase, progressCache, [key]).length) dirtyProgressTrees.delete(key);
+  }
 }
 
 async function writeProgressToCloud() {
-  if (!state.accountUser) return false;
-  if (!progressReady) return false; // never overwrite cloud after a failed/incomplete load
-  const uid = state.accountUser.uid;
+  const uid = progressOwner;
+  if (!resetAllProgressPending) keepUnsentProgress(uid);
+  // Never write to an account whose progress hasn't loaded: there is nothing to compare against yet.
+  if (!state.accountUser || state.accountUser.uid !== uid || !progressReady) return false;
   try {
     if (resetAllProgressPending) {
       await window.cloud.setProgress(uid, {});
       resetAllProgressPending = false;
-      return true;
+      progressBase = {};
+      keepUnsentProgress(uid);
+      if (!dirtyProgressTrees.size) return true;
     }
-    if (dirtyProgressTrees.size > 0) {
-      const sigs = [...dirtyProgressTrees];
-      const patch = {};
-      const sentSnapshots = new Map();
-      for (const sig of sigs) {
-        const hasTree = Object.hasOwn(progressCache, sig);
-        sentSnapshots.set(sig, JSON.stringify(hasTree ? progressCache[sig] : null));
-        patch[toFirebaseKey(sig)] = hasTree ? encodeTreeProgressForCloud(progressCache[sig]) : null;
-      }
-      if (typeof window.cloud.updateProgressTrees === 'function') {
-        await window.cloud.updateProgressTrees(uid, patch);
-      } else if (typeof window.cloud.setProgressForTree === 'function') {
-        for (const sig of sigs) {
-          const encSig = toFirebaseKey(sig);
-          if (patch[encSig] === null && typeof window.cloud.removeProgressForTree === 'function') {
-            await window.cloud.removeProgressForTree(uid, encSig);
-          } else {
-            await window.cloud.setProgressForTree(uid, encSig, patch[encSig]);
-          }
-        }
-      } else {
-        await window.cloud.setProgress(uid, encodeProgressForCloud(progressCache));
-      }
-      for (const sig of sigs) {
-        const current = JSON.stringify(Object.hasOwn(progressCache, sig) ? progressCache[sig] : null);
-        if (current === sentSnapshots.get(sig)) dirtyProgressTrees.delete(sig);
-      }
-      return true;
+    const sent = [...dirtyProgressTrees].map(key => [key, cloneProgress(progressCache[key])]);
+    const patch = {};
+    for (const { path, value } of diffProgress(progressBase, progressCache, dirtyProgressTrees)) {
+      patch[path.map(toFirebaseKey).join('/')] = path[2] === 'notes' && value ? value.slice(0, MAX_CLOUD_NOTES) : value;
     }
-    await window.cloud.setProgress(uid, encodeProgressForCloud(progressCache));
+    if (Object.keys(patch).length) await window.cloud.patchProgress(uid, patch);
+    if (progressOwner !== uid) return true;
+    settleWrittenProgress(sent);
+    keepUnsentProgress(uid);
     return true;
   } catch (e) {
     console.error('Cloud progress save failed:', e);
-    showToast("Couldn't sync your progress to your account. It will retry the next time the page is hidden or closed.");
+    showToast("Couldn't sync your progress to your account. It's kept in this browser and will be sent next time.");
     return false;
   }
+}
+
+function writeProgressToBrowser() {
+  // Read again right before writing: another tab may have saved since.
+  const stored = resetAllProgressPending ? {} : readLocalProgress();
+  if (resetAllProgressPending) progressBase = {};
+  diffProgress(progressBase, progressCache, dirtyProgressTrees).forEach(change => mergeProgressChange(stored, change));
+  if (!writeLocalProgress(stored)) return false;
+  resetAllProgressPending = false;
+  settleWrittenProgress([...dirtyProgressTrees].map(key => [key, cloneProgress(progressCache[key])]));
+  return true;
 }
 
 /* Writes to whichever source is active; resolves to whether it succeeded.
    The local branch runs synchronously, which matters on pagehide. */
 function writeProgressNow() {
-  if (progressSource === 'cloud' && state.accountUser) return writeProgressToCloud();
-  return Promise.resolve(writeLocalProgress(progressCache));
+  if (progressSource === 'cloud') return writeProgressToCloud();
+  return Promise.resolve(writeProgressToBrowser());
 }
 
 let progressPending = false;
@@ -379,31 +500,69 @@ async function persistProgressNow() {
 // pagehide is more reliable than beforeunload on mobile/Safari, so wire both
 // events that mean "this tab is going away or out of view". Neither guarantees
 // a network write finishes (there's no sendBeacon for Firebase RTDB), but the
-// local write is synchronous.
+// local copy is written synchronously first.
+function saveProgressBeforeLeaving() {
+  if (typeof flushViewerSaves === 'function') flushViewerSaves();
+  void flushProgress();
+}
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flushProgress();
+  if (document.visibilityState === 'hidden') saveProgressBeforeLeaving();
+  else refreshProgressIfStale();
 });
-window.addEventListener('pagehide', () => { flushProgress(); });
+window.addEventListener('pagehide', saveProgressBeforeLeaving);
+window.addEventListener('online', () => { if (progressLoadFailed || progressPending) refreshProgressIfStale(); });
+// Another tab of this browser saved guest progress.
+window.addEventListener('storage', e => {
+  if (e.key !== PROGRESS_KEY || progressSource !== 'local') return;
+  if (typeof flushViewerSaves === 'function') flushViewerSaves();
+  const stored = readLocalProgress(), before = activeProgressSnapshot();
+  for (const key of new Set([...Object.keys(progressCache), ...Object.keys(stored)])) adoptTreeProgress(key, stored[key]);
+  if (activeProgressSnapshot() !== before) applyProgressToActiveTree({ preserveViewer: true });
+  refreshLibraryGridIfOpen();
+});
+
+function nodeProgressRecord(node) {
+  const rec = {};
+  if (node.done) rec.done = true;
+  if (node._sessionAnswers && Object.keys(node._sessionAnswers).length) rec.sessionAnswers = node._sessionAnswers;
+  if (node._bonusAnswers && Object.keys(node._bonusAnswers).length) rec.bonusAnswers = node._bonusAnswers;
+  if (node._notes) rec.notes = node._notes;
+  if (node._drawing?.length) rec.drawing = node._drawing;
+  if (node._scrollTop != null) rec.scrollTop = node._scrollTop;
+  return rec;
+}
+const isEmptyProgressRecord = rec => !Object.keys(rec).length;
 
 /* Serializes every node into its record under this tree's stable key, then
    marks a write pending. Called on any change worth remembering. */
 function autoSaveProgress() {
+  if (!state.nodes.size) return;
   if (!state.builtinId && typeof ensureTreeId === 'function') ensureTreeId();
-  const perNode = {};
-  state.nodes.forEach(node => {
-    perNode[progressNodeKey(node)] = {
-      done:           !!node.done,
-      sessionAnswers: node._sessionAnswers || undefined,
-      bonusAnswers:   node._bonusAnswers   || undefined,
-      notes:          node._notes          || undefined,
-      drawing:        node._drawing?.length ? node._drawing : undefined,
-      scrollTop:      node._scrollTop,
-    };
-  });
   const key = progressTreeKey();
+  const older = legacyProgressTreeKeys().map(k => progressCache[k]).filter(Boolean);
+  // Records for topics this copy of the tree doesn't have (added on another device) stay as they are.
+  const perNode = { ...progressCache[key] };
+  state.nodes.forEach(node => {
+    const slug = progressNodeKey(node), rec = nodeProgressRecord(node);
+    // "Not done" is only worth stating where some record says otherwise and has to be
+    // overruled; sent on its own it would undo a completion from another device.
+    const recorded = [progressCache[key], ...older].some(tree => lookupNodeProgress(tree, node)?.done !== undefined);
+    if (!rec.done && recorded) rec.done = false;
+    if (!isEmptyProgressRecord(rec) || perNode[slug]) perNode[slug] = rec;
+  });
   progressCache[key] = perNode;
   dirtyProgressTrees.add(key);
-  resetAllProgressPending = false;
+  persistProgress();
+}
+
+// A deleted topic takes its progress with it, so a new topic with the same name starts clean.
+function forgetNodeProgress(node) {
+  const record = progressCache[progressTreeKey()];
+  const slug = progressNodeKey(node);
+  if (!record || !Object.hasOwn(record, slug)) return;
+  const { [slug]: _, ...rest } = record;
+  progressCache[progressTreeKey()] = rest;
+  dirtyProgressTrees.add(progressTreeKey());
   persistProgress();
 }
 
@@ -467,13 +626,14 @@ async function performProgressReset(resetAll, event = null) {
   }
 
   if (progressSource === 'cloud' && state.accountUser && !progressReady) {
-    showToast("Couldn't load your progress from your account — changes won't sync until it reconnects.");
+    showToast("Your account's progress hasn't loaded yet — check your connection and try again.");
     return;
   }
   if (resetAll) {
     progressCache = {};
     dirtyProgressTrees.clear();
     resetAllProgressPending = true;
+    if (progressSource === 'cloud') writeLocalProgress({}); // or the guest copy would come back at the next sign-in
   } else {
     const keys = new Set([progressTreeKey(), ...legacyProgressTreeKeys()]);
     for (const k of keys) {

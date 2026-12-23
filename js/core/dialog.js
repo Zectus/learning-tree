@@ -61,6 +61,7 @@ function openAppDialog({
   defaultValue = '',
   placeholder = '',
   maxLength = 200,
+  inputType = 'text',
   confirmLabel = 'OK',
   cancelLabel = 'Cancel',
   danger = false,
@@ -86,6 +87,8 @@ function openAppDialog({
   const isAlert = mode === 'alert';
   els.inputWrap.classList.toggle('hidden', !isPrompt);
   if (isPrompt) {
+    els.input.type = inputType;
+    els.input.autocomplete = inputType === 'password' ? 'current-password' : 'off';
     els.input.value = defaultValue || '';
     els.input.placeholder = placeholder || '';
     if (maxLength > 0) els.input.maxLength = maxLength;
@@ -161,6 +164,7 @@ function appPrompt({
   confirmLabel,
   cancelLabel,
   maxLength = 200,
+  inputType = 'text',
 } = {}) {
   const tr = typeof t === 'function' ? t : s => s;
   return openAppDialog({
@@ -170,6 +174,7 @@ function appPrompt({
     defaultValue,
     placeholder,
     maxLength,
+    inputType,
     confirmLabel: confirmLabel || tr('Save'),
     cancelLabel: cancelLabel || tr('Cancel'),
     danger: false,
@@ -196,7 +201,9 @@ function appAlert({ title, message, okLabel } = {}) {
   const submit = () => {
     if (!_appDialogPending) return;
     if (_appDialogPending.mode === 'prompt') {
-      closeAppDialog(els.input.value);
+      const value = els.input.value;
+      if (els.input.type === 'password') els.input.value = '';
+      closeAppDialog(value);
     } else if (_appDialogPending.mode === 'confirm') {
       closeAppDialog(true);
     } else {

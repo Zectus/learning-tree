@@ -7,6 +7,9 @@
      cloud.signOutUser()
      cloud.claimUsername(uid, username) → true if claimed, false if taken
      cloud.getUsername(uid)             → this user's claimed username, or null
+     cloud.sendPasswordReset(email)     → emails a link to choose a new password
+     cloud.signsInWithPassword()        → false for Google accounts
+     cloud.deleteAccount({password, username}) → erases the account and its data
      cloud.deleteCurrentUser()          → used to roll back a signup whose
                                            chosen username turned out taken
      cloud.getLibrary(uid)              → whole "My Trees" blob (legacy fallback)
@@ -24,10 +27,8 @@
      cloud.getProgress(uid)             → whole per-node progress blob (fallback)
      cloud.getProgressKeys(uid)         → shallow list of encoded tree keys with progress
      cloud.getProgressForTree(uid, s)   → read one tree's progress
-     cloud.setProgress(uid, obj)        → overwrite it (reset-all / legacy fallback)
-     cloud.setProgressForTree(uid, s, o)→ write one tree's progress
-     cloud.removeProgressForTree(uid, s)→ delete one tree's progress
-     cloud.updateProgressTrees(uid, p)  → merge dirty tree progress entries
+     cloud.setProgress(uid, obj)        → overwrite it (reset-all)
+     cloud.patchProgress(uid, patch)    → write single fields: {"tree/topic/field": value}
    and calls window.handleCloudAuthChange(user) — defined in
    account.js — on every auth-state change, including once right
    after load with whatever session Firebase already had
@@ -64,7 +65,7 @@
      "usernames": {
        "$key": {
          ".read": "auth != null",
-         ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+         ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
        }
      }
 
@@ -84,7 +85,11 @@ import {
   deleteUser,
   onAuthStateChanged,
   GoogleAuthProvider,
+  EmailAuthProvider,
   signInWithPopup,
+  sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import {
   getDatabase,
@@ -155,6 +160,22 @@ window.cloud = {
   signOutUser: () => signOut(auth),
   deleteCurrentUser: () => (auth.currentUser ? deleteUser(auth.currentUser) : Promise.resolve()),
   signInWithGoogle,
+  sendPasswordReset: email => sendPasswordResetEmail(auth, email),
+  signsInWithPassword: () => !!auth.currentUser?.providerData.some(p => p.providerId === 'password'),
+  async deleteAccount({ password = '', username = '' } = {}) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Not signed in');
+    // Firebase only deletes an account right after its owner proves who they are.
+    // Doing that first means nothing is erased when it fails.
+    if (window.cloud.signsInWithPassword()) {
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    } else {
+      await reauthenticateWithPopup(user, googleProvider);
+    }
+    if (username) await remove(ref(db, `usernames/${username.toLowerCase()}`)).catch(() => {});
+    await remove(ref(db, `users/${user.uid}`));
+    await deleteUser(user);
+  },
 
   claimUsername,
   async getUsername(uid) {
@@ -294,13 +315,7 @@ window.cloud = {
   async setProgress(uid, progressObj) {
     await set(ref(db, `users/${uid}/progress`), progressObj);
   },
-  async setProgressForTree(uid, encodedSig, treeProgress) {
-    await set(ref(db, `users/${uid}/progress/${encodedSig}`), treeProgress);
-  },
-  async removeProgressForTree(uid, encodedSig) {
-    await remove(ref(db, `users/${uid}/progress/${encodedSig}`));
-  },
-  async updateProgressTrees(uid, patch) {
+  async patchProgress(uid, patch) {
     await update(ref(db, `users/${uid}/progress`), patch);
   },
 

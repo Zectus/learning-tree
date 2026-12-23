@@ -74,6 +74,7 @@ OUTPUT FORMAT (follow exactly — a parser reads this file)
 Plain .txt only:
 - No markdown: no **, ##, backticks, * bullets, or _italics_ (never use ** for bold vectors — use \\(\\mathbf{}\\)).
 - No HTML, code blocks, or widgets (only the graph slider: line below is interactive).
+- Write in a calm, even voice. No ALL-CAPS words for emphasis (acronyms are fine, and so is NOT in a question stem), no exclamation marks, no announcing that something is amazing, crucial, or beautiful, and few "Notice that" openers. If a word carries weight, build the sentence so it lands there.
 - Use plain paragraphs, simple numbered lists ("(1) ..." or "1. ..."), hyphen lists ("- ..."), and the block markers below.
 
 Section headers (sentence case, not ALL CAPS):
@@ -92,9 +93,14 @@ Question text here, with \\( LaTeX \\) as needed.
 (C) third option
 (D) fourth option
 (E) fifth option
+[WHY]
+Shown only after the reader answers.
+[/WHY]
 [/QUESTION]
 
-Keep every question's particular solution and option evaluation out of all visible prose and graphs (including later sections). Teach the general ideas on other cases before asking; [ANSWER: X] is the only place that identifies the right option.
+[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is".
+
+Keep every question's particular solution and option evaluation out of all other visible prose and graphs (including later sections). Teach the general ideas on other cases before asking; only [ANSWER: X] and [WHY] may give the answer away.
 
 FIVE TOOLS
 
@@ -229,7 +235,7 @@ DOCUMENT STRUCTURE
 - Show worked use at this node's level (interpreting, predicting, distinguishing cases, or applying a method) — conceptual nodes still need worked use even when calculation is excluded. Let the reader complete one clear use of the central idea before layering qualifications, caveats, or supporting contrasts.
 - Match justification to scope: explain meaning and purpose for definitions, accept explicitly supplied inputs as inputs, and give a visible connecting bridge for consequences drawn from them. Show the step carrying the new idea while compressing routine prerequisite algebra; audit shorthand transitions ("matching gives", "it follows", "as can be checked") so they never hide the taught step. Never justify a general identity with only numeric examples. For approximations, check whether the modeled change alters validity scales and state what stays controlled across the range/history, not just at one endpoint.
 - Where relevant to the topic: (a) for modeled procedures or multi-stage sequences, distinguish the physical/information-changing operation from reported data, state what is retained/discarded, and track the actual state entering each stage (equal statistics or hiding a finer record do not imply equivalent operations); (b) for probabilities/statistics, distinguish individual events, distributions over repeated preparations, and finite-data estimates (a spread is not automatically a max bound, resolution, or mean uncertainty; never infer certainty or inverse identification unsupported by the model).
-- Embed consecutive [QUESTION N] blocks at natural pauses after their prerequisite teaching, never grouped at the end and never breaking a required argument. After a question, move on without explaining or defending its answer.
+- Embed consecutive [QUESTION N] blocks at natural pauses after their prerequisite teaching, never grouped at the end and never breaking a required argument. After a question, move on: its explanation lives in its own [WHY], not in the prose that follows.
 
 BONUS PRACTICE
 
@@ -244,9 +250,12 @@ Question text here.
 (C) option
 (D) option
 (E) option
+[WHY]
+Explanation shown after answering.
+[/WHY]
 [/BONUS]
 
-Same format, hidden [ANSWER: X] tag, and construction rules as main questions.
+Same format, hidden [ANSWER: X] tag, [WHY] explanation, and construction rules as main questions.
 
 
 QUESTION CONSTRUCTION RULES (apply with judgment before drafting the first question)
@@ -269,7 +278,8 @@ Catch document-wide issues that piece-by-piece drafting misses:
 - Motivation & derivation bridges: the opening sets a real purpose; every central derived result shows its choice, operation, intermediate relation, and conclusion (while definitions/supplied inputs show meaning and use).
 - Notation & pacing: every first-use symbol, superscript, operation, convention, and scaled graph alias is explained before doing work; no unexplained shorthand inside explanations; justification fits scope without premature formalism.
 - Domain distinctions (where relevant): procedures/stages track actual operations and state passed forward; statistical claims distinguish single events, distributions, and finite estimates; approximation validity holds across the modeled range.
-- Questions & bonuses: progress from accessible checks to transfer; fresh under task-relevant equivalence; no handed-over inference, no answer leakage in prose/graphs/[REF], no bypassable techniques, distinct non-equivalent distractors; bonuses use only lesson + prerequisite tools; every [QUESTION] and [BONUS] has exactly one [ANSWER: X] matching a listed option.
+- Questions & bonuses: progress from accessible checks to transfer; fresh under task-relevant equivalence; no handed-over inference, no answer leakage in prose/graphs/[REF], no bypassable techniques, distinct non-equivalent distractors; bonuses use only lesson + prerequisite tools; every [QUESTION] and [BONUS] has exactly one [ANSWER: X] matching a listed option and a [WHY] that agrees with it. Check each option on its own: solve the question again from the stem and confirm that no other option is also true ("which statement" questions fail this most often).
+- Voice: no shouted words, exclamation marks, or sales talk.
 - Graphs & tools: every central visual object has a helpful supported graph where first needed (or an explicit limitation) without duplicating graphs or misrepresenting domains; graph expressions use plain calculator syntax (no LaTeX, no |x|), defined sliders, purposeful ranges, valid single-span/plain-text axis & mark labels, and spaced " | "; tables avoid bare "|" inside math (use \\lvert \\rvert); every [CALLOUT] is non-empty, unnested, with valid tone/collapsed/unique ASCII id, and every [REF] resolves to an earlier anchor.
 
 Fix anything this pass catches before delivering the final file.`;

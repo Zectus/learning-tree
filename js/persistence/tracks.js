@@ -79,7 +79,7 @@ function validateAndNormalizeTrack(raw) {
       errors.push(`Entry #${idx + 1} in "trees" must be an object or tree ID string.`);
       return;
     }
-    let id = String(item.id || '').trim();
+    let id = String(item.id || '').trim().slice(0, 120);
     const itemName = String(item.name || item.label || '').trim().slice(0, 200);
     const itemScope = String(item.scope || item.explanation || '').trim().slice(0, 1000);
     const itemNote = String(item.note || '').trim().slice(0, 500);

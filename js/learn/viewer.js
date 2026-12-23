@@ -112,7 +112,8 @@ function parseTxtSession(raw) {
 function parseChoiceBlock(prefix, n, raw) {
   const ansMatch = raw.match(/\[ANSWER:\s*([A-Ea-e])\]/i);
   const correctRaw = ansMatch ? ansMatch[1].toUpperCase() : null;
-  const cleaned = raw.replace(/\[ANSWER:[^\]]+\]/gi, '');
+  const why = raw.match(/\[WHY\]([\s\S]*?)\[\/WHY\]/i)?.[1].trim() || '';
+  const cleaned = raw.replace(/\[ANSWER:[^\]]+\]/gi, '').replace(/\[WHY\][\s\S]*?\[\/WHY\]/gi, '');
   const rawOptions = {}, textLines = [];
   for (const line of cleaned.split('\n')) {
     const m = line.match(/^\(([A-Ea-e])\)\s+(.*)/);
@@ -121,7 +122,7 @@ function parseChoiceBlock(prefix, n, raw) {
   }
   const text = textLines.join('\n').trim();
   const { options, correct, origOf, newOf } = shuffleOptions(rawOptions, correctRaw, `${prefix}${n}|${text}`);
-  return { n, text, options, correct, origOf, newOf, correctOrig: correctRaw, valid: correct !== null };
+  return { n, text, options, correct, origOf, newOf, correctOrig: correctRaw, why, valid: correct !== null };
 }
 const parseQuestionBody = (n, raw) => parseChoiceBlock('Q', n, raw);
 const parseBonusBody    = (n, raw) => parseChoiceBlock('B', n, raw);
@@ -280,6 +281,7 @@ function renderChoiceCard(kind, q) {
     <div class="q-body">${renderProse(q.text)}</div>
     <div class="q-opts">${opts}</div>
     <div class="q-feedback" id="${kind}fb-${q.n}"></div>${note}
+    ${q.why && q.valid ? `<div class="q-why" hidden>${renderProse(q.why)}</div>` : ''}
   </div>`;
 }
 
@@ -329,7 +331,68 @@ function showResult(card, letter, correct) {
     uiText(fb, letter === correct ? '✓ Correct' : `✗  Correct answer: ${correct}`);
     fb.className = 'q-feedback ' + (letter === correct ? 'fb-correct' : 'fb-wrong');
   }
+  card.querySelector('.q-why')?.removeAttribute('hidden');
 }
+
+/* ── after the last question ──
+   The learner sees how it went, can go over the ones they missed, and moves on
+   to the next topic without having to find it on the map. */
+function missedQuestions() {
+  return [...viewer.answers].filter(([qn, letter]) => viewer.questions.get(qn)?.correct !== letter).map(([qn]) => qn).sort((a, b) => a - b);
+}
+function nextTopicsAfter(nodeId) {
+  const direct = new Set(dependentsOf(nodeId));
+  return [...state.nodes.values()]
+    .filter(n => n.id !== nodeId && nodeStatus(n.id) === 'available')
+    .sort((a, b) => direct.has(b.id) - direct.has(a.id) || !!a.optional - !!b.optional || a.depth - b.depth || a.y - b.y);
+}
+function renderLessonFinish() {
+  const box = document.getElementById('sv-finish');
+  if (!box) return;
+  box.hidden = !viewer.total || viewer.answers.size < viewer.total;
+  if (box.hidden) { box.replaceChildren(); return; }
+  const missed = missedQuestions().length;
+  const [next, ...others] = nextTopicsAfter(viewer.nodeId);
+  const allDone = [...state.nodes.values()].every(n => n.done);
+  const topicButton = (node, cls, prefix = '') =>
+    `<button class="btn ${cls}" type="button" data-next-topic="${node.id}">${prefix}<span>${svEsc(node.label || t('Untitled topic'))}</span></button>`;
+  box.innerHTML = `<div class="sv-finish-title">${missed
+      ? uiHTML('{right} of {total} right', { right: viewer.total - missed, total: viewer.total })
+      : uiHTML('All {total} right', { total: viewer.total })}</div>
+    ${!next ? `<p>${uiHTML(allDone ? 'That was the last topic in this tree.' : 'Nothing else is unlocked yet.')}</p>` : ''}
+    <div class="sv-finish-actions">
+      ${next ? topicButton(next, 'sv-finish-next', `<span class="sv-finish-label">${uiHTML('Next topic')}</span>`) : ''}
+      ${missed ? `<button class="btn" type="button" data-retry-missed>${uiHTML(missed === 1 ? 'Try the one I missed again' : 'Try the {n} I missed again', { n: missed })}</button>` : ''}
+    </div>
+    ${others.length ? `<div class="sv-finish-others"><span>${uiHTML('Also open:')}</span>${others.slice(0, 3).map(n => topicButton(n, 'sv-finish-other')).join('')}</div>` : ''}`;
+}
+function retryMissedQuestions() {
+  const node = state.nodes.get(viewer.nodeId), missed = missedQuestions();
+  if (!missed.length) return;
+  missed.forEach(qn => {
+    viewer.answers.delete(qn);
+    if (node?._sessionAnswers) delete node._sessionAnswers[qn];
+    document.querySelectorAll(`.q-card[data-qn="${qn}"]`).forEach(card => {
+      card.querySelectorAll('.q-opt').forEach(b => { b.disabled = false; b.classList.remove('q-correct', 'q-wrong'); });
+      const fb = card.querySelector('.q-feedback');
+      if (fb) { uiText(fb, ''); fb.className = 'q-feedback'; }
+      card.querySelector('.q-why')?.setAttribute('hidden', '');
+    });
+  });
+  autoSaveProgress();
+  updateViewerScore();
+  renderLessonFinish();
+  computeCheckpoints();
+  updateSessionProgress();
+  scrollViewerTo(document.querySelector(`.q-card[data-qn="${missed[0]}"]`), 24);
+}
+document.getElementById('sv-body').addEventListener('click', e => {
+  if (e.target.closest('[data-retry-missed]')) { retryMissedQuestions(); return; }
+  const node = state.nodes.get(Number(e.target.closest('[data-next-topic]')?.dataset.nextTopic));
+  if (!node) return;
+  closeViewer();
+  openTopic(node);
+});
 function applyAnswer(qn, letter, correct) {
   viewer.answers.set(qn, letter);
   if (letter === correct) viewer.score++;
@@ -345,12 +408,14 @@ function handleOptionClick(btn) {
   if (node) { if (!node._sessionAnswers) node._sessionAnswers = {}; node._sessionAnswers[qn] = q.origOf?.[letter] ?? letter; }
   applyAnswer(qn, letter, q.correct);
   updateViewerScore();
-  computeCheckpoints();
-  updateSessionProgress();
   // All scoreable questions answered → mark the topic done (taken in good faith).
   if (viewer.answers.size === viewer.total && node && !node.done) {
-    node.done = true; updateAllStatuses(); autoSaveProgress();
+    node.done = true; updateAllStatuses();
   }
+  renderLessonFinish();
+  computeCheckpoints();
+  updateSessionProgress();
+  if (node) autoSaveProgress();
 }
 function handleBonusClick(btn) {
   const bn = parseInt(btn.dataset.bn), letter = btn.dataset.letter;
@@ -360,7 +425,7 @@ function handleBonusClick(btn) {
   const origLetter = bonus.origOf?.[letter] ?? letter;
   viewer.bonusAnswers.set(bn, origLetter);
   const node = state.nodes.get(viewer.nodeId);
-  if (node) { if (!node._bonusAnswers) node._bonusAnswers = {}; node._bonusAnswers[bn] = origLetter; }
+  if (node) { if (!node._bonusAnswers) node._bonusAnswers = {}; node._bonusAnswers[bn] = origLetter; autoSaveProgress(); }
   document.querySelectorAll(`.q-card[data-bn="${bn}"]`).forEach(card => showResult(card, letter, bonus.correct));
 }
 function updateViewerScore() {
@@ -414,7 +479,7 @@ function openViewer(txtContent, nodeId) {
 
   closeRefPopover();
   const body = document.getElementById('sv-body');
-  body.innerHTML = renderSession(parsed) + buildBonusSection(parsed.bonuses);
+  body.innerHTML = renderSession(parsed) + '<div id="sv-finish" hidden></div>' + buildBonusSection(parsed.bonuses);
   renderMath(body);
   // Any [REF] whose target doesn't exist in this lesson degrades to plain text
   // rather than showing a dead clickable trigger.
@@ -448,6 +513,7 @@ function openViewer(txtContent, nodeId) {
     document.querySelectorAll(`.q-card[data-bn="${bonus.n}"]`).forEach(card => showResult(card, letter, bonus.correct));
   }
   updateViewerScore();
+  renderLessonFinish();
 
   document.getElementById('modal-backdrop').classList.remove('open');
   document.getElementById('session-viewer').classList.add('sv-open');
@@ -717,6 +783,15 @@ document.getElementById('sv-body').addEventListener('scroll', e => {
   clearTimeout(scrollSaveTimer);
   scrollSaveTimer = setTimeout(autoSaveProgress, 500);
 });
+
+// Notes and scrolling save half a second after they stop; leaving can't wait for that.
+function flushViewerSaves() {
+  if (!notesSaveTimer && !scrollSaveTimer) return;
+  clearTimeout(notesSaveTimer);
+  clearTimeout(scrollSaveTimer);
+  notesSaveTimer = scrollSaveTimer = null;
+  autoSaveProgress();
+}
 
 /* Safe scroll within #sv-body only. Deliberately not scrollIntoView(): in this
    nested fixed-position structure the browser picked the wrong scroll container

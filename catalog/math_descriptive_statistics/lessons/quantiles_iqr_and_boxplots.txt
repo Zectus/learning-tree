@@ -22,7 +22,7 @@ The five-number summary of a dataset is \((\min, Q_1, Q_2, Q_3, \max)\), and its
 measuring the spread of the central \(50\%\) of observations.
 [/CALLOUT]
 
-On a continuous ogive from a grouped frequency table, finding a \(p\)-quantile is an exact inverse read: locate \(p\) on the vertical cumulative-proportion axis, trace horizontally to the ogive curve, and read down to the horizontal data axis. For a finite list of \(n\) sorted numbers \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), however, discrete gaps between observations mean there is more than one reasonable way to map a proportion \(p\) to an index! Knowing the main conventions prevents confusion when two textbooks or software tools report slightly different quartiles on a small dataset:
+On a continuous ogive from a grouped frequency table, finding a \(p\)-quantile is an exact inverse read: locate \(p\) on the vertical cumulative-proportion axis, trace horizontally to the ogive curve, and read down to the horizontal data axis. For a finite list of \(n\) sorted numbers \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), however, discrete gaps between observations mean there is more than one reasonable way to map a proportion \(p\) to an index. Knowing the main conventions prevents confusion when two textbooks or software tools report slightly different quartiles on a small dataset:
 - Nearest-rank method: take the observation at index \(k = \lceil n p \rceil\) (the smallest integer \(\ge n p\)). For \(n = 8\) and \(p = 0.25\), \(k = \lceil 2 \rceil = 2\), giving \(x_{(2)}\).
 - Median-of-halves (Tukey's hinges / exclusive median): find the median \(Q_2\), split the sorted data into a lower half strictly below the median position and an upper half strictly above it (excluding the single middle observation when \(n\) is odd), and take the medians of those two halves as \(Q_1\) and \(Q_3\).
 - Linear interpolation methods: compute a continuous rank \(r\) and interpolate between adjacent order statistics \(x_{(\lfloor r \rfloor)}\) and \(x_{(\lceil r \rceil)}\). Two widely used rank formulas are \(r = (n + 1)p\) (used by many introductory texts) and \(r = 1 + (n - 1)p\) (default in R and Excel).
@@ -33,7 +33,7 @@ Compare these rules on \(n = 8\) sorted scores: \(10, 14, 18, 22, 26, 30, 34, 38
 - Linear interpolation with \(r = (n + 1)p\): \(r = 9(0.25) = 2.25 \implies x_{(2)} + 0.25(x_{(3)} - x_{(2)}) = 14 + 0.25(4) = 15\).
 - Linear interpolation with \(r = 1 + (n - 1)p\): \(r = 1 + 7(0.25) = 2.75 \implies 14 + 0.75(4) = 17\).
 
-All four conventions converge as \(n\) grows large, and for sample sizes of the form \(n = 4m + 3\) (such as \(n = 7, 11, 15\)), nearest-rank, median-of-halves, and \(r = (n + 1)p\) all land on the EXACT same observation! Throughout our calculations, we will use the median-of-halves rule for quartiles and state the interpolation rule explicitly whenever a general \(p\)-quantile is computed.
+All four conventions converge as \(n\) grows large, and for sample sizes of the form \(n = 4m + 3\) (such as \(n = 7, 11, 15\)), nearest-rank, median-of-halves, and \(r = (n + 1)p\) all land on the exact same observation. Throughout our calculations, we will use the median-of-halves rule for quartiles and state the interpolation rule explicitly whenever a general \(p\)-quantile is computed.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -89,10 +89,10 @@ label: Common pitfall
 title: Where modified boxplot whiskers stop
 tone: caution
 
-In a modified boxplot, each whisker extends from its quartile ONLY to the most extreme ACTUAL OBSERVATION inside (or on) the inner fence—NEVER to the fence value itself! Flagged outliers beyond the inner fences are plotted individually as marked points (often distinct symbols for mild versus extreme outliers).
+In a modified boxplot, each whisker extends from its quartile only to the most extreme actual observation inside (or on) the inner fence—never to the fence value itself. Flagged outliers beyond the inner fences are plotted individually as marked points (often distinct symbols for mild versus extreme outliers).
 [/CALLOUT]
 
-Watch [REF: modified-boxplot-rule | this rule] in action on our delivery times. The upper inner fence sits at \(41\), yet NO delivery took \(41\) minutes! The largest non-outlier observation inside \([1, 41]\) is \(35\) minutes. Therefore, the upper whisker stops at \(35\)—not at \(41\)—and \(45\) and \(62\) appear as isolated outlier dots to the right, as drawn below.
+Watch [REF: modified-boxplot-rule | this rule] in action on our delivery times. The upper inner fence sits at \(41\), yet no delivery took \(41\) minutes. The largest non-outlier observation inside \([1, 41]\) is \(35\) minutes. Therefore, the upper whisker stops at \(35\)—not at \(41\)—and \(45\) and \(62\) appear as isolated outlier dots to the right, as drawn below.
 
 [GRAPH]
 type: function2d
@@ -119,7 +119,7 @@ point: 45, 1.0 | label: \(45\) | color: #f59e0b
 point: 62, 1.0 | label: \(62\) | color: #ef4444
 [/GRAPH]
 
-One crucial warning about flagged outliers: Tukey's \(1.5 \cdot \text{IQR}\) rule is an alarm bell, NOT an automatic deletion command. If investigation shows that \(62\) minutes was a data-entry typo (say \(26\) typed backwards), correct or document its removal. If \(62\) minutes was a real delivery delayed by a bridge closure, deleting it hides genuine operational risk! Always investigate the domain cause of a flagged point, and when in doubt report analyses both with and without the extreme observation.
+One crucial warning about flagged outliers: Tukey's \(1.5 \cdot \text{IQR}\) rule is an alarm bell, not an automatic deletion command. If investigation shows that \(62\) minutes was a data-entry typo (say \(26\) typed backwards), correct or document its removal. If \(62\) minutes was a real delivery delayed by a bridge closure, deleting it hides genuine operational risk. Always investigate the domain cause of a flagged point, and when in doubt report analyses both with and without the extreme observation.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -134,7 +134,7 @@ A dataset of \(n = 30\) lab completion times has quartiles \(Q_1 = 40\), \(Q_2 =
 
 === SECTION 3: Comparing groups with side-by-side boxplots and knowing what boxplots hide ===
 
-A histogram excels at showing the fine shape of ONE distribution, but overlaying four or five histograms on the same axes quickly turns into an unreadable tangle. Because a boxplot compresses each group into a single slim strip, placing boxplots side by side on a shared numeric scale makes comparing multiple groups effortless along four dimensions:
+A histogram excels at showing the fine shape of one distribution, but overlaying four or five histograms on the same axes quickly turns into an unreadable tangle. Because a boxplot compresses each group into a single slim strip, placing boxplots side by side on a shared numeric scale makes comparing multiple groups effortless along four dimensions:
 1. Center: compare the median lines \(Q_2\) across groups.
 2. Spread: compare the box widths (\(\text{IQR}\)) for typical variability and the overall whisker-to-whisker span for total variability.
 3. Asymmetry: inside the box, if \(Q_3 - Q_2 > Q_2 - Q_1\) and the upper whisker is longer than the lower whisker (with high outliers), the distribution is right-skewed; the mirror image signals left-skewness.
@@ -147,7 +147,7 @@ Afternoon section | 42 | 64 | 68 | 84 | 98 | 20 | Right-skewed box (\(84-68 > 68
 Evening section | 66 | 76 | 80 | 84 | 90 | 8 | Highest median, tightest consistent scores
 [/TABLE]
 
-Yet this compression comes with a fundamental blind spot. A boxplot retains ONLY five numbers (plus outlier coordinates), discarding everything that happens INSIDE each \(25\%\) quarter. Consequently, two radically different distributions—one smooth symmetric bell curve and one sharply bimodal distribution with a wide empty valley right around the median—can share the EXACT same five-number summary and produce IDENTICAL boxplots!
+Yet this compression comes with a fundamental blind spot. A boxplot retains only five numbers (plus outlier coordinates), discarding everything that happens inside each \(25\%\) quarter. Consequently, two radically different distributions—one smooth symmetric bell curve and one sharply bimodal distribution with a wide empty valley right around the median—can share the exact same five-number summary and produce identical boxplots.
 
 Look at the graph below. Both curves span roughly \([0, 10]\), share the exact same median \(Q_2 = 5\), and have nearly identical quartiles \(Q_1 \approx 3.1\) and \(Q_3 \approx 6.9\). A boxplot would declare these two distributions virtually indistinguishable, completely concealing the huge bimodal split in the orange curve.
 

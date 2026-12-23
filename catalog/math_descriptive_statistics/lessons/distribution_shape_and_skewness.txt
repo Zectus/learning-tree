@@ -7,10 +7,10 @@ First, examine the most widely cited numerical clue for skewness: comparing the 
 [CALLOUT]
 id: mean-median-caution
 label: Common pitfall
-title: The mean-median ordering is a heuristic, NOT a theorem
+title: The mean-median ordering is a heuristic, not a theorem
 tone: caution
 
-For smooth, unimodal distributions, \(\bar{x} > M\) typically accompanies right-skewness and \(\bar{x} < M\) typically accompanies left-skewness. However, on discrete, multimodal, or asymmetric-body distributions, the mean-median sign CAN disagree with the direction of the longer tail and with third-moment skewness! Always inspect the distribution visually or compute dedicated skewness indices rather than treating \(\bar{x} > M\) as a mathematical proof of right-skewness.
+For smooth, unimodal distributions, \(\bar{x} > M\) typically accompanies right-skewness and \(\bar{x} < M\) typically accompanies left-skewness. However, on discrete, multimodal, or asymmetric-body distributions, the mean-median sign can disagree with the direction of the longer tail and with third-moment skewness. Always inspect the distribution visually or compute dedicated skewness indices rather than treating \(\bar{x} > M\) as a mathematical proof of right-skewness.
 [/CALLOUT]
 
 See [REF: mean-median-caution | this failure] on an elementary \(n = 10\) discrete dataset:
@@ -22,9 +22,9 @@ Here six observations pile up at \(5\), three sit at \(0\), and one isolated obs
 - Arithmetic mean \(\bar{x} = (0 + 0 + 0 + 30 + 10) / 10 = 40 / 10 = 4\).
 - Deviations from \(\bar{x} = 4\): three \(-4\text{s}\), six \(+1\text{s}\), and one \(+6\).
 - Sum of squared deviations: \(3(-4)^2 + 6(1)^2 + 1(6)^2 = 48 + 6 + 36 = 90\), so the population-style standard deviation is \(\sigma = \sqrt{90 / 10} = 3\).
-- Notice what happens when we cube the standardized deviations \(z_i = (x_i - 4)/3\): the three \(-4/3\) values contribute \(3(-64/27) = -192/27\), the six \(+1/3\) values contribute \(6(1/27) = +6/27\), and the single \(+6/3 = +2\) value contributes \(+216/27\). Their average is \((-192 + 6 + 216)/(10 \cdot 27) = +30 / 270 = +1/9 > 0\)!
+- Notice what happens when we cube the standardized deviations \(z_i = (x_i - 4)/3\): the three \(-4/3\) values contribute \(3(-64/27) = -192/27\), the six \(+1/3\) values contribute \(6(1/27) = +6/27\), and the single \(+6/3 = +2\) value contributes \(+216/27\). Their average is \((-192 + 6 + 216)/(10 \cdot 27) = +30 / 270 = +1/9 > 0\).
 
-Even though the standardized third moment is strictly positive (\(+1/9\)) due to the stretched upper value at \(10\), the mean (\(\bar{x} = 4\)) sits BELOW the median (\(M = 5\))! A reliable shape audit therefore uses explicit skewness indices alongside plots.
+Even though the standardized third moment is strictly positive (\(+1/9\)) due to the stretched upper value at \(10\), the mean (\(\bar{x} = 4\)) sits below the median (\(M = 5\)). A reliable shape audit therefore uses explicit skewness indices alongside plots.
 
 === SECTION 2: Three scale-free skewness indices and tail weight ===
 
@@ -54,7 +54,7 @@ g_1 = \frac{1}{n} \sum_{i=1}^n z_i^3 = \frac{\frac{1}{n}\sum_{i=1}^n (x_i - \bar
 (Software often reports the adjusted Fisher-Pearson skewness \(G_1 = \frac{\sqrt{n(n-1)}}{n-2}\,g_1 = \frac{n}{(n-1)(n-2)}\sum_{i=1}^n \left(\frac{x_i - \bar{x}}{s}\right)^3\) for \(n \ge 3\), which agrees with \(g_1\) in sign and approaches \(g_1\) as \(n\) grows.)
 [/CALLOUT]
 
-Why does cubing \(z_i\) in [REF: skewness-indices.3 | the third standardized moment \(g_1\)] detect skewness? Squaring \(z_i^2\) destroys sign information, while taking first powers \(\sum z_i = 0\) cancels out completely. Raising \(z_i\) to the odd third power \(z_i^3\) PRESERVES the sign (positive for observations above the mean, negative below) while strongly weighting distant tail values (\((+3)^3 = +27\) versus \((+1)^3 = +1\)). In a perfectly symmetric distribution, every \(+z\) pairs with a matching \(-z\), so \(g_1 = 0\) (and \(\text{Sk}_P = \text{Sk}_B = 0\)). A long right tail produces large positive cubes, yielding \(g_1 > 0\); a long left tail produces large negative cubes, yielding \(g_1 < 0\).
+Why does cubing \(z_i\) in [REF: skewness-indices.3 | the third standardized moment \(g_1\)] detect skewness? Squaring \(z_i^2\) destroys sign information, while taking first powers \(\sum z_i = 0\) cancels out completely. Raising \(z_i\) to the odd third power \(z_i^3\) preserves the sign (positive for observations above the mean, negative below) while strongly weighting distant tail values (\((+3)^3 = +27\) versus \((+1)^3 = +1\)). In a perfectly symmetric distribution, every \(+z\) pairs with a matching \(-z\), so \(g_1 = 0\) (and \(\text{Sk}_P = \text{Sk}_B = 0\)). A long right tail produces large positive cubes, yielding \(g_1 > 0\); a long left tail produces large negative cubes, yielding \(g_1 < 0\).
 
 Let us compute all three indices on \(n = 9\) annual salaries (in thousands of dollars):
 \[
@@ -68,10 +68,10 @@ Here \(\bar{x} = 324 / 9 = 36\), \(Q_1 = 23\), \(Q_2 = 28\), \(Q_3 = 38\) (\(\te
 All three indices are positive, confirming right-skewness, yet compare their sensitivity to the single outlier \(98\): cubing \((98 - 36)/22.80 \approx +2.72\) sends \(g_1\) up to \(+2.14\), whereas Bowley's \(\text{Sk}_B = +0.33\) relies purely on the quartiles and resists extreme outliers completely—though Bowley only sees asymmetry inside the central \(50\%\) box and ignores extreme tails beyond \(Q_1\) and \(Q_3\).
 
 Now check how all three skewness indices behave under a linear transformation \(y_i = a x_i + b\) (\(a \ne 0\)):
-- If \(a > 0\), we proved in the previous lesson that \(z_{y,i} = z_{x,i}\), \(\bar{y} - M_y = a(\bar{x} - M_x)\), \(s_y = a s_x\), and \(Q_{k,y} = a Q_{k,x} + b\). Every factor of \(a\) cancels in numerator and denominator, so \(\text{Sk}_P\), \(\text{Sk}_B\), and \(g_1\) are ALL COMPLETELY INVARIANT under positive linear rescaling (changing units from dollars to euros or Celsius to Fahrenheit never changes skewness!).
-- If \(a < 0\), the distribution mirrors left-to-right: \(z_{y,i} = -z_{x,i}\), \(Q_{1,y}\) and \(Q_{3,y}\) swap roles, and \(s_y = -a s_x > 0\), so ALL THREE indices simply FLIP SIGN (\(\text{Sk}(y) = -\text{Sk}(x)\)).
+- If \(a > 0\), we proved in the previous lesson that \(z_{y,i} = z_{x,i}\), \(\bar{y} - M_y = a(\bar{x} - M_x)\), \(s_y = a s_x\), and \(Q_{k,y} = a Q_{k,x} + b\). Every factor of \(a\) cancels in numerator and denominator, so \(\text{Sk}_P\), \(\text{Sk}_B\), and \(g_1\) are all completely invariant under positive linear rescaling (changing units from dollars to euros or Celsius to Fahrenheit never changes skewness).
+- If \(a < 0\), the distribution mirrors left-to-right: \(z_{y,i} = -z_{x,i}\), \(Q_{1,y}\) and \(Q_{3,y}\) swap roles, and \(s_y = -a s_x > 0\), so all three indices simply flip sign (\(\text{Sk}(y) = -\text{Sk}(x)\)).
 
-What if two distributions are BOTH perfectly symmetric (\(g_1 = 0\)) with the SAME mean \(0\) and standard deviation \(1\), yet one has far heavier tails (more extreme observations far from \(0\)) than the other? Because fourth powers \(z_i^4\) are always nonnegative and explode for extreme \(|z_i|\), the fourth standardized moment \(\frac{1}{n}\sum_{i=1}^n z_i^4\) (kurtosis) captures tail heaviness: a benchmark bell-shaped normal distribution has fourth standardized moment equal to \(3\), so distributions with excess kurtosis \(\frac{1}{n}\sum z_i^4 - 3 > 0\) carry heavier tails (more extreme outliers) than a bell curve, while negative excess kurtosis signals lighter, shorter tails (such as a flat uniform distribution).
+What if two distributions are both perfectly symmetric (\(g_1 = 0\)) with the same mean \(0\) and standard deviation \(1\), yet one has far heavier tails (more extreme observations far from \(0\)) than the other? Because fourth powers \(z_i^4\) are always nonnegative and explode for extreme \(|z_i|\), the fourth standardized moment \(\frac{1}{n}\sum_{i=1}^n z_i^4\) (kurtosis) captures tail heaviness: a benchmark bell-shaped normal distribution has fourth standardized moment equal to \(3\), so distributions with excess kurtosis \(\frac{1}{n}\sum z_i^4 - 3 > 0\) carry heavier tails (more extreme outliers) than a bell curve, while negative excess kurtosis signals lighter, shorter tails (such as a flat uniform distribution).
 
 The graph below contrasts a symmetric bell curve against a right-skewed distribution (showing \(\bar{x}\) pulled right of \(M\)) and a symmetric heavy-tailed distribution sharing the same center \(0\).
 
@@ -125,7 +125,7 @@ A dataset \(x_1, \dots, x_n\) of reaction times has sample third standardized mo
 
 === SECTION 3: A principled decision protocol for choosing center and spread ===
 
-Every previous lesson in univariate descriptive statistics converges on one practical judgment: given a new quantitative dataset, WHICH pair of center and spread summaries should you report? Reporting an inappropriate pair—such as mean and standard deviation on heavily skewed housing prices—can mislead readers about both typical values and typical variability.
+Every previous lesson in univariate descriptive statistics converges on one practical judgment: given a new quantitative dataset, which pair of center and spread summaries should you report? Reporting an inappropriate pair—such as mean and standard deviation on heavily skewed housing prices—can mislead readers about both typical values and typical variability.
 
 [CALLOUT]
 id: summary-protocol
@@ -136,8 +136,8 @@ tone: key
 Always inspect a visual display (histogram, dotplot, or boxplot) together with shape diagnostics before choosing summary statistics:
 
 (1) Roughly symmetric, unimodal, and free of severe outliers (\(|g_1|\) small, no extreme fence flags): report the arithmetic mean \(\bar{x}\) and standard deviation \(s\). Together they use all data efficiently and connect directly to \(z\)-scores and later statistical models.
-(2) Noticeably skewed (right or left) OR containing extreme outliers / heavy tails: report the median \(M\) (or a trimmed mean) together with the interquartile range \(\text{IQR}\) (and the full five-number summary), because both resist tail distortion. If totals matter (e.g., total expenditure), report \(\bar{x}\) alongside \(M\) and \(\text{IQR}\), never alone.
-(3) Clearly bimodal or multimodal with distinct clusters: do NOT rely on a single center and spread for the pooled data—a single mean or median can land right inside an empty valley! Identify the lurking grouping variable, split the dataset into its subpopulations, and summarize each subgroup separately.
+(2) Noticeably skewed (right or left) or containing extreme outliers / heavy tails: report the median \(M\) (or a trimmed mean) together with the interquartile range \(\text{IQR}\) (and the full five-number summary), because both resist tail distortion. If totals matter (e.g., total expenditure), report \(\bar{x}\) alongside \(M\) and \(\text{IQR}\), never alone.
+(3) Clearly bimodal or multimodal with distinct clusters: do not rely on a single center and spread for the pooled data—a single mean or median can land right inside an empty valley. Identify the lurking grouping variable, split the dataset into its subpopulations, and summarize each subgroup separately.
 [/CALLOUT]
 
 Notice how [REF: summary-protocol | this protocol] pairs center and spread as matched partners: \(\bar{x}\) goes with \(s\) (both built from arithmetic sums and sensitive to tails), while \(M\) goes with \(\text{IQR}\) (both built from order statistics and resistant to tails).

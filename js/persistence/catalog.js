@@ -171,6 +171,85 @@ function isUnmodifiedBuiltinTree() {
   return true;
 }
 
+/* ── catalog lessons inside other trees ──
+   A tree that started as a built-in one and was then edited is stored in full,
+   but its untouched lessons stay references: { id, locale, slugs }. */
+function isCatalogLessonText(node) {
+  return !!(node._builtinLesson && node._sessionTxt && node._sessionTxt === node._builtinLesson.loadedTxt);
+}
+function describeCatalogLessons() {
+  const linked = [...state.nodes.values()].filter(n => n._builtinLesson && (!n._sessionTxt || isCatalogLessonText(n)));
+  if (!linked.length) return null;
+  const { builtinId, locale } = linked[0]._builtinLesson;
+  return { id: builtinId, locale, slugs: linked.map(n => n.slug) };
+}
+function attachCatalogLessons(ref) {
+  if (typeof ref?.id !== 'string' || !Array.isArray(ref.slugs)) return;
+  const slugs = new Set(ref.slugs);
+  state.nodes.forEach(node => {
+    if (!slugs.has(node.slug) || node._sessionTxt) return;
+    node._builtinLesson = { builtinId: ref.id, slug: node.slug, locale: ref.locale || 'en', loadedTxt: null };
+    refreshNodeLessonIndicator(node);
+  });
+}
+async function ensureCatalogLessonsLoaded() {
+  const missing = [...state.nodes.values()].filter(n => n._builtinLesson && !n._sessionTxt);
+  if (!missing.length) return true;
+  try {
+    await loadCatalogIndex();
+    await Promise.all(missing.map(async node => {
+      const { builtinId, slug, locale } = node._builtinLesson;
+      node._builtinLesson.loadedTxt = await fetchBuiltinLesson(builtinId, slug, locale);
+      node._sessionTxt = node._builtinLesson.loadedTxt;
+    }));
+    return true;
+  } catch {
+    showToast("Couldn't load this tree's lessons — check your connection and try again.");
+    return false;
+  }
+}
+
+/* Older versions stored a full copy of a built-in tree in cases where nothing
+   had been edited, without the lessons that hadn't been opened yet. Hook those
+   lessons up again, and if the copy still matches the catalog, go back to
+   following the catalog. */
+async function reconnectCatalogTree(data) {
+  const id = state.collectionId, libraryId = state.libraryId;
+  if (!id || state.builtinId || data?.catalogLessons) return;
+  await loadCatalogIndex();
+  const meta = getCatalogEntry(id);
+  const stillOpen = () => state.libraryId === libraryId && state.collectionId === id && !state.builtinId;
+  if (!meta || !stillOpen()) return;
+  const nodes = [...state.nodes.values()];
+  for (const locale of ['en', ...Object.keys(meta.locales || {})]) {
+    let tree;
+    try { tree = await fetchBuiltinTree(id, locale); } catch { continue; }
+    if (!stillOpen()) return;
+    const labels = new Map((tree.nodes || []).map(n => [String(n.id), String(n.label ?? '')]));
+    const shared = nodes.filter(n => labels.get(n.slug) === n.label);
+    if (shared.length < labels.size / 2) continue; // someone's own tree on the same subject
+    const lessons = catalogLessonSetFor(meta, locale);
+    const backed = shared.filter(n => lessons.has(n.slug));
+    const texts = await Promise.all(backed.map(n => (n._sessionTxt ? fetchBuiltinLesson(id, n.slug, locale).catch(() => null) : null)));
+    if (!stillOpen()) return;
+    let changed = false;
+    backed.forEach((node, i) => {
+      if (node._sessionTxt && node._sessionTxt !== texts[i]) return;
+      node._builtinLesson = { builtinId: id, slug: node.slug, locale, loadedTxt: texts[i] };
+      refreshNodeLessonIndicator(node);
+      changed = true;
+    });
+    if (!changed) return;
+    const own = nodes.some(n => n._sessionTxt && !isCatalogLessonText(n));
+    if (!own && builtinStructureKey(tree) === builtinStructureKey(buildTreeJSON(false))) {
+      Object.assign(state, { builtinId: id, builtinLocale: locale, builtinVersion: meta.v ?? 1, builtinBaseKey: builtinStructureKey(buildTreeJSON(false)), treeId: null });
+      autoSaveProgress(); // progress moves to the built-in tree's own key
+    }
+    if (state.savedTree) state.savedTree.key = null; // store the lighter form on the way out
+    return;
+  }
+}
+
 async function openBuiltinTree(id, libraryId = null) {
   await loadCatalogIndex();
   const meta = getCatalogEntry(id);
@@ -203,6 +282,7 @@ async function openBuiltinTree(id, libraryId = null) {
     }
   });
   if (libraryId) state.libraryId = libraryId;
+  markTreeSaved(libraryId ? libraryCache[libraryId]?.savedAt ?? null : null);
   if (typeof saveLastSession === 'function') saveLastSession();
   return true;
 }
@@ -280,6 +360,7 @@ async function swapActiveBuiltinTreeLanguage() {
   if (typeof updateModeStatusBar === 'function') updateModeStatusBar();
 
   state.builtinBaseKey = builtinStructureKey(buildTreeJSON(false));
+  markTreeSaved(state.savedTree?.savedAt ?? null);
   layout();
   updateAllStatuses();
 

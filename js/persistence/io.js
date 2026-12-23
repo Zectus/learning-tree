@@ -33,6 +33,7 @@ function clearMap() {
   state.topic = '';
   state.treeId = null;
   state.libraryId = null; // a fresh load starts unlinked; openLibraryEntry() re-links it if that's where the load came from
+  state.savedTree = null;
   state.collectionId = null;
   state.builtinId = null;
   state.builtinLocale = null;
@@ -150,6 +151,7 @@ function loadFromJSON(obj) {
     created.push({ n, numId });
   });
   world.appendChild(frag);
+  attachCatalogLessons(obj.catalogLessons);
 
   created.forEach(({ n, numId }) => {
     (Array.isArray(n.requires) ? n.requires : []).forEach(r => {
@@ -179,8 +181,10 @@ function loadFromJSON(obj) {
 }
 
 /* Exportable JSON shape from the live nodes/edges — shared by exportToJSON
-   (file download) and library.js (local/cloud save). */
-function buildTreeJSON(includeContent) {
+   (file download) and library.js (local/cloud save). With catalogText false,
+   lessons that come from the built-in catalog are listed in catalogLessons
+   instead of copied, and loadFromJSON() hooks them up again. */
+function buildTreeJSON(includeContent, { catalogText = true } = {}) {
   if (!state.nodes.size) return null;
   const idToStr = new Map(), used = new Set();
   state.nodes.forEach((n, id) => {
@@ -197,7 +201,7 @@ function buildTreeJSON(includeContent) {
     const reqs = prereqsOf(id).map(p => idToStr.get(p)).filter(Boolean);
     if (reqs.length) obj.requires = reqs;
     if (n.optional) obj.optional = true;
-    if (includeContent && n._sessionTxt) obj.content = n._sessionTxt;
+    if (includeContent && n._sessionTxt && (catalogText || !isCatalogLessonText(n))) obj.content = n._sessionTxt;
     nodes.push(obj);
   });
   const out = {};
@@ -205,12 +209,17 @@ function buildTreeJSON(includeContent) {
   if (state.topic)    out.topic = state.topic;
   if (state.language) out.language = state.language;
   if (state.collectionId) out.collectionId = state.collectionId;
+  if (!catalogText) {
+    const lessons = describeCatalogLessons();
+    if (lessons) out.catalogLessons = lessons;
+  }
   out.nodes = nodes;
   return out;
 }
 
-function exportToJSON(includeContent) {
+async function exportToJSON(includeContent) {
   if (!state.nodes.size) { showToast('Add a topic before exporting the tree.', 3000); return; }
+  if (includeContent && !(await ensurePendingLessonsLoaded() && await ensureCatalogLessonsLoaded())) return;
   if (!state.builtinId) ensureTreeId();
   const out = buildTreeJSON(includeContent);
   if (!out) { showToast('Add a topic before exporting the tree.', 3000); return; }

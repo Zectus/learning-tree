@@ -72,7 +72,7 @@ document.getElementById('btn-add-node').addEventListener('click', doAddNode);
    item is marked .current.
 ═══════════════════════════════════════════════════════════ */
 const MODE_UI = {
-  browse:    { label: 'Browse', icon: '#ico-eye',    item: 'mode-browse-item' },
+  browse:    { label: 'Study', icon: '#ico-eye',    item: 'mode-browse-item' },
   edit:      { label: 'Edit',   icon: '#ico-pencil', item: 'mode-edit-item' },
   markKnown: { label: 'Known',  icon: '#ico-check',  item: 'mode-mark-known-item' },
 };

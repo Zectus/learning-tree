@@ -19,7 +19,7 @@ Let \(P_1, P_2, \dots, P_n\) be propositional variables (atoms).
 
 Note that degenerate single-term cases count as both DNF and CNF: a single literal like \(\neg P\) is a \(1\)-clause disjunction of a \(1\)-literal conjunction, and a single conjunction \(P \wedge \neg Q\) is in DNF (one clause) and also in CNF (two \(1\)-literal clauses). What is forbidden in both DNF and CNF is any \(\neg\) sitting outside parentheses (like \(\neg(P \wedge Q)\)) and any \(\Rightarrow\) or \(\Leftrightarrow\).
 
-Remarkably, any truth table on \(P_1, \dots, P_n\) that has at least one \(T\) row yields a DNF immediately, and any truth table with at least one \(F\) row yields a CNF immediately! Let us see how on a concrete \(3\)-variable truth table for a target Boolean function \(F(P, Q, R)\).
+Remarkably, any truth table on \(P_1, \dots, P_n\) that has at least one \(T\) row yields a DNF immediately, and any truth table with at least one \(F\) row yields a CNF immediately. Let us see how on a concrete \(3\)-variable truth table for a target Boolean function \(F(P, Q, R)\).
 
 [TABLE]
 Row | \(P\) | \(Q\) | \(R\) | \(F(P, Q, R)\) | Minterm (for \(T\) rows) | Maxterm (for \(F\) rows)
@@ -33,15 +33,15 @@ Row | \(P\) | \(Q\) | \(R\) | \(F(P, Q, R)\) | Minterm (for \(T\) rows) | Maxter
 8 | \(F\) | \(F\) | \(F\) | \(F\) | — | \(P \vee Q \vee R\)
 [/TABLE]
 
-How do we construct the DNF from the \(T\) rows? For each row where \(F\) evaluates to \(T\), write a conjunction (called a minterm) that is \(T\) on THAT row and \(F\) on every other row: include \(X\) if variable \(X\) is \(T\) in that row, and \(\neg X\) if \(X\) is \(F\) in that row. For Row 4 (\(P = T, Q = F, R = F\)), the minterm is \(P \wedge \neg Q \wedge \neg R\). Taking the disjunction of the minterms from all \(T\) rows (Rows 1, 4, and 7) yields a full DNF:
+How do we construct the DNF from the \(T\) rows? For each row where \(F\) evaluates to \(T\), write a conjunction (called a minterm) that is \(T\) on that row and \(F\) on every other row: include \(X\) if variable \(X\) is \(T\) in that row, and \(\neg X\) if \(X\) is \(F\) in that row. For Row 4 (\(P = T, Q = F, R = F\)), the minterm is \(P \wedge \neg Q \wedge \neg R\). Taking the disjunction of the minterms from all \(T\) rows (Rows 1, 4, and 7) yields a full DNF:
 \[
 F(P, Q, R) \equiv (P \wedge Q \wedge R) \vee (P \wedge \neg Q \wedge \neg R) \vee (\neg P \wedge \neg Q \wedge R).
 \]
 Check why this works: on any \(T\) row of \(F\), the corresponding minterm is \(T\), so the whole disjunction is \(T\); on any \(F\) row of \(F\), every minterm has at least one literal that disagrees with the row, so every minterm is \(F\) and the disjunction is \(F\).
 
-Now how do we construct the CNF from the \(F\) rows? Look at the dual idea: we want a conjunction of clauses (called maxterms), one for each \(F\) row, such that each maxterm is \(F\) ONLY on its designated \(F\) row and \(T\) on every other row. When is a disjunction \(L_1 \vee L_2 \vee L_3\) false? Only when EVERY literal is \(F\)! So for Row 2 (\(P = T, Q = T, R = F\)), we pick the literal that evaluates to \(F\) on that row: \(\neg P\) (since \(P = T\)), \(\neg Q\) (since \(Q = T\)), and \(R\) (since \(R = F\)), giving the maxterm \(\neg P \vee \neg Q \vee R\).
+Now how do we construct the CNF from the \(F\) rows? Look at the dual idea: we want a conjunction of clauses (called maxterms), one for each \(F\) row, such that each maxterm is \(F\) only on its designated \(F\) row and \(T\) on every other row. When is a disjunction \(L_1 \vee L_2 \vee L_3\) false? Only when every literal is \(F\). So for Row 2 (\(P = T, Q = T, R = F\)), we pick the literal that evaluates to \(F\) on that row: \(\neg P\) (since \(P = T\)), \(\neg Q\) (since \(Q = T\)), and \(R\) (since \(R = F\)), giving the maxterm \(\neg P \vee \neg Q \vee R\).
 
-Notice that this polarity rule is not an arbitrary trick—it comes straight from De Morgan's law! The negation \(\neg F\) is \(T\) on the \(F\) rows of \(F\), so \(\neg F\) has a DNF made of minterms of the \(F\) rows (for Row 2, \(P \wedge Q \wedge \neg R\)). Negating that DNF for \(\neg F\) recovers \(F \equiv \neg(\neg F)\): De Morgan turns the outer \(\vee\) into \(\wedge\), turns each inner \(\wedge\) into \(\vee\), and flips every literal! That immediately turns the minterm \(P \wedge Q \wedge \neg R\) into the maxterm \(\neg P \vee \neg Q \vee R\).
+Notice that this polarity rule is not an arbitrary trick—it comes straight from De Morgan's law. The negation \(\neg F\) is \(T\) on the \(F\) rows of \(F\), so \(\neg F\) has a DNF made of minterms of the \(F\) rows (for Row 2, \(P \wedge Q \wedge \neg R\)). Negating that DNF for \(\neg F\) recovers \(F \equiv \neg(\neg F)\): De Morgan turns the outer \(\vee\) into \(\wedge\), turns each inner \(\wedge\) into \(\vee\), and flips every literal. That immediately turns the minterm \(P \wedge Q \wedge \neg R\) into the maxterm \(\neg P \vee \neg Q \vee R\).
 
 Taking the conjunction of all five maxterms from Rows 2, 3, 5, 6, and 8 gives a full CNF for \(F(P, Q, R)\). (And what about the two extreme truth tables? An all-\(F\) contradiction is already in DNF as \(P \wedge \neg P\), and an all-\(T\) tautology is already in CNF as \(P \vee \neg P\).)
 
@@ -80,7 +80,7 @@ Let us apply [REF: proc-normal-conversion | this four-step procedure] to convert
 \[
 (P \Rightarrow Q) \Rightarrow (R \wedge \neg P)
 \]
-into BOTH CNF and DNF.
+into both CNF and DNF.
 
 Steps (1) and (2) are shared by both targets:
 \[
@@ -91,7 +91,7 @@ Steps (1) and (2) are shared by both targets:
 &\equiv (P \wedge \neg Q) \vee (R \wedge \neg P).
 \end{aligned}
 \]
-Pause and inspect the result \((P \wedge \neg Q) \vee (R \wedge \neg P)\): it is ALREADY in DNF! No [REF: proc-normal-conversion.3 | Step (3)] distribution is even needed for DNF.
+Pause and inspect the result \((P \wedge \neg Q) \vee (R \wedge \neg P)\): it is already in DNF. No [REF: proc-normal-conversion.3 | Step (3)] distribution is even needed for DNF.
 
 Now continue from \((P \wedge \neg Q) \vee (R \wedge \neg P)\) to obtain a CNF by distributing \(\vee\) over \(\wedge\):
 \[
@@ -105,7 +105,7 @@ Now apply [REF: proc-normal-conversion.4 | Step (4)]: the third clause \(P \vee 
 \[
 (P \vee R) \wedge (\neg Q \vee R) \wedge (\neg Q \vee \neg P).
 \]
-Notice a neat bonus of CNF: a formula in CNF is a tautology if and only if EVERY single clause is a tautology (contains some variable alongside its negation, like \(X \vee \neg X\)), because if any clause lacked a complementary pair, you could assign truth values to make every literal in that clause \(F\), making the entire CNF \(F\)! Dually, a formula in DNF is a contradiction if and only if EVERY single conjunction clause contains a complementary pair \(X \wedge \neg X\).
+Notice a neat bonus of CNF: a formula in CNF is a tautology if and only if every single clause is a tautology (contains some variable alongside its negation, like \(X \vee \neg X\)), because if any clause lacked a complementary pair, you could assign truth values to make every literal in that clause \(F\), making the entire CNF \(F\). Dually, a formula in DNF is a contradiction if and only if every single conjunction clause contains a complementary pair \(X \wedge \neg X\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -120,7 +120,7 @@ Which of the following is a valid CNF logically equivalent to \(\neg\bigl((P \Ri
 
 === SECTION 3: Functional completeness ===
 
-Section 1 revealed something remarkable: EVERY truth table on any finite number of variables can be written using only the three connectives \(\{\neg, \wedge, \vee\}\). Could we get by with even fewer connectives—say just two, or even a single connective?
+Section 1 revealed something remarkable: every truth table on any finite number of variables can be written using only the three connectives \(\{\neg, \wedge, \vee\}\). Could we get by with even fewer connectives—say just two, or even a single connective?
 
 [CALLOUT]
 id: def-functional-completeness
@@ -135,7 +135,7 @@ By the DNF construction in Section 1, the set \(\{\neg, \wedge, \vee\}\) is alre
 - If a truth table on \(P_1, \dots, P_n\) has at least one \(T\) row, the disjunction of its minterms represents it using only \(\neg, \wedge, \vee\).
 - If a truth table has all \(F\) rows, the formula \(P_1 \wedge \neg P_1\) represents it using only \(\neg\) and \(\wedge\).
 
-This gives us a fast bootstrap strategy to prove any other set \(\mathcal{S}\) is functionally complete: we do NOT have to build every truth table from scratch! It suffices to show that every connective in a KNOWN functionally complete set (such as \(\{\neg, \wedge, \vee\}\)) can be expressed using connectives from \(\mathcal{S}\). Once you can express \(\neg\), \(\wedge\), and \(\vee\) using \(\mathcal{S}\), substituting those expressions into any DNF represents every truth table using \(\mathcal{S}\) alone.
+This gives us a fast bootstrap strategy to prove any other set \(\mathcal{S}\) is functionally complete: we do NOT have to build every truth table from scratch. It suffices to show that every connective in a known functionally complete set (such as \(\{\neg, \wedge, \vee\}\)) can be expressed using connectives from \(\mathcal{S}\). Once you can express \(\neg\), \(\wedge\), and \(\vee\) using \(\mathcal{S}\), substituting those expressions into any DNF represents every truth table using \(\mathcal{S}\) alone.
 
 Let us run this bootstrap chain step by step:
 
@@ -151,20 +151,20 @@ P \wedge Q \equiv \neg(\neg P \vee \neg Q).
 \]
 Hence \(\{\neg, \vee\}\) is functionally complete.
 
-3. Can a SINGLE binary connective be functionally complete on its own? Yes! Define the two classical stroke connectives NAND (\(\uparrow\), "not both") and NOR (\(\downarrow\), "neither ... nor"):
+3. Can a single binary connective be functionally complete on its own? Yes. Define the two classical stroke connectives NAND (\(\uparrow\), "not both") and nor (\(\downarrow\), "neither ... nor"):
 \[
 P \uparrow Q \equiv \neg(P \wedge Q), \qquad P \downarrow Q \equiv \neg(P \vee Q).
 \]
 
 [TABLE]
-\(P\) | \(Q\) | \(P \uparrow Q\) (NAND) | \(P \downarrow Q\) (NOR)
+\(P\) | \(Q\) | \(P \uparrow Q\) (NAND) | \(P \downarrow Q\) (nor)
 \(T\) | \(T\) | \(F\) | \(F\)
 \(T\) | \(F\) | \(T\) | \(F\)
 \(F\) | \(T\) | \(T\) | \(F\)
 \(F\) | \(F\) | \(T\) | \(T\)
 [/TABLE]
 
-Let us prove that \(\{\uparrow\}\) alone is functionally complete by expressing \(\neg\) and \(\wedge\) using ONLY \(\uparrow\):
+Let us prove that \(\{\uparrow\}\) alone is functionally complete by expressing \(\neg\) and \(\wedge\) using only \(\uparrow\):
 - First, set both inputs equal to \(P\):
 \[
 P \uparrow P \equiv \neg(P \wedge P) \equiv \neg P.
@@ -173,7 +173,7 @@ P \uparrow P \equiv \neg(P \wedge P) \equiv \neg P.
 \[
 (P \uparrow Q) \uparrow (P \uparrow Q) \equiv \neg(P \uparrow Q) \equiv \neg\bigl(\neg(P \wedge Q)\bigr) \equiv P \wedge Q.
 \]
-Because we have expressed both \(\neg\) and \(\wedge\) using only \(\uparrow\), and \(\{\neg, \wedge\}\) is functionally complete, \(\{\uparrow\}\) is functionally complete!
+Because we have expressed both \(\neg\) and \(\wedge\) using only \(\uparrow\), and \(\{\neg, \wedge\}\) is functionally complete, \(\{\uparrow\}\) is functionally complete.
 
 By an exactly parallel derivation, \(\{\downarrow\}\) alone is functionally complete:
 - \(P \downarrow P \equiv \neg(P \vee P) \equiv \neg P\).
@@ -207,12 +207,12 @@ Using only the NAND connective \(\uparrow\) (where \(A \uparrow B \equiv \neg(A 
 
 === SECTION 4: Proving incompleteness via invariants ===
 
-How do you prove that a candidate set of connectives—such as \(\{\wedge, \vee\}\)—is NOT functionally complete? Checking a few failed attempts at writing \(\neg P\) does not prove it is impossible; you need a property (an invariant) shared by EVERY formula built from \(\{\wedge, \vee\}\) that some target Boolean function violates.
+How do you prove that a candidate set of connectives—such as \(\{\wedge, \vee\}\)—is NOT functionally complete? Checking a few failed attempts at writing \(\neg P\) does not prove it is impossible; you need a property (an invariant) shared by every formula built from \(\{\wedge, \vee\}\) that some target Boolean function violates.
 
 Look at the all-\(T\) row of any truth table, where every variable \(P_1, \dots, P_n\) is set to \(T\). What happens when you combine \(T\) inputs using only \(\wedge\) and \(\vee\)?
 - \(T \wedge T = T\).
 - \(T \vee T = T\).
-Therefore, starting from atoms that all evaluate to \(T\), every subformula built using \(\wedge\) and \(\vee\) evaluates to \(T\), and by repeating that check from the innermost subformulas outward, the ENTIRE formula must evaluate to \(T\)!
+Therefore, starting from atoms that all evaluate to \(T\), every subformula built using \(\wedge\) and \(\vee\) evaluates to \(T\), and by repeating that check from the innermost subformulas outward, the entire formula must evaluate to \(T\).
 
 [CALLOUT]
 id: thm-truth-preserving
@@ -228,15 +228,15 @@ Say a connective is truth-preserving if it outputs \(T\) whenever all of its inp
 
 Let us apply [REF: thm-truth-preserving | the truth-preserving invariant] immediately:
 - \(\{\wedge, \vee\}\) is NOT functionally complete, because \(T \wedge T = T\) and \(T \vee T = T\).
-- Even adding \(\Rightarrow\) and \(\Leftrightarrow\) does NOT make it complete! Check: \(T \Rightarrow T = T\) and \(T \Leftrightarrow T = T\). Thus \(\{\wedge, \vee, \Rightarrow, \Leftrightarrow\}\) is STILL not functionally complete—every formula built from those four connectives outputs \(T\) on the all-\(T\) row, so none of them can represent \(\neg P\)!
+- Even adding \(\Rightarrow\) and \(\Leftrightarrow\) does NOT make it complete. Check: \(T \Rightarrow T = T\) and \(T \Leftrightarrow T = T\). Thus \(\{\wedge, \vee, \Rightarrow, \Leftrightarrow\}\) is still not functionally complete—every formula built from those four connectives outputs \(T\) on the all-\(T\) row, so none of them can represent \(\neg P\).
 
-An analogous invariant works on the all-\(F\) row: call a connective falsity-preserving if it outputs \(F\) whenever all of its inputs are \(F\). Since \(F \wedge F = F\) and \(F \vee F = F\), \(\{\wedge, \vee\}\) is also falsity-preserving (while \(\Rightarrow\) is NOT falsity-preserving, since \(F \Rightarrow F = T\)). What about adding the constant \(\mathbf{F}\) to \(\{\Rightarrow\}\)? Because \(\mathbf{F}\) is NOT truth-preserving, the invariant breaks—and indeed \(P \Rightarrow \mathbf{F} \equiv \neg P\), so \(\{\Rightarrow, \mathbf{F}\}\) IS functionally complete (since we already saw \(\{\neg, \Rightarrow\}\) is complete)!
+An analogous invariant works on the all-\(F\) row: call a connective falsity-preserving if it outputs \(F\) whenever all of its inputs are \(F\). Since \(F \wedge F = F\) and \(F \vee F = F\), \(\{\wedge, \vee\}\) is also falsity-preserving (while \(\Rightarrow\) is NOT falsity-preserving, since \(F \Rightarrow F = T\)). What about adding the constant \(\mathbf{F}\) to \(\{\Rightarrow\}\)? Because \(\mathbf{F}\) is NOT truth-preserving, the invariant breaks—and indeed \(P \Rightarrow \mathbf{F} \equiv \neg P\), so \(\{\Rightarrow, \mathbf{F}\}\) is functionally complete (since we already saw \(\{\neg, \Rightarrow\}\) is complete).
 
 What about \(\{\neg\}\) alone? It is neither truth-preserving nor falsity-preserving, yet it is still not functionally complete: every formula built from \(\{\neg\}\) alone can involve at most one propositional variable \(P\) (since \(\neg\) is unary), so it can only ever represent \(P\) or \(\neg P\)—never a genuinely two-variable function like \(P \wedge Q\).
 
 [QUESTION 4]
 [ANSWER: A]
-Which of the following sets of connectives (possibly including truth constants \(\mathbf{T}\) or \(\mathbf{F}\)) is functionally COMPLETE?
+Which of the following sets of connectives (possibly including truth constants \(\mathbf{T}\) or \(\mathbf{F}\)) is functionally complete?
 
 (A) \(\{\Rightarrow, \mathbf{F}\}\)
 (B) \(\{\Rightarrow, \mathbf{T}\}\)
@@ -262,7 +262,7 @@ evaluate to TRUE?
 
 [BONUS 2]
 [ANSWER: B]
-Using only the NOR connective \(\downarrow\) (where \(A \downarrow B \equiv \neg(A \vee B)\)), which formula is logically equivalent to \(P \Rightarrow Q\)?
+Using only the nor connective \(\downarrow\) (where \(A \downarrow B \equiv \neg(A \vee B)\)), which formula is logically equivalent to \(P \Rightarrow Q\)?
 
 (A) \((P \downarrow P) \downarrow Q\)
 (B) \(\bigl((P \downarrow P) \downarrow Q\bigr) \downarrow \bigl((P \downarrow P) \downarrow Q\bigr)\)

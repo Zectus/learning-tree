@@ -1,6 +1,6 @@
 === SECTION 1: Elementary matrices and the left-multiplication bridge ===
 
-Up to now, Gaussian elimination and matrix multiplication have lived in separate rooms: row operations felt like procedural steps performed by hand on an array, whereas matrix multiplication was an algebraic operation obeying associativity and distributivity. Unifying these two worlds—expressing EVERY elementary row operation on a matrix \(A\) as multiplication on the left by a specific matrix \(E\)—turns elimination into algebra and unlocks matrix inversion, \(LU\) factorization, and the structural theory of matrix spaces.
+Up to now, Gaussian elimination and matrix multiplication have lived in separate rooms: row operations felt like procedural steps performed by hand on an array, whereas matrix multiplication was an algebraic operation obeying associativity and distributivity. Unifying these two worlds—expressing every elementary row operation on a matrix \(A\) as multiplication on the left by a specific matrix \(E\)—turns elimination into algebra and unlocks matrix inversion, \(LU\) factorization, and the structural theory of matrix spaces.
 
 [CALLOUT]
 id: elem-matrix-def
@@ -8,7 +8,7 @@ label: Definition
 title: Elementary matrix
 tone: key
 
-An \(m \times m\) matrix \(E\) is called an elementary matrix if it is obtained from the \(m \times m\) identity matrix \(I_m\) by performing a SINGLE elementary row operation.
+An \(m \times m\) matrix \(E\) is called an elementary matrix if it is obtained from the \(m \times m\) identity matrix \(I_m\) by performing a single elementary row operation.
 [/CALLOUT]
 
 There are three families of \(m \times m\) elementary matrices, matching the three elementary row operations. For \(m = 3\), here is one concrete specimen of each type:
@@ -24,7 +24,7 @@ E_{\text{scale}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{bmat
 \[
 E_{\text{rep}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix}.
 \]
-Notice that performing TWO distinct elementary row operations on \(I_3\)—for instance, changing two off-diagonal entries to get \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\)—produces a product of two elementary matrices, NOT a single elementary matrix.
+Notice that performing two distinct elementary row operations on \(I_3\)—for instance, changing two off-diagonal entries to get \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\)—produces a product of two elementary matrices, not a single elementary matrix.
 
 Now comes the bridge theorem that turns row reduction into matrix algebra.
 
@@ -34,10 +34,10 @@ label: Theorem
 title: Elementary row operations equal left-multiplication
 tone: key
 
-Let \(E\) be the \(m \times m\) elementary matrix obtained by performing a single elementary row operation on \(I_m\). Then for EVERY \(m \times n\) matrix \(A\), the product \(EA\) is the exact matrix obtained by performing that SAME elementary row operation on \(A\).
+Let \(E\) be the \(m \times m\) elementary matrix obtained by performing a single elementary row operation on \(I_m\). Then for every \(m \times n\) matrix \(A\), the product \(EA\) is the exact matrix obtained by performing that same elementary row operation on \(A\).
 [/CALLOUT]
 
-The proof uses the row-combination viewpoint of matrix multiplication directly and cleanly! Recall that for any product \(EA\), row \(k\) of \(EA\) is the linear combination of the rows \(\mathbf{r}_1, \dots, \mathbf{r}_m\) of \(A\) whose weights are the entries of row \(k\) of \(E\):
+The proof uses the row-combination viewpoint of matrix multiplication directly and cleanly. Recall that for any product \(EA\), row \(k\) of \(EA\) is the linear combination of the rows \(\mathbf{r}_1, \dots, \mathbf{r}_m\) of \(A\) whose weights are the entries of row \(k\) of \(E\):
 \[
 \text{row } k \text{ of } (EA) = e_{k1} \mathbf{r}_1 + e_{k2} \mathbf{r}_2 + \dots + e_{km} \mathbf{r}_m.
 \]
@@ -46,7 +46,7 @@ Check each of the three row operations:
 2. Row scaling \(R_i \leftarrow c R_i\) (\(c \neq 0\)): row \(i\) of \(E\) has \(c\) in position \(i\) and \(0\) elsewhere, so row \(i\) of \(EA\) is \(c \mathbf{r}_i\), while every other row \(k \neq i\) stays \(\mathbf{r}_k\).
 3. Row replacement \(R_i \leftarrow R_i + c R_j\) (\(i \neq j\)): row \(i\) of \(E\) has \(1\) in position \(i\), \(c\) in position \(j\), and \(0\) elsewhere, so row \(i\) of \(EA\) is \(\mathbf{r}_i + c \mathbf{r}_j\), while every other row \(k \neq i\) stays \(\mathbf{r}_k\).
 
-In all three cases, left-multiplying \(A\) by \(E\) executes the exact row operation!
+In all three cases, left-multiplying \(A\) by \(E\) executes the exact row operation.
 
 Let us verify on a \(3 \times 2\) matrix \(A = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}\) using \(E_{\text{rep}}\) for \(R_3 \leftarrow R_3 - 2 R_1\):
 \[
@@ -54,7 +54,7 @@ E_{\text{rep}} A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bma
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 - 2(1) & 5 - 2(4) \end{bmatrix}
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 1 & -3 \end{bmatrix}.
 \]
-What happens if we multiply \(A\) on the RIGHT by an \(n \times n\) elementary matrix \(E\) instead? By the column-combination viewpoint, column \(k\) of \(AE\) is a linear combination of the columns of \(A\) weighted by column \(k\) of \(E\). Thus right-multiplying by an elementary matrix performs an elementary COLUMN operation on \(A\)! Be careful with row replacement on the right: if \(E\) has \(c\) in position \((i, j)\) (\(i \neq j\)), then \(EA\) performs \(R_i \leftarrow R_i + c R_j\), whereas \(AE\) reads column \(j\) of \(E\) (which has \(1\) in slot \(j\) and \(c\) in slot \(i\)) and therefore performs \(C_j \leftarrow C_j + c C_i\)—the two indices swap roles!
+What happens if we multiply \(A\) on the right by an \(n \times n\) elementary matrix \(E\) instead? By the column-combination viewpoint, column \(k\) of \(AE\) is a linear combination of the columns of \(A\) weighted by column \(k\) of \(E\). Thus right-multiplying by an elementary matrix performs an elementary column operation on \(A\). Be careful with row replacement on the right: if \(E\) has \(c\) in position \((i, j)\) (\(i \neq j\)), then \(EA\) performs \(R_i \leftarrow R_i + c R_j\), whereas \(AE\) reads column \(j\) of \(E\) (which has \(1\) in slot \(j\) and \(c\) in slot \(i\)) and therefore performs \(C_j \leftarrow C_j + c C_i\)—the two indices swap roles.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -139,7 +139,7 @@ Row operation | Example \(E\) (\(3 \times 3\)) | Inverse \(E^{-1}\)
 
 === SECTION 3: Sequences of row operations as matrix factorization ===
 
-Now trace what happens when we perform a SEQUENCE of \(k\) elementary row operations on an \(m \times n\) matrix \(A\), with corresponding elementary matrices \(E_1, E_2, \dots, E_k\).
+Now trace what happens when we perform a sequence of \(k\) elementary row operations on an \(m \times n\) matrix \(A\), with corresponding elementary matrices \(E_1, E_2, \dots, E_k\).
 
 1. After step \(1\), \(A\) becomes \(E_1 A\).
 2. After step \(2\), we left-multiply \(E_1 A\) by \(E_2\), obtaining \(E_2 (E_1 A) = (E_2 E_1) A\).
@@ -147,7 +147,7 @@ Now trace what happens when we perform a SEQUENCE of \(k\) elementary row operat
 \[
 B = E_k \cdots E_2 E_1 A = PA, \qquad \text{where } P = E_k \cdots E_2 E_1.
 \]
-Look carefully at the order of the factors in \(P\): the FIRST operation \(E_1\) sits on the FAR RIGHT, closest to \(A\), and the LAST operation \(E_k\) sits on the FAR LEFT! Furthermore, because \(P = P I_m = E_k \cdots E_2 E_1 I_m\), you do NOT even need to multiply \(k\) matrices by hand to find \(P\): simply apply the exact same \(k\) row operations in the exact same order to \(I_m\), and the result is \(P\)!
+Look carefully at the order of the factors in \(P\): the first operation \(E_1\) sits on the far right, closest to \(A\), and the last operation \(E_k\) sits on the far left. Furthermore, because \(P = P I_m = E_k \cdots E_2 E_1 I_m\), you do not even need to multiply \(k\) matrices by hand to find \(P\): simply apply the exact same \(k\) row operations in the exact same order to \(I_m\), and the result is \(P\).
 
 We can also reverse the chain algebraically to express \(A\) back in terms of \(B\). Starting from \(E_k \cdots E_2 E_1 A = B\), peel off the elementary matrices one at a time from the left by multiplying on the left by \(E_k^{-1}\), then \(E_{k-1}^{-1}\), down to \(E_1^{-1}\):
 \[

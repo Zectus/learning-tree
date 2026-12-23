@@ -2,7 +2,7 @@
 
 Single-quantified statements describe properties of one variable at a time. Most serious mathematical statements, however, relate two or more variables simultaneously: "every integer has a larger integer," "there is a real number that acts as an additive identity for every real number," or "between any two distinct real numbers lies a rational number." To write and evaluate such statements accurately, we stack two or more quantifiers in front of a multi-variable predicate \(P(x, y)\).
 
-Read nested quantifiers strictly from left to right. In \(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\), we first encounter an arbitrary \(x \in D_1\), and then we ask whether there exists a \(y \in D_2\)—which is ALLOWED to depend on \(x\)—such that \(P(x, y)\) holds. In \(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\), we must first pick ONE fixed \(y \in D_2\) that works simultaneously for ALL \(x \in D_1\).
+Read nested quantifiers strictly from left to right. In \(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\), we first encounter an arbitrary \(x \in D_1\), and then we ask whether there exists a \(y \in D_2\)—which is allowed to depend on \(x\)—such that \(P(x, y)\) holds. In \(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\), we must first pick one fixed \(y \in D_2\) that works simultaneously for all \(x \in D_1\).
 
 Does the order of two adjacent quantifiers matter? That depends entirely on whether they are of the same type or of mixed types.
 
@@ -28,24 +28,24 @@ Let \(P(x, y)\) be a predicate with \(x \in D_1\) and \(y \in D_2\).
 while the converse \(\bigl(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\bigr) \implies \bigl(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\bigr)\) is NOT generally valid.
 [/CALLOUT]
 
-Why does the one-way implication in [REF: thm-quantifier-order.2 | part (2)] always hold? Suppose \(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\) is true. Then there is a single "universal champion" \(y_0 \in D_2\) such that \(P(x, y_0)\) holds for every \(x \in D_1\). Now check \(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\): given any \(x \in D_1\), we simply choose \(y = y_0\), and \(P(x, y_0)\) holds! Having one \(y_0\) that works for all \(x\) certainly implies that every \(x\) has some \(y\) that works for it.
+Why does the one-way implication in [REF: thm-quantifier-order.2 | part (2)] always hold? Suppose \(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\) is true. Then there is a single "universal champion" \(y_0 \in D_2\) such that \(P(x, y_0)\) holds for every \(x \in D_1\). Now check \(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\): given any \(x \in D_1\), we simply choose \(y = y_0\), and \(P(x, y_0)\) holds. Having one \(y_0\) that works for all \(x\) certainly implies that every \(x\) has some \(y\) that works for it.
 
 To see why the converse fails dramatically, compare two statements on the domain \(\mathbb{Z}\) with \(P(x, y)\) being "\(y > x\)":
-- \(\forall x \in \mathbb{Z}\,\exists y \in \mathbb{Z},\, y > x\): "Every integer has a larger integer." TRUE! Given any integer \(x\), we can choose \(y = x + 1\), which depends on \(x\) and satisfies \(x + 1 > x\).
-- \(\exists y \in \mathbb{Z}\,\forall x \in \mathbb{Z},\, y > x\): "There is an integer larger than every integer." FALSE! Pick any candidate integer \(y_0\); then taking \(x = y_0\) (or \(x = y_0 + 1\)) violates \(y_0 > x\). No single \(y_0\) can beat every \(x\) at once.
+- \(\forall x \in \mathbb{Z}\,\exists y \in \mathbb{Z},\, y > x\): "Every integer has a larger integer." TRUE. Given any integer \(x\), we can choose \(y = x + 1\), which depends on \(x\) and satisfies \(x + 1 > x\).
+- \(\exists y \in \mathbb{Z}\,\forall x \in \mathbb{Z},\, y > x\): "There is an integer larger than every integer." FALSE. Pick any candidate integer \(y_0\); then taking \(x = y_0\) (or \(x = y_0 + 1\)) violates \(y_0 > x\). No single \(y_0\) can beat every \(x\) at once.
 
 A concrete way to keep variable dependence straight—even with three or four quantifiers—is the Prover–Challenger game. Imagine two players testing whether a quantified statement is true:
 - Whenever the statement reads \(\forall x \in D\), the Challenger chooses any element \(x \in D\) they like, trying to make the inner predicate false.
 - Whenever the statement reads \(\exists y \in D\), the Prover chooses an element \(y \in D\), trying to make the inner predicate true.
-- The players move in the exact left-to-right order of the quantifiers. Thus each player can see—and let their choice depend on—ONLY the variables already chosen to the left!
+- The players move in the exact left-to-right order of the quantifiers. Thus each player can see—and let their choice depend on—only the variables already chosen to the left.
 - The statement is TRUE if and only if the Prover has a winning strategy that satisfies the inner predicate against every legal choice of the Challenger.
 
 Test the Prover–Challenger game on \(\forall x \in \mathbb{R}\,\exists y \in \mathbb{R},\, x + y = 0\) versus \(\exists y \in \mathbb{R}\,\forall x \in \mathbb{R},\, x + y = 0\):
 - In the first statement, Challenger picks \(x\) first; Prover sees \(x\) and responds with \(y = -x\), winning every round (\(x + (-x) = 0\)). So the statement is TRUE.
-- In the second statement, Prover must announce \(y\) BEFORE knowing \(x\); Challenger then picks \(x = 1 - y\), giving \(x + y = 1 \ne 0\). Challenger always wins, so the statement is FALSE.
+- In the second statement, Prover must announce \(y\) before knowing \(x\); Challenger then picks \(x = 1 - y\), giving \(x + y = 1 \ne 0\). Challenger always wins, so the statement is FALSE.
 
 Now test the same two orders on \(x \cdot y = 0\) over \(\mathbb{R}\):
-- \(\exists y \in \mathbb{R}\,\forall x \in \mathbb{R},\, x \cdot y = 0\): Prover announces \(y = 0\) up front. Whatever \(x \in \mathbb{R}\) Challenger picks, \(x \cdot 0 = 0\). So BOTH \(\exists y\,\forall x,\, xy = 0\) and \(\forall x\,\exists y,\, xy = 0\) are TRUE! (Remember: non-commutation means the two orders are not equivalent in general, not that they must always have opposite truth values.)
+- \(\exists y \in \mathbb{R}\,\forall x \in \mathbb{R},\, x \cdot y = 0\): Prover announces \(y = 0\) up front. Whatever \(x \in \mathbb{R}\) Challenger picks, \(x \cdot 0 = 0\). So both \(\exists y\,\forall x,\, xy = 0\) and \(\forall x\,\exists y,\, xy = 0\) are TRUE. (Remember: non-commutation means the two orders are not equivalent in general, not that they must always have opposite truth values.)
 
 [TABLE]
 Formula (domain \(\mathbb{R}\)) | Prover–Challenger order | Truth value | Reason
@@ -102,13 +102,13 @@ To negate a prefix of quantifiers \(Q_1 x_1 \in D_1\, Q_2 x_2 \in D_2 \cdots Q_k
 (3) Simplify \(\neg \Phi\) using De Morgan's laws, double negation, and \(\neg(A \Rightarrow B) \equiv A \wedge \neg B\), while preserving the pairing convention on any restricted quantifiers inside the prefix.
 [/CALLOUT]
 
-Notice how [REF: proc-nested-negation | this rule] matches the Prover–Challenger game: negating a statement swaps the roles of Prover and Challenger! Every move that used to belong to Challenger (\(\forall\)) now belongs to Prover (\(\exists\)), every move that used to belong to Prover (\(\exists\)) now belongs to Challenger (\(\forall\)), and the winning condition flips from \(\Phi\) to \(\neg \Phi\).
+Notice how [REF: proc-nested-negation | this rule] matches the Prover–Challenger game: negating a statement swaps the roles of Prover and Challenger. Every move that used to belong to Challenger (\(\forall\)) now belongs to Prover (\(\exists\)), every move that used to belong to Prover (\(\exists\)) now belongs to Challenger (\(\forall\)), and the winning condition flips from \(\Phi\) to \(\neg \Phi\).
 
-Watch out for restricted quantifiers in the prefix! Suppose a statement begins with \(\forall \varepsilon > 0\) (shorthand for \(\forall \varepsilon \in \mathbb{R},\, \varepsilon > 0 \Rightarrow \dots\)) or \(\exists \delta > 0\) (shorthand for \(\exists \delta \in \mathbb{R},\, \delta > 0 \wedge \dots\)). What happens when \(\neg\) passes across a restricted quantifier?
+Watch out for restricted quantifiers in the prefix. Suppose a statement begins with \(\forall \varepsilon > 0\) (shorthand for \(\forall \varepsilon \in \mathbb{R},\, \varepsilon > 0 \Rightarrow \dots\)) or \(\exists \delta > 0\) (shorthand for \(\exists \delta \in \mathbb{R},\, \delta > 0 \wedge \dots\)). What happens when \(\neg\) passes across a restricted quantifier?
 - \(\neg\bigl(\forall \varepsilon > 0,\, \Phi(\varepsilon)\bigr) \equiv \neg\bigl(\forall \varepsilon \in \mathbb{R},\, (\varepsilon > 0 \Rightarrow \Phi(\varepsilon))\bigr) \equiv \exists \varepsilon \in \mathbb{R},\, (\varepsilon > 0 \wedge \neg \Phi(\varepsilon)) \equiv \exists \varepsilon > 0,\, \neg \Phi(\varepsilon)\).
 - \(\neg\bigl(\exists \delta > 0,\, \Phi(\delta)\bigr) \equiv \neg\bigl(\exists \delta \in \mathbb{R},\, (\delta > 0 \wedge \Phi(\delta))\bigr) \equiv \forall \delta \in \mathbb{R},\, (\delta > 0 \Rightarrow \neg \Phi(\delta)) \equiv \forall \delta > 0,\, \neg \Phi(\delta)\).
 
-Look how clean that is: the restriction "\(\varepsilon > 0\)" or "\(\delta > 0\)" acts just like a domain—it does NOT flip to "\(\varepsilon \le 0\)" or "\(\delta \le 0\)"! Only the quantifier flips (\(\forall \leftrightarrow \exists\)) and \(\neg\) moves past it to \(\Phi\).
+Look how clean that is: the restriction "\(\varepsilon > 0\)" or "\(\delta > 0\)" acts just like a domain—it does NOT flip to "\(\varepsilon \le 0\)" or "\(\delta \le 0\)". Only the quantifier flips (\(\forall \leftrightarrow \exists\)) and \(\neg\) moves past it to \(\Phi\).
 
 Let us apply [REF: proc-nested-negation | step-by-step negation] to two realistic mathematical statements modeled on real-analysis syntax (here we treat them purely as logical structures without needing any calculus).
 
@@ -142,7 +142,7 @@ Negate it line by line without rushing:
 Check all three critical features of that final line:
 1. Every quantifier flipped (\(\forall \to \exists\), \(\exists \to \forall\), \(\forall \to \exists\)), while the restrictions \(\varepsilon > 0\), \(\delta > 0\), and \(x \in \mathbb{R}\) remained unchanged.
 2. The inner conditional \(A \Rightarrow B\) became the conjunction \(A \wedge \neg B\), NOT another conditional.
-3. The strict inequality \(|f(x) - L| < \varepsilon\) negated to \(|f(x) - L| \ge \varepsilon\) (including equality!).
+3. The strict inequality \(|f(x) - L| < \varepsilon\) negated to \(|f(x) - L| \ge \varepsilon\) (including equality).
 
 [QUESTION 3]
 [ANSWER: C]
@@ -161,7 +161,7 @@ Which of the following is logically equivalent to its negation?
 
 === SECTION 3: The uniqueness quantifier \(\exists!\) ===
 
-In algebra we often care not just whether a solution exists, but whether there is EXACTLY ONE solution. Saying \(\exists x \in \mathbb{R},\, x^2 = 9\) is true, even though there are two solutions (\(x = 3\) and \(x = -3\)). By contrast, the linear equation \(2x - 6 = 0\) has one and only one real solution (\(x = 3\)). Mathematics captures "there exists a unique" with the special quantifier \(\exists!\).
+In algebra we often care not just whether a solution exists, but whether there is exactly one solution. Saying \(\exists x \in \mathbb{R},\, x^2 = 9\) is true, even though there are two solutions (\(x = 3\) and \(x = -3\)). By contrast, the linear equation \(2x - 6 = 0\) has one and only one real solution (\(x = 3\)). Mathematics captures "there exists a unique" with the special quantifier \(\exists!\).
 
 [CALLOUT]
 id: def-uniqueness
@@ -184,7 +184,7 @@ Look carefully at [REF: def-uniqueness.2 | the uniqueness clause] on its own:
 \[
 \forall x \in D\,\forall y \in D,\, \bigl((P(x) \wedge P(y)) \implies x = y\bigr).
 \]
-Why does this clause mean "at most one" rather than "exactly one"? Test it when NO element of \(D\) satisfies \(P\)—for example, \(P(x)\) is "\(x^2 = -1\)" over \(D = \mathbb{R}\). Then for every \(x, y \in \mathbb{R}\), the hypothesis \(P(x) \wedge P(y)\) is FALSE, so the implication \((P(x) \wedge P(y)) \implies x = y\) is VACUOUSLY TRUE! Thus uniqueness alone allows \(0\) solutions; you must combine it with [REF: def-uniqueness.1 | existence] to get "exactly \(1\) solution."
+Why does this clause mean "at most one" rather than "exactly one"? Test it when NO element of \(D\) satisfies \(P\)—for example, \(P(x)\) is "\(x^2 = -1\)" over \(D = \mathbb{R}\). Then for every \(x, y \in \mathbb{R}\), the hypothesis \(P(x) \wedge P(y)\) is FALSE, so the implication \((P(x) \wedge P(y)) \implies x = y\) is vacuously TRUE. Thus uniqueness alone allows \(0\) solutions; you must combine it with [REF: def-uniqueness.1 | existence] to get "exactly \(1\) solution."
 
 And why are the two forms in [REF: def-uniqueness | the definition] equivalent?
 - If existence gives some \(x_0 \in D\) with \(P(x_0)\) and uniqueness holds, then for any \(y \in D\) with \(P(y)\), both \(P(x_0)\) and \(P(y)\) hold, forcing \(y = x_0\).
@@ -194,11 +194,11 @@ What is the negation of \(\exists! x \in D,\, P(x)\)? Since \(\exists!\) is the 
 \[
 \neg\bigl(\exists! x \in D,\, P(x)\bigr) \;\equiv\; \bigl(\forall x \in D,\, \neg P(x)\bigr) \;\vee\; \bigl(\exists x \in D\,\exists y \in D,\, P(x) \wedge P(y) \wedge x \ne y\bigr).
 \]
-Notice how natural that is: there are two completely different ways for "exactly one" to fail—either there are ZERO solutions (as in \(\exists! x \in \mathbb{R},\, x^2 = -1\)), or there are TWO OR MORE distinct solutions (as in \(\exists! x \in \mathbb{R},\, x^2 = 9\)).
+Notice how natural that is: there are two completely different ways for "exactly one" to fail—either there are zero solutions (as in \(\exists! x \in \mathbb{R},\, x^2 = -1\)), or there are two OR more distinct solutions (as in \(\exists! x \in \mathbb{R},\, x^2 = 9\)).
 
 Finally, watch how \(\exists!\) interacts with other quantifiers:
 - \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, x + y = 0\) is TRUE: for each real \(x\), there is a unique \(y\) (namely \(y = -x\)) solving \(x + y = 0\).
-- \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, x \cdot y = 0\) is FALSE: when Challenger picks \(x = 0\), EVERY real number \(y\) satisfies \(0 \cdot y = 0\), so uniqueness fails!
+- \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, x \cdot y = 0\) is FALSE: when Challenger picks \(x = 0\), every real number \(y\) satisfies \(0 \cdot y = 0\), so uniqueness fails.
 
 [QUESTION 4]
 [ANSWER: E]

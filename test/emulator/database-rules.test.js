@@ -88,6 +88,11 @@ test('username claims enforce non-enumeration, uniqueness, ownership, and format
   assert.equal((await rtdb('PUT', '/usernames/alice_1', { auth: 'u2', body: 'u2' })).status, 401);
   assert.equal((await rtdb('PUT', '/usernames/alice_1', { auth: 'u1', body: 'u1' })).status, 401);
 
+  // Only its owner can give a username back (deleting an account does this).
+  assert.equal((await rtdb('PUT', '/usernames/leaving_1', { auth: 'u1', body: 'u1' })).ok, true);
+  assert.equal((await rtdb('DELETE', '/usernames/leaving_1', { auth: 'u2' })).status, 401);
+  assert.equal((await rtdb('DELETE', '/usernames/leaving_1', { auth: 'u1' })).ok, true);
+
   // Cannot claim a username for someone else's uid.
   assert.equal((await rtdb('PUT', '/usernames/bob_1', { auth: 'u1', body: 'u2' })).status, 401);
 

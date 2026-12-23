@@ -13,7 +13,7 @@ function validateLessonStructure(content) {
     errors.push('Lesson must start with a "=== SECTION 1: Title ===" header.');
   }
   const stack = [], ids = new Set();
-  for (const [, closing, tagRaw, number] of content.matchAll(/\[(\/?)(QUESTION|BONUS|TABLE|TIMELINE|GRAPH|CALLOUT)(?:\s+(\d+))?\]/gi)) {
+  for (const [, closing, tagRaw, number] of content.matchAll(/\[(\/?)(QUESTION|BONUS|TABLE|TIMELINE|GRAPH|CALLOUT|WHY)(?:\s+(\d+))?\]/gi)) {
     const tag = tagRaw.toUpperCase();
     if (closing) {
       const top = stack.pop();
@@ -24,6 +24,7 @@ function validateLessonStructure(content) {
       if (tag === 'CALLOUT' && stack.some(parent => parent === 'CALLOUT' || parent === 'QUESTION' || parent === 'BONUS')) {
         errors.push(`[CALLOUT] cannot be nested inside [${stack[stack.length - 1]}].`);
       }
+      if (tag === 'WHY' && !['QUESTION', 'BONUS'].includes(stack.at(-1))) errors.push('[WHY] must be inside a [QUESTION] or [BONUS] block.');
       if (tag === 'QUESTION' || tag === 'BONUS') {
         const num = Number(number);
         if (!number || num < 1) errors.push(`[${tag}] must have a positive number.`);
@@ -38,8 +39,11 @@ function validateLessonStructure(content) {
     errors.push('Lesson must include at least one [QUESTION N] block.');
   }
 
-  for (const [, kindRaw, num, body] of content.matchAll(/\[(QUESTION|BONUS)\s+(\d+)\]([\s\S]*?)\[\/(?:QUESTION|BONUS)\]/gi)) {
+  for (const [, kindRaw, num, block] of content.matchAll(/\[(QUESTION|BONUS)\s+(\d+)\]([\s\S]*?)\[\/(?:QUESTION|BONUS)\]/gi)) {
     const label = `[${kindRaw.toUpperCase()} ${num}]`;
+    // Explanations are optional: lessons written before they existed still open.
+    const body = block.replace(/\[WHY\][\s\S]*?\[\/WHY\]/gi, '');
+    if (/\[WHY\]\s*\[\/WHY\]/i.test(block)) errors.push(`${label} has an empty [WHY].`);
     const answers = [...body.matchAll(/\[ANSWER:\s*([A-E])\]/gi)];
     if (answers.length !== 1) errors.push(`${label} must have exactly one [ANSWER: A-E] tag.`);
     const choices = [...body.matchAll(/^\(([A-E])\)[\t ]+([^\r\n]*)/gim)];
