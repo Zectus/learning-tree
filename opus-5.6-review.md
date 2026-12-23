@@ -35,7 +35,7 @@ The UI, lesson renderer and catalog were in good shape. The save layer wasn't: s
 | 4, 7, 8 | Progress is saved per topic and per field, merged with other devices, kept locally until the server confirms, and saved on every answer | `test/saving.test.js` |
 | 6 | IDs escaped, length-capped, and the CSP lists exact library paths | `test/tracks.test.js` |
 | 9 | `firebase-tools` pinned to 15; deploys wait for all tests | the workflows |
-| 10 | Both questions fixed in English and Spanish; the lesson prompt now checks every wrong option | — |
+| 10 | 14 defective questions fixed in English and Spanish ([follow-up](#follow-up-the-rest-of-the-questions)); the lesson prompt now checks every wrong option | — |
 | 11 | Password reset, account deletion, and guest trees brought along on sign-in | `test/account.test.js`, `test/saving.test.js` |
 | 12 | README rewritten where it was stale | — |
 
@@ -133,7 +133,20 @@ I worked through 43 English questions. The marked answer was right every time, b
 - `cayley_hamilton_and_minimal_polynomial`, Question 4 (line 251): **C** is also true. If a real \(A\) with \(A^3 = I\) is diagonalizable over \(\mathbb{R}\), its only possible eigenvalue is 1, so \(A = I\).
 - `proof_by_contraposition`, Bonus 1 (line 188): **E** is also valid. If \(3 \nmid n\), then \(n^2 + 1 \equiv 2 \pmod 3\), which is a clean proof by contraposition.
 
-Both are "which statement…" questions, and there are about 200 of those in English. Check that group next, testing each *wrong* option. Add the same check to the lesson prompt's final review.
+Both are "which statement…" questions, so that group was checked next.
+
+#### Follow-up: the rest of the questions
+
+I then worked through 594 of the 1,448 English questions, testing every option: all 526 that ask "which…" or "what must be true", and all 68 in *Elementary Vectors*. Twelve more were defective, in both languages:
+
+- **Marked answer wrong:** `absolute_value_graph_transformations` Bonus 3 (\(f(x) = x\) was a counterexample).
+- **Impossible premise:** `inverse_trig_with_compound_angles` Q4 (\(u, v < 1\) with \(uv > 1\)).
+- **Two correct options:** `eigenvalues_eigenvectors_and_eigenspaces` Q1, `ramsey_numbers_and_pigeonhole` Q1, `composition_and_inverse_functions` Bonus 1, `lines_in_space` Q1, `existence_uniqueness_and_counterexamples` Q3, `rigid_transformations_shifts_and_reflections` Bonus 3, `triangle_area_and_law_of_sines` Q3, `sum_and_difference_identities` Q1.
+- **Ambiguous:** `eigenvalues_eigenvectors_and_eigenspaces` Bonus 1, `proof_by_cases_and_wlog` Q3.
+
+The other 854 ask for a single computed value and were **not** solved again. A script compared the options it could read as numbers (about 29% of all options) and found no other duplicates.
+
+**Drafting notes were published.** About a dozen passages showed the author changing its mind ("wait, check both (D) and (E)… Let us replace (E)"), one of them inside an answer option. All are rewritten, and `test/catalog.test.js` now fails if that kind of text comes back.
 
 Coverage: 15 trees are complete in both languages. Banach Spaces has 2 of 20 lessons and no Spanish.
 
@@ -182,5 +195,6 @@ Ranked by how much it would bother someone using the site.
 | My Trees doesn't list the tree you're studying | Fixed |
 | The determinants tree is far above the first-semester syllabus | **Open:** mark the advanced topics optional |
 | Banach Spaces has 2 of 20 lessons | **Open:** finish it or hide it |
+| Lessons contain the AI's own drafting notes, and some questions punish a right answer | Fixed where found; 854 single-value questions not re-solved |
 | Logic and induction lessons have almost no visuals | **Open** |
 | Lessons average 1,830 words, and 263 paragraphs open with "Notice how/that" | **Open** |

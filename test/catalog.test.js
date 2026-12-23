@@ -374,3 +374,22 @@ test('catalog lessons have no raw [REF:] in [CALLOUT] titles and no unescaped $ 
     `Found unescaped "$" in [GRAPH] xlabel/ylabel (stripped by plainMathText()):\n${unescapedAxisDollars.join('\n')}`
   );
 });
+
+test('catalog lessons contain no drafting notes left by the author', () => {
+  // Phrases that only appear when a draft changes its mind in the middle of the text.
+  const leftovers = [
+    /(\.\.\.|[;—–-])\s*(wait|esper[ae])\b/i,
+    /\b(wait|esper[ae])\s*[—–-]\s*(even|here|which|incluso|aquí|¿)/i,
+    /\(E?sper[ae]:|\(Wait/,
+    /\blet us replace \([A-E]\)|\breemplacemos \([A-E]\)/i,
+    /\bonly \([A-E]\) works|\bsolo funcione \([A-E]\)/i
+  ];
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.txt') ? [path.join(dir, e.name)] : []);
+  const found = [];
+  for (const file of walk(path.join(__dirname, '..', 'catalog'))) {
+    fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach((line, i) => {
+      if (leftovers.some(re => re.test(line))) found.push(`${path.basename(file)}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(found, []);
+});
