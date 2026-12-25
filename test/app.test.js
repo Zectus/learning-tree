@@ -156,7 +156,7 @@ test('loading a new tree closes the viewer and cancels link mode', () => {
 });
 
 /* ── viewer ── */
-test('viewer scores answers, saves them by original letter, and restores them', () => {
+test('viewer marks answers, saves them by original letter, and restores them', () => {
   const app = loadApp();
   loadTree(app, 'mini-tree.json');
   const id = nodeIdByLabel(app, 'Beta');
@@ -164,7 +164,7 @@ test('viewer scores answers, saves them by original letter, and restores them', 
   assert.equal(app.ev('viewer.total'), 2);
 
   optionByText(app, 1, '7').click();
-  assert.equal(app.ev('viewer.score'), 1);
+  assert.equal(app.document.querySelectorAll('.sv-checkpoint.done').length, 1);
   assert.equal(app.document.querySelector('.q-card[data-qn="1"] .q-correct .q-text').textContent, '7');
   assert.equal(app.ev(`state.nodes.get(${id})._sessionAnswers[1]`), 'C'); // original letter in the .txt
   assert.equal(app.ev(`state.nodes.get(${id}).done`), false);
@@ -181,7 +181,6 @@ test('viewer scores answers, saves them by original letter, and restores them', 
   // reopen from scratch: answers come back attached to the same options
   app.ev('viewer.nodeId = null');
   app.ev(`continueViewer(${id})`);
-  assert.equal(app.ev('viewer.score'), 1);
   assert.equal(app.document.querySelector('.q-card[data-qn="1"] .q-correct .q-text').textContent, '7');
   assert.equal(app.document.querySelector('.q-card[data-qn="2"] .q-wrong .q-text').textContent, '5');
   assert.ok(optionByText(app, 1, '7').disabled);

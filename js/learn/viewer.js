@@ -6,7 +6,7 @@
    BLOCK_TOOLS registry that TABLE/TIMELINE/GRAPH blocks go through).
 ═══════════════════════════════════════════════════════════ */
 
-const viewer = { nodeId: null, answers: new Map(), score: 0, total: 0, bonusAnswers: new Map(), checkpoints: [], questions: new Map(), bonuses: new Map() };
+const viewer = { nodeId: null, answers: new Map(), total: 0, bonusAnswers: new Map(), checkpoints: [], questions: new Map(), bonuses: new Map() };
 let svUserPositioned = false; // set once the window is dragged; stops auto-centering on resize
 
 /* ── Session progress bar ──
@@ -383,7 +383,6 @@ function retryMissedQuestions() {
     });
   });
   autoSaveProgress();
-  updateViewerScore();
   renderLessonFinish();
   computeCheckpoints();
   updateSessionProgress();
@@ -398,7 +397,6 @@ document.getElementById('sv-body').addEventListener('click', e => {
 });
 function applyAnswer(qn, letter, correct) {
   viewer.answers.set(qn, letter);
-  if (letter === correct) viewer.score++;
   document.querySelectorAll(`.q-card[data-qn="${qn}"]`).forEach(card => showResult(card, letter, correct));
 }
 function handleOptionClick(btn) {
@@ -410,7 +408,6 @@ function handleOptionClick(btn) {
   // Persist by the ORIGINAL letter (see the Parser comment above).
   if (node) { if (!node._sessionAnswers) node._sessionAnswers = {}; node._sessionAnswers[qn] = q.origOf?.[letter] ?? letter; }
   applyAnswer(qn, letter, q.correct);
-  updateViewerScore();
   // All scoreable questions answered → mark the topic done (taken in good faith).
   if (viewer.answers.size === viewer.total && node && !node.done) {
     node.done = true; updateAllStatuses();
@@ -430,11 +427,6 @@ function handleBonusClick(btn) {
   const node = state.nodes.get(viewer.nodeId);
   if (node) { if (!node._bonusAnswers) node._bonusAnswers = {}; node._bonusAnswers[bn] = origLetter; autoSaveProgress(); }
   document.querySelectorAll(`.q-card[data-bn="${bn}"]`).forEach(card => showResult(card, letter, bonus.correct));
-}
-function updateViewerScore() {
-  const badge = document.getElementById('sv-score'); if (!badge) return;
-  uiText(badge, viewer.total > 0 ? `${viewer.score} / ${viewer.total} correct` : '— / —');
-  badge.classList.toggle('sv-perfect', viewer.answers.size === viewer.total && viewer.total > 0 && viewer.score === viewer.total);
 }
 
 /* ── Open / Close ── */
@@ -473,7 +465,7 @@ function openViewer(txtContent, nodeId) {
     refreshNodeLessonIndicator(node);
   }
   Object.assign(viewer, {
-    nodeId, answers: new Map(), score: 0, total: scoreable.length, bonusAnswers: new Map(), checkpoints: [],
+    nodeId, answers: new Map(), total: scoreable.length, bonusAnswers: new Map(), checkpoints: [],
     // Kept for this render so click handlers (which only see a number and an on-screen letter) can look up origOf/correct.
     questions: parsed.questions, bonuses: parsed.bonuses,
   });
@@ -515,7 +507,6 @@ function openViewer(txtContent, nodeId) {
     const letter = bonus.newOf?.[origLetter] ?? origLetter;
     document.querySelectorAll(`.q-card[data-bn="${bonus.n}"]`).forEach(card => showResult(card, letter, bonus.correct));
   }
-  updateViewerScore();
   renderLessonFinish();
 
   document.getElementById('modal-backdrop').classList.remove('open');

@@ -208,7 +208,6 @@ const UI_ES = {
   "Bonus Practice — {n} extra questions": "Práctica extra: {n} preguntas adicionales",
   "✓ Correct": "✓ Correcto",
   "✗  Correct answer: {letter}": "✗  Respuesta correcta: {letter}",
-  "{score} / {total} correct": "{score} / {total} correctas",
   "None of this lesson's questions has a valid answer key ([ANSWER: X]), so it can't be opened. Regenerate it with the current prompt.": "Ninguna pregunta de esta lección tiene una respuesta válida indicada ([ANSWER: X]), por lo que no se puede abrir. Vuelve a generarla con las instrucciones actuales.",
   "That file has no [QUESTION] blocks, so it isn't a lesson this viewer can open.": "Ese archivo no tiene bloques [QUESTION], por lo que no es una lección que este visor pueda abrir.",
   "{n} question in this lesson has no valid answer key and won't be scored.": "{n} pregunta de esta lección no tiene una respuesta válida indicada y no se puntuará.",
