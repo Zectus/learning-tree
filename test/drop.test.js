@@ -170,6 +170,22 @@ test('the lesson already inside a tree is recognised despite line endings and bl
   assert.match(toasts[1], /already has a different lesson/);
 });
 
+test('signed in, Explore opens a saved tree this device has not downloaded yet', async t => {
+  const db = newAccount();
+  db.library.L = { name: 'Vector Spaces and Linear Maps', savedAt: 5, data: tree({ treeId: 'tid' }) };
+  db.index.L = { name: 'Vector Spaces and Linear Maps', savedAt: 5, nodeCount: 2, treeId: 'tid', collectionId: VS, topic: 'Vector Spaces and Linear Maps', nodeIds: ['spaces', 'span'], nodeLabels: ['Spaces', 'Span'] };
+  const app = open(t);
+  await signIn(app, db);
+  assert.equal(app.ev('libraryCache.L._summaryOnly'), true);
+  app.ev(`openMathAtlas({ target: '${VS}' })`);
+  const button = app.document.getElementById('explorer-tree-action');
+  assert.equal(button.textContent, 'Open tree');
+  button.click();
+  await wait(20);
+  assert.equal(app.ev('state.nodes.size'), 2);
+  assert.equal(app.document.getElementById('tree-modal-backdrop').classList.contains('open'), false);
+});
+
 test('a failed save changes nothing', async t => {
   const db = newAccount();
   const app = open(t);

@@ -1060,6 +1060,9 @@ function renderFullPath(node) {
   }).join('');
 }
 
+// Signed in, a saved tree is known only by its summary until it is first opened on this device.
+const entryHasTopics = entry => !!entry && (entry.data?.nodes?.length > 0 || !!entry._summaryOnly);
+
 function renderMathDetail() {
   const detail = mathEl('explorer-detail');
   if (!mathAtlas.selectedId) {
@@ -1147,7 +1150,7 @@ function renderMathDetail() {
   if (!node) return;
   const entry = mathEntry(node.id);
   const builtin = !node._isCustomTree && typeof getCatalogEntry === 'function' ? getCatalogEntry(node.id) : null;
-  const built = entry?.[1].data?.nodes?.length > 0;
+  const built = entryHasTopics(entry?.[1]);
   const hasBuiltin = !!builtin;
   const lessonCount = hasBuiltin ? builtinLessonCountFor(node.id) : null;
   const builtinLangNote = hasBuiltin && uiLanguage !== 'en' && (typeof catalogLocaleFor === 'function' ? catalogLocaleFor(builtin) : 'en') === 'en' ? ' (EN)' : '';
@@ -1189,7 +1192,7 @@ function renderMathDetail() {
   mathEl('explorer-tree-action')?.addEventListener('click', async () => {
     if (mathAtlas.busy) return;
     let current = mathEntry(node.id);
-    if (current?.[1].data?.nodes?.length) {
+    if (entryHasTopics(current?.[1])) {
       closeMathAtlas(false);
       openLibraryEntry(current[0]);
       return;
@@ -1235,6 +1238,7 @@ function renderMathExplorer() {
   if (!mathEl('explorer-shell').classList.contains('explorer-picking')) {
     uiText(mathEl('explorer-shell').querySelector('.explorer-eyebrow'), mini ? (mini.isCustom ? 'My study track' : 'Selected collection') : 'Mathematics');
   }
+  mathEl('explorer-shell').classList.toggle('explorer-focused', !!mathAtlas.selectedId); // phones make room for the selected tree
   renderBranchRail();
   renderGraphBar();
   if (!mathAtlas.selectedId) {
