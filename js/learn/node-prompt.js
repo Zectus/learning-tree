@@ -122,7 +122,7 @@ Marker 2 | Description
 [/TIMELINE]
   One item per line, marker and description separated by spaced " | ".
 
-- Callouts and cross-references (sparingly, for formal anchors: key definitions, rules, theorems, axioms, pitfalls, or self-contained proofs):
+- Callouts and cross-references (callouts sparingly, for formal anchors: key definitions, rules, theorems, axioms, pitfalls, or self-contained proofs):
 [CALLOUT]
 id: short_anchor_id
 label: Category label
@@ -142,6 +142,7 @@ Statement text, with \\( math \\) as needed.
   - collapsed: "true" (omit otherwise) to start collapsed (good for optional proofs or secondary checks).
   Numbered items ("(1) ..." or "1. ...") inside an id'd callout are addressable as "id.1", "id.2", etc. Link back in prose with:
   [REF: short_anchor_id | visible link text]   or   [REF: short_anchor_id.1 | visible link text]
+  Whenever prose or a [WHY] leans on a numbered item or a named statement from an earlier callout ("by rule (3)", "the test above"), make those words the link, every time, so the reader can look at it without scrolling back.
   Keep visible text natural (no "]" inside). Never nest [CALLOUT] inside [CALLOUT], [QUESTION], or [BONUS]. In a question stem, never add a [REF: ...] whose peek card reveals what the question tests.
 
 - Graphs (four types; each field on its own "key: value" line; list-item fields separated by spaced " | "):
@@ -280,7 +281,7 @@ Catch document-wide issues that piece-by-piece drafting misses:
 - Domain distinctions (where relevant): procedures/stages track actual operations and state passed forward; statistical claims distinguish single events, distributions, and finite estimates; approximation validity holds across the modeled range.
 - Questions & bonuses: progress from accessible checks to transfer; fresh under task-relevant equivalence; no handed-over inference, no answer leakage in prose/graphs/[REF], no bypassable techniques, distinct non-equivalent distractors; bonuses use only lesson + prerequisite tools; every [QUESTION] and [BONUS] has exactly one [ANSWER: X] matching a listed option and a [WHY] that agrees with it. Check each option on its own: solve the question again from the stem and confirm that no other option is also true ("which statement" questions fail this most often).
 - Voice: no shouted words, exclamation marks, or sales talk.
-- Graphs & tools: every central visual object has a helpful supported graph where first needed (or an explicit limitation) without duplicating graphs or misrepresenting domains; graph expressions use plain calculator syntax (no LaTeX, no |x|), defined sliders, purposeful ranges, valid single-span/plain-text axis & mark labels, and spaced " | "; tables avoid bare "|" inside math (use \\lvert \\rvert); every [CALLOUT] is non-empty, unnested, with valid tone/collapsed/unique ASCII id, and every [REF] resolves to an earlier anchor.
+- Graphs & tools: every central visual object has a helpful supported graph where first needed (or an explicit limitation) without duplicating graphs or misrepresenting domains; graph expressions use plain calculator syntax (no LaTeX, no |x|), defined sliders, purposeful ranges, valid single-span/plain-text axis & mark labels, and spaced " | "; tables avoid bare "|" inside math (use \\lvert \\rvert); every [CALLOUT] is non-empty, unnested, with valid tone/collapsed/unique ASCII id, every [REF] resolves to an earlier anchor, and no cited rule, condition or result from a callout is left as plain text.
 
 Fix anything this pass catches before delivering the final file.`;
 }

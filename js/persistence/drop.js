@@ -207,6 +207,12 @@ function setCanvasLesson(node, { text, answers, bonus, scrollTop }) {
   if (showing) { if (text) openViewer(text, node.id); else openTopic(node); }
   autoSaveProgress();
 }
+// Same questions, options and keys in the same order: a corrected text, so the answers still count.
+function sameQuestions(a, b) {
+  const questions = text => JSON.stringify((String(text || '').replace(/\r\n?/g, '\n').match(/\[(QUESTION|BONUS)\s+\d+\][\s\S]*?\[\/\1\]/gi) || [])
+    .map(q => q.replace(/\[WHY\][\s\S]*?\[\/WHY\]/gi, '').replace(/\s+/g, ' ')));
+  return questions(a) === questions(b);
+}
 async function placeOnCanvas(node, lesson, waiting) {
   if (!(await ensurePendingLessonsLoaded())) return { failed: true };
   const name = node.label || t('Untitled topic');
@@ -216,7 +222,7 @@ async function placeOnCanvas(node, lesson, waiting) {
   const before = { text: node._sessionTxt, answers: node._sessionAnswers, bonus: node._bonusAnswers, scrollTop: node._scrollTop };
   const replaces = !!(before.text || node._builtinLesson);
   // Answers belong to the questions they were given to; notes and drawings belong to the topic, so they stay.
-  setCanvasLesson(node, { text: lesson });
+  setCanvasLesson(node, sameQuestions(before.text, lesson) ? { ...before, text: lesson } : { text: lesson });
   preserveCurrentTreeBeforeReplace();
   if (!replaces) return done({ status: 'added', name, place: state.topic || null, open });
   return done({

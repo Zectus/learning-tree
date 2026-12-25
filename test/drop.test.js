@@ -139,6 +139,17 @@ test('replacing a lesson clears its answers, keeps notes, survives a visit, and 
   assert.match(library(next)[0].data.nodes[0].content, /First/);
 });
 
+test('a corrected text with the same questions keeps the answers', async t => {
+  const app = open(t);
+  await drop(app, { 'a.json': tree() });
+  await drop(app, { 'spaces.txt': lesson('First') });
+  app.ev(`openTopic(${nodeOf('spaces')})`);
+  app.document.querySelector('.q-opt[data-qn="1"]').click();
+  await drop(app, { 'spaces.txt': lesson('First').replace('text', 'better text').replace('[/QUESTION]', '[WHY]\nBecause.\n[/WHY]\n[/QUESTION]') });
+  assert.match(app.ev(`${nodeOf('spaces')}._sessionTxt`), /better text/);
+  assert.equal(read(app, `Object.keys(${nodeOf('spaces')}._sessionAnswers)`).length, 1);
+});
+
 test('signed in, a lesson reaches a tree that is not open, and an existing one there is not replaced', async t => {
   const db = newAccount();
   const stored = tree({ treeId: 'tid' });
