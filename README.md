@@ -18,7 +18,8 @@ python3 -m http.server 8000     # or any static server
 1. **Explore** opens on the ready-made trees (16 so far, in English and Spanish except one). Pick one and start studying; every lesson is already written.
 2. **Tree → New tree** gives you a prompt to paste into an AI chat, from a topic or an attached file. Bring back the `.json` it produces.
 3. **Click an available topic.** If it has no lesson yet, copy the prompt into an AI chat, then paste or upload the `.txt` it writes. Structural errors are flagged with a one-click fix prompt.
-4. **My Trees** keeps whole trees with their lessons, in this browser or in your account when signed in.
+4. **Drop a file anywhere** on the page and it goes where it belongs: a study track joins your tracks, a tree fills its place by `collectionId`, and a lesson `.txt` goes to the topic it is named after.
+5. **My Trees** keeps whole trees with their lessons, in this browser or in your account when signed in.
 
 Explore covers 149 mathematics subjects from elementary to graduate level. Subjects without a ready-made tree give you a prompt that builds one within that subject's scope. Recommended preparation is a suggestion and never locks anything. Any subject can be linked with `#explore=<subject-id>`.
 

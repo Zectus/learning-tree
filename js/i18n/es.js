@@ -1,5 +1,17 @@
 /* Spanish interface catalogue. Keys are the English source text. */
 const UI_ES = {
+  "\"{name}\" is already here.": "«{name}» ya está aquí.",
+  "Updated \"{name}\".": "Se ha actualizado «{name}».",
+  "Kept both versions of \"{name}\" in My Trees.": "Se han conservado las dos versiones de «{name}» en Mis árboles.",
+  "Added \"{name}\" to \"{place}\".": "Se ha añadido «{name}» a «{place}».",
+  "Placed {n} files.": "{n} archivos colocados en su sitio.",
+  "Those files are already here.": "Esos archivos ya están aquí.",
+  "These files didn't fit anywhere: {names}.": "Estos archivos no encajan en ningún sitio: {names}.",
+  "This isn't a tree, study track or lesson.": "Esto no es un árbol, una ruta de estudio ni una lección.",
+  "No topic in your trees has the ID \"{id}\".": "Ningún tema de tus árboles tiene el ID «{id}».",
+  "Several of your trees have this topic. Open the one you want and drop the file again.": "Varios de tus árboles tienen este tema. Abre el que quieras y vuelve a soltar el archivo.",
+  "\"{name}\" already has a different lesson. Open \"{tree}\" and drop the file again to replace it.": "«{name}» ya tiene otra lección. Abre «{tree}» y vuelve a soltar el archivo para reemplazarla.",
+  "Something went wrong while adding those files. Check My Trees before trying again.": "Algo ha fallado al añadir esos archivos. Revisa Mis árboles antes de volver a intentarlo.",
   "Lesson available": "Lección disponible",
   "Structure": "Estructura",
   "Full": "Completo",
