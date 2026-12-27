@@ -788,7 +788,7 @@ test('design a new tree modal hides prompts by default and supports clipboard an
   }
 });
 
-test('lazy KaTeX loading skips non-math lessons and loads only when math delimiters appear', () => {
+test('opening a lesson before KaTeX is in loads it only if the lesson has math', () => {
   const app = loadApp();
   try {
     const katexTags = () => [...app.document.head.querySelectorAll('link[href*="katex"], script[src*="katex"]')];
@@ -806,7 +806,9 @@ test('lazy KaTeX loading skips non-math lessons and loads only when math delimit
     app.document.body.appendChild(withMath);
     app.window.__el = withMath;
     app.ev('renderMath(__el)');
-    assert.equal(katexTags().length, 2); // katex.min.css + katex.min.js; auto-render loads after katex.min.js
+    // katex.min.css, katex.min.js and the auto-render download start together.
+    assert.deepEqual(katexTags().map(t => (t.src || t.href).split('/').pop()).sort(),
+      ['auto-render.min.js', 'katex.min.css', 'katex.min.js']);
   } finally {
     app.dom.window.close();
   }

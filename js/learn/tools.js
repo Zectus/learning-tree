@@ -15,7 +15,8 @@
 
    External libraries: KaTeX (+ auto-render), JSXGraph (2D graphs), Plotly
    (3D surfaces) and math.js are only needed inside opened lessons, so they
-   are all loaded on first use (loadKatex / loadGraphLibs below).
+   never part of the initial page load. KaTeX is fetched in the background
+   once the page is idle (preloadKatexWhenIdle); graph libraries on first use.
 ═══════════════════════════════════════════════════════════ */
 
 function svEsc(s) {
@@ -71,31 +72,57 @@ function shuffleOptions(rawOptions, correctLetter, seedKey) {
 }
 
 /* ── KaTeX ──
-   Loaded lazily on the first lesson or graph that actually contains math
-   delimiters, so initial page load never blocks on the KaTeX CDN. */
+   Loaded in the background once the page is idle, or right away by the first
+   lesson or graph with math if that comes sooner, so initial page load never
+   waits on the KaTeX CDN. */
 const KATEX_CSS            = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
 const KATEX_CSS_SRI        = 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+';
 const KATEX_JS             = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
 const KATEX_JS_SRI         = 'sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg';
 const KATEX_AUTO_RENDER_JS = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js';
 const KATEX_AUTO_RENDER_SRI = 'sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk';
+// The faces nearly every formula uses. The browser would otherwise only ask for
+// them after the first formula is on screen, leaving gaps where symbols belong.
+const KATEX_MAIN_FONTS = ['1em KaTeX_Main', 'italic 1em KaTeX_Math'];
+// Blackboard letters and tall brackets: common too, but they wait for the
+// scripts so they don't slow down a lesson that is already open.
+const KATEX_MORE_FONTS = ['1em KaTeX_AMS', '1em KaTeX_Size1', '1em KaTeX_Size2'];
+function loadFonts(fonts) {
+  fonts.forEach(font => document.fonts?.load(font).catch(() => {}));
+}
 let katexLoadPromise = null;
+// True only with the stylesheet in too: unstyled KaTeX output shows its LaTeX source.
+let katexReady = false;
 
 function loadKatex() {
-  if (window.renderMathInElement) return Promise.resolve();
   if (!katexLoadPromise) {
+    // auto-render needs window.katex when it runs, so it runs second, but its
+    // download starts now instead of waiting for the first script to finish.
+    preloadScript(KATEX_AUTO_RENDER_JS, KATEX_AUTO_RENDER_SRI);
     katexLoadPromise = Promise.all([
-      loadStyleOnce(KATEX_CSS, KATEX_CSS_SRI),
-      loadScriptOnce(KATEX_JS, KATEX_JS_SRI),
+      loadStyleOnce(KATEX_CSS, KATEX_CSS_SRI).then(() => loadFonts(KATEX_MAIN_FONTS)),
+      loadScriptOnce(KATEX_JS, KATEX_JS_SRI)
+        .then(() => loadScriptOnce(KATEX_AUTO_RENDER_JS, KATEX_AUTO_RENDER_SRI)),
     ])
-      .then(() => loadScriptOnce(KATEX_AUTO_RENDER_JS, KATEX_AUTO_RENDER_SRI))
-      .catch(err => { katexLoadPromise = null; throw err; });
+      .then(() => { katexReady = true; loadFonts(KATEX_MORE_FONTS); })
+      .catch(err => { katexLoadPromise = null; throw err; }); // allow a retry
   }
   return katexLoadPromise;
 }
 
+function preloadKatexWhenIdle() {
+  const load = () => { loadKatex().catch(() => {}); }; // a lesson that needs it tries again
+  const whenIdle = () => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 5000 });
+    else setTimeout(load, 1000); // Safari
+  };
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+}
+preloadKatexWhenIdle();
+
 function runKatex(el) {
-  if (!window.renderMathInElement || !el?.isConnected) return;
+  if (!katexReady || !el?.isConnected) return;
   renderMathInElement(el, {
     delimiters: [
       { left: '\\(', right: '\\)', display: false },
@@ -136,16 +163,18 @@ function scheduleHorizontalScrollHints(el) {
   }
 }
 
+/* Returns null when there is nothing to wait for, otherwise a promise that
+   resolves to whether the math got typeset. */
 function renderMath(el) {
-  if (!el) return;
-  if (window.renderMathInElement) {
+  if (!el) return null;
+  if (katexReady) {
     runKatex(el);
     scheduleHorizontalScrollHints(el);
-    return;
+    return null;
   }
   const text = el.textContent || '';
-  if (!text.includes('\\(') && !text.includes('\\[')) return;
-  loadKatex().then(() => {
+  if (!text.includes('\\(') && !text.includes('\\[')) return null;
+  return loadKatex().then(() => {
     if (!el.isConnected) return;
     runKatex(el);
     scheduleHorizontalScrollHints(el);
@@ -153,7 +182,7 @@ function renderMath(el) {
       computeCheckpoints();
       updateSessionProgress();
     }
-  }).catch(() => {});
+  }).then(() => true, () => false);
 }
 
 /* Collapses newlines inside \[...\] and \(...\) spans to one space before any
@@ -302,6 +331,16 @@ function loadScriptOnce(src, integrity) {
     }));
   }
   return scriptLoads.get(src);
+}
+function preloadScript(href, integrity) {
+  if (scriptLoads.has(href) || document.querySelector(`link[rel="preload"][href="${href}"]`)) return;
+  const l = document.createElement('link');
+  l.rel = 'preload';
+  l.as = 'script';
+  l.href = href;
+  l.integrity = integrity; // must match the script tag, or the browser downloads it twice
+  l.crossOrigin = 'anonymous';
+  document.head.appendChild(l);
 }
 function loadStyleOnce(href, integrity) {
   if (scriptLoads.has(href)) return scriptLoads.get(href);
@@ -468,7 +507,7 @@ function plainMathText(str) {
 function captionSpec(str) {
   const s = (str || '').trim();
   const whole = s.match(/^\\\(([\s\S]*)\\\)$/);
-  if (whole && !whole[1].includes('\\)') && window.katex) return { text: whole[1].trim(), katex: true };
+  if (whole && !whole[1].includes('\\)') && katexReady) return { text: whole[1].trim(), katex: true };
   return { text: plainMathText(s), katex: false };
 }
 let graphFontPx = 16; // set per board from the surrounding page's own text size
@@ -531,7 +570,7 @@ async function mountGraph(g, id) {
   el.classList.add('sv-graph-loading');
   try {
     const loads = [loadGraphLibs(g.type)];
-    if (!window.katex && graphNeedsKatex(g)) loads.push(loadKatex().catch(() => {}));
+    if (!katexReady && graphNeedsKatex(g)) loads.push(loadKatex().catch(() => {}));
     await Promise.all(loads);
   } catch {
     el.classList.remove('sv-graph-loading');

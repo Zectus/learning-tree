@@ -446,6 +446,39 @@ function centerViewerWindow() {
   return true;
 }
 
+/* Typesets the open lesson. If KaTeX isn't here yet the lesson stays hidden, so
+   raw LaTeX never flashes by, until the math is ready, KaTeX fails, or
+   MATH_HOLD_MS runs out. Math that arrives after that is still typeset in place. */
+const MATH_HOLD_MS = 8000;
+let mathHoldTimer = null;
+let lessonMathFailed = false; // reopening the same lesson tries again
+function typesetLesson(body) {
+  clearTimeout(mathHoldTimer);
+  lessonMathFailed = false;
+  const pending = renderMath(body);
+  setLessonHeld(body, !!pending);
+  if (!pending) return;
+  const nodeId = viewer.nodeId;
+  const reveal = () => {
+    clearTimeout(mathHoldTimer);
+    if (!body.classList.contains('sv-math-pending')) return;
+    setLessonHeld(body, false);
+    body.scrollTop = state.nodes.get(nodeId)?._scrollTop || 0; // typesetting changed the heights
+    computeCheckpoints();
+    updateSessionProgress();
+  };
+  mathHoldTimer = setTimeout(reveal, MATH_HOLD_MS);
+  pending.then(ok => {
+    if (viewer.nodeId !== nodeId) return; // another lesson took over, with its own hold
+    lessonMathFailed = !ok;
+    reveal();
+  });
+}
+function setLessonHeld(body, held) {
+  body.classList.toggle('sv-math-pending', held);
+  body.setAttribute('aria-busy', String(held));
+}
+
 function openViewer(txtContent, nodeId) {
   const node = state.nodes.get(nodeId);
   const parsed = parseTxtSession(txtContent);
@@ -475,7 +508,7 @@ function openViewer(txtContent, nodeId) {
   closeRefPopover();
   const body = document.getElementById('sv-body');
   body.innerHTML = renderSession(parsed) + '<div id="sv-finish" hidden></div>' + buildBonusSection(parsed.bonuses);
-  renderMath(body);
+  typesetLesson(body);
   // Any [REF] whose target doesn't exist in this lesson degrades to plain text
   // rather than showing a dead clickable trigger.
   const anchors = new Set([...body.querySelectorAll('[data-anchor]')].map(el => el.dataset.anchor));
@@ -556,6 +589,7 @@ function continueViewer(nodeId) {
   document.getElementById('modal-backdrop').classList.remove('open');
   if (viewer.nodeId === nodeId) {
     document.getElementById('session-viewer').classList.add('sv-open');
+    if (lessonMathFailed) typesetLesson(document.getElementById('sv-body'));
     updateSessionProgress();
     syncNotesPanelPosition();
     scheduleHorizontalScrollHints(document.getElementById('sv-body'));
@@ -771,7 +805,7 @@ for (const action of ['undo', 'clear']) {
 let scrollSaveTimer = null;
 document.getElementById('sv-body').addEventListener('scroll', e => {
   const node = state.nodes.get(viewer.nodeId);
-  if (!node) return;
+  if (!node || e.target.classList.contains('sv-math-pending')) return; // hidden: not a reading position
   node._scrollTop = e.target.scrollTop;
   updateSessionProgress();
   clearTimeout(scrollSaveTimer);
