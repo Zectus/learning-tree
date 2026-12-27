@@ -98,7 +98,7 @@ Shown only after the reader answers.
 [/WHY]
 [/QUESTION]
 
-[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is".
+[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. When the correct option is a bare calculation, say where it starts, where it ends and why that settles the question, and give the reason for each step that is not plain arithmetic, even if that takes a few more sentences. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is".
 
 Keep every question's particular solution and option evaluation out of all other visible prose and graphs (including later sections). Teach the general ideas on other cases before asking; only [ANSWER: X] and [WHY] may give the answer away.
 
