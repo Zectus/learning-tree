@@ -101,7 +101,7 @@ Now continue from \((P \wedge \neg Q) \vee (R \wedge \neg P)\) to obtain a CNF b
 &\equiv (P \vee R) \wedge (\neg Q \vee R) \wedge (P \vee \neg P) \wedge (\neg Q \vee \neg P).
 \end{aligned}
 \]
-Now apply [REF: proc-normal-conversion.4 | Step (4)]: the third clause \(P \vee \neg P\) is the tautology \(\mathbf{T}\), and by the identity law \(X \wedge \mathbf{T} \equiv X\), it drops out cleanly, leaving the compact CNF
+Now apply [REF: proc-normal-conversion.4 | Step (4)]: the third clause \(P \vee \neg P\) is the tautology \(\mathbf{T}\), and by the identity law \(X \wedge \mathbf{T} \equiv X\), it drops out, leaving the compact CNF
 \[
 (P \vee R) \wedge (\neg Q \vee R) \wedge (\neg Q \vee \neg P).
 \]
@@ -135,7 +135,7 @@ By the DNF construction in Section 1, the set \(\{\neg, \wedge, \vee\}\) is alre
 - If a truth table on \(P_1, \dots, P_n\) has at least one \(T\) row, the disjunction of its minterms represents it using only \(\neg, \wedge, \vee\).
 - If a truth table has all \(F\) rows, the formula \(P_1 \wedge \neg P_1\) represents it using only \(\neg\) and \(\wedge\).
 
-This gives us a fast bootstrap strategy to prove any other set \(\mathcal{S}\) is functionally complete: we do NOT have to build every truth table from scratch. It suffices to show that every connective in a known functionally complete set (such as \(\{\neg, \wedge, \vee\}\)) can be expressed using connectives from \(\mathcal{S}\). Once you can express \(\neg\), \(\wedge\), and \(\vee\) using \(\mathcal{S}\), substituting those expressions into any DNF represents every truth table using \(\mathcal{S}\) alone.
+This gives us a fast bootstrap strategy to prove any other set \(\mathcal{S}\) is functionally complete: we do not have to build every truth table from scratch. It suffices to show that every connective in a known functionally complete set (such as \(\{\neg, \wedge, \vee\}\)) can be expressed using connectives from \(\mathcal{S}\). Once you can express \(\neg\), \(\wedge\), and \(\vee\) using \(\mathcal{S}\), substituting those expressions into any DNF represents every truth table using \(\mathcal{S}\) alone.
 
 Let us run this bootstrap chain step by step:
 
@@ -207,7 +207,7 @@ Using only the NAND connective \(\uparrow\) (where \(A \uparrow B \equiv \neg(A 
 
 === SECTION 4: Proving incompleteness via invariants ===
 
-How do you prove that a candidate set of connectives—such as \(\{\wedge, \vee\}\)—is NOT functionally complete? Checking a few failed attempts at writing \(\neg P\) does not prove it is impossible; you need a property (an invariant) shared by every formula built from \(\{\wedge, \vee\}\) that some target Boolean function violates.
+How do you prove that a candidate set of connectives—such as \(\{\wedge, \vee\}\)—is not functionally complete? Checking a few failed attempts at writing \(\neg P\) does not prove it is impossible; you need a property (an invariant) shared by every formula built from \(\{\wedge, \vee\}\) that some target Boolean function violates.
 
 Look at the all-\(T\) row of any truth table, where every variable \(P_1, \dots, P_n\) is set to \(T\). What happens when you combine \(T\) inputs using only \(\wedge\) and \(\vee\)?
 - \(T \wedge T = T\).
@@ -227,10 +227,10 @@ Say a connective is truth-preserving if it outputs \(T\) whenever all of its inp
 [/CALLOUT]
 
 Let us apply [REF: thm-truth-preserving | the truth-preserving invariant] immediately:
-- \(\{\wedge, \vee\}\) is NOT functionally complete, because \(T \wedge T = T\) and \(T \vee T = T\).
-- Even adding \(\Rightarrow\) and \(\Leftrightarrow\) does NOT make it complete. Check: \(T \Rightarrow T = T\) and \(T \Leftrightarrow T = T\). Thus \(\{\wedge, \vee, \Rightarrow, \Leftrightarrow\}\) is still not functionally complete—every formula built from those four connectives outputs \(T\) on the all-\(T\) row, so none of them can represent \(\neg P\).
+- \(\{\wedge, \vee\}\) is not functionally complete, because \(T \wedge T = T\) and \(T \vee T = T\).
+- Even adding \(\Rightarrow\) and \(\Leftrightarrow\) does not make it complete. Check: \(T \Rightarrow T = T\) and \(T \Leftrightarrow T = T\). Thus \(\{\wedge, \vee, \Rightarrow, \Leftrightarrow\}\) is still not functionally complete—every formula built from those four connectives outputs \(T\) on the all-\(T\) row, so none of them can represent \(\neg P\).
 
-An analogous invariant works on the all-\(F\) row: call a connective falsity-preserving if it outputs \(F\) whenever all of its inputs are \(F\). Since \(F \wedge F = F\) and \(F \vee F = F\), \(\{\wedge, \vee\}\) is also falsity-preserving (while \(\Rightarrow\) is NOT falsity-preserving, since \(F \Rightarrow F = T\)). What about adding the constant \(\mathbf{F}\) to \(\{\Rightarrow\}\)? Because \(\mathbf{F}\) is NOT truth-preserving, the invariant breaks—and indeed \(P \Rightarrow \mathbf{F} \equiv \neg P\), so \(\{\Rightarrow, \mathbf{F}\}\) is functionally complete (since we already saw \(\{\neg, \Rightarrow\}\) is complete).
+An analogous invariant works on the all-\(F\) row: call a connective falsity-preserving if it outputs \(F\) whenever all of its inputs are \(F\). Since \(F \wedge F = F\) and \(F \vee F = F\), \(\{\wedge, \vee\}\) is also falsity-preserving (while \(\Rightarrow\) is not falsity-preserving, since \(F \Rightarrow F = T\)). What about adding the constant \(\mathbf{F}\) to \(\{\Rightarrow\}\)? Because \(\mathbf{F}\) is not truth-preserving, the invariant breaks—and indeed \(P \Rightarrow \mathbf{F} \equiv \neg P\), so \(\{\Rightarrow, \mathbf{F}\}\) is functionally complete (since we already saw \(\{\neg, \Rightarrow\}\) is complete).
 
 What about \(\{\neg\}\) alone? It is neither truth-preserving nor falsity-preserving, yet it is still not functionally complete: every formula built from \(\{\neg\}\) alone can involve at most one propositional variable \(P\) (since \(\neg\) is unary), so it can only ever represent \(P\) or \(\neg P\)—never a genuinely two-variable function like \(P \wedge Q\).
 

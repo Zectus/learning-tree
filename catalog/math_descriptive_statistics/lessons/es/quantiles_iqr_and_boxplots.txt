@@ -22,12 +22,12 @@ El resumen de cinco números de un conjunto de datos es \((\min, Q_1, Q_2, Q_3, 
 el cual mide la dispersión del \(50\%\) central de las observaciones.
 [/CALLOUT]
 
-En una ojiva continua obtenida a partir de una tabla de frecuencias agrupadas, hallar un \(p\)-cuantil es una lectura inversa exacta: ubique \(p\) en el eje vertical de proporciones acumuladas, trace una horizontal hasta la curva de la ojiva y lea hacia abajo sobre el eje horizontal de los datos. Sin embargo, para una lista finita de \(n\) números ordenados \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), los saltos discretos entre observaciones hacen que exista más de una forma razonable de asignar una proporción \(p\) a un índice. Conocer las convenciones principales evita confusiones cuando dos libros de texto o programas estadísticos reportan cuartiles ligeramente distintos para un conjunto pequeño de datos:
-- Método del rango más cercano: tome la observación en el índice \(k = \lceil n p \rceil\) (el menor entero \(\ge n p\)). Para \(n = 8\) y \(p = 0.25\), \(k = \lceil 2 \rceil = 2\), lo que da \(x_{(2)}\).
-- Mediana de mitades (bisagras de Tukey / mediana exclusiva): halle la mediana \(Q_2\), divida los datos ordenados en una mitad inferior estrictamente por debajo de la posición de la mediana y una mitad superior estrictamente por encima (excluyendo la observación central única cuando \(n\) es impar), y tome las medianas de esas dos mitades como \(Q_1\) y \(Q_3\).
-- Métodos de interpolación lineal: calcule un rango continuo \(r\) e interpole entre los estadísticos de orden adyacentes \(x_{(\lfloor r \rfloor)}\) y \(x_{(\lceil r \rceil)}\). Dos fórmulas de rango ampliamente utilizadas son \(r = (n + 1)p\) (usada por muchos textos introductorios) y \(r = 1 + (n - 1)p\) (predeterminada en R y Excel).
+En una ojiva continua obtenida a partir de una tabla de frecuencias agrupadas, hallar un \(p\)-cuantil es una lectura inversa exacta: ubica \(p\) en el eje vertical de proporciones acumuladas, traza una horizontal hasta la curva de la ojiva y lee hacia abajo sobre el eje horizontal de los datos. Sin embargo, para una lista finita de \(n\) números ordenados \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), los saltos discretos entre observaciones hacen que exista más de una forma razonable de asignar una proporción \(p\) a un índice. Conocer las convenciones principales evita confusiones cuando dos libros de texto o programas estadísticos reportan cuartiles ligeramente distintos para un conjunto pequeño de datos:
+- Método del rango más cercano: toma la observación en el índice \(k = \lceil n p \rceil\) (el menor entero \(\ge n p\)). Para \(n = 8\) y \(p = 0.25\), \(k = \lceil 2 \rceil = 2\), lo que da \(x_{(2)}\).
+- Mediana de mitades (bisagras de Tukey / mediana exclusiva): halla la mediana \(Q_2\), divide los datos ordenados en una mitad inferior estrictamente por debajo de la posición de la mediana y una mitad superior estrictamente por encima (excluyendo la observación central única cuando \(n\) es impar), y toma las medianas de esas dos mitades como \(Q_1\) y \(Q_3\).
+- Métodos de interpolación lineal: calcula un rango continuo \(r\) e interpola entre los estadísticos de orden adyacentes \(x_{(\lfloor r \rfloor)}\) y \(x_{(\lceil r \rceil)}\). Dos fórmulas de rango ampliamente utilizadas son \(r = (n + 1)p\) (usada por muchos textos introductorios) y \(r = 1 + (n - 1)p\) (predeterminada en R y Excel).
 
-Compare estas reglas en \(n = 8\) puntajes ordenados: \(10, 14, 18, 22, 26, 30, 34, 38\) para \(p = 0.25\):
+Compara estas reglas en \(n = 8\) puntajes ordenados: \(10, 14, 18, 22, 26, 30, 34, 38\) para \(p = 0.25\):
 - Rango más cercano: \(\lceil 8(0.25) \rceil = 2 \implies x_{(2)} = 14\).
 - Mediana de mitades: la mitad inferior es \(10, 14, 18, 22\), cuya mediana es \((14 + 18)/2 = 16\).
 - Interpolación lineal con \(r = (n + 1)p\): \(r = 9(0.25) = 2.25 \implies x_{(2)} + 0.25(x_{(3)} - x_{(2)}) = 14 + 0.25(4) = 15\).
@@ -37,7 +37,7 @@ Las cuatro convenciones convergen conforme \(n\) crece, y para tamaños muestral
 
 [QUESTION 1]
 [ANSWER: C]
-Considere la muestra ordenada de \(n = 10\) mediciones:
+Considera la muestra ordenada de \(n = 10\) mediciones:
 \[
 12,\; 15,\; 18,\; 20,\; 24,\; 28,\; 30,\; 35,\; 40,\; 50.
 \]
@@ -77,7 +77,7 @@ Con \(n = 15\), la mediana es \(Q_2 = x_{(8)} = 21\). Las \(7\) observaciones in
 - Cercas interiores: \(\text{CII} = 16 - 1.5(10) = 1\), \(\text{CIS} = 26 + 1.5(10) = 41\).
 - Cercas exteriores: \(\text{CEI} = 16 - 3(10) = -14\), \(\text{CES} = 26 + 3(10) = 56\).
 
-Ahora inspeccione cada observación respecto a estas cercas:
+Ahora inspecciona cada observación respecto a estas cercas:
 - A la izquierda, el valor menor \(12\) está muy por encima de \(\text{CII} = 1\), así que no hay valores atípicos bajos.
 - A la derecha, \(45\) se encuentra entre \(41\) y \(56\), señalando a \(45\) como un valor atípico leve; \(62\) supera \(56\), señalando a \(62\) como un valor atípico extremo.
 
@@ -85,14 +85,14 @@ Un diagrama de caja (o diagrama de caja y bigotes) transforma el resumen de cinc
 
 [CALLOUT]
 id: modified-boxplot-rule
-label: Error común
+label: Error frecuente
 title: Dónde se detienen los bigotes de un diagrama de caja modificado
 tone: caution
 
 En un diagrama de caja modificado, cada bigote se extiende desde su cuartil únicamente hasta la observación real más extrema dentro (o sobre) la cerca interior —nunca hasta el valor de la cerca misma—. Los valores atípicos señalados más allá de las cercas interiores se grafican individualmente como puntos marcados (a menudo con símbolos distintos para valores atípicos leves frente a extremos).
 [/CALLOUT]
 
-Observe [REF: modified-boxplot-rule | esta regla] en acción sobre nuestros tiempos de entrega. La cerca interior superior se sitúa en \(41\), pero ninguna entrega tardó \(41\) minutos. La observación no atípica más grande dentro de \([1, 41]\) es \(35\) minutos. En consecuencia, el bigote superior se detiene en \(35\) —no en \(41\)—, y \(45\) y \(62\) aparecen como puntos atípicos aislados a la derecha, tal como se ilustra a continuación.
+Observa [REF: modified-boxplot-rule | esta regla] en acción sobre nuestros tiempos de entrega. La cerca interior superior se sitúa en \(41\), pero ninguna entrega tardó \(41\) minutos. La observación no atípica más grande dentro de \([1, 41]\) es \(35\) minutos. En consecuencia, el bigote superior se detiene en \(35\) —no en \(41\)—, y \(45\) y \(62\) aparecen como puntos atípicos aislados a la derecha, tal como se ilustra a continuación.
 
 [GRAPH]
 type: function2d
@@ -119,7 +119,7 @@ point: 45, 1.0 | label: \(45\) | color: #f59e0b
 point: 62, 1.0 | label: \(62\) | color: #ef4444
 [/GRAPH]
 
-Una advertencia crucial sobre los valores atípicos señalados: la regla \(1.5 \cdot \text{RIC}\) de Tukey es una señal de alerta, no una orden de eliminación automática. Si la investigación muestra que \(62\) minutos fue un error de digitación (por ejemplo, \(26\) tecleado al revés), corríjalo o documente su retiro. Si \(62\) minutos fue una entrega real retrasada por el cierre de un puente, eliminarla oculta un riesgo operativo genuino. Investigue siempre la causa contextual de todo punto señalado y, ante la duda, reporte los análisis con y sin la observación extrema.
+Una advertencia crucial sobre los valores atípicos señalados: la regla \(1.5 \cdot \text{RIC}\) de Tukey es una señal de alerta, no una orden de eliminación automática. Si la investigación muestra que \(62\) minutos fue un error de digitación (por ejemplo, \(26\) tecleado al revés), corríjalo o documenta su retiro. Si \(62\) minutos fue una entrega real retrasada por el cierre de un puente, eliminarla oculta un riesgo operativo genuino. Investiga siempre la causa contextual de todo punto señalado y, ante la duda, reporta los análisis con y sin la observación extrema.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -135,10 +135,10 @@ Un conjunto de datos de \(n = 30\) tiempos de realización en laboratorio tiene 
 === SECTION 3: Comparación de grupos con diagramas de caja paralelos y lo que ocultan ===
 
 Un histograma sobresale al mostrar la forma detallada de una distribución, pero superponer cuatro o cinco histogramas en los mismos ejes se convierte rápidamente en una maraña ilegible. Como un diagrama de caja comprime cada grupo en una sola franja delgada, colocar diagramas de caja paralelos sobre una escala numérica compartida facilita comparar múltiples grupos en cuatro dimensiones:
-1. Centro: compare las líneas de mediana \(Q_2\) entre los grupos.
-2. Dispersión: compare los anchos de las cajas (\(\text{RIC}\)) para la variabilidad típica y el recorrido total de bigote a bigote para la variabilidad global.
+1. Centro: compara las líneas de mediana \(Q_2\) entre los grupos.
+2. Dispersión: compara los anchos de las cajas (\(\text{RIC}\)) para la variabilidad típica y el recorrido total de bigote a bigote para la variabilidad global.
 3. Asimetría: dentro de la caja, si \(Q_3 - Q_2 > Q_2 - Q_1\) y el bigote superior es más largo que el inferior (con valores atípicos altos), la distribución es asimétrica a la derecha; la imagen especular indica asimetría a la izquierda.
-4. Valores atípicos: identifique qué grupos exhiben valores extremos aislados.
+4. Valores atípicos: identifica qué grupos exhiben valores extremos aislados.
 
 [TABLE]
 Grupo (calificaciones de prueba) | Mín | \(Q_1\) | \(Q_2\) | \(Q_3\) | Máx | \(\text{RIC}\) | Diagnóstico visual
@@ -149,7 +149,7 @@ Sección nocturna | 66 | 76 | 80 | 84 | 90 | 8 | Mediana más alta, puntajes má
 
 Sin embargo, esta compresión conlleva un punto ciego fundamental. Un diagrama de caja conserva únicamente cinco números (más las coordenadas de los valores atípicos), descartando todo lo que ocurre dentro de cada cuarto del \(25\%\). En consecuencia, dos distribuciones radicalmente distintas —una curva acampanada simétrica y suave frente a una distribución marcadamente bimodal con un amplio valle vacío justo alrededor de la mediana— pueden compartir exactamente el mismo resumen de cinco números y producir diagramas de caja idénticos.
 
-Observe el gráfico siguiente. Ambas curvas abarcan aproximadamente \([0, 10]\), comparten exactamente la misma mediana \(Q_2 = 5\) y tienen cuartiles casi idénticos \(Q_1 \approx 3.1\) y \(Q_3 \approx 6.9\). Un diagrama de caja declararía estas dos distribuciones prácticamente indistinguibles, ocultando por completo la profunda división bimodal de la curva naranja.
+Observa el gráfico siguiente. Ambas curvas abarcan aproximadamente \([0, 10]\), comparten exactamente la misma mediana \(Q_2 = 5\) y tienen cuartiles casi idénticos \(Q_1 \approx 3.1\) y \(Q_3 \approx 6.9\). Un diagrama de caja declararía estas dos distribuciones prácticamente indistinguibles, ocultando por completo la profunda división bimodal de la curva naranja.
 
 [GRAPH]
 type: function2d
@@ -165,7 +165,7 @@ segment: 5.0, 0, 5.0, 0.30 | label: \(Q_2\) | dashed: true
 segment: 6.9, 0, 6.9, 0.30 | label: \(Q_3\) | dashed: true
 [/GRAPH]
 
-Por esta razón, trate los diagramas de caja y los histogramas (o diagramas de puntos) como herramientas complementarias: utilice diagramas de caja paralelos para comparar rápidamente centros, dispersiones y valores atípicos entre muchos grupos, y acompáñelos con histogramas o diagramas de puntos siempre que la modalidad, los conglomerados o las brechas internas puedan importar.
+Por esta razón, trata los diagramas de caja y los histogramas (o diagramas de puntos) como herramientas complementarias: utiliza diagramas de caja paralelos para comparar rápidamente centros, dispersiones y valores atípicos entre muchos grupos, y acompáñalos con histogramas o diagramas de puntos siempre que la modalidad, los conglomerados o las brechas internas puedan importar.
 
 [QUESTION 3]
 [ANSWER: A]

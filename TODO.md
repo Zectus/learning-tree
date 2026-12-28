@@ -4,7 +4,6 @@
 Details and status of the latest audit: `opus-5.6-review.md`.
 
 - **Explanations for answers.** Lessons support `[WHY]…[/WHY]` in each question. *Elementary Vectors* has them (EN + ES) as the sample; once its style is approved, write them for the other trees.
-- **PUCP determinants tree** goes well past the syllabus (general fields, Cayley–Hamilton, Jordan chains). Proposal: mark those topics optional.
 - **Banach Spaces** has 2 of 20 lessons: finish or hide.
 - **Logic and induction trees** have almost no visuals.
 - **Owner only:** GitHub Pages source → GitHub Actions; deploy `database.rules.json`.

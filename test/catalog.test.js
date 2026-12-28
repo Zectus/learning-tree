@@ -393,3 +393,36 @@ test('catalog lessons contain no drafting notes left by the author', () => {
   }
   assert.deepEqual(found, []);
 });
+
+test('PUCP lessons keep the calm voice: no shouting, one Spanish register and one name per idea', () => {
+  const curated = fs.readFileSync(path.join(ROOT, 'js', 'collection', 'curated.js'), 'utf8');
+  const ids = [...new Set(curated.match(/'math_\w+'/g).map(id => id.slice(1, -1)))];
+  assert.equal(ids.length, 15);
+  const found = [];
+  for (const id of ids) {
+    for (const loc of ['', 'es']) {
+      const dir = path.join(ROOT, 'catalog', id, 'lessons', loc);
+      for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.txt'))) {
+        const text = fs.readFileSync(path.join(dir, name), 'utf8').replace(/\r\n/g, '\n');
+        const flag = (why, re, source = text) => {
+          for (const m of source.matchAll(re)) found.push(`${id}/${loc}/${name}: ${why}: ${m[0].trim().slice(0, 60)}`);
+        };
+        // A closing "!" on a displayed formula reads as a factorial. "n! = …" and "= 5!" on counting pages are real ones.
+        if (!name.startsWith('permutations_')) flag('formula ends in "!"', /[^\n]*!\s*\\\]/g);
+        // Question stems may stress a NOT; explanations, answers and prose may not.
+        const prose = text
+          .replace(/\[GRAPH\][\s\S]*?\[\/GRAPH\]/g, '')
+          .replace(/^\[(QUESTION|BONUS) \d+\]\n[\s\S]*?(?=^\([A-Z]\) )/gm, '')
+          .replace(/\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/g, '§');
+        flag('typed arrow', /.{0,20} -> /g, prose);
+        flag('shouted word', loc
+          ? /(?<![\p{L}"«])(NO|SÍ|NUNCA|VERDADER[OA]|FALS[OA])(?![\p{L}"»])/gu
+          : /(?<![\w"])(NOT|NO|AND|TRUE|FALSE|NEVER|CANNOT)(?![\w"])/g, prose);
+        if (!loc) continue;
+        flag('formal "usted"', /\b[Uu]sted(es)?\b|(?:^|[.:] |\) )(Considere|Observe|Suponga|Calcule|Verifique|Determine|Recuerde|Halle|Clasifique|Tome|Sustituya|Resuelva|Elija|Escriba)\b/gm, prose);
+        flag('mixed term', /círculo unitario|traspuest[ao]|Error común/gi);
+      }
+    }
+  }
+  assert.deepEqual(found, []);
+});

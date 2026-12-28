@@ -16,7 +16,7 @@ A = L U, \qquad \text{where } L = E_1^{-1} E_2^{-1} \cdots E_k^{-1}.
 \]
 Each inverse elementary matrix \(E_r^{-1}\) simply flips the sign of its single off-diagonal entry from \(-l_{ij}\) to \(+l_{ij}\).
 
-Now comes the crucial algebraic miracle that makes \(LU\) factorization effortless by hand and in code: when you multiply \(E_1^{-1} E_2^{-1} \cdots E_k^{-1}\) in that exact forward-elimination order, no cross-terms ever form—every multiplier \(l_{ij}\) simply drops directly into slot \((i, j)\) of \(L\) untouched.
+Now comes the crucial algebraic miracle that makes \(LU\) factorization easy by hand and in code: when you multiply \(E_1^{-1} E_2^{-1} \cdots E_k^{-1}\) in that exact forward-elimination order, no cross-terms ever form—every multiplier \(l_{ij}\) simply drops directly into slot \((i, j)\) of \(L\) untouched.
 
 Let us prove why no cross-terms corrupt \(L\) (and why they do appear if you multiply in the opposite order \(E_k \cdots E_1\)). Consider the \(3 \times 3\) case, where elimination applies:
 1. \(E_1\) (\(R_2 \leftarrow R_2 - l_{21} R_1\)),
@@ -37,7 +37,7 @@ E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ l_{31} & l_{32} & 
 \]
 - Next, \(E_1^{-1}\) acts on \(E_2^{-1} E_3^{-1}\) by adding \(l_{21}\) times row \(1\) to row \(2\). Again row \(1\) is \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), so it puts \(l_{21}\) into slot \((2, 1)\) and touches nothing else:
 \[
-L = E_1^{-1} E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ l_{21} & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}!
+L = E_1^{-1} E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ l_{21} & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}.
 \]
 The exact same proof works for any size \(m \times m\): whenever an earlier factor \(E_{\text{early}}^{-1}\) (operating from column \(p\)) left-multiplies the accumulated product of all later factors (which only hold multipliers in columns \(q \ge p\), never in row \(p\)), row \(p\) of that right-hand product is still the untouched standard row \(\mathbf{e}_p^T\). Therefore adding \(l_{ip}\) times row \(p\) to row \(i\) writes \(l_{ip}\) into slot \((i, p)\) and adds \(0\) everywhere else.
 
@@ -99,7 +99,7 @@ What is the lower-triangular factor \(L\)?
 
 === SECTION 2: Solving \(A\mathbf{x} = \mathbf{b}\) via triangular solves and cost analysis ===
 
-Once \(A = LU\) is known, solving \(A\mathbf{x} = \mathbf{b}\) splits cleanly into two fast triangular systems. Rewrite \(LU\mathbf{x} = \mathbf{b}\) by defining the intermediate vector \(\mathbf{y} = U\mathbf{x}\):
+Once \(A = LU\) is known, solving \(A\mathbf{x} = \mathbf{b}\) splits into two fast triangular systems. Rewrite \(LU\mathbf{x} = \mathbf{b}\) by defining the intermediate vector \(\mathbf{y} = U\mathbf{x}\):
 
 1. Forward substitution: solve the lower-triangular system \(L\mathbf{y} = \mathbf{b}\) from top to bottom (\(y_1\), then \(y_2\), ..., up to \(y_n\)).
 2. Back substitution: solve the upper-triangular system \(U\mathbf{x} = \mathbf{y}\) from bottom to top (\(x_n\), then \(x_{n-1}\), ..., up to \(x_1\)).
@@ -176,7 +176,7 @@ A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.
 \]
 If \(A = LU\) with unit lower-triangular \(L = \begin{bmatrix} 1 & 0 \\ l & 1 \end{bmatrix}\) and upper-triangular \(U = \begin{bmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{bmatrix}\), then entry \((1, 1)\) forces \(u_{11} = 0\), which then makes entry \((2, 1) = l u_{11} = 0 \neq 1\)—impossible. Forward elimination requires a row swap whenever a zero sits in a needed pivot position (and, as we will see in numerical conditioning, row swaps are also used to avoid tiny pivots).
 
-To incorporate row swaps cleanly inside matrix factorization, we track all swaps using a permutation matrix.
+To incorporate row swaps inside matrix factorization, we track all swaps using a permutation matrix.
 
 [CALLOUT]
 id: perm-matrix-def
@@ -202,7 +202,7 @@ Now suppose we perform Gaussian elimination on a general matrix \(A\), swapping 
 \[
 P A = L U,
 \]
-where \(P\) records the cumulative row swaps, \(L\) is unit lower-triangular, and \(U\) is in row-echelon (upper-triangular) form. Think of \(PA = LU\) as saying: "if we had known all the needed row swaps in advance and pre-permuted the rows of \(A\) into \(PA\), then \(PA\) would have reduced cleanly to \(U\) without any swaps at all."
+where \(P\) records the cumulative row swaps, \(L\) is unit lower-triangular, and \(U\) is in row-echelon (upper-triangular) form. Think of \(PA = LU\) as saying: "if we had known all the needed row swaps in advance and pre-permuted the rows of \(A\) into \(PA\), then \(PA\) would have reduced to \(U\) without any swaps at all."
 
 There is one crucial bookkeeping rule when building \(P\), \(L\), and \(U\) simultaneously on the fly: whenever you swap rows \(i\) and \(j\) at step \(k\), you must swap:
 1. Rows \(i\) and \(j\) of the working matrix \(U\);
@@ -230,7 +230,7 @@ Notice that after the swap, entry \((3, 2)\) of \(U\) is already \(0\), so \(l_{
 \[
 PA = \begin{bmatrix} 1 & 2 & 1 \\ -1 & 1 & 3 \\ 2 & 4 & 5 \end{bmatrix}, \qquad
 LU = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 2 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 3 \end{bmatrix}
-= \begin{bmatrix} 1 & 2 & 1 \\ -1 & 1 & 3 \\ 2 & 4 & 5 \end{bmatrix} = PA!
+= \begin{bmatrix} 1 & 2 & 1 \\ -1 & 1 & 3 \\ 2 & 4 & 5 \end{bmatrix} = PA.
 \]
 Had we forgotten to swap the already-recorded multipliers \(2\) and \(-1\) in column \(1\) of \(L\), \(LU\) would have failed to match \(PA\).
 
