@@ -1,6 +1,6 @@
-=== SECTION 1: The natural logarithm and the universal base-conversion bridge ===
+=== SECTION 1: The natural logarithm and writing any power in base \(e\) ===
 
-When we introduced Euler's number \(e \approx 2.71828\) and the natural exponential function \(e^x\), we left open how to solve \(e^x = 10\) for \(x\) or how to rewrite a general exponential \(b^x\) using base \(e\). With general logarithms and change of base now in hand, we simply choose the special base \(b = e\).
+When we met the number \(e \approx 2.71828\) and the function \(e^x\), two questions were left open. How do we solve \(e^x = 10\)? How do we write an exponential \(b^x\) in base \(e\)? Both are answered by the logarithm of base \(e\).
 
 The base-\(e\) logarithm is called the natural logarithm and is written \(\ln(x) = \log_e(x)\). Every property of \(\log_b(x)\) applies directly to \(\ln(x)\) with \(b = e > 1\): it has domain \((0, \infty)\), range \((-\infty, \infty)\), vertical asymptote \(x = 0\), \(x\)-intercept \((1, 0)\), and is strictly increasing and one-to-one.
 
@@ -20,11 +20,11 @@ b^t = e^{t \ln b}.
 \]
 [/CALLOUT]
 
-To derive [REF: ln-bridge.3 | the base-conversion bridge], rewrite the positive constant \(b\) using [REF: ln-bridge.2 | inverse cancellation] as \(b = e^{\ln b}\), then raise both sides to the power \(t\):
+To see why [REF: ln-bridge.3 | the third identity] holds, write the positive number \(b\) as \(b = e^{\ln b}\), by [REF: ln-bridge.2 | cancellation], and raise both sides to the power \(t\):
 \[
 b^t = \left(e^{\ln b}\right)^t = e^{t \ln b}.
 \]
-Read what this says structurally: every exponential function \(b^t\) is simply the natural exponential \(e^{kt}\) with horizontal scaling constant \(k = \ln b\). When \(b > 1\), we have \(\ln b > 0\) (growth); when \(0 < b < 1\), we have \(\ln b < 0\) (decay). For example, \(2^x = e^{x \ln 2} \approx e^{0.6931x}\) and \((1/3)^x = e^{x \ln(1/3)} = e^{-x \ln 3} \approx e^{-1.0986x}\). Likewise, change of base lets us convert any logarithm into natural logarithms via \(\log_b(x) = \dfrac{\ln(x)}{\ln(b)}\).
+So every exponential function \(b^t\) is \(e^{kt}\) with \(k = \ln b\). If \(b > 1\), then \(\ln b > 0\) and we have growth. If \(0 < b < 1\), then \(\ln b < 0\) and we have decay. For example, \(2^x = e^{x \ln 2} \approx e^{0.6931x}\) and \((1/3)^x = e^{x \ln(1/3)} = e^{-x \ln 3} \approx e^{-1.0986x}\). For logarithms, change of base gives \(\log_b(x) = \frac{\ln(x)}{\ln(b)}\).
 
 [GRAPH]
 type: function2d
@@ -44,7 +44,7 @@ point: exp(1), 1 | label: \((e, 1)\)
 segment: 1, exp(1), exp(1), 1 | dashed: true
 [/GRAPH]
 
-Combining logarithm laws with [REF: ln-bridge.2 | inverse cancellation] also simplifies nested exponential-logarithm expressions. For instance, to simplify \(e^{3\ln 2 - \ln 5}\), first condense the exponent into a single logarithm: \(3\ln 2 - \ln 5 = \ln(2^3) - \ln 5 = \ln(8/5)\). Then \(e^{\ln(8/5)} = 8/5\).
+The laws of logarithms and [REF: ln-bridge.2 | cancellation] also simplify expressions such as \(e^{3\ln 2 - \ln 5}\). First write the exponent as one logarithm: \(3\ln 2 - \ln 5 = \ln(2^3) - \ln 5 = \ln(8/5)\). Then \(e^{\ln(8/5)} = 8/5\).
 
 [QUESTION 1]
 [ANSWER: A]
@@ -55,22 +55,25 @@ Which expression is identically equal to \(3 \cdot 5^{-2x}\) for every real numb
 (C) \(e^{x \ln(3/25)}\)
 (D) \(3 e^{(x \ln 5)^{-2}}\)
 (E) \(e^{-2x \ln 15}\)
+[WHY]
+By [REF: ln-bridge.3 | the base conversion], \(5^{-2x} = e^{-2x \ln 5}\), and the \(3\) stays in front: \(3e^{-2x \ln 5}\). In \(e^{-2x \ln 15}\) the \(3\) has been put inside the power, but that gives \(15^{-2x}\). The version with \(\ln(-10)\) multiplies \(-2\) and \(5\), and that logarithm does not exist.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Solving exponential equations: common bases, isolation, and distinct bases ===
+=== SECTION 2: Exponential equations with one term on each side ===
 
-An exponential equation is an equation in which the unknown \(x\) appears in one or more exponents. Rather than guessing a single recipe, learn to recognize which algebraic structure is present and apply the cleanest method. We always find exact symbolic solutions (in terms of \(\ln\) or \(\log\)) before taking any optional decimal approximation.
+In an exponential equation the unknown is in an exponent. There is no single recipe: the first step depends on the form of the equation, and we will see five forms. In all of them we write the exact solution first, with \(\ln\) or \(\log\), and the decimal value only at the end.
 
-Strategy 1: Matching a common base.
-Whenever both sides can be written as powers of the same base \(b\), use the one-to-one property \(b^u = b^v \implies u = v\)—no logarithms needed.
+Form 1: Both sides are powers of the same base.
+Then we do not need logarithms. An exponential function is one-to-one, so \(b^u = b^v \implies u = v\).
 Example: Solve \(4^{x + 1} = 8^{2x - 3}\). Since \(4 = 2^2\) and \(8 = 2^3\),
 \[
 \left(2^2\right)^{x + 1} = \left(2^3\right)^{2x - 3} \implies 2^{2x + 2} = 2^{6x - 9}.
 \]
 Equating exponents gives \(2x + 2 = 6x - 9 \implies 4x = 11 \implies x = \frac{11}{4}\).
 
-Strategy 2: Isolating a single exponential term.
-When only one exponential term appears and its value is not a clean power of the base, isolate the exponential first, then apply \(\ln\) (or \(\log_b\)) to both sides.
+Form 2: There is only one exponential term.
+Isolate the exponential term, and then apply \(\ln\) (or \(\log_b\)) to both sides.
 Example: Solve \(5 \cdot 3^{2x - 1} = 20\). First divide by \(5\):
 \[
 3^{2x - 1} = 4.
@@ -79,10 +82,10 @@ Take \(\ln\) of both sides and bring the exponent down with the power rule:
 \[
 (2x - 1)\ln 3 = \ln 4 \implies 2x - 1 = \frac{\ln 4}{\ln 3} \implies x = \frac{1}{2}\!\left(1 + \frac{\ln 4}{\ln 3}\right) \approx 1.1309.
 \]
-Watch for the no-solution diagnostic right after isolation: in \(2e^{3x} + 10 = 4\), isolating the exponential gives \(e^{3x} = -3\). Because \(e^{3x} > 0\) for every real number \(x\), this equation has no real solution—do not take \(\ln(-3)\).
+After isolating, look at the sign of the other side. In \(2e^{3x} + 10 = 4\) we get \(e^{3x} = -3\). Since \(e^{3x} > 0\) for every real \(x\), there is no real solution, and there is no \(\ln(-3)\) to take.
 
-Strategy 3: Taking \(\ln\) of both sides with distinct bases.
-When two different bases both carry variable exponents, such as \(2^{x + 1} = 5^{2x - 3}\), there is no common rational base. Apply \(\ln\) to both sides immediately, distribute to separate \(x\)-terms from constants, factor out \(x\), and divide:
+Form 3: Two different bases, both with the variable in the exponent.
+In \(2^{x + 1} = 5^{2x - 3}\) the bases are not powers of the same integer. Apply \(\ln\) to both sides. The result is a linear equation in \(x\), whose coefficients happen to be logarithms:
 \[
 (x + 1)\ln 2 = (2x - 3)\ln 5
 \]
@@ -92,7 +95,7 @@ x\ln 2 + \ln 2 = 2x\ln 5 - 3\ln 5
 \[
 \ln 2 + 3\ln 5 = x(2\ln 5 - \ln 2) \implies x = \frac{\ln 2 + 3\ln 5}{2\ln 5 - \ln 2}.
 \]
-Using logarithm laws, this exact answer can also be condensed to \(x = \dfrac{\ln(2 \cdot 5^3)}{\ln(5^2 / 2)} = \dfrac{\ln(250)}{\ln(25/2)} \approx 2.1861\).
+With the laws of logarithms the answer can be written as \(x = \frac{\ln(2 \cdot 5^3)}{\ln(5^2 / 2)} = \frac{\ln(250)}{\ln(25/2)} \approx 2.1861\).
 
 [QUESTION 2]
 [ANSWER: A]
@@ -103,21 +106,24 @@ What is the exact solution to \(3^{2x - 1} = 7^{x + 2}\)?
 (C) \(\dfrac{\ln 3 + 2\ln 7}{2\ln 3 + \ln 7}\)
 (D) \(\dfrac{\ln 3 + \ln 7}{2\ln 3 - \ln 7}\)
 (E) \(\dfrac{3}{2\ln 3 - \ln 7}\)
+[WHY]
+Apply \(\ln\): \((2x - 1)\ln 3 = (x + 2)\ln 7\). Expanding, \(2x\ln 3 - \ln 3 = x\ln 7 + 2\ln 7\). The terms with \(x\) go to the left and \(-\ln 3\) goes to the right with its sign changed: \(x(2\ln 3 - \ln 7) = \ln 3 + 2\ln 7\). Keeping \(-\ln 3\) in the numerator forgets that sign change. Keeping \(+\ln 7\) in the denominator is the same slip on the other side.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Factoring and quadratic-type exponential equations ===
+=== SECTION 3: Exponential equations with several terms ===
 
-When an equation contains sums or differences of exponential terms, taking \(\ln\) of both sides right away fails because \(\ln(A + B) \ne \ln A + \ln B\). Instead, two algebraic structures handle these sums.
+If there is a sum of exponential terms, applying \(\ln\) at once does not help, because \(\ln(A + B) \ne \ln A + \ln B\). First we need to turn the sum into a single power. There are two forms where this is possible.
 
-Strategy 4: Factoring out a common exponential factor.
-When several terms share the same base with exponents differing by constants, factor out the lowest power of that base.
+Form 4: The same base, with exponents that differ by a constant.
+Factor out the smallest power of that base.
 Example: Solve \(3^{x + 2} - 3^x = 72\). Rewrite \(3^{x + 2} = 3^2 \cdot 3^x = 9 \cdot 3^x\), then factor out \(3^x\):
 \[
 3^x(9 - 1) = 72 \implies 8 \cdot 3^x = 72 \implies 3^x = 9 = 3^2 \implies x = 2.
 \]
 
-Strategy 5: Quadratic substitution \(u = b^x > 0\).
-When one exponential term is the square of another—such as \(e^{2x} = (e^x)^2\) or \(4^x = (2^2)^x = (2^x)^2\)—introduce \(u = b^x\), solve the resulting quadratic in \(u\), discard any root with \(u \le 0\), and solve \(b^x = u\) for each positive root.
+Form 5: One exponential term is the square of another.
+This happens in \(e^{2x} = (e^x)^2\) and in \(4^x = (2^2)^x = (2^x)^2\). Set \(u = b^x\) and solve the quadratic equation in \(u\). Discard the roots with \(u \le 0\), and solve \(b^x = u\) for each positive root.
 
 Example A: Solve \(e^{2x} - 5e^x + 6 = 0\). Setting \(u = e^x > 0\) gives \(u^2 - 5u + 6 = 0\), which factors as \((u - 2)(u - 3) = 0\). Both \(u = 2\) and \(u = 3\) are positive, giving two exact solutions: \(x = \ln 2\) and \(x = \ln 3\).
 
@@ -125,7 +131,7 @@ Example B: Solve \(4^x - 3 \cdot 2^x - 4 = 0\). Since \(4^x = (2^x)^2\), setting
 \[
 u^2 - 3u - 4 = 0 \implies (u - 4)(u + 1) = 0 \implies u = 4 \text{ or } u = -1.
 \]
-Because \(2^x > 0\) for all \(x \in \mathbb{R}\), the root \(u = -1\) produces no real solution and must be discarded. Only \(2^x = 4\) survives, giving the single real solution \(x = 2\).
+Since \(2^x > 0\) for all \(x \in \mathbb{R}\), the root \(u = -1\) gives no real solution. Only \(2^x = 4\) is left, so the only solution is \(x = 2\).
 
 [GRAPH]
 type: function2d
@@ -139,7 +145,7 @@ segment: -2.5, -4, 2.5, -4 | label: \(y = -4\) | dashed: true
 point: 2, 0 | label: \((2, 0)\)
 [/GRAPH]
 
-The table below summarizes all five methods so you can match each equation to its cleanest strategy at a glance:
+The table collects the five forms and the first step for each one:
 
 [TABLE]
 Equation pattern | Example | First move
@@ -159,6 +165,9 @@ What is the exact solution to \(2^{x + 3} - 2^{x + 1} = 48\)?
 (C) \(4\)
 (D) \(\log_2(24)\)
 (E) \(5\)
+[WHY]
+Both terms contain \(2^x\): \(8 \cdot 2^x - 2 \cdot 2^x = 6 \cdot 2^x = 48\). So \(2^x = 8\) and \(x = 3\). Check: \(2^6 - 2^4 = 64 - 16 = 48\). Subtracting the exponents, as in \(2^{(x+3)-(x+1)}\), is the rule for a quotient of powers. It does not work for a difference.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -170,6 +179,9 @@ How many real solutions does the equation \(9^x - 2 \cdot 3^x - 15 = 0\) have, a
 (C) Two real solutions: \(x = \dfrac{\ln 5}{\ln 3}\) and \(x = 1\)
 (D) One real solution: \(x = \dfrac{\ln 3}{\ln 5}\)
 (E) No real solutions
+[WHY]
+With \(u = 3^x\) the equation is \(u^2 - 2u - 15 = (u - 5)(u + 3) = 0\). Since \(3^x > 0\), the root \(u = -3\) is discarded, and there is no \(\ln(-3)\). From \(3^x = 5\) we get \(x = \frac{\ln 5}{\ln 3}\). The inverted fraction \(\frac{\ln 3}{\ln 5}\) solves \(5^x = 3\). A check: \(3 < 5 < 9\), so \(x\) must be between \(1\) and \(2\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -181,6 +193,9 @@ What are all real solutions to \(e^x - 6e^{-x} = 1\)?
 (C) \(x = -\ln 2\) and \(x = \ln 3\)
 (D) \(x = \ln 2\) only
 (E) No real solutions
+[WHY]
+Multiply by \(e^x\), which is never \(0\): \(e^{2x} - 6 = e^x\). With \(u = e^x\), \(u^2 - u - 6 = (u - 3)(u + 2) = 0\). Only \(u = 3\) is positive, so \(x = \ln 3\). The root \(u = -2\) does not give \(\ln 2\) or \(-\ln 2\). It gives nothing, because \(e^x\) is never negative. Check: \(3 - \frac{6}{3} = 1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -192,4 +207,7 @@ For which real values of the constant \(k\) does the equation \(e^{2x} - 4e^x + 
 (C) \(0 \le k \le 4\)
 (D) \(k > 0\)
 (E) \(k > 4\)
+[WHY]
+With \(u = e^x\) we need \(u^2 - 4u + k = 0\) to have two different positive roots. Two different real roots need \(16 - 4k > 0\), so \(k < 4\). The sum of the roots is \(4\), and their product is \(k\), so both are positive only when \(k > 0\). Together, \(0 < k < 4\). The condition \(k < 4\) alone is not enough: for \(k = -5\) the roots are \(5\) and \(-1\), and only \(5\) gives a solution.
+[/WHY]
 [/BONUS]

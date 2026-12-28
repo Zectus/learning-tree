@@ -1,6 +1,6 @@
-=== SECTION 1: El logaritmo natural y el puente universal de conversión de base ===
+=== SECTION 1: El logaritmo natural y cómo escribir cualquier potencia en base \(e\) ===
 
-Cuando introdujimos el número de Euler \(e \approx 2.71828\) y la función exponencial natural \(e^x\), dejamos pendiente cómo despejar \(x\) en \(e^x = 10\) o cómo reescribir una exponencial general \(b^x\) usando la base \(e\). Con los logaritmos generales y el cambio de base ya disponibles, simplemente elegimos la base especial \(b = e\).
+Cuando conocimos el número \(e \approx 2.71828\) y la función \(e^x\), dos preguntas quedaron abiertas. ¿Cómo resolvemos \(e^x = 10\)? ¿Cómo escribimos una exponencial \(b^x\) en base \(e\)? A ambas responde el logaritmo de base \(e\).
 
 El logaritmo en base \(e\) se denomina logaritmo natural y se escribe \(\ln(x) = \log_e(x)\). Toda propiedad de \(\log_b(x)\) se aplica directamente a \(\ln(x)\) con \(b = e > 1\): tiene dominio \((0, \infty)\), rango \((-\infty, \infty)\), asíntota vertical \(x = 0\), intersección con el eje \(x\) en \((1, 0)\), y es estrictamente creciente e inyectiva.
 
@@ -20,11 +20,11 @@ b^t = e^{t \ln b}.
 \]
 [/CALLOUT]
 
-Para deducir [REF: ln-bridge.3 | el puente de conversión de base], reescribe la constante positiva \(b\) usando [REF: ln-bridge.2 | la cancelación inversa] como \(b = e^{\ln b}\), y luego eleva ambos lados a la potencia \(t\):
+Para ver por qué vale [REF: ln-bridge.3 | la tercera identidad], escribe el número positivo \(b\) como \(b = e^{\ln b}\), por [REF: ln-bridge.2 | cancelación], y eleva ambos lados a la potencia \(t\):
 \[
 b^t = \left(e^{\ln b}\right)^t = e^{t \ln b}.
 \]
-Lee lo que esto expresa estructuralmente: toda función exponencial \(b^t\) es simplemente la exponencial natural \(e^{kt}\) con constante de escalamiento horizontal \(k = \ln b\). Cuando \(b > 1\), tenemos \(\ln b > 0\) (crecimiento); cuando \(0 < b < 1\), tenemos \(\ln b < 0\) (decrecimiento). Por ejemplo, \(2^x = e^{x \ln 2} \approx e^{0.6931x}\) y \((1/3)^x = e^{x \ln(1/3)} = e^{-x \ln 3} \approx e^{-1.0986x}\). Asimismo, el cambio de base nos permite convertir cualquier logaritmo en logaritmos naturales mediante \(\log_b(x) = \dfrac{\ln(x)}{\ln(b)}\).
+Así que toda función exponencial \(b^t\) es \(e^{kt}\) con \(k = \ln b\). Si \(b > 1\), entonces \(\ln b > 0\) y hay crecimiento. Si \(0 < b < 1\), entonces \(\ln b < 0\) y hay decrecimiento. Por ejemplo, \(2^x = e^{x \ln 2} \approx e^{0.6931x}\) y \((1/3)^x = e^{x \ln(1/3)} = e^{-x \ln 3} \approx e^{-1.0986x}\). Para los logaritmos, el cambio de base da \(\log_b(x) = \frac{\ln(x)}{\ln(b)}\).
 
 [GRAPH]
 type: function2d
@@ -44,7 +44,7 @@ point: exp(1), 1 | label: \((e, 1)\)
 segment: 1, exp(1), exp(1), 1 | dashed: true
 [/GRAPH]
 
-Combinar las leyes de los logaritmos con [REF: ln-bridge.2 | la cancelación inversa] también simplifica expresiones anidadas de exponenciales y logaritmos. Por ejemplo, para simplificar \(e^{3\ln 2 - \ln 5}\), primero condensa el exponente en un solo logaritmo: \(3\ln 2 - \ln 5 = \ln(2^3) - \ln 5 = \ln(8/5)\). Luego \(e^{\ln(8/5)} = 8/5\).
+Las leyes de los logaritmos y la [REF: ln-bridge.2 | cancelación] también simplifican expresiones como \(e^{3\ln 2 - \ln 5}\). Primero escribe el exponente como un solo logaritmo: \(3\ln 2 - \ln 5 = \ln(2^3) - \ln 5 = \ln(8/5)\). Entonces \(e^{\ln(8/5)} = 8/5\).
 
 [QUESTION 1]
 [ANSWER: A]
@@ -55,22 +55,25 @@ Combinar las leyes de los logaritmos con [REF: ln-bridge.2 | la cancelación inv
 (C) \(e^{x \ln(3/25)}\)
 (D) \(3 e^{(x \ln 5)^{-2}}\)
 (E) \(e^{-2x \ln 15}\)
+[WHY]
+Por [REF: ln-bridge.3 | la conversión de base], \(5^{-2x} = e^{-2x \ln 5}\), y el \(3\) se queda delante: \(3e^{-2x \ln 5}\). En \(e^{-2x \ln 15}\) el \(3\) se ha metido dentro de la potencia, pero eso da \(15^{-2x}\). La versión con \(\ln(-10)\) multiplica \(-2\) y \(5\), y ese logaritmo no existe.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Resolución de ecuaciones exponenciales: bases comunes, aislamiento y bases distintas ===
+=== SECTION 2: Ecuaciones exponenciales con un término en cada lado ===
 
-Una ecuación exponencial es una ecuación en la que la incógnita \(x\) aparece en uno o más exponentes. En lugar de memorizar una única receta, aprende a reconocer qué estructura algebraica está presente y aplica el método más limpio. Siempre hallamos soluciones simbólicas exactas (en términos de \(\ln\) o \(\log\)) antes de tomar cualquier aproximación decimal opcional.
+En una ecuación exponencial la incógnita está en un exponente. No hay una receta única: el primer paso depende de la forma de la ecuación, y veremos cinco formas. En todas escribimos primero la solución exacta, con \(\ln\) o \(\log\), y el valor decimal solo al final.
 
-Estrategia 1: Igualar una base común.
-Siempre que ambos lados puedan escribirse como potencias de la misma base \(b\), usa la propiedad de inyectividad \(b^u = b^v \implies u = v\), sin necesidad de logaritmos.
+Forma 1: Ambos lados son potencias de la misma base.
+Entonces no necesitamos logaritmos. Una función exponencial es inyectiva, así que \(b^u = b^v \implies u = v\).
 Ejemplo: Resuelve \(4^{x + 1} = 8^{2x - 3}\). Como \(4 = 2^2\) y \(8 = 2^3\),
 \[
 \left(2^2\right)^{x + 1} = \left(2^3\right)^{2x - 3} \implies 2^{2x + 2} = 2^{6x - 9}.
 \]
 Igualar los exponentes da \(2x + 2 = 6x - 9 \implies 4x = 11 \implies x = \frac{11}{4}\).
 
-Estrategia 2: Aislar un único término exponencial.
-Cuando solo aparece un término exponencial y su valor no es una potencia directa de la base, aísla primero la exponencial y luego aplica \(\ln\) (o \(\log_b\)) a ambos lados.
+Forma 2: Hay un solo término exponencial.
+Despeja el término exponencial y luego aplica \(\ln\) (o \(\log_b\)) a ambos lados.
 Ejemplo: Resuelve \(5 \cdot 3^{2x - 1} = 20\). Primero divide entre \(5\):
 \[
 3^{2x - 1} = 4.
@@ -79,10 +82,10 @@ Toma \(\ln\) de ambos lados y baja el exponente con la regla de la potencia:
 \[
 (2x - 1)\ln 3 = \ln 4 \implies 2x - 1 = \frac{\ln 4}{\ln 3} \implies x = \frac{1}{2}\!\left(1 + \frac{\ln 4}{\ln 3}\right) \approx 1.1309.
 \]
-Mantente atento al diagnóstico de ausencia de solución justo después de aislar: en \(2e^{3x} + 10 = 4\), aislar la exponencial da \(e^{3x} = -3\). Como \(e^{3x} > 0\) para todo número real \(x\), esta ecuación no tiene solución real; no tomes \(\ln(-3)\).
+Después de despejar, mira el signo del otro lado. En \(2e^{3x} + 10 = 4\) obtenemos \(e^{3x} = -3\). Como \(e^{3x} > 0\) para todo \(x\) real, no hay solución real, y no hay ningún \(\ln(-3)\) que tomar.
 
-Estrategia 3: Tomar \(\ln\) de ambos lados con bases distintas.
-Cuando dos bases diferentes llevan exponentes variables, como \(2^{x + 1} = 5^{2x - 3}\), no hay una base racional común. Aplica \(\ln\) a ambos lados de inmediato, distribuye para separar los términos en \(x\) de las constantes, factoriza \(x\) y divide:
+Forma 3: Dos bases distintas, ambas con la variable en el exponente.
+En \(2^{x + 1} = 5^{2x - 3}\) las bases no son potencias del mismo entero. Aplica \(\ln\) a ambos lados. El resultado es una ecuación lineal en \(x\), cuyos coeficientes son logaritmos:
 \[
 (x + 1)\ln 2 = (2x - 3)\ln 5
 \]
@@ -92,7 +95,7 @@ x\ln 2 + \ln 2 = 2x\ln 5 - 3\ln 5
 \[
 \ln 2 + 3\ln 5 = x(2\ln 5 - \ln 2) \implies x = \frac{\ln 2 + 3\ln 5}{2\ln 5 - \ln 2}.
 \]
-Usando las leyes de los logaritmos, esta respuesta exacta también puede condensarse a \(x = \dfrac{\ln(2 \cdot 5^3)}{\ln(5^2 / 2)} = \dfrac{\ln(250)}{\ln(25/2)} \approx 2.1861\).
+Con las leyes de los logaritmos la respuesta se puede escribir como \(x = \frac{\ln(2 \cdot 5^3)}{\ln(5^2 / 2)} = \frac{\ln(250)}{\ln(25/2)} \approx 2.1861\).
 
 [QUESTION 2]
 [ANSWER: A]
@@ -103,21 +106,24 @@ Usando las leyes de los logaritmos, esta respuesta exacta también puede condens
 (C) \(\dfrac{\ln 3 + 2\ln 7}{2\ln 3 + \ln 7}\)
 (D) \(\dfrac{\ln 3 + \ln 7}{2\ln 3 - \ln 7}\)
 (E) \(\dfrac{3}{2\ln 3 - \ln 7}\)
+[WHY]
+Aplica \(\ln\): \((2x - 1)\ln 3 = (x + 2)\ln 7\). Al desarrollar, \(2x\ln 3 - \ln 3 = x\ln 7 + 2\ln 7\). Los términos con \(x\) van a la izquierda y \(-\ln 3\) pasa a la derecha con el signo cambiado: \(x(2\ln 3 - \ln 7) = \ln 3 + 2\ln 7\). Dejar \(-\ln 3\) en el numerador olvida ese cambio de signo. Dejar \(+\ln 7\) en el denominador es el mismo descuido en el otro lado.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Factorización y ecuaciones exponenciales de tipo cuadrático ===
+=== SECTION 3: Ecuaciones exponenciales con varios términos ===
 
-Cuando una ecuación contiene sumas o restas de términos exponenciales, aplicar \(\ln\) a ambos lados de inmediato falla porque \(\ln(A + B) \ne \ln A + \ln B\). En su lugar, dos estructuras algebraicas manejan estas sumas.
+Si hay una suma de términos exponenciales, aplicar \(\ln\) de inmediato no ayuda, porque \(\ln(A + B) \ne \ln A + \ln B\). Primero hay que convertir la suma en una sola potencia. Hay dos formas en las que esto es posible.
 
-Estrategia 4: Factorizar un factor exponencial común.
-Cuando varios términos comparten la misma base con exponentes que difieren por constantes, factoriza la menor potencia de esa base.
+Forma 4: La misma base, con exponentes que difieren en una constante.
+Saca como factor la menor potencia de esa base.
 Ejemplo: Resuelve \(3^{x + 2} - 3^x = 72\). Reescribe \(3^{x + 2} = 3^2 \cdot 3^x = 9 \cdot 3^x\) y luego factoriza \(3^x\):
 \[
 3^x(9 - 1) = 72 \implies 8 \cdot 3^x = 72 \implies 3^x = 9 = 3^2 \implies x = 2.
 \]
 
-Estrategia 5: Sustitución cuadrática \(u = b^x > 0\).
-Cuando un término exponencial es el cuadrado de otro —como \(e^{2x} = (e^x)^2\) o \(4^x = (2^2)^x = (2^x)^2\)—, introduce \(u = b^x\), resuelve la cuadrática resultante en \(u\), descarta toda raíz con \(u \le 0\) y resuelve \(b^x = u\) para cada raíz positiva.
+Forma 5: Un término exponencial es el cuadrado de otro.
+Esto ocurre en \(e^{2x} = (e^x)^2\) y en \(4^x = (2^2)^x = (2^x)^2\). Define \(u = b^x\) y resuelve la ecuación cuadrática en \(u\). Descarta las raíces con \(u \le 0\) y resuelve \(b^x = u\) para cada raíz positiva.
 
 Ejemplo A: Resuelve \(e^{2x} - 5e^x + 6 = 0\). Hacer \(u = e^x > 0\) da \(u^2 - 5u + 6 = 0\), que se factoriza como \((u - 2)(u - 3) = 0\). Tanto \(u = 2\) como \(u = 3\) son positivos, dando dos soluciones exactas: \(x = \ln 2\) y \(x = \ln 3\).
 
@@ -125,7 +131,7 @@ Ejemplo B: Resuelve \(4^x - 3 \cdot 2^x - 4 = 0\). Como \(4^x = (2^x)^2\), hacer
 \[
 u^2 - 3u - 4 = 0 \implies (u - 4)(u + 1) = 0 \implies u = 4 \text{ o } u = -1.
 \]
-Como \(2^x > 0\) para todo \(x \in \mathbb{R}\), la raíz \(u = -1\) no produce ninguna solución real y debe descartarse. Solo sobrevive \(2^x = 4\), dando la única solución real \(x = 2\).
+Como \(2^x > 0\) para todo \(x \in \mathbb{R}\), la raíz \(u = -1\) no da ninguna solución real. Solo queda \(2^x = 4\), así que la única solución es \(x = 2\).
 
 [GRAPH]
 type: function2d
@@ -139,7 +145,7 @@ segment: -2.5, -4, 2.5, -4 | label: \(y = -4\) | dashed: true
 point: 2, 0 | label: \((2, 0)\)
 [/GRAPH]
 
-La siguiente tabla resume los cinco métodos para que puedas emparejar de un vistazo cada ecuación con su estrategia más limpia:
+La tabla reúne las cinco formas y el primer paso de cada una:
 
 [TABLE]
 Patrón de la ecuación | Ejemplo | Primer paso
@@ -159,6 +165,9 @@ Una exponencial es el cuadrado de otra | \(4^x - 3 \cdot 2^x - 4 = 0\) | Definir
 (C) \(4\)
 (D) \(\log_2(24)\)
 (E) \(5\)
+[WHY]
+Ambos términos contienen \(2^x\): \(8 \cdot 2^x - 2 \cdot 2^x = 6 \cdot 2^x = 48\). Así que \(2^x = 8\) y \(x = 3\). Comprobación: \(2^6 - 2^4 = 64 - 16 = 48\). Restar los exponentes, como en \(2^{(x+3)-(x+1)}\), es la regla del cociente de potencias. No sirve para una diferencia.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -170,6 +179,9 @@ Una exponencial es el cuadrado de otra | \(4^x - 3 \cdot 2^x - 4 = 0\) | Definir
 (C) Dos soluciones reales: \(x = \dfrac{\ln 5}{\ln 3}\) y \(x = 1\)
 (D) Una solución real: \(x = \dfrac{\ln 3}{\ln 5}\)
 (E) Ninguna solución real
+[WHY]
+Con \(u = 3^x\) la ecuación es \(u^2 - 2u - 15 = (u - 5)(u + 3) = 0\). Como \(3^x > 0\), la raíz \(u = -3\) se descarta, y no existe \(\ln(-3)\). De \(3^x = 5\) obtenemos \(x = \frac{\ln 5}{\ln 3}\). La fracción invertida \(\frac{\ln 3}{\ln 5}\) resuelve \(5^x = 3\). Una comprobación: \(3 < 5 < 9\), así que \(x\) debe estar entre \(1\) y \(2\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -181,6 +193,9 @@ Una exponencial es el cuadrado de otra | \(4^x - 3 \cdot 2^x - 4 = 0\) | Definir
 (C) \(x = -\ln 2\) y \(x = \ln 3\)
 (D) Únicamente \(x = \ln 2\)
 (E) Ninguna solución real
+[WHY]
+Multiplica por \(e^x\), que nunca es \(0\): \(e^{2x} - 6 = e^x\). Con \(u = e^x\), \(u^2 - u - 6 = (u - 3)(u + 2) = 0\). Solo \(u = 3\) es positiva, así que \(x = \ln 3\). La raíz \(u = -2\) no da ni \(\ln 2\) ni \(-\ln 2\). No da nada, porque \(e^x\) nunca es negativo. Comprobación: \(3 - \frac{6}{3} = 1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -192,4 +207,7 @@ Una exponencial es el cuadrado de otra | \(4^x - 3 \cdot 2^x - 4 = 0\) | Definir
 (C) \(0 \le k \le 4\)
 (D) \(k > 0\)
 (E) \(k > 4\)
+[WHY]
+Con \(u = e^x\) necesitamos que \(u^2 - 4u + k = 0\) tenga dos raíces positivas distintas. Dos raíces reales distintas exigen \(16 - 4k > 0\), así que \(k < 4\). La suma de las raíces es \(4\) y su producto es \(k\), así que ambas son positivas solo cuando \(k > 0\). Juntas, \(0 < k < 4\). La condición \(k < 4\) sola no basta: para \(k = -5\) las raíces son \(5\) y \(-1\), y solo \(5\) da una solución.
+[/WHY]
 [/BONUS]
