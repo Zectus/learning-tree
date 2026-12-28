@@ -1,18 +1,18 @@
 === SECTION 1: Invertibility and the multiplicativity theorem ===
 
-In the previous lesson we defined \(\det : M_n(F) \to F\) by alternating multilinearity in the rows and normalization \(\det(I_n) = 1\), and we proved that \(\det(EA) = \det(E)\det(A)\) whenever \(E\) is an elementary matrix. That single identity turns out to unlock two cornerstone algebraic theorems: a sharp numerical test for invertibility, and the multiplicativity rule \(\det(AB) = \det(A)\det(B)\) for all square matrices \(A, B \in M_n(F)\).
+In the previous lesson we saw that \(\det(EA) = \det(E)\det(A)\) when \(E\) is an elementary matrix. Every reduction is made of such steps, so this one rule goes a long way. It gives a test for invertibility, and then the rule \(\det(AB) = \det(A)\det(B)\) for all square matrices.
 
-Start with invertibility. Let \(A \in M_n(F)\), and let \(R\) be its reduced row echelon form. Since row reduction applies a finite sequence of elementary row operations, there exist elementary matrices \(E_1, \dots, E_k\) such that
+Let \(R\) be the reduced row echelon form of \(A\). There are elementary matrices \(E_1, \dots, E_k\) with
 \[
 R = E_k \cdots E_2 E_1 A.
 \]
-Taking determinants and using \(\det(E_m X) = \det(E_m)\det(X)\) repeatedly gives
+Take determinants one factor at a time:
 \[
 \det(R) = \det(E_k) \cdots \det(E_1)\det(A).
 \]
-Every elementary matrix has a nonzero determinant (\(1\), \(-1\), or a nonzero scaling factor \(c \neq 0\)), so the product \(\det(E_k) \cdots \det(E_1)\) is nonzero. Consequently, \(\det(A) \neq 0\) if and only if \(\det(R) \neq 0\). Now look at the two possibilities for \(R\):
-- If \(A\) is invertible, then \(R = I_n\), so \(\det(R) = 1 \neq 0\), and hence \(\det(A) \neq 0\).
-- If \(A\) is singular (not invertible), then \(R\) has at least one row of all zeros, so \(\det(R) = 0\), and hence \(\det(A) = 0\).
+The determinant of an elementary matrix is \(1\), \(-1\) or a nonzero \(c\), never \(0\). So \(\det(A)\) and \(\det(R)\) are both zero or both nonzero. Now look at \(R\):
+- If \(A\) is invertible, then \(R = I_n\) and \(\det(R) = 1\), so \(\det(A) \neq 0\).
+- If \(A\) is singular, then \(R\) has a zero row and \(\det(R) = 0\), so \(\det(A) = 0\).
 
 [CALLOUT]
 id: det-invertibility
@@ -23,7 +23,7 @@ tone: key
 A matrix \(A \in M_n(F)\) is invertible if and only if \(\det(A) \neq 0\).
 [/CALLOUT]
 
-Now we can prove multiplicativity for any two \(n \times n\) matrices \(A\) and \(B\) by splitting on whether \(A\) is invertible or singular.
+The same two cases, \(A\) invertible or singular, give the rule for products.
 
 [CALLOUT]
 id: det-multiplicativity
@@ -37,18 +37,18 @@ For all \(A, B \in M_n(F)\),
 \]
 [/CALLOUT]
 
-To prove [REF: det-multiplicativity | multiplicativity], examine the two cases for \(A\):
-- Case 1: \(A\) is invertible. Recall from matrix algebra that every invertible matrix is a finite product of elementary matrices, say \(A = E_1 E_2 \cdots E_k\). Applying the elementary-matrix rule repeatedly first to \(AB\) and then to \(A = E_1 \cdots E_k I_n\) yields
+Here is the proof:
+- Case 1: \(A\) is invertible. Then \(A = E_1 E_2 \cdots E_k\) is a product of elementary matrices. Take them out one at a time, and then put them back together:
 \[
 \det(AB) = \det(E_1 E_2 \cdots E_k B) = \det(E_1)\det(E_2)\cdots\det(E_k)\det(B) = \det(E_1 E_2 \cdots E_k I_n)\det(B) = \det(A)\det(B).
 \]
-- Case 2: \(A\) is singular. By [REF: det-invertibility | the invertibility test], \(\det(A) = 0\), so the right-hand side \(\det(A)\det(B)\) is \(0\). What about \(AB\)? If \(AB\) were invertible, with inverse \(C\), then \(A(BC) = I_n\), which for square matrices forces \(A\) to be invertible—a contradiction. Thus \(AB\) is also singular, so \(\det(AB) = 0 = \det(A)\det(B)\).
+- Case 2: \(A\) is singular. By [REF: det-invertibility | the test], \(\det(A) = 0\), so the right side is \(0\). If \(AB\) had an inverse \(C\), then \(A(BC) = I_n\) would make \(A\) invertible, which it is not. So \(AB\) is singular too, and \(\det(AB) = 0\).
 
-Both cases agree, completing the proof. Notice how cleanly this proof avoids messy index sums: factoring invertible matrices into elementary matrices does almost all the work.
+The proof never needed a formula for the entries of \(AB\).
 
 === SECTION 2: Algebraic consequences and classic pitfalls ===
 
-Three workhorse identities drop out immediately from [REF: det-multiplicativity | multiplicativity] and row multilinearity.
+Three rules follow from [REF: det-multiplicativity | the product rule].
 
 [CALLOUT]
 id: det-algebra-rules
@@ -63,7 +63,7 @@ Let \(A \in M_n(F)\) and \(c \in F\).
 (3) \(\det(cA) = c^n \det(A)\).
 [/CALLOUT]
 
-Let us verify each item directly. For [REF: det-algebra-rules.1 | the inverse rule], apply [REF: det-multiplicativity | multiplicativity] to \(A A^{-1} = I_n\): we get \(\det(A)\det(A^{-1}) = \det(I_n) = 1\), and since \(\det(A) \neq 0\), dividing gives \(\det(A^{-1}) = 1/\det(A)\). For [REF: det-algebra-rules.2 | the power rule], \(k = 0\) gives \(\det(I_n) = 1 = (\det A)^0\), positive integers follow by induction from \(\det(A^{k+1}) = \det(A^k)\det(A)\), and negative integers follow by combining positive powers with the inverse rule. For [REF: det-algebra-rules.3 | the scalar-multiple rule], write \(cA = (cI_n)A\); since \(cI_n\) is diagonal with \(n\) copies of \(c\) on its diagonal, \(\det(cI_n) = c^n\), so \(\det(cA) = \det(cI_n)\det(A) = c^n \det(A)\). (Equivalently, multiplying \(A\) by \(c\) scales each of the \(n\) rows by \(c\), pulling out \(n\) separate factors of \(c\).)
+For [REF: det-algebra-rules.1 | the inverse], take determinants in \(A A^{-1} = I_n\): \(\det(A)\det(A^{-1}) = 1\). For [REF: det-algebra-rules.2 | powers], \(A^k\) is a product of \(k\) copies of \(A\), so its determinant is a product of \(k\) copies of \(\det(A)\), and negative powers use the inverse. For [REF: det-algebra-rules.3 | scalar multiples], \(cA = (cI_n)A\), and \(cI_n\) is diagonal with \(n\) copies of \(c\), so \(\det(cA) = c^n \det(A)\). It is the same as taking a factor \(c\) out of each of the \(n\) rows.
 
 [CALLOUT]
 id: det-pitfalls
@@ -75,9 +75,9 @@ tone: caution
 (2) \(\det(A + B) \neq \det(A) + \det(B)\) in general: the determinant is multilinear in each row separately, not additive in the whole matrix.
 [/CALLOUT]
 
-A \(2 \times 2\) example settles [REF: det-pitfalls.2 | non-additivity] in one line: take \(A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) and \(B = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}\). Both \(A\) and \(B\) have a zero row, so \(\det(A) = 0\) and \(\det(B) = 0\), yet \(A + B = I_2\) has \(\det(A + B) = 1 \neq 0 + 0\).
+One example is enough to see that [REF: det-pitfalls.2 | sums fail]. Take \(A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}\) and \(B = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix}\). Each has a zero row, so both determinants are \(0\). But \(A + B = I_2\), whose determinant is \(1\).
 
-The graph below illustrates how strongly the matrix dimension \(n\) governs the scaling ratio \(\det(cA)/\det(A) = c^n\) as \(c\) varies across \([-2, 2]\). Notice both the steeper growth for larger \(n\) and the sign behavior for negative \(c\): when \(n = 2\), \(\det(-A) = (-1)^2 \det(A) = \det(A)\), whereas when \(n = 3\), \(\det(-A) = -\det(A)\).
+The graph shows the factor \(\det(cA)/\det(A) = c^n\) for \(n = 1, 2, 3\). Look at \(c = -1\). For \(n = 2\) the factor is \(1\), so \(-A\) and \(A\) have the same determinant. For \(n = 3\) it is \(-1\), so the sign changes.
 
 [GRAPH]
 type: function2d
@@ -103,6 +103,9 @@ Let \(A\) and \(B\) be \(4 \times 4\) matrices with \(\det(A) = 3\) and \(\det(B
 (C) \(-72\)
 (D) \(72\)
 (E) \(-18\)
+[WHY]
+Take the factors one by one. The matrix is \(4 \times 4\), so [REF: det-algebra-rules.3 | the scalar] gives \((-2)^4 = 16\). The square gives \(3^2 = 9\), and the inverse gives \(\frac{1}{-2}\). Together, \(16 \cdot 9 \cdot \left(-\frac{1}{2}\right) = -72\). Using \(-2\) once instead of four times gives \(9\). The answer \(72\) forgets that \(\det(B)\) is negative.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -114,11 +117,14 @@ Suppose \(A \in M_n(\mathbb{R})\) satisfies \(A^3 = 2A\) and \(A\) is invertible
 (C) \(\{0,\; 2\sqrt{2},\; -2\sqrt{2}\}\)
 (D) \(\{-\sqrt{2},\; \sqrt{2}\}\)
 (E) \(\{-8,\; 8\}\)
+[WHY]
+Take determinants on both sides: \((\det A)^3 = 2^3 \det(A)\), because \(2A\) is \(3 \times 3\). Since \(A\) is invertible, divide by \(\det(A)\) to get \((\det A)^2 = 8\), so \(\det(A) = \pm 2\sqrt{2}\). Writing \(2\det(A)\) on the right leads to \(\pm\sqrt{2}\). The value \(0\) solves the equation too, but it is excluded because \(A\) is invertible.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Transpose invariance and column operations ===
 
-Everything we established so far was built from row operations. Does the determinant treat columns with the exact same symmetry? The answer is yes, because transposing a matrix leaves its determinant unchanged.
+So far everything has been about rows. Do columns behave in the same way? They do, because transposing a matrix does not change its determinant.
 
 [CALLOUT]
 id: det-transpose
@@ -132,27 +138,27 @@ For every matrix \(A \in M_n(F)\),
 \]
 [/CALLOUT]
 
-To prove [REF: det-transpose | transpose invariance], first check every elementary matrix \(E\):
+To prove [REF: det-transpose | this], start with an elementary matrix \(E\):
 1. If \(E\) is a row-scaling matrix (diagonal with \(c\) in entry \((i, i)\) and \(1\)s elsewhere), then \(E^T = E\), so \(\det(E^T) = \det(E) = c\).
 2. If \(E\) is a row-swap matrix (obtained by swapping rows \(i\) and \(j\) of \(I_n\)), then \(E\) is symmetric (\(E^T = E\)), so \(\det(E^T) = \det(E) = -1\).
 3. If \(E\) is a row-replacement matrix (having \(c\) in off-diagonal entry \((i, j)\) with \(i \neq j\)), then \(E^T\) has \(c\) in off-diagonal entry \((j, i)\)—which is still a row-replacement matrix, so \(\det(E^T) = 1 = \det(E)\).
 
-Now consider an arbitrary matrix \(A \in M_n(F)\):
-- If \(A\) is invertible, factor it into elementary matrices \(A = E_1 E_2 \cdots E_k\). Recall that \((XY)^T = Y^T X^T\), so \(A^T = E_k^T \cdots E_2^T E_1^T\). Applying [REF: det-multiplicativity | multiplicativity] and the elementary-matrix check above gives
+Now take any \(A \in M_n(F)\):
+- If \(A\) is invertible, write \(A = E_1 E_2 \cdots E_k\). Then \(A^T = E_k^T \cdots E_2^T E_1^T\), and by [REF: det-multiplicativity | the product rule],
 \[
 \det(A^T) = \det(E_k^T)\cdots\det(E_1^T) = \det(E_k)\cdots\det(E_1) = \det(E_1)\cdots\det(E_k) = \det(A),
 \]
-because multiplication of scalars in \(F\) is commutative.
+because the determinants are numbers and can be multiplied in any order.
 - If \(A\) is singular, then \(A^T\) is also singular (if \(A^T\) had an inverse \(C\), then \(A C^T = (C A^T)^T = I_n^T = I_n\), forcing \(A\) to be invertible). By [REF: det-invertibility | the invertibility test], \(\det(A^T) = 0 = \det(A)\).
 
-Because the columns of \(A\) are the rows of \(A^T\), [REF: det-transpose | transpose invariance] immediately transfers every row property of the determinant to columns:
+The columns of \(A\) are the rows of \(A^T\). So [REF: det-transpose | this result] turns every rule about rows into a rule about columns:
 - \(\det(A)\) is multilinear in each column separately.
 - Swapping two columns negates \(\det(A)\), and two identical columns force \(\det(A) = 0\).
 - Scaling a column by \(c\) multiplies \(\det(A)\) by \(c\).
 - Adding a multiple of one column to another column leaves \(\det(A)\) unchanged.
 - Any zero column forces \(\det(A) = 0\).
 
-In practice, this doubles our computational flexibility: you may freely mix elementary row operations and elementary column operations when reducing a matrix to compute its determinant. (Be careful not to confuse this with solving linear systems \(A\mathbf{x} = \mathbf{b}\), where column operations change the variables and are not allowed in the same way; for computing \(\det(A)\) alone, mixing row and column operations is completely valid.)
+To compute a determinant, you may therefore mix row and column operations. This is not true for solving \(A\mathbf{x} = \mathbf{b}\), where a column operation would change the unknowns.
 
 [QUESTION 3]
 [ANSWER: E]
@@ -163,21 +169,24 @@ Suppose \(A \in M_5(\mathbb{R})\) is skew-symmetric, meaning \(A^T = -A\). What 
 (C) \(\det(A)\) can be any nonzero real number
 (D) \(\det(A) \ge 0\), and it may be strictly positive
 (E) \(\det(A) = 0\)
+[WHY]
+By [REF: det-transpose | the transpose rule], \(\det(A) = \det(A^T) = \det(-A)\). The size is odd, so \(\det(-A) = (-1)^5 \det(A) = -\det(A)\). A number equal to its own opposite is \(0\). The answer that allows positive values is right for even sizes: \(\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}\) is skew-symmetric with determinant \(1\). With \(5\) rows, the sign does not cancel.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Similarity invariance and the determinant of a linear operator ===
 
-Suppose \(V\) is an \(n\)-dimensional vector space over \(F\) and \(T : V \to V\) is a linear operator. If we choose a basis \(\mathcal{B}\) of \(V\), we obtain an \(n \times n\) matrix representation \([T]_{\mathcal{B}}\). Choosing a different basis \(\mathcal{C}\) produces a different matrix \([T]_{\mathcal{C}}\), related to the first by a change-of-basis similarity transformation
+Let \(T : V \to V\) be a linear operator on an \(n\)-dimensional space. A basis \(\mathcal{B}\) gives a matrix \([T]_{\mathcal{B}}\), and another basis \(\mathcal{C}\) gives a different one. The two are related by
 \[
 [T]_{\mathcal{C}} = P^{-1} [T]_{\mathcal{B}} P,
 \]
-where \(P\) is the invertible change-of-basis matrix from \(\mathcal{C}\) to \(\mathcal{B}\). Does the determinant depend on which basis we picked?
+where \(P\) is the change-of-basis matrix from \(\mathcal{C}\) to \(\mathcal{B}\). The matrix depends on the basis. Does its determinant?
 
-Apply [REF: det-multiplicativity | multiplicativity] and [REF: det-algebra-rules.1 | the inverse rule] to any similar matrices \(B = P^{-1} A P\):
+By [REF: det-multiplicativity | the product rule] and [REF: det-algebra-rules.1 | the inverse rule],
 \[
 \det(P^{-1} A P) = \det(P^{-1})\det(A)\det(P) = \frac{1}{\det(P)}\det(A)\det(P) = \det(A).
 \]
-The factors \(\det(P)\) and \(\det(P)^{-1}\) cancel completely.
+The two factors from \(P\) cancel, so the determinant does not depend on the basis.
 
 [CALLOUT]
 id: det-similarity
@@ -189,9 +198,9 @@ tone: key
 (2) For any linear operator \(T : V \to V\) on a finite-dimensional vector space \(V\), the determinant \(\det(T) = \det([T]_{\mathcal{B}})\) is independent of the choice of basis \(\mathcal{B}\) of \(V\).
 [/CALLOUT]
 
-Notice what [REF: det-similarity.2 | basis independence] gives us: to compute \(\det(T)\) for an abstract operator \(T : V \to V\) (such as a differentiation or reflection operator), we are free to pick the most convenient basis of \(V\)—one that makes \([T]_{\mathcal{B}}\) triangular or diagonal. For example, let \(T : \mathcal{P}_2(\mathbb{R}) \to \mathcal{P}_2(\mathbb{R})\) be defined on polynomials of degree at most \(2\) by \(T(p(x)) = p(x) + x p'(x)\). In the standard basis \(\mathcal{B} = \{1, x, x^2\}\), we compute \(T(1) = 1\), \(T(x) = 2x\), and \(T(x^2) = 3x^2\), so \([T]_{\mathcal{B}} = \operatorname{diag}(1, 2, 3)\) and \(\det(T) = 1 \cdot 2 \cdot 3 = 6\). In any other basis of \(\mathcal{P}_2(\mathbb{R})\), the matrix representation would look far more complicated, yet its determinant is guaranteed to equal \(6\).
+This means that [REF: det-similarity.2 | we can choose] the most convenient basis. Take \(T(p(x)) = p(x) + x p'(x)\) on \(\mathcal{P}_2(\mathbb{R})\), the polynomials of degree at most \(2\). In the basis \(\{1, x, x^2\}\) we get \(T(1) = 1\), \(T(x) = 2x\) and \(T(x^2) = 3x^2\). The matrix is \(\operatorname{diag}(1, 2, 3)\), and \(\det(T) = 6\). Another basis would give a more complicated matrix with the same determinant.
 
-Be careful not to reverse the implication in [REF: det-similarity.1 | similarity invariance]: having \(\det(A) = \det(B)\) does not imply that \(A\) and \(B\) are similar. For instance, \(I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\) and \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) both have determinant \(1\), yet \(P^{-1} I_2 P = I_2\) for every invertible \(P\), so \(I_2\) is similar only to itself.
+The converse of [REF: det-similarity.1 | this rule] is false: equal determinants do not make two matrices similar. Both \(I_2\) and \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) have determinant \(1\). But \(P^{-1} I_2 P = I_2\) for every \(P\), so \(I_2\) is similar only to itself.
 
 [QUESTION 4]
 [ANSWER: B]
@@ -202,15 +211,18 @@ Let \(V = \mathcal{P}_2(\mathbb{R})\) be the space of real polynomials of degree
 (C) \(0\)
 (D) \(-8\)
 (E) \(2\)
+[WHY]
+Use the basis \(\{1, x, x^2\}\). We get \(T(1) = 1 - 2 = -1\), \(T(x) = (x + 1) - 2x = 1 - x\), and \(T(x^2) = (x + 1)^2 - 2x^2 = 1 + 2x - x^2\). The matrix is upper triangular with diagonal \(-1, -1, -1\), so \(\det(T) = -1\). The value \(-8\) comes from the factor \(-2\) alone. The shift \(p(x + 1)\) adds \(1\) to each diagonal entry, and that turns each \(-2\) into \(-1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 5: Block-triangular matrices ===
 
-Many matrices in linear algebra—especially when we later analyze invariant subspaces and characteristic polynomials—break naturally into blocks. Suppose an \((p + q) \times (p + q)\) matrix \(M\) is block upper-triangular:
+A block of zeros makes a determinant much shorter. Suppose \(M\) is block upper-triangular:
 \[
 M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix},
 \]
-where \(A \in M_p(F)\), \(D \in M_q(F)\), \(B\) is \(p \times q\), and the bottom-left \(q \times p\) block is entirely zero. How does \(\det(M)\) relate to \(\det(A)\) and \(\det(D)\)?
+where \(A\) is \(p \times p\), \(D\) is \(q \times q\), \(B\) is \(p \times q\), and the lower-left block is zero. How is \(\det(M)\) related to \(\det(A)\) and \(\det(D)\)?
 
 [CALLOUT]
 id: block-triangular-det
@@ -225,21 +237,21 @@ If \(A \in M_p(F)\), \(D \in M_q(F)\), and \(B\) is a \(p \times q\) matrix, the
 By transpose invariance, the same formula holds for block lower-triangular matrices \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\).
 [/CALLOUT]
 
-We can prove [REF: block-triangular-det | the block-triangular formula] by row-reducing the top block and bottom block separately—without ever mixing rows from the top \(p\) rows into the bottom \(q\) rows.
-1. Perform elementary row operations on the first \(p\) rows of \(M\) alone (corresponding to left-multiplying \(A\) by elementary matrices \(E_1, \dots, E_r\)) to reduce \(A\) to an upper-triangular matrix \(U_A\). These operations modify \(B\) to some matrix \(\tilde{B}\), leave the zero block \(0\) and \(D\) completely untouched, and multiply the determinant of \(M\) by the exact same scalar factor \(\alpha = \det(E_r)\cdots\det(E_1)\) that satisfies \(\det(U_A) = \alpha \det(A)\).
-2. Next, perform elementary row operations on the last \(q\) rows of \(M\) alone (corresponding to left-multiplying \(D\) by elementary matrices \(F_1, \dots, F_s\)) to reduce \(D\) to an upper-triangular matrix \(U_D\). Because the bottom-left block is zero, these operations leave the zero block as \(0\) and do not touch the top \(p\) rows; they multiply the determinant by \(\beta = \det(F_s)\cdots\det(F_1)\) satisfying \(\det(U_D) = \beta \det(D)\).
+To prove [REF: block-triangular-det | this], reduce the top \(p\) rows and the bottom \(q\) rows separately.
+1. Use operations on the top \(p\) rows to turn \(A\) into a triangular matrix \(U_A\). The block \(B\) becomes some \(\tilde{B}\), and the bottom rows do not change. The determinant of \(M\) is multiplied by the same factor \(\alpha \neq 0\) as that of \(A\), so \(\det(U_A) = \alpha \det(A)\).
+2. Use operations on the bottom \(q\) rows to turn \(D\) into a triangular matrix \(U_D\). The zero block stays zero. The determinant is multiplied by some \(\beta \neq 0\), with \(\det(U_D) = \beta \det(D)\).
 
-After both stages, \(M\) has been transformed into the fully upper-triangular matrix
+The result is the triangular matrix
 \[
 \begin{bmatrix} U_A & \tilde{B} \\ 0 & U_D \end{bmatrix},
 \]
-whose diagonal entries are simply the diagonal entries of \(U_A\) followed by the diagonal entries of \(U_D\). Therefore
+whose diagonal is that of \(U_A\) followed by that of \(U_D\). Therefore
 \[
 \alpha \beta \det(M) = \det\begin{bmatrix} U_A & \tilde{B} \\ 0 & U_D \end{bmatrix} = \det(U_A)\det(U_D) = (\alpha \det(A))(\beta \det(D)).
 \]
-Since \(\alpha \neq 0\) and \(\beta \neq 0\), cancelling \(\alpha \beta\) from both sides yields \(\det(M) = \det(A)\det(D)\). By induction, the determinant of any block-triangular matrix with square diagonal blocks \(A_1, \dots, A_m\) is the product \(\det(A_1)\cdots\det(A_m)\), and the off-diagonal blocks (such as \(B\)) have zero effect on the determinant.
+Cancel \(\alpha \beta\) to get \(\det(M) = \det(A)\det(D)\). The block \(B\) has no effect. With more diagonal blocks \(A_1, \dots, A_m\), the determinant is \(\det(A_1)\cdots\det(A_m)\).
 
-Notice a crucial boundary of this theorem: for a general \(2 \times 2\) block matrix \(\begin{bmatrix} A & B \\ C & D \end{bmatrix}\) where both \(B\) and \(C\) are nonzero, \(\det(M)\) is not in general equal to \(\det(A)\det(D) - \det(B)\det(C)\). Even for \(p = q = 2\), matrix blocks do not commute in general, so the scalar \(2 \times 2\) rule cannot be blindly applied to blocks.
+The zero block is essential. For a general block matrix \(\begin{bmatrix} A & B \\ C & D \end{bmatrix}\), the expression \(\det(A)\det(D) - \det(B)\det(C)\) is usually not the determinant. The formula \(ad - bc\) is for numbers, not for blocks.
 
 [QUESTION 5]
 [ANSWER: D]
@@ -253,6 +265,9 @@ M = \begin{bmatrix} 3 & 1 & 7 & -4 \\ 5 & 2 & 9 & 8 \\ 0 & 0 & 2 & -3 \\ 0 & 0 &
 (C) \(28\)
 (D) \(14\)
 (E) \(-10\)
+[WHY]
+The lower-left \(2 \times 2\) block is zero, so [REF: block-triangular-det | only the diagonal blocks count]: \(\det\begin{bmatrix} 3 & 1 \\ 5 & 2 \end{bmatrix} = 6 - 5 = 1\) and \(\det\begin{bmatrix} 2 & -3 \\ 4 & 1 \end{bmatrix} = 2 + 12 = 14\). The product is \(14\). The entries \(7\), \(-4\), \(9\) and \(8\) have no effect. The value \(-10\) comes from a sign slip in the second block, \(2 - 12\) instead of \(2 - (-12)\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -264,6 +279,9 @@ Let \(A \in M_n(\mathbb{R})\) be an orthogonal matrix, meaning \(A^T A = I_n\). 
 (C) \(\det(A) \in \{-1, 1\}\)
 (D) \(\det(A) = 0\)
 (E) \(\det(A)\) can be any nonzero real number
+[WHY]
+Take determinants in \(A^T A = I_n\). Since \(\det(A^T) = \det(A)\), we get \((\det A)^2 = 1\), so \(\det(A)\) is \(1\) or \(-1\). Both occur: rotations have \(1\) and reflections have \(-1\). Claiming \(1\) takes the square root without its negative value. The size does not decide the sign either, since \(I_n\) is orthogonal with determinant \(1\) for every \(n\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -275,6 +293,9 @@ Let \(A, B \in M_n(\mathbb{C})\) with \(n\) odd, and suppose \(AB = -BA\). Which
 (C) Both \(A\) and \(B\) must be singular
 (D) \(\det(AB) = 1\)
 (E) \(A\) and \(B\) are both invertible whenever \(A + B\) is invertible
+[WHY]
+Take determinants: \(\det(A)\det(B) = (-1)^n \det(B)\det(A) = -\det(A)\det(B)\), because \(n\) is odd. So the product \(\det(A)\det(B)\) is \(0\), and at least one factor is \(0\). Requiring both to be singular is too strong: \(A = 0\) and \(B = I_n\) satisfy \(AB = -BA\), and \(B\) is invertible.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -290,4 +311,7 @@ which identity follows for \(\det(M)\)?
 (C) \(\det(M) = \det(A)\det(D - B A^{-1} C)\)
 (D) \(\det(M) = \det(A)^{-1}\det(D - C A^{-1} B)\)
 (E) \(\det(M) = \det(A)\det(D - C A^{-1} B)\)
+[WHY]
+Both factors are [REF: block-triangular-det | block triangular]. The first has determinant \(\det(A) \cdot 1\) and the second \(1 \cdot \det(D - CA^{-1}B)\), so \(\det(M)\) is their product. The expression \(\det(A)\det(D) - \det(B)\det(C)\) copies \(ad - bc\), which does not work for blocks. In \(D - BA^{-1}C\) the blocks \(B\) and \(C\) have changed places, and matrices do not commute.
+[/WHY]
 [/BONUS]

@@ -1,8 +1,8 @@
 === SECTION 1: El polinomio característico y la invariancia por semejanza ===
 
-En la lección anterior verificamos valores propios candidatos comprobando si el sistema homogéneo \((A - \lambda I)\mathbf{x} = \mathbf{0}\) tenía una solución no trivial, y dedujimos valores propios de operadores geométricos sencillos directamente a partir de su geometría. Para una matriz general \(n \times n\) \(A \in M_n(F)\), ¿cómo hallamos sistemáticamente todos los valores propios desconocidos?
+Ya podemos comprobar si un número dado es un valor propio, y para operadores geométricos sencillos podemos ver los valores propios directamente. Pero para una matriz general \(A \in M_n(F)\), ¿cómo los hallamos todos?
 
-Combina la definición de espacio propio con el criterio de invertibilidad del determinante:
+El determinante da la respuesta, porque es cero exactamente para las matrices singulares:
 \[
 \begin{aligned}
 \lambda \in F \text{ es valor propio de } A
@@ -11,7 +11,7 @@ Combina la definición de espacio propio con el criterio de invertibilidad del d
 &\iff \det(\lambda I - A) = 0.
 \end{aligned}
 \]
-Como las entradas de \(\lambda I - A\) son polinomios lineales en la variable \(\lambda\) (a lo largo de la diagonal) y constantes (fuera de la diagonal), expandir \(\det(\lambda I - A)\) produce un polinomio mónico de grado \(n\) en \(\lambda\).
+Cada entrada diagonal de \(\lambda I - A\) es \(\lambda\) menos un número, y las demás entradas son constantes. Así que \(\det(\lambda I - A)\) es un polinomio en \(\lambda\) de grado \(n\), y es mónico: su coeficiente principal es \(1\).
 
 [CALLOUT]
 id: char-poly-def
@@ -26,17 +26,17 @@ p_A(\lambda) = \det(\lambda I_n - A).
 La ecuación \(p_A(\lambda) = 0\) es la ecuación característica de \(A\). Un escalar \(\lambda \in F\) es un valor propio de \(A\) si y solo si \(\lambda\) es una raíz de \(p_A\) en \(F\).
 [/CALLOUT]
 
-Nota sobre convenciones de signo: algunos libros de texto definen el polinomio característico como \(\det(A - \lambda I_n)\). Como \(A - \lambda I_n = -(\lambda I_n - A)\), la regla del determinante de un múltiplo escalar da
+Algunos libros usan \(\det(A - \lambda I_n)\). Como \(A - \lambda I_n = -(\lambda I_n - A)\) y la matriz tiene \(n\) filas,
 \[
 \det(A - \lambda I_n) = (-1)^n \det(\lambda I_n - A) = (-1)^n p_A(\lambda).
 \]
-Ambas convenciones tienen exactamente las mismas raíces con exactamente las mismas multiplicidades. A lo largo de este árbol estandarizamos en \(p_A(\lambda) = \det(\lambda I_n - A)\) para que \(p_A(\lambda)\) sea siempre mónico (término principal \(+\lambda^n\)), lo cual mantiene libres de problemas de signo los teoremas posteriores sobre polinomios mínimos y formas canónicas.
+Las raíces y sus multiplicidades son las mismas. Usamos \(\det(\lambda I_n - A)\) porque siempre es mónico, y así los teoremas posteriores no llevan signos adicionales.
 
-¿Depende el polinomio característico de la base elegida para representar un operador lineal \(T : V \to V\)? Supón que \(B = P^{-1} A P\) es semejante a \(A\). Escribe \(\lambda I_n = P^{-1}(\lambda I_n)P\), de modo que
+¿Depende de la base el polinomio característico de un operador \(T : V \to V\)? Supón que \(B = P^{-1} A P\). Podemos escribir \(\lambda I_n = P^{-1}(\lambda I_n)P\), así que
 \[
 \lambda I_n - B = P^{-1}(\lambda I_n)P - P^{-1} A P = P^{-1}(\lambda I_n - A)P.
 \]
-Tomar determinantes y aplicar la invariancia por semejanza de \(\det\) arroja inmediatamente
+Estas dos matrices son semejantes, así que tienen el mismo determinante:
 \[
 p_B(\lambda) = \det\bigl(P^{-1}(\lambda I_n - A)P\bigr) = \det(\lambda I_n - A) = p_A(\lambda).
 \]
@@ -47,25 +47,25 @@ label: Teorema
 title: Invariancia por semejanza del polinomio característico
 tone: key
 
-(1) Matrices semejantes tienen exactamente el mismo polinomio característico: \(p_{P^{-1}AP}(\lambda) = p_A(\lambda)\).
+(1) Matrices semejantes tienen el mismo polinomio característico: \(p_{P^{-1}AP}(\lambda) = p_A(\lambda)\).
 (2) Para cualquier operador lineal \(T : V \to V\) sobre un espacio de dimensión finita \(V\), el polinomio característico \(p_T(\lambda) = p_{[T]_{\mathcal{B}}}(\lambda)\) es independiente de la elección de la base \(\mathcal{B}\) de \(V\).
 [/CALLOUT]
 
-En consecuencia, las matrices semejantes tienen los mismos valores propios (aunque en general vectores propios diferentes: si \(A\mathbf{v} = \lambda \mathbf{v}\), entonces \((P^{-1}AP)(P^{-1}\mathbf{v}) = \lambda(P^{-1}\mathbf{v})\), por lo que el vector propio se transforma en \(P^{-1}\mathbf{v}\)).
+Así que las matrices semejantes tienen los mismos valores propios. Sus vectores propios suelen ser distintos: si \(A\mathbf{v} = \lambda \mathbf{v}\), entonces \((P^{-1}AP)(P^{-1}\mathbf{v}) = \lambda(P^{-1}\mathbf{v})\), y el vector propio pasa a ser \(P^{-1}\mathbf{v}\).
 
-Calculemos un ejemplo concreto \(3 \times 3\):
+Este es un ejemplo \(3 \times 3\):
 \[
 A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 0 \\ 3 & -1 & -2 \end{bmatrix}.
 \]
-Forma \(\lambda I_3 - A\) y expande a lo largo de la columna \(3\) (que solo tiene una entrada no nula):
+La columna \(3\) de \(\lambda I_3 - A\) tiene una sola entrada no nula, así que expande por ella:
 \[
 p_A(\lambda) = \det\begin{bmatrix} \lambda - 1 & -2 & 0 \\ 0 & \lambda - 1 & 0 \\ -3 & 1 & \lambda + 2 \end{bmatrix} = (\lambda + 2)\det\begin{bmatrix} \lambda - 1 & -2 \\ 0 & \lambda - 1 \end{bmatrix} = (\lambda + 2)(\lambda - 1)^2.
 \]
-Los valores propios son \(\lambda = -2\) (raíz simple) y \(\lambda = 1\) (raíz doble). Más generalmente, si \(A\) es triangular superior o inferior, entonces \(\lambda I_n - A\) también es triangular con entradas diagonales \(\lambda - a_{ii}\), de modo que
+Los valores propios son \(-2\), una raíz simple, y \(1\), una raíz doble. Para una matriz triangular hay aún menos que hacer: \(\lambda I_n - A\) también es triangular, con entradas diagonales \(\lambda - a_{ii}\), así que
 \[
 p_A(\lambda) = \prod_{i=1}^n (\lambda - a_{ii}),
 \]
-y los valores propios de cualquier matriz triangular son simplemente sus entradas diagonales. Asimismo, para una matriz triangular por bloques \(M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}\), la matriz \(\lambda I - M = \begin{bmatrix} \lambda I - A & -B \\ 0 & \lambda I - D \end{bmatrix}\) también es triangular por bloques, de modo que el teorema del determinante triangular por bloques da de inmediato
+y los valores propios son las entradas de la diagonal. Con los bloques ocurre lo mismo. Si \(M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}\), entonces \(\lambda I - M = \begin{bmatrix} \lambda I - A & -B \\ 0 & \lambda I - D \end{bmatrix}\) también es triangular por bloques, y
 \[
 p_M(\lambda) = p_A(\lambda)\,p_D(\lambda).
 \]
@@ -82,30 +82,33 @@ A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & -1 & 3 \\ 1 & 0 & 2 \end{bmatrix}?
 (C) \(\lambda(\lambda + 1)(\lambda - 3)\)
 (D) \(-(\lambda + 1)(\lambda - 3)\lambda\)
 (E) \((\lambda + 1)(\lambda^2 - 3\lambda + 4)\)
+[WHY]
+La columna \(2\) de \(\lambda I_3 - A\) solo tiene la entrada \(\lambda + 1\), así que expande por ella. Queda \((\lambda - 1)(\lambda - 2) - (-2)(-1) = \lambda^2 - 3\lambda = \lambda(\lambda - 3)\). Así que \(p_A(\lambda) = \lambda(\lambda + 1)(\lambda - 3)\). El factor \(\lambda^2 - 3\lambda + 4\) sale de sumar el \(2\) en lugar de restarlo. Como comprobación, las raíces suman \(0 - 1 + 3 = 2\), que es la traza.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Coeficientes de \(p_A(\lambda)\), traza y determinante ===
 
-Tres coeficientes del polinomio de grado \(n\) \(p_A(\lambda) = \lambda^n + c_{n-1}\lambda^{n-1} + \dots + c_1 \lambda + c_0\) portan invariantes directos de \(A\) independientes de la base:
-1. Término principal: Observa el producto diagonal \((\lambda - a_{11})(\lambda - a_{22})\cdots(\lambda - a_{nn})\). Todo otro término de permutación en la expansión de \(\det(\lambda I_n - A)\) escoge al menos dos entradas fuera de la diagonal (que son constantes, de grado \(0\) en \(\lambda\)), por lo que todo término de permutación fuera de la diagonal tiene grado a lo sumo \(n - 2\). Por lo tanto, los términos en \(\lambda^n\) y \(\lambda^{n-1}\) de \(p_A(\lambda)\) provienen únicamente de expandir \(\prod_{i=1}^n (\lambda - a_{ii})\):
+En \(p_A(\lambda) = \lambda^n + c_{n-1}\lambda^{n-1} + \dots + c_1 \lambda + c_0\), dos coeficientes pueden leerse en \(A\) sin desarrollar todo:
+1. El coeficiente de \(\lambda^{n-1}\). Cada producto en el desarrollo de \(\det(\lambda I_n - A)\) toma una entrada de cada fila y de cada columna. Un producto que usa una entrada fuera de la diagonal deja libres al menos dos posiciones diagonales, así que su grado es a lo sumo \(n - 2\). Los términos en \(\lambda^n\) y \(\lambda^{n-1}\) salen entonces solo del producto de la diagonal:
 \[
 \prod_{i=1}^n (\lambda - a_{ii}) = \lambda^n - (a_{11} + a_{22} + \dots + a_{nn})\lambda^{n-1} + (\text{términos de grado } \le n - 2).
 \]
-Recuerda que la suma de las entradas diagonales de \(A\) es la traza, \(\operatorname{tr}(A) = \sum_{i=1}^n a_{ii}\). Así, \(c_{n-1} = -\operatorname{tr}(A)\), lo cual demuestra simultáneamente que \(\operatorname{tr}(A)\) es invariante por semejanza, puesto que \(p_A(\lambda)\) lo es.
-2. Término constante: Sustituye \(\lambda = 0\) en \(p_A(\lambda) = \det(\lambda I_n - A)\):
+La suma de las entradas diagonales es la traza, \(\operatorname{tr}(A) = \sum_{i=1}^n a_{ii}\), así que \(c_{n-1} = -\operatorname{tr}(A)\). Como \(p_A(\lambda)\) es igual para matrices semejantes, la traza también lo es.
+2. El término constante. Pon \(\lambda = 0\) en \(p_A(\lambda) = \det(\lambda I_n - A)\):
 \[
 c_0 = p_A(0) = \det(-A) = (-1)^n \det(A).
 \]
 
-En particular, para toda matriz \(2 \times 2\) \(A\), esto proporciona la fórmula ultrarrápida
+Para una matriz \(2 \times 2\) estos son todos los coeficientes, así que
 \[
 p_A(\lambda) = \lambda^2 - \operatorname{tr}(A)\,\lambda + \det(A).
 \]
-Además, sobre \(\mathbb{C}\) (por el Teorema Fundamental del Álgebra), \(p_A(\lambda)\) siempre se factoriza completamente en factores lineales \(p_A(\lambda) = (\lambda - \lambda_1)(\lambda - \lambda_2)\cdots(\lambda - \lambda_n)\), donde \(\lambda_1, \dots, \lambda_n \in \mathbb{C}\) son los valores propios repetidos según sus multiplicidades como raíces. Expandir ese producto e igualar los términos en \(\lambda^{n-1}\) y constante produce las fórmulas de Vieta para matrices:
+Sobre \(\mathbb{C}\), el Teorema Fundamental del Álgebra dice que \(p_A(\lambda)\) siempre se factoriza como \((\lambda - \lambda_1)(\lambda - \lambda_2)\cdots(\lambda - \lambda_n)\), donde los valores propios se repiten según su multiplicidad. Desarrollar este producto y comparar coeficientes da
 \[
 \operatorname{tr}(A) = \sum_{i=1}^n \lambda_i, \qquad \det(A) = \prod_{i=1}^n \lambda_i.
 \]
-(Nota con cuidado: sobre \(\mathbb{R}\), estas identidades valen siempre que \(p_A(\lambda)\) se escinda completamente en factores lineales reales; si \(p_A(\lambda)\) tiene raíces complejas no reales, las identidades siguen valiendo una vez incluidas todas las \(n\) raíces complejas en la suma y el producto.)
+Para una matriz real con valores propios no reales, las dos fórmulas siguen valiendo, siempre que incluyas las \(n\) raíces complejas.
 
 [CALLOUT]
 id: trace-det-charpoly
@@ -123,7 +126,7 @@ Siempre que \(p_A(\lambda) = \prod_{i=1}^n (\lambda - \lambda_i)\) se escinda en
 \]
 [/CALLOUT]
 
-Estas dos identidades brindan una comprobación rápida sin esfuerzo cada vez que calcules valores propios a mano: suma sus valores propios (con multiplicidades) y verifica que la suma sea igual a \(\operatorname{tr}(A)\); multiplícalos y verifica que el producto sea igual a \(\det(A)\).
+Usa [REF: trace-det-charpoly | estas fórmulas] para comprobar tus valores propios. Contados con su multiplicidad, deben sumar \(\operatorname{tr}(A)\) y multiplicar \(\det(A)\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -134,6 +137,9 @@ Supón que \(A \in M_3(\mathbb{C})\) tiene polinomio característico \(p_A(\lamb
 (C) \(\operatorname{tr}(A) = -5\) y \(\det(A) = -24\)
 (D) \(\operatorname{tr}(A) = 5\) y \(\det(A) = 24\)
 (E) \(\operatorname{tr}(A) = 2\) y \(\det(A) = 24\)
+[WHY]
+Por [REF: trace-det-charpoly | las fórmulas de los coeficientes], el coeficiente de \(\lambda^2\) es \(-\operatorname{tr}(A)\), así que \(\operatorname{tr}(A) = -5\). El término constante es \((-1)^3 \det(A) = -24\), así que \(\det(A) = 24\). Leer \(5\) y \(-24\) directamente del polinomio olvida ambos signos. El signo del término constante cambia solo cuando \(n\) es impar, como aquí.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -149,11 +155,14 @@ sobre \(\mathbb{C}\).
 (C) \(-3, 2, 2 + i, 2 - i\)
 (D) \(3, -2, 2 + i, 2 - i\)
 (E) \(3, -2, 1 + 2i, 1 - 2i\)
+[WHY]
+Los valores propios son los de los dos bloques diagonales. El primero tiene traza \(1\) y determinante \(-6\), así que \(\lambda^2 - \lambda - 6 = (\lambda - 3)(\lambda + 2)\). El segundo tiene traza \(4\) y determinante \(5\), así que \(\lambda^2 - 4\lambda + 5 = 0\) y \(\lambda = 2 \pm i\). Las entradas diagonales \(1, 0, 3, 1\) serían los valores propios solo si los propios bloques fueran triangulares.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Multiplicidad algebraica frente a multiplicidad geométrica ===
 
-Cuando una raíz \(\lambda_0\) de \(p_T(\lambda)\) está repetida, dos enteros distintos miden con qué intensidad aparece \(\lambda_0\) en la estructura de \(T\): uno cuenta su multiplicidad como raíz del polinomio y el otro mide la dimensión de su espacio propio.
+Cuando una raíz \(\lambda_0\) de \(p_T(\lambda)\) está repetida, hay dos cosas distintas que contar: cuántas veces es raíz y cuántos vectores propios independientes tiene.
 
 [CALLOUT]
 id: multiplicities-def
@@ -163,7 +172,7 @@ tone: key
 
 Sea \(\lambda_0 \in F\) un valor propio de un operador lineal \(T : V \to V\) (o matriz \(A \in M_n(F)\)).
 
-(1) La multiplicidad algebraica \(m_a(\lambda_0)\) es la multiplicidad de \(\lambda_0\) como raíz de \(p_T(\lambda)\); esto es, el mayor entero positivo \(m\) tal que \((\lambda - \lambda_0)^m\) divide a \(p_T(\lambda)\).
+(1) La multiplicidad algebraica \(m_a(\lambda_0)\) es la multiplicidad de \(\lambda_0\) como raíz de \(p_T(\lambda)\): el mayor entero \(m\) tal que \((\lambda - \lambda_0)^m\) divide a \(p_T(\lambda)\).
 (2) La multiplicidad geométrica \(m_g(\lambda_0)\) es la dimensión del espacio propio \(E_{\lambda_0}\):
 \[
 m_g(\lambda_0) = \dim(E_{\lambda_0}) = \dim\ker(T - \lambda_0 I) = n - \operatorname{rank}(A - \lambda_0 I).
@@ -171,15 +180,15 @@ m_g(\lambda_0) = \dim(E_{\lambda_0}) = \dim\ker(T - \lambda_0 I) = n - \operator
 (3) Un valor propio \(\lambda_0\) se denomina defectivo si \(m_g(\lambda_0) < m_a(\lambda_0)\).
 [/CALLOUT]
 
-Compara dos matrices \(3 \times 3\) que comparten exactamente el mismo polinomio característico \(p(\lambda) = (\lambda - 1)^2(\lambda + 2)\):
+Compara dos matrices \(3 \times 3\) con el mismo polinomio característico, \(p(\lambda) = (\lambda - 1)^2(\lambda + 2)\):
 \[
 A_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -2 \end{bmatrix}, \qquad A_2 = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -2 \end{bmatrix}.
 \]
-Ambas tienen exactamente la misma gráfica polinómica abajo: una raíz simple en \(\lambda = -2\) (\(m_a(-2) = 1\)) y una raíz doble tangente en \(\lambda = 1\) (\(m_a(1) = 2\)). Sin embargo, observa sus espacios propios para \(\lambda = 1\):
+Ambas dan el gráfico de abajo, con una raíz simple en \(-2\) y una raíz doble en \(1\). Pero sus espacios propios para \(\lambda = 1\) son distintos:
 - Para \(A_1\), \(A_1 - I = \operatorname{diag}(0, 0, -3)\) tiene rango \(1\), de modo que \(m_g(1) = 3 - 1 = 2 = m_a(1)\).
 - Para \(A_2\), \(A_2 - I = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -3 \end{bmatrix}\) tiene rango \(2\), de modo que \(m_g(1) = 3 - 2 = 1 < m_a(1) = 2\): \(\lambda = 1\) es defectivo para \(A_2\).
 
-La gráfica de \(p(\lambda)\) determina por completo a \(m_a(\lambda_0)\), pero no puede distinguir \(A_1\) de \(A_2\); calcular \(m_g(\lambda_0)\) siempre requiere hallar la nulidad de \(A - \lambda_0 I\).
+Así que el polinomio nos dice \(m_a(\lambda_0)\) y nada más sobre estas dos matrices. Para hallar \(m_g(\lambda_0)\) debemos reducir \(A - \lambda_0 I\).
 
 [GRAPH]
 type: function2d
@@ -194,7 +203,7 @@ point: -2, 0 | label: \((-2, 0)\)
 point: 1, 0 | label: \((1, 0)\)
 [/GRAPH]
 
-¿Puede \(m_g(\lambda_0)\) superar alguna vez a \(m_a(\lambda_0)\)? Nunca. Aquí está la desigualdad central que conecta ambas multiplicidades, demostrada mediante extensión de bases y determinantes triangulares por bloques.
+En \(A_2\) la multiplicidad geométrica es la menor. ¿Podría alguna vez ser la mayor? No.
 
 [CALLOUT]
 id: mult-inequality
@@ -206,24 +215,24 @@ Para todo valor propio \(\lambda_0 \in F\) de un operador lineal \(T : V \to V\)
 \[
 1 \le m_g(\lambda_0) \le m_a(\lambda_0).
 \]
-En particular, toda raíz simple de \(p_T(\lambda)\) (donde \(m_a(\lambda_0) = 1\)) satisface automáticamente \(m_g(\lambda_0) = 1\).
+En particular, toda raíz simple de \(p_T(\lambda)\) (donde \(m_a(\lambda_0) = 1\)) satisface \(m_g(\lambda_0) = 1\).
 [/CALLOUT]
 
-Para demostrar [REF: mult-inequality | la desigualdad de multiplicidades], nota primero que \(m_g(\lambda_0) \ge 1\) porque \(\lambda_0\) es un valor propio, de modo que \(E_{\lambda_0}\) contiene al menos un vector propio no nulo. Sea \(k = m_g(\lambda_0) = \dim(E_{\lambda_0})\), y elige una base \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) de \(E_{\lambda_0}\). Extiende este conjunto linealmente independiente a una base
+Para demostrar [REF: mult-inequality | esto], sea \(k = m_g(\lambda_0)\). Es al menos \(1\), porque un valor propio tiene un vector propio no nulo. Toma una base \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) de \(E_{\lambda_0}\) y extiéndela a una base
 \[
 \mathcal{B} = \{\mathbf{v}_1, \dots, \mathbf{v}_k, \mathbf{w}_1, \dots, \mathbf{w}_{n-k}\}
 \]
-de todo el espacio \(V\). ¿Qué aspecto tiene la matriz \([T]_{\mathcal{B}}\) en esta base? Para cada \(j = 1, \dots, k\), tenemos \(T(\mathbf{v}_j) = \lambda_0 \mathbf{v}_j\), por lo que la columna \(j\) de \([T]_{\mathcal{B}}\) tiene \(\lambda_0\) en la fila \(j\) y \(0\) en todas las demás filas. En consecuencia, \([T]_{\mathcal{B}}\) adopta la forma triangular superior por bloques
+de \(V\). Para \(j \le k\) tenemos \(T(\mathbf{v}_j) = \lambda_0 \mathbf{v}_j\), así que la columna \(j\) de \([T]_{\mathcal{B}}\) tiene \(\lambda_0\) en la fila \(j\) y ceros en las demás. La matriz es triangular por bloques:
 \[
 [T]_{\mathcal{B}} = \begin{bmatrix} \lambda_0 I_k & B \\ 0 & C \end{bmatrix},
 \]
-donde \(B\) es \(k \times (n - k)\) y \(C \in M_{n-k}(F)\). Por [REF: char-poly-similarity.2 | la independencia de base de \(p_T\)] y la fórmula del determinante triangular por bloques,
+donde \(B\) es \(k \times (n - k)\) y \(C\) es cuadrada de tamaño \(n - k\). [REF: char-poly-similarity.2 | Cualquier base da el mismo polinomio], así que
 \[
 p_T(\lambda) = \det(\lambda I_n - [T]_{\mathcal{B}}) = \det\begin{bmatrix} (\lambda - \lambda_0)I_k & -B \\ 0 & \lambda I_{n-k} - C \end{bmatrix} = (\lambda - \lambda_0)^k \, p_C(\lambda).
 \]
-Como \((\lambda - \lambda_0)^k\) divide a \(p_T(\lambda)\) y \(m_a(\lambda_0)\) es la mayor potencia de \((\lambda - \lambda_0)\) que divide a \(p_T(\lambda)\), concluimos de inmediato que \(k \le m_a(\lambda_0)\), es decir, \(m_g(\lambda_0) \le m_a(\lambda_0)\).
+Así que \((\lambda - \lambda_0)^k\) divide a \(p_T(\lambda)\). Como \(m_a(\lambda_0)\) es la mayor potencia que lo hace, \(k \le m_a(\lambda_0)\).
 
-Observa cómo funciona esa demostración: incluso si \(C\) llega a tener también a \(\lambda_0\) como valor propio (que es exactamente lo que ocurre para una matriz defectiva como \(A_2\) arriba, donde \(k = 1\) y \((\lambda - 1)\) también divide a \(p_C(\lambda) = (\lambda - 1)(\lambda + 2)\)), está siempre garantizado que el factor \((\lambda - \lambda_0)^k\) divide a \(p_T(\lambda)\).
+¿Cuándo es estricta la desigualdad? Cuando \(\lambda_0\) también es raíz de \(p_C(\lambda)\). Eso es lo que ocurre con \(A_2\): allí \(k = 1\) y \(p_C(\lambda) = (\lambda - 1)(\lambda + 2)\) aporta un segundo factor \(\lambda - 1\) sin un segundo vector propio.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -238,6 +247,9 @@ B = \begin{bmatrix} 2 & 0 & 1 \\ -1 & 3 & -1 \\ 1 & 0 & 2 \end{bmatrix}.
 (C) \(m_a(3) = 1\) y \(m_g(3) = 1\) (no defectivo)
 (D) \(m_a(3) = 3\) y \(m_g(3) = 1\) (defectivo)
 (E) \(m_a(3) = 1\) y \(m_g(3) = 2\) (defectivo)
+[WHY]
+Expande por la columna \(2\): \(p_B(\lambda) = (\lambda - 3)((\lambda - 2)^2 - 1) = (\lambda - 3)^2(\lambda - 1)\), así que \(m_a(3) = 2\). Las filas de \(B - 3I\) son \((-1, 0, 1)\), \((-1, 0, -1)\) y \((1, 0, -1)\). Las dos primeras son independientes, así que el rango es \(2\) y \(m_g(3) = 3 - 2 = 1\). Suponer que una raíz doble siempre tiene dos vectores propios independientes da \(m_g(3) = 2\), pero eso debe comprobarse con el rango.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -249,6 +261,9 @@ Supón que \(A \in M_4(\mathbb{R})\) tiene polinomio característico \(p_A(\lamb
 (C) \(A\) es singular
 (D) \(\operatorname{tr}(A) = -3\)
 (E) \(A\) es semejante a \(\operatorname{diag}(2, 2, 2, -5)\)
+[WHY]
+La raíz \(-5\) es simple, así que [REF: mult-inequality | \(1 \le m_g(-5) \le 1\)] y \(\dim\ker(A + 5I_4) = 1\). Para la raíz \(2\) solo sabemos que la dimensión es \(1\), \(2\) o \(3\). Afirmar que es \(3\), o que \(A\) es semejante a una matriz diagonal, es cierto para algunas de estas matrices pero no para todas. La traza es \(2 + 2 + 2 - 5 = 1\), y \(\det(A) = -40 \neq 0\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -260,6 +275,9 @@ Sean \(A, B \in M_3(\mathbb{R})\) con \(A\) invertible. Supón que el producto \
 (C) \(-6\)
 (D) \(6\)
 (E) No puede determinarse sin conocer \(A\) y \(B\) por separado
+[WHY]
+Como \(A\) es invertible, \(BA = A^{-1}(AB)A\). Así que \(BA\) es semejante a \(AB\) y tiene los mismos valores propios: \(1\), \(-2\) y \(5\). Entonces \(\operatorname{tr}(BA) = 4\), \(\det(BA) = -10\), y la suma es \(-6\). La respuesta \(14\) pierde el signo del determinante. No necesitamos \(A\) y \(B\) por separado, aunque \(AB\) y \(BA\) suelen ser matrices distintas.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -271,6 +289,9 @@ Supón que \(A \in M_n(\mathbb{C})\) (\(n \ge 2\)) tiene \(\operatorname{rank}(A
 (C) \(\lambda^{n-1}(\lambda + \operatorname{tr}(A))\)
 (D) \(\lambda^{n-2}(\lambda - \operatorname{tr}(A))^2\)
 (E) \(\lambda^{n-1}(\lambda - \operatorname{tr}(A))\)
+[WHY]
+La nulidad es \(n - 1\), así que \(0\) es un valor propio con multiplicidad geométrica \(n - 1\), y [REF: mult-inequality | su multiplicidad algebraica es al menos esa]. Así que \(\lambda^{n-1}\) divide a \(p_A(\lambda)\), y queda un factor \(\lambda - c\). Los valores propios suman la traza, así que \(c = \operatorname{tr}(A)\). Escribir \(\lambda + \operatorname{tr}(A)\) tiene el signo equivocado: su raíz es \(-\operatorname{tr}(A)\). Prueba \(\operatorname{diag}(1, 0)\), donde \(p(\lambda) = \lambda(\lambda - 1)\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -282,4 +303,7 @@ Supón que \(A \in M_3(\mathbb{R})\) tiene polinomio característico \(p_A(\lamb
 (C) \(6\lambda^3 - 11\lambda^2 + 6\lambda - 1\)
 (D) \(\lambda^3 - \dfrac{11}{6}\lambda^2 + \lambda - \dfrac{1}{6}\)
 (E) \(\lambda^3 - \dfrac{1}{6}\lambda^2 + \dfrac{1}{11}\lambda - \dfrac{1}{6}\)
+[WHY]
+Si \(A\mathbf{v} = \lambda\mathbf{v}\), entonces \(A^{-1}\mathbf{v} = \frac{1}{\lambda}\mathbf{v}\), así que los valores propios de \(A^{-1}\) son \(1\), \(\frac{1}{2}\) y \(\frac{1}{3}\). Su suma es \(\frac{11}{6}\), los productos de dos en dos suman \(\frac{1}{2} + \frac{1}{3} + \frac{1}{6} = 1\), y el producto de los tres es \(\frac{1}{6}\). El polinomio \(6\lambda^3 - 11\lambda^2 + 6\lambda - 1\) tiene las mismas raíces, pero un polinomio característico debe empezar con \(\lambda^3\).
+[/WHY]
 [/BONUS]

@@ -1,12 +1,12 @@
 === SECTION 1: Medición de la invertibilidad mediante tres axiomas ===
 
-Dada una matriz \(A\) de tamaño \(n \times n\) con entradas en un cuerpo \(F\) (a lo largo de este árbol, \(F = \mathbb{R}\) o \(F = \mathbb{C}\)), la eliminación gaussiana reduce \(A\) a la forma escalonada reducida por filas y nos indica si \(A\) es invertible: \(A\) es invertible si y solo si cada fila produce un pivote, de modo que su forma escalonada reducida por filas es la matriz identidad \(I_n\). Sin embargo, ejecutar todo el algoritmo cada vez que queremos comprobar la invertibilidad —o seguir cómo depende la invertibilidad de un parámetro dentro de \(A\)— resulta engorroso. ¿Podemos asociar un único escalar \(\det(A) \in F\) a cada matriz \(A\) de tamaño \(n \times n\) que resuma su estructura de filas y cambia de manera completamente predecible bajo operaciones elementales de fila?
+La reducción por filas nos dice si una matriz cuadrada \(A\) es invertible: lo es cuando la forma reducida es \(I_n\). Pero ejecutar todo el algoritmo es lento cuando queremos probar muchas matrices, o cuando \(A\) contiene un parámetro. ¿Podría un solo número, \(\det(A)\), llevar esa respuesta? Tendría que cambiar de manera predecible con cada operación por fila, para poder seguirlo durante la reducción. (En este curso las entradas pertenecen a un cuerpo \(F\), que siempre es \(\mathbb{R}\) o \(\mathbb{C}\).)
 
-Para matrices \(2 \times 2\), quizá ya conozca la expresión \(ad - bc\) para \(A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\). En lugar de adivinar fórmulas en dimensiones superiores buscando patrones, preguntémonos qué reglas algebraicas debería satisfacer una función escalar sobre las filas de una matriz \(n \times n\). Escribe \(M_n(F)\) para el conjunto de todas las matrices \(n \times n\) con entradas en \(F\), y expresa una matriz \(A \in M_n(F)\) mediante sus filas \(\mathbf{r}_1, \mathbf{r}_2, \dots, \mathbf{r}_n \in F^{1 \times n}\) como
+Para matrices \(2 \times 2\) quizá conozcas la fórmula \(ad - bc\). Adivinar una fórmula parecida para tamaños mayores es difícil. Es más fácil decidir qué reglas debe obedecer el número y luego ver qué se deduce. Escribe \(M_n(F)\) para el conjunto de matrices \(n \times n\) con entradas en \(F\), y escribe una matriz por sus filas:
 \[
 A = \begin{bmatrix} \mathbf{r}_1 \\ \mathbf{r}_2 \\ \vdots \\ \mathbf{r}_n \end{bmatrix}.
 \]
-Al tratar el determinante como una función de los \(n\) vectores fila \(\det(\mathbf{r}_1, \dots, \mathbf{r}_n)\), lo caracterizamos mediante solo tres axiomas.
+Tratamos el determinante como una función de las \(n\) filas, \(\det(\mathbf{r}_1, \dots, \mathbf{r}_n)\). Bastan tres reglas.
 
 [CALLOUT]
 id: det-axioms
@@ -24,11 +24,11 @@ Una función determinante sobre \(M_n(F)\) es una aplicación \(\det : M_n(F) \t
 (3) Normalización: \(\det(I_n) = 1\).
 [/CALLOUT]
 
-Presta mucha atención a lo que dice [REF: det-axioms.1 | la multilinealidad] y a lo que no dice. Es lineal en una fila a la vez mientras las otras \(n - 1\) filas permanecen congeladas. No afirma que \(\det(A + B) = \det(A) + \det(B)\) ni que \(\det(cA) = c \det(A)\). Por ejemplo, escalar una sola fila por \(c\) multiplica el determinante por \(c\); escalar todas las \(n\) filas por \(c\) aplica esa regla \(n\) veces por separado, multiplicando el determinante por \(c^n\), no por \(c\).
+Lee con cuidado [REF: det-axioms.1 | la primera regla]. Se refiere a una fila a la vez, con las demás fijas. No dice que \(\det(A + B) = \det(A) + \det(B)\), ni que \(\det(cA) = c \det(A)\). Escalar una fila por \(c\) multiplica el determinante por \(c\). Escalar las \(n\) filas hace esto \(n\) veces, así que \(\det(cA) = c^n \det(A)\).
 
-Una consecuencia inmediata de [REF: det-axioms.1 | la multilinealidad] es que toda matriz que contenga una fila completa de ceros tiene determinante \(0\): escribe la fila nula como \(0 \cdot \mathbf{0}\), extrae el escalar \(0\) de esa fila y obtén \(\det(A) = 0 \cdot \det(A) = 0\).
+Las reglas tienen consecuencias inmediatas. Una matriz con una fila nula tiene determinante \(0\): por [REF: det-axioms.1 | la multilinealidad], podemos sacar el escalar \(0\) de esa fila.
 
-Una segunda consecuencia conecta [REF: det-axioms.2 | la propiedad alternante] con el intercambio de filas. Supón que \(A\) tiene filas \(\mathbf{r}_1, \dots, \mathbf{r}_n\), y elige dos índices de fila distintos \(i < j\). Reemplaza tanto la fila \(i\) como la fila \(j\) por su suma \(\mathbf{r}_i + \mathbf{r}_j\) manteniendo fijas todas las demás filas. Como la matriz resultante tiene dos filas idénticas, [REF: det-axioms.2 | la propiedad alternante] obliga a que su determinante sea \(0\). Ahora desarrolla usando [REF: det-axioms.1 | la multilinealidad] primero en la fila \(i\) y luego en la fila \(j\):
+¿Qué ocurre cuando intercambiamos dos filas, \(i\) y \(j\)? Pon la suma \(\mathbf{r}_i + \mathbf{r}_j\) en ambas posiciones. La matriz tiene ahora dos filas iguales, así que por [REF: det-axioms.2 | la segunda regla] su determinante es \(0\). Desarrolla por [REF: det-axioms.1 | linealidad], primero en la fila \(i\) y luego en la fila \(j\):
 \[
 \begin{aligned}
 0 &= \det(\dots, \mathbf{r}_i + \mathbf{r}_j, \dots, \mathbf{r}_i + \mathbf{r}_j, \dots) \\
@@ -36,21 +36,21 @@ Una segunda consecuencia conecta [REF: det-axioms.2 | la propiedad alternante] c
   &\quad + \det(\dots, \mathbf{r}_j, \dots, \mathbf{r}_i, \dots) + \det(\dots, \mathbf{r}_j, \dots, \mathbf{r}_j, \dots).
 \end{aligned}
 \]
-El primer y el cuarto término se anulan porque cada uno tiene una fila repetida. Lo que queda es
+El primer término y el último tienen una fila repetida, así que son \(0\). Lo que queda es
 \[
 0 = \det(\dots, \mathbf{r}_i, \dots, \mathbf{r}_j, \dots) + \det(\dots, \mathbf{r}_j, \dots, \mathbf{r}_i, \dots),
 \]
-de modo que intercambiar las filas \(i\) y \(j\) multiplica el determinante por \(-1\). Recíprocamente, si una función cambia de signo siempre que se intercambian dos filas y \(A\) tiene \(\mathbf{r}_i = \mathbf{r}_j\) (\(i \neq j\)), intercambiar esas filas idénticas deja a \(A\) intacta mientras niega su valor, dando \(\det(A) = -\det(A)\), o bien \(2\det(A) = 0\). Como \(F = \mathbb{R}\) o \(\mathbb{C}\) cumple \(2 \neq 0\), dividimos por \(2\) para concluir \(\det(A) = 0\). Así, sobre \(\mathbb{R}\) o \(\mathbb{C}\), la propiedad alternante es completamente equivalente al cambio de signo bajo cualquier intercambio de filas (antisimetría).
+Así que un intercambio cambia el signo del determinante. Las dos propiedades dicen lo mismo. Si los intercambios cambian el signo y \(A\) tiene dos filas iguales, entonces intercambiarlas deja \(A\) como estaba, así que \(\det(A) = -\det(A)\) y \(\det(A) = 0\).
 
-=== SECTION 2: Operaciones elementales de fila y matrices elementales ===
+=== SECTION 2: Operaciones elementales por fila y matrices elementales ===
 
-Ya sabemos cómo afectan a \(\det(A)\) el escalamiento de filas y el intercambio de filas. ¿Qué ocurre con la tercera operación elemental de fila, el reemplazo de fila, en el cual sustituimos la fila \(i\) por \(\mathbf{r}_i + c \mathbf{r}_j\) para algún \(j \neq i\) y un escalar \(c \in F\)? Desarrolla en la fila \(i\) usando [REF: det-axioms.1 | la multilinealidad]:
+Ya sabemos qué hacen el escalamiento y el intercambio. La tercera operación reemplaza la fila \(i\) por \(\mathbf{r}_i + c \mathbf{r}_j\), con \(j \neq i\). Por [REF: det-axioms.1 | linealidad] en la fila \(i\),
 \[
 \det(\dots, \mathbf{r}_i + c\mathbf{r}_j, \dots, \mathbf{r}_j, \dots) = \det(\dots, \mathbf{r}_i, \dots, \mathbf{r}_j, \dots) + c \det(\dots, \mathbf{r}_j, \dots, \mathbf{r}_j, \dots).
 \]
-La segunda matriz tiene a \(\mathbf{r}_j\) tanto en la fila \(i\) como en la fila \(j\), por lo que su determinante se anula por [REF: det-axioms.2 | la propiedad alternante]. Por lo tanto, el reemplazo de fila deja el determinante completamente invariante.
+La última matriz tiene \(\mathbf{r}_j\) dos veces, así que su determinante es [REF: det-axioms.2 | cero]. Un reemplazo de fila no cambia el determinante.
 
-En \(\mathbb{R}^2\), esta invariancia tiene una imagen geométrica directa. Considera la matriz \(2 \times 2\) \(A(s) = \begin{bmatrix} 2 & 0 \\ s & 1 \end{bmatrix}\), obtenida a partir de \(\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\) sumando \(s\) veces la fila \(1\)? Más precisamente, parte de las filas \(\mathbf{r}_1 = (2, 0)\) y \(\mathbf{r}_2 = (0, 1)\), y reemplaza \(\mathbf{r}_2\) por \(\mathbf{r}_2 + s \mathbf{r}_1 = (2s, 1)\). A medida que el parámetro de cizallamiento \(s\) se desliza de un lado a otro, el paralelogramo generado por los dos vectores fila se inclina lateralmente conservando la misma longitud de base \(2\) sobre el eje horizontal y la misma altura vertical \(1\), por lo que su área permanece fija en \(2\).
+En \(\mathbb{R}^2\) podemos ver por qué. Empieza con las filas \(\mathbf{r}_1 = (2, 0)\) y \(\mathbf{r}_2 = (0, 1)\), y reemplaza \(\mathbf{r}_2\) por \(\mathbf{r}_2 + s \mathbf{r}_1 = (2s, 1)\). Al cambiar \(s\), el paralelogramo se inclina hacia un lado. Su base sigue siendo \(2\) y su altura sigue siendo \(1\), así que su área sigue siendo \(2\).
 
 [GRAPH]
 type: parametric2d
@@ -70,24 +70,24 @@ point: 2*s, 1 | label: \((2s, 1)\)
 slider: s | range: -1.5, 1.5 | init: 0.5 | step: 0.1
 [/GRAPH]
 
-Registremos el comportamiento exacto de las tres operaciones elementales de fila, junto con los determinantes de las matrices elementales correspondientes. Recuerda que una matriz elemental \(E\) se obtiene realizando una única operación elemental de fila sobre \(I_n\), y multiplicar \(A\) por la izquierda por \(E\) ejecuta exactamente esa operación de fila sobre \(A\). Aplicar cada regla primero a \(I_n\) (usando [REF: det-axioms.3 | \(\det(I_n) = 1\)]) y luego a una matriz arbitraria \(A\) produce el siguiente resumen.
+Una matriz elemental \(E\) es \(I_n\) después de una operación por fila, y \(EA\) es \(A\) después de la misma operación. Como [REF: det-axioms.3 | \(\det(I_n) = 1\)], cada regla da también el determinante de \(E\):
 
 [TABLE]
-Operación elemental de fila | Efecto sobre \(\det(A)\) | Matriz elemental \(E\) | \(\det(E)\)
+Operación elemental por fila | Efecto sobre \(\det(A)\) | Matriz elemental \(E\) | \(\det(E)\)
 Reemplazo de fila: \(R_i \leftarrow R_i + c R_j\) (\(i \neq j\)) | Sin cambio: \(\det(EA) = \det(A)\) | \(I_n\) con \(c\) en la entrada \((i, j)\) | \(1\)
 Escalamiento de fila: \(R_i \leftarrow c R_i\) (\(c \neq 0\)) | Multiplicado por \(c\): \(\det(EA) = c \det(A)\) | \(I_n\) con \(c\) en la entrada \((i, i)\) | \(c\)
 Intercambio de filas: \(R_i \leftrightarrow R_j\) (\(i \neq j\)) | Cambia de signo: \(\det(EA) = -\det(A)\) | \(I_n\) con filas \(i, j\) intercambiadas | \(-1\)
 [/TABLE]
 
-Comparar la segunda y la cuarta columna de la tabla proporciona una ley estructural clave: para toda matriz elemental \(E\) y toda matriz \(A \in M_n(F)\),
+Compara la segunda columna y la última. El factor por el que la operación cambia \(\det(A)\) es exactamente \(\det(E)\). Así que para toda matriz elemental \(E\) y toda \(A\),
 \[
 \det(EA) = \det(E)\det(A).
 \]
-Por inducción, para cualquier producto finito de matrices elementales \(E_1, \dots, E_k\),
+Usando esto varias veces,
 \[
 \det(E_k \cdots E_2 E_1 A) = \det(E_k) \cdots \det(E_2)\det(E_1)\det(A).
 \]
-Extenderemos esta regla multiplicativa de las matrices elementales a pares arbitrarios de matrices \(AB\) en la próxima lección. Por ahora, ya nos permite obtener los determinantes de todas las matrices triangulares y demostrar que los tres axiomas determinan \(\det(A)\) de forma única.
+La próxima lección extiende esto a cualquier producto \(AB\). Aquí ya nos da dos resultados: el determinante de una matriz triangular y el hecho de que las tres reglas no dejan elección para \(\det(A)\).
 
 [QUESTION 1]
 [ANSWER: B]
@@ -98,6 +98,9 @@ Sea \(A\) una matriz \(3 \times 3\) con \(\det(A) = 5\). Se forma una matriz \(B
 (C) \(60\)
 (D) \(-60\)
 (E) \(-5\)
+[WHY]
+Sigue el valor en cada paso. El intercambio cambia el signo: \(-5\). Escalar una fila por \(-3\) multiplica por \(-3\): \(15\). El reemplazo no cambia nada, así que \(\det(B) = 15\). Las respuestas con \(60\) multiplican además por \(4\), pero sumar \(4\) veces otra fila no es escalar. La respuesta \(-15\) olvida el signo del intercambio.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -112,19 +115,22 @@ B = \begin{bmatrix} \mathbf{r}_1 + 2\mathbf{r}_2 \\ 3\mathbf{r}_2 - \mathbf{r}_3
 (C) \(20\)
 (D) \(4\)
 (E) \(-4\)
+[WHY]
+Desarrolla por linealidad y descarta todo término que repita una fila. Sobreviven dos: \(\det(\mathbf{r}_1, 3\mathbf{r}_2, \mathbf{r}_3) = 3 \cdot 4 = 12\) y \(\det(2\mathbf{r}_2, -\mathbf{r}_3, \mathbf{r}_1) = -2\det(\mathbf{r}_2, \mathbf{r}_3, \mathbf{r}_1)\). Pasar de \(\mathbf{r}_2, \mathbf{r}_3, \mathbf{r}_1\) a \(\mathbf{r}_1, \mathbf{r}_2, \mathbf{r}_3\) requiere dos intercambios, así que ese término es \(-2 \cdot 4 = -8\). El total es \(12 - 8 = 4\). Quedarse en \(12\) olvida el segundo término. Estas filas no pueden tratarse como reemplazos, porque cada una usa filas que ya cambiaron.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Matrices triangulares, unicidad y fórmulas pequeñas ===
 
-¿Cómo obligan los tres axiomas a fijar el determinante de una matriz triangular superior \(U = [u_{ij}]\) (donde \(u_{ij} = 0\) siempre que \(i > j\))? Considera dos casos para las entradas diagonales \(u_{11}, u_{22}, \dots, u_{nn}\):
+Sea \(U\) triangular superior, de modo que \(u_{ij} = 0\) siempre que \(i > j\). ¿Cuál es su determinante? Hay dos casos:
 
-1. Supón que toda entrada diagonal \(u_{ii}\) es distinta de cero. Trabajando desde la última fila hacia arriba, podemos usar cada pivote \(u_{jj} \neq 0\) para eliminar toda entrada no nula directamente encima de él mediante reemplazos de fila \(R_i \leftarrow R_i - (u_{ij}/u_{jj}) R_j\) para \(i < j\). Ninguno de estos reemplazos de fila altera el determinante, y reducen \(U\) a la matriz diagonal \(\operatorname{diag}(u_{11}, u_{22}, \dots, u_{nn})\). Extraer el factor \(u_{ii}\) de cada fila \(i\) mediante [REF: det-axioms.1 | la multilinealidad] y aplicar [REF: det-axioms.3 | \(\det(I_n) = 1\)] da
+1. Todas las entradas de la diagonal son distintas de cero. Empezando por la fila inferior, usa cada \(u_{jj}\) para anular las entradas que tiene encima. Son reemplazos de fila, así que el determinante no cambia, y llegamos a la matriz diagonal \(\operatorname{diag}(u_{11}, u_{22}, \dots, u_{nn})\). Ahora saca el factor \(u_{ii}\) de cada fila:
 \[
 \det(U) = u_{11} u_{22} \cdots u_{nn} \det(I_n) = \prod_{i=1}^n u_{ii}.
 \]
-2. Supón que al menos una entrada diagonal cumple \(u_{kk} = 0\). Elige el mayor índice \(k \in \{1, \dots, n\}\) con \(u_{kk} = 0\). Entonces toda entrada diagonal por debajo de la fila \(k\) (es decir, \(u_{k+1,k+1}, \dots, u_{nn}\)) es distinta de cero. Usando las filas \(k+1, \dots, n\) de abajo hacia arriba, los reemplazos de fila anulan toda entrada en las columnas \(k+1, \dots, n\) de la fila \(k\). Como \(U\) ya era triangular superior con \(u_{kk} = 0\), la fila \(k\) ya tenía ceros en las columnas \(1, \dots, k\), y ahora también tiene ceros en las columnas \(k+1, \dots, n\). Así, la fila \(k\) se convierte en una fila nula completa sin cambiar el determinante, lo que obliga a que \(\det(U) = 0 = \prod_{i=1}^n u_{ii}\).
+2. Alguna entrada de la diagonal es \(0\). Toma la más baja, \(u_{kk} = 0\). Las entradas diagonales que están debajo no son cero, así que las filas inferiores pueden anular todo lo que hay a la derecha de la posición \(k\) en la fila \(k\). A la izquierda ya había ceros. La fila \(k\) es ahora una fila nula, así que \(\det(U) = 0\), que es también el producto de la diagonal.
 
-Nota lo limpia que es la elección del mayor índice \(k\). Y exactamente el mismo razonamiento funciona para una matriz triangular inferior \(L\) (donde \(l_{ij} = 0\) para \(i < j\)): si todos los \(l_{ii} \neq 0\), elimina hacia abajo hasta obtener \(\operatorname{diag}(l_{11}, \dots, l_{nn})\); si algún \(l_{kk} = 0\), elige el menor índice \(k\) con \(l_{kk} = 0\) y usa los pivotes no nulos \(l_{11}, \dots, l_{k-1,k-1}\) por encima de él para anular las columnas \(1, \dots, k-1\) de la fila \(k\), produciendo una fila nula.
+Para una matriz triangular inferior el argumento es el mismo, trabajando desde la fila superior hacia abajo.
 
 [CALLOUT]
 id: triangular-det
@@ -138,7 +144,7 @@ Si \(T = [t_{ij}] \in M_n(F)\) es triangular superior o triangular inferior, ent
 \]
 [/CALLOUT]
 
-Con [REF: triangular-det | la fórmula triangular] en nuestras manos, podemos demostrar de inmediato que a lo sumo una función sobre \(M_n(F)\) satisface [REF: det-axioms | los tres axiomas del determinante].
+Con [REF: triangular-det | esta fórmula] podemos mostrar que solo una función cumple [REF: det-axioms | las tres reglas].
 
 [CALLOUT]
 id: det-uniqueness
@@ -149,37 +155,37 @@ tone: key
 Para cada entero \(n \ge 1\), existe a lo sumo una función \(D : M_n(F) \to F\) que satisface multilinealidad en las filas, la propiedad alternante y \(D(I_n) = 1\).
 [/CALLOUT]
 
-Para demostrar [REF: det-uniqueness | la unicidad], sea \(D : M_n(F) \to F\) cualquier función que satisfaga [REF: det-axioms | los tres axiomas], y sea \(A \in M_n(F)\) arbitraria. Aplica eliminación gaussiana para reducir \(A\) a una matriz escalonada triangular superior \(U\), registrando cada matriz elemental \(E_1, \dots, E_k\) empleada en el proceso de modo que \(U = E_k \cdots E_1 A\). Como \(D\) satisface los axiomas, ya demostramos que
+Para demostrar [REF: det-uniqueness | esto], sea \(D\) cualquier función que cumpla [REF: det-axioms | las reglas]. Reduce \(A\) a una matriz triangular superior \(U = E_k \cdots E_1 A\). Todo lo que hemos demostrado se aplica a \(D\), así que
 \[
 D(U) = D(E_k) \cdots D(E_1) D(A),
 \]
-donde cada \(D(E_m)\) queda completamente fijado como \(1\), \(c \neq 0\) o \(-1\) según el tipo de operación. En particular, todo \(D(E_m)\) es distinto de cero, por lo que
+Cada \(D(E_m)\) es \(1\), \(-1\) o un \(c\) distinto de cero, según solo el tipo de operación. Por eso podemos dividir:
 \[
 D(A) = \frac{D(U)}{D(E_k) \cdots D(E_1)} = \frac{\prod_{i=1}^n u_{ii}}{D(E_k) \cdots D(E_1)}.
 \]
-El lado derecho depende únicamente de las entradas de \(A\) y de las operaciones de fila elegidas, no de propiedades ocultas de \(D\). Por ende, cualesquiera dos funciones \(D_1, D_2\) que satisfagan los axiomas deben coincidir en toda \(A \in M_n(F)\). Observa también qué ocurre si omitimos la normalización y solo sabemos que \(D(I_n) = \alpha\) para cierta constante \(\alpha \in F\): exactamente la misma reducción da \(D(U) = \alpha \prod_{i=1}^n u_{ii}\), de modo que \(D(A) = \alpha \det(A)\) para toda \(A \in M_n(F)\).
+Nada en el lado derecho depende de cuál \(D\) elegimos, así que dos funciones de ese tipo dan siempre el mismo valor. Si quitamos la tercera regla y solo sabemos que \(D(I_n) = \alpha\), el mismo cálculo da \(D(A) = \alpha \det(A)\).
 
-¿Existe realmente una función que satisfaga los tres axiomas para todo \(n \ge 1\)? Todavía no hemos demostrado la existencia en dimensión general \(n\): la unicidad por sí sola no descarta una contradicción entre los axiomas cuando \(n\) es grande. Para \(n = 1, 2, 3\) podemos verificar la existencia directamente escribiendo las fórmulas explícitas; para \(n \ge 1\) arbitrario, la existencia se establecerá rigurosamente mediante expansión recursiva por cofactores en una lección posterior.
+¿Existe una función así? La unicidad no lo dice: las reglas podrían contradecirse para algún \(n\). Para \(n = 2\) y \(n = 3\) podemos hallar la fórmula y comprobarla. Para \(n\) mayores, una lección posterior construye el determinante mediante la expansión por cofactores.
 
-Deduzcamos las fórmulas explícitas \(2 \times 2\) y \(3 \times 3\) directamente de [REF: det-axioms | los tres axiomas] desarrollando cada fila en términos de los vectores fila de la base estándar \(\mathbf{e}_1, \dots, \mathbf{e}_n\). Para \(n = 2\), escribe \(\mathbf{r}_1 = a \mathbf{e}_1 + b \mathbf{e}_2\) y \(\mathbf{r}_2 = c \mathbf{e}_1 + d \mathbf{e}_2\). Desarrollar por [REF: det-axioms.1 | multilinealidad] en ambas filas produce cuatro términos:
+Para \(n = 2\), escribe las filas con las filas de la base estándar: \(\mathbf{r}_1 = a \mathbf{e}_1 + b \mathbf{e}_2\) y \(\mathbf{r}_2 = c \mathbf{e}_1 + d \mathbf{e}_2\). Desarrollar por [REF: det-axioms.1 | linealidad] en ambas filas da cuatro términos:
 \[
 \det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ac\det(\mathbf{e}_1, \mathbf{e}_1) + ad\det(\mathbf{e}_1, \mathbf{e}_2) + bc\det(\mathbf{e}_2, \mathbf{e}_1) + bd\det(\mathbf{e}_2, \mathbf{e}_2).
 \]
-Por [REF: det-axioms.2 | la propiedad alternante], \(\det(\mathbf{e}_1, \mathbf{e}_1) = \det(\mathbf{e}_2, \mathbf{e}_2) = 0\). Por [REF: det-axioms.3 | la normalización], \(\det(\mathbf{e}_1, \mathbf{e}_2) = \det(I_2) = 1\), e intercambiar filas da \(\det(\mathbf{e}_2, \mathbf{e}_1) = -1\). Por lo tanto,
+Los términos con una fila repetida [REF: det-axioms.2 | son cero]. Además \(\det(\mathbf{e}_1, \mathbf{e}_2) = \det(I_2) = 1\) [REF: det-axioms.3 | por la tercera regla], y un intercambio da \(\det(\mathbf{e}_2, \mathbf{e}_1) = -1\). Entonces
 \[
 \det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc.
 \]
-La sustitución directa confirma que \(ad - bc\) satisface efectivamente los tres axiomas, lo que demuestra la existencia para \(n = 2\).
+Al sustituir se ve que \(ad - bc\) cumple las tres reglas, así que para \(n = 2\) el determinante existe.
 
-Para \(n = 3\), escribe cada fila \(\mathbf{r}_i = a_{i1}\mathbf{e}_1 + a_{i2}\mathbf{e}_2 + a_{i3}\mathbf{e}_3\). Desarrollar multilinealmente en las tres filas genera \(3^3 = 27\) términos, de los cuales todo término con un vector básico repetido se anula. Solo sobreviven las \(3! = 6\) permutaciones de \((\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)\). Contando intercambios desde \((\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)\):
+Para \(n = 3\) el mismo desarrollo da \(3^3 = 27\) términos. Los que repiten una fila de la base son cero, y solo quedan los \(3! = 6\) ordenamientos de \(\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\). Cada uno tiene un signo, que se halla contando intercambios:
 - Permutaciones pares (signo \(+1\)): \((\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3)\) (0 intercambios), \((\mathbf{e}_2, \mathbf{e}_3, \mathbf{e}_1)\) (2 intercambios) y \((\mathbf{e}_3, \mathbf{e}_1, \mathbf{e}_2)\) (2 intercambios).
 - Permutaciones impares (signo \(-1\)): \((\mathbf{e}_1, \mathbf{e}_3, \mathbf{e}_2)\), \((\mathbf{e}_3, \mathbf{e}_2, \mathbf{e}_1)\) y \((\mathbf{e}_2, \mathbf{e}_1, \mathbf{e}_3)\) (cada una con 1 intercambio).
 
-Reunir esos seis productos con signo produce la fórmula explícita \(3 \times 3\):
+Sumar los seis productos con sus signos da
 \[
 \det\begin{bmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{bmatrix} = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33} - a_{13}a_{22}a_{31}.
 \]
-De nuevo, verificar los tres axiomas en este polinomio es directo (y coincide con la conocida regla de Sarrus \(3 \times 3\), la cual funciona únicamente para matrices \(3 \times 3\) y falla por completo para \(n \ge 4\), donde \(n!\) salta a \(24, 120, \dots\)).
+Esta es la regla de Sarrus, y también puede comprobarse con las tres reglas. Sirve solo para matrices \(3 \times 3\). Para \(n = 4\) ya hay \(24\) productos, y el patrón de diagonales da solo \(8\) de ellos.
 
 [QUESTION 3]
 [ANSWER: A]
@@ -194,11 +200,14 @@ D\begin{bmatrix} 0 & 2 & 1 \\ 1 & 0 & 3 \\ 0 & 0 & -2 \end{bmatrix} = -12,
 (C) \(-4\)
 (D) \(4\)
 (E) \(12\)
+[WHY]
+Sin la tercera regla, \(D(A) = D(I_3) \det(A)\). Intercambiar las dos primeras filas de la matriz la hace triangular con diagonal \(1, 2, -2\), así que su verdadero determinante es \(-(1 \cdot 2 \cdot (-2)) = 4\). Entonces \(4D(I_3) = -12\) y \(D(I_3) = -3\). Olvidar el intercambio da un determinante de \(-4\), y con él la respuesta \(3\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Cálculo eficiente de determinantes mediante eliminación gaussiana ===
 
-Para cualquier matriz de tamaño \(4 \times 4\) o mayor —e incluso para la mayoría de las matrices \(3 \times 3\)—, desarrollar \(n!\) términos de permutación resulta poco práctico. En cambio, la demostración de [REF: det-uniqueness | la unicidad] nos brinda un algoritmo computacional eficiente: reducir \(A\) a una matriz triangular superior \(U\) mediante operaciones elementales de fila, contabilizando con cuidado cada cambio de signo y cada factor de escalamiento de fila.
+Con \(n!\) productos, el desarrollo completo es inviable para \(n\) grande. La demostración de [REF: det-uniqueness | la unicidad] sugiere algo mejor: reducir \(A\) a una matriz triangular y llevar la cuenta de cada cambio en el camino.
 
 [CALLOUT]
 id: elim-bookkeeping
@@ -215,17 +224,17 @@ Para calcular \(\det(A)\) para \(A \in M_n(F)\):
 (5) Una vez alcanzada la forma triangular superior, multiplica el factor externo acumulado por \(\prod_{i=1}^n u_{ii}\).
 [/CALLOUT]
 
-Cuídate del error de registro más frecuente en [REF: elim-bookkeeping.4 | el paso (4)]: confundir «factorizar \(c\) fuera de una fila» con «escalar una fila por \(c\)». Si una fila de \(A\) es \((4, 8, -12)\), factorizar \(4\) escribe
+El error habitual está en [REF: elim-bookkeeping.4 | el paso (4)]. Sacar un factor de una fila no es lo mismo que multiplicar la fila por él. Si una fila es \((4, 8, -12)\), entonces sacar \(4\) da
 \[
 \det\begin{bmatrix} 4 & 8 & -12 \\ \dots \end{bmatrix} = 4 \det\begin{bmatrix} 1 & 2 & -3 \\ \dots \end{bmatrix},
 \]
-de modo que el \(4\) queda afuera como multiplicador. Por el contrario, si multiplicas una fila por \(2\) para eliminar fracciones dentro de la matriz, has duplicado el determinante de la matriz, por lo que debes colocar \(\frac{1}{2}\) afuera para preservar la igualdad. También ten cuidado con pasos compuestos como \(R_2 \leftarrow 2R_2 - 3R_1\): ese no es un reemplazo de fila puro. Escala \(R_2\) por \(2\) y luego resta \(3R_1\), lo cual duplica el determinante. Para ir sobre seguro, realiza reemplazos de fila puros \(R_i \leftarrow R_i + c R_j\) (con coeficiente \(1\) en \(R_i\)), o bien factoriza escalares explícitamente en un paso aparte.
+y el \(4\) queda fuera. Si en cambio multiplicas una fila por \(2\), el determinante se duplica, así que debes escribir \(\frac{1}{2}\) fuera. El paso \(R_2 \leftarrow 2R_2 - 3R_1\) esconde este problema: no es un reemplazo, porque también duplica \(R_2\). Mantén el coeficiente de \(R_i\) igual a \(1\), y saca factores en un paso aparte.
 
-Resolvamos paso a paso un ejemplo \(4 \times 4\):
+Este es un ejemplo \(4 \times 4\):
 \[
 A = \begin{bmatrix} 2 & 4 & -2 & 2 \\ 1 & 3 & 0 & 2 \\ -1 & -1 & 3 & 1 \\ 0 & 2 & 2 & 5 \end{bmatrix}.
 \]
-Primero factoriza \(2\) de la fila \(1\) para que nuestro pivote superior izquierdo sea \(1\) sin introducir fracciones:
+Saca \(2\) de la fila \(1\), para que el primer pivote sea \(1\) y no aparezcan fracciones:
 \[
 \det(A) = 2 \det\begin{bmatrix} 1 & 2 & -1 & 1 \\ 1 & 3 & 0 & 2 \\ -1 & -1 & 3 & 1 \\ 0 & 2 & 2 & 5 \end{bmatrix}.
 \]
@@ -237,12 +246,12 @@ Luego anula la columna \(2\) debajo del pivote en la fila \(2\) mediante \(R_3 \
 \[
 \det(A) = 2 \det\begin{bmatrix} 1 & 2 & -1 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 3 \end{bmatrix}.
 \]
-La matriz ya es triangular superior. Por [REF: triangular-det | la fórmula del determinante triangular], su determinante es el producto de sus entradas diagonales \(1 \cdot 1 \cdot 1 \cdot 3 = 3\), de modo que
+Esta matriz es triangular, con [REF: triangular-det | determinante] \(1 \cdot 1 \cdot 1 \cdot 3 = 3\). Entonces
 \[
 \det(A) = 2 \cdot 3 = 6.
 \]
 
-Cuando una matriz contiene un parámetro desconocido \(t\), la eliminación gaussiana funciona con la misma limpieza, siempre que evites dividir por una expresión que pueda ser cero (o separa en casos si la división es inevitable). A menudo los reemplazos de fila puros eliminan por completo la necesidad de dividir.
+El método también funciona cuando \(A\) contiene un parámetro \(t\). Solo evita dividir entre una expresión que podría ser cero. Los reemplazos de fila suelen hacer innecesaria la división.
 
 [QUESTION 4]
 [ANSWER: C]
@@ -256,6 +265,9 @@ M = \begin{bmatrix} 0 & 2 & 1 & 0 \\ 1 & -1 & 2 & 3 \\ 2 & 0 & 3 & 4 \\ 0 & 4 & 
 (C) \(-16\)
 (D) \(8\)
 (E) \(0\)
+[WHY]
+Intercambia \(R_1 \leftrightarrow R_2\) y escribe un signo menos fuera. Los reemplazos de fila llevan luego a una matriz triangular con diagonal \(1, 2, -2, -4\), cuyo producto es \(16\). Así que \(\det(M) = -16\). La respuesta \(16\) es el producto sin el signo del intercambio, lo más fácil de perder en este método.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -271,6 +283,9 @@ satisface \(\det(A(t)) = 0\)?
 (C) \(t = -2\) y \(t = 4\)
 (D) \(t = 1\) y \(t = 4\)
 (E) \(t = 2\) y \(t = 4\)
+[WHY]
+Resta \(2R_1\) a \(R_2\) y \(R_1\) a \(R_3\). La matriz queda triangular con diagonal \(1\), \(t - 4\) y \(t - 2\), así que \(\det(A(t)) = (t - 4)(t - 2)\). Es cero para \(t = 2\) y para \(t = 4\). Para \(t = 4\), observa que el cero está en la diagonal y el determinante sigue siendo el producto. Dar un solo valor olvida que cualquiera de los dos factores puede ser cero.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -286,6 +301,9 @@ J = \begin{bmatrix} 0 & 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 2 & 0 \\ 0 & 0 & 3 & 0 & 0 
 (C) \(15\)
 (D) \(-24\)
 (E) \(0\)
+[WHY]
+Intercambia las filas \(1\) y \(5\), y luego las filas \(2\) y \(4\). La fila \(3\) ya está en su lugar. El resultado es diagonal con entradas \(5, 4, 3, 2, 1\) y producto \(120\). Dos intercambios dan \((-1)^2 = 1\), así que \(\det(J) = 120\). La respuesta \(-120\) supone que una antidiagonal siempre trae un signo menos. Eso es cierto para los tamaños \(2\) y \(3\), donde basta un intercambio, pero no aquí.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -300,11 +318,14 @@ A = \begin{bmatrix} 2 & 1 & 1 & 1 \\ 1 & 2 & 1 & 1 \\ 1 & 1 & 2 & 1 \\ 1 & 1 & 1
 (C) \(1\)
 (D) \(4\)
 (E) \(9\)
+[WHY]
+Suma las filas \(2\), \(3\) y \(4\) a la fila \(1\). Cada entrada de la fila \(1\) pasa a ser \(5\), así que saca el factor \(5\) y deja una fila de unos. Restar esa fila a las demás deja unos en la diagonal y ceros debajo. El determinante es \(5 \cdot 1 = 5\). El producto de la diagonal, \(2^4 = 16\), solo sería correcto si la matriz fuera triangular.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
 [ANSWER: D]
-Sean \(a, b, c \in \mathbb{R}\). Al aplicar operaciones elementales de fila para reducir a forma triangular superior, ¿qué expresión es igual a
+Sean \(a, b, c \in \mathbb{R}\). Al aplicar operaciones elementales por fila para reducir a forma triangular superior, ¿qué expresión es igual a
 \[
 \det\begin{bmatrix} 1 & a & a^2 \\ 1 & b & b^2 \\ 1 & c & c^2 \end{bmatrix}?
 \]
@@ -314,4 +335,7 @@ Sean \(a, b, c \in \mathbb{R}\). Al aplicar operaciones elementales de fila para
 (C) \((a + b)(b + c)(c + a)\)
 (D) \((b - a)(c - a)(c - b)\)
 (E) \((b - a)^2(c - b)\)
+[WHY]
+Resta la fila \(1\) a las demás. La fila \(2\) queda \(0, b - a, b^2 - a^2\) y la fila \(3\) queda \(0, c - a, c^2 - a^2\). Saca \(b - a\) y \(c - a\), lo que deja \(0, 1, b + a\) y \(0, 1, c + a\). Una resta más deja \(c - b\) en la diagonal, así que el determinante es \((b - a)(c - a)(c - b)\). El producto con \(a - c\) en lugar de \(c - a\) tiene el signo opuesto: prueba \(a, b, c = 0, 1, 2\), donde el determinante es \(2\).
+[/WHY]
 [/BONUS]

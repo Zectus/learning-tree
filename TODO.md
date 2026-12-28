@@ -3,7 +3,7 @@
 ## 1. Current Backlog
 Details and status of the latest audit: `opus-5.6-review.md`.
 
-- **Explanations for answers.** Lessons support `[WHY]…[/WHY]` in each question. *Elementary Vectors* has them (EN + ES) as the sample; once its style is approved, write them for the other trees.
+- **Explanations for answers.** All 15 PUCP trees have them in English and Spanish (`test/catalog.test.js` checks this). *Banach Spaces* has none yet.
 - **Banach Spaces** has 2 of 20 lessons: finish or hide.
 - **Logic and induction trees** have almost no visuals.
 - **Owner only:** GitHub Pages source → GitHub Actions; deploy `database.rules.json`.

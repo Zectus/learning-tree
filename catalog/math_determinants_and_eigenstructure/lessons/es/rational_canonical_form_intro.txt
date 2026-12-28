@@ -1,6 +1,6 @@
 === SECTION 1: Subespacios cíclicos y matrices compañeras ===
 
-Tanto la diagonalización como la triangularización superior exigen que \(p_A(x)\) se escinda completamente en factores lineales sobre el cuerpo base \(F\). ¿Qué ocurre si trabajas sobre \(\mathbb{Q}\) o \(\mathbb{R}\) y te niegas a ampliar el cuerpo —por ejemplo, con una matriz de rotación cuyo polinomio característico es \(x^2 + 1\), o una matriz racional con polinomio característico irreducible \(x^3 - 2\)? Sin valores propios en \(F\), los vectores propios desaparecen por completo. Sin embargo, existe una forma canónica por bloques que funciona sobre todo cuerpo \(F\) sin factorizar jamás \(p_A(x)\) en factores lineales. Su bloque constructivo no es una recta propia, sino la órbita generada al aplicar repetidamente \(T\) a un único vector.
+Tanto la forma diagonal como la triangular necesitan que \(p_A(x)\) se descomponga en factores lineales sobre \(F\). Pero sobre \(\mathbb{Q}\) o \(\mathbb{R}\) puede no descomponerse. Una rotación puede tener \(x^2 + 1\), y una matriz racional puede tener \(x^3 - 2\). Sin valores propios no hay vectores propios con los que construir una base. Aun así hay una forma estándar que funciona sobre cualquier cuerpo. Para construirla, elegimos un vector y le aplicamos \(T\) una y otra vez.
 
 [CALLOUT]
 id: cyclic-subspace
@@ -17,19 +17,19 @@ Z(\mathbf{v}; T) = \operatorname{span}\{\mathbf{v},\; T\mathbf{v},\; T^2\mathbf{
 \]
 [/CALLOUT]
 
-Comprueba por qué \(f_{\mathbf{v}}(x)\) siempre existe, es único y divide a \(m_T(x)\): como \(m_T(T)\mathbf{v} = \mathbf{0}\), el conjunto de polinomios \(g(x) \in F[x]\) con \(g(T)\mathbf{v} = \mathbf{0}\) contiene elementos no nulos. Tomando uno mónico \(f_{\mathbf{v}}(x)\) de grado positivo mínimo \(d \ge 1\), exactamente el mismo argumento del algoritmo de la división empleado para los polinomios mínimos demuestra que \(g(T)\mathbf{v} = \mathbf{0}\) si y solo si \(f_{\mathbf{v}}(x) \mid g(x)\); en particular, \(f_{\mathbf{v}}(x) \mid m_T(x)\).
+Un polinomio así existe, porque \(m_T(T)\mathbf{v} = \mathbf{0}\). El argumento de división que usamos para el polinomio mínimo también sirve aquí: \(g(T)\mathbf{v} = \mathbf{0}\) exactamente cuando \(f_{\mathbf{v}}(x)\) divide a \(g(x)\). Así que \(f_{\mathbf{v}}\) es único, y divide a \(m_T(x)\).
 
-Aún mejor, el conjunto generador \(\mathcal{C} = \{\mathbf{v}, T\mathbf{v}, \dots, T^{d-1}\mathbf{v}\}\) es automáticamente una base de \(Z(\mathbf{v}; T)\), y \(Z(\mathbf{v}; T)\) es \(T\)-invariante.
-- Independencia lineal: si \(a_0 \mathbf{v} + a_1 T\mathbf{v} + \dots + a_{d-1} T^{d-1}\mathbf{v} = \mathbf{0}\) sin que todos los \(a_j\) sean \(0\), entonces el polinomio no nulo \(g(x) = a_0 + a_1 x + \dots + a_{d-1} x^{d-1}\) de grado \(< d\) satisfaría \(g(T)\mathbf{v} = \mathbf{0}\), contradiciendo la minimalidad de \(d = \deg(f_{\mathbf{v}})\). Así, \(\dim Z(\mathbf{v}; T) = d\).
-- \(T\)-invariancia y forma matricial: escribe
+Los vectores \(\mathbf{v}, T\mathbf{v}, \dots, T^{d-1}\mathbf{v}\) forman una base \(\mathcal{C}\) de \(Z(\mathbf{v}; T)\), y \(T\) lleva este subespacio a sí mismo:
+- Son independientes. Una relación \(a_0 \mathbf{v} + a_1 T\mathbf{v} + \dots + a_{d-1} T^{d-1}\mathbf{v} = \mathbf{0}\) con algún \(a_j \neq 0\) daría un polinomio de grado menor que \(d\) que lleva \(\mathbf{v}\) a \(\mathbf{0}\), y \(d\) es el menor grado posible. Así que \(\dim Z(\mathbf{v}; T) = d\).
+- El subespacio es invariante. Escribe
 \[
 f_{\mathbf{v}}(x) = x^d + c_{d-1} x^{d-1} + \dots + c_1 x + c_0.
 \]
-Como \(f_{\mathbf{v}}(T)\mathbf{v} = \mathbf{0}\), despejar \(T^d \mathbf{v}\) da
+Como \(f_{\mathbf{v}}(T)\mathbf{v} = \mathbf{0}\), podemos despejar \(T^d \mathbf{v}\):
 \[
 T^d \mathbf{v} = -c_0 \mathbf{v} - c_1 T\mathbf{v} - \dots - c_{d-1} T^{d-1}\mathbf{v} \in Z(\mathbf{v}; T).
 \]
-Observa lo que \(T\) le hace a cada vector de la base cíclica ordenada \(\mathcal{C} = (\mathbf{v}, T\mathbf{v}, \dots, T^{d-1}\mathbf{v})\): envía el primer vector al segundo, el segundo al tercero, ..., el \((d - 1)\)-ésimo al \(d\)-ésimo, y el \(d\)-ésimo vector \(T^{d-1}\mathbf{v}\) a \(T^d\mathbf{v} = -c_0\mathbf{v} - c_1 T\mathbf{v} - \dots - c_{d-1} T^{d-1}\mathbf{v}\). Escribir esas imágenes como columnas produce la matriz compañera de \(f_{\mathbf{v}}\).
+Ahora halla la matriz de \(T\) en la base \(\mathcal{C}\). Cada vector va al siguiente, excepto el último. El último, \(T^{d-1}\mathbf{v}\), va a \(T^d\mathbf{v}\), que es la combinación de arriba. Poner estas imágenes en columnas da la matriz compañera de \(f_{\mathbf{v}}\).
 
 [CALLOUT]
 id: companion-matrix
@@ -50,10 +50,10 @@ m_{C(f)}(x) = p_{C(f)}(x) = f(x).
 \]
 [/CALLOUT]
 
-Demostremos [REF: companion-matrix.2 | \(m_{C(f)} = p_{C(f)} = f\)] sin siquiera necesitar una expansión tediosa de determinantes. Observa la base estándar de \(F^d\) bajo \(C = C(f)\): por construcción, \(C\mathbf{e}_1 = \mathbf{e}_2\), \(C^2\mathbf{e}_1 = \mathbf{e}_3\), ..., \(C^{d-1}\mathbf{e}_1 = \mathbf{e}_d\), y \(f(C)\mathbf{e}_1 = \mathbf{0}\).
-- Para todo polinomio \(g(x) = a_0 + a_1 x + \dots + a_{d-1} x^{d-1}\) de grado \(< d\), tenemos \(g(C)\mathbf{e}_1 = a_0\mathbf{e}_1 + a_1\mathbf{e}_2 + \dots + a_{d-1}\mathbf{e}_d\), que es igual a \(\mathbf{0}\) únicamente cuando todos los \(a_j = 0\). Por tanto ningún polinomio no nulo de grado \(< d\) anula a \(C\), de modo que \(\deg(m_C) \ge d\).
-- Mientras tanto, para todo vector de la base \(\mathbf{e}_j = C^{j-1}\mathbf{e}_1\), la conmutatividad de los polinomios en \(C\) da \(f(C)\mathbf{e}_j = C^{j-1} f(C)\mathbf{e}_1 = \mathbf{0}\), así que \(f(C) = 0\). Como \(f\) es mónico de grado \(d\) y ningún polinomio de grado menor anula a \(C\), obtenemos \(m_C(x) = f(x)\).
-- Por último, \(m_C(x)\) divide a \(p_C(x)\), y ambos son mónicos exactamente del mismo grado \(d\), lo cual obliga a \(p_C(x) = m_C(x) = f(x)\).
+Podemos demostrar [REF: companion-matrix.2 | la parte (2)] sin desarrollar un determinante. Sea \(C = C(f)\). Las columnas dicen que \(C\mathbf{e}_1 = \mathbf{e}_2\), \(C^2\mathbf{e}_1 = \mathbf{e}_3\), y así hasta \(C^{d-1}\mathbf{e}_1 = \mathbf{e}_d\), y que \(f(C)\mathbf{e}_1 = \mathbf{0}\).
+- Ningún polinomio de grado menor sirve. Si \(g(x) = a_0 + a_1 x + \dots + a_{d-1} x^{d-1}\), entonces \(g(C)\mathbf{e}_1 = a_0\mathbf{e}_1 + a_1\mathbf{e}_2 + \dots + a_{d-1}\mathbf{e}_d\), que es \(\mathbf{0}\) solo cuando todo \(a_j = 0\).
+- \(f\) sí sirve. Para cada \(\mathbf{e}_j = C^{j-1}\mathbf{e}_1\) tenemos \(f(C)\mathbf{e}_j = C^{j-1} f(C)\mathbf{e}_1 = \mathbf{0}\), así que \(f(C) = 0\). Por lo tanto, \(m_C(x) = f(x)\).
+- Por último, \(m_C(x)\) divide a \(p_C(x)\). Ambos son mónicos de grado \(d\), así que son iguales.
 
 [QUESTION 1]
 [ANSWER: B]
@@ -68,11 +68,14 @@ A = \begin{bmatrix} 0 & 0 & -2 \\ 1 & 0 & 1 \\ 0 & 1 & 3 \end{bmatrix}.
 (C) \(p_A(x) = x^3 - 3x^2 - x + 2\) y \(m_A(x) = x^2 - 3x - 1\)
 (D) \(p_A(x) = m_A(x) = x^3 - 2x^2 + x + 3\)
 (E) \(p_A(x) = m_A(x) = x^3 + 2x^2 - x - 3\)
+[WHY]
+En [REF: companion-matrix | una matriz compañera] la última columna contiene los coeficientes con el signo cambiado, empezando por el término constante. Aquí \(-c_0 = -2\), \(-c_1 = 1\) y \(-c_2 = 3\), así que \(f(x) = x^3 - 3x^2 - x + 2\). Ambos polinomios son iguales a \(f\). Copiar la columna sin cambiar los signos da \(x^3 + 3x^2 + x - 2\). Un polinomio mínimo de grado \(2\) es imposible para una matriz compañera de tamaño \(3\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Operadores cíclicos (no derogatorios) ===
 
-¿Cuándo puede representarse un operador completo \(T : V \to V\) sobre un espacio \(n\)-dimensional mediante una única matriz compañera \(n \times n\)? Eso ocurre precisamente cuando existe un vector cíclico \(\mathbf{v} \in V\) tal que \(Z(\mathbf{v}; T) = V\) (equivalentemente, \(\deg f_{\mathbf{v}} = n\)). Un operador así se llama cíclico (o no derogatorio). Sorprendentemente, existe una única prueba polinómica para la ciclicidad.
+¿Cuándo basta una sola matriz compañera para todo el operador? Cuando algún vector \(\mathbf{v}\) cumple \(Z(\mathbf{v}; T) = V\). Entonces llamamos a \(T\) cíclico, o no derogatorio. ¿Tenemos que buscar ese vector? No: podemos saberlo comparando dos polinomios.
 
 [CALLOUT]
 id: cyclic-criterion
@@ -80,26 +83,26 @@ label: Teorema
 title: Caracterización de operadores cíclicos (no derogatorios)
 tone: key
 
-Un operador lineal \(T : V \to V\) sobre un espacio vectorial \(n\)-dimensional \(V\) sobre \(F\) es cíclico —es decir, \(V = Z(\mathbf{v}; T)\) para algún \(\mathbf{v} \in V\), por lo que \(T\) es semejante sobre \(F\) a la única matriz compañera \(C(p_T)\)— si y solo si
+Un operador lineal \(T : V \to V\) sobre un espacio vectorial \(n\)-dimensional \(V\) sobre \(F\) se llama cíclico si \(V = Z(\mathbf{v}; T)\) para algún \(\mathbf{v} \in V\). Entonces es semejante sobre \(F\) a una sola matriz compañera, \(C(p_T)\). Esto ocurre si y solo si
 \[
 m_T(x) = p_T(x).
 \]
 [/CALLOUT]
 
-La dirección directa (\(\Rightarrow\)) es inmediata por [REF: companion-matrix.2 | los polinomios de la matriz compañera]: si \([T]_{\mathcal{C}} = C(f_{\mathbf{v}})\), entonces \(m_T = m_{C(f_{\mathbf{v}})} = p_{C(f_{\mathbf{v}})} = p_T\).
+(\(\Rightarrow\)) Si \([T]_{\mathcal{C}} = C(f_{\mathbf{v}})\), entonces [REF: companion-matrix.2 | ambos polinomios de una matriz compañera son \(f_{\mathbf{v}}\)], así que \(m_T = p_T\).
 
-La recíproca (\(\Leftarrow\)) descansa en un hecho maravillosamente concreto: para todo operador \(T\), existe al menos un vector \(\mathbf{v} \in V\) cuyo anulador es igual al polinomio mínimo completo \(f_{\mathbf{v}}(x) = m_T(x)\). He aquí la demostración elemental en dos pasos breves:
-1. Regla de la suma coprima: Supón que \(\mathbf{u}, \mathbf{w} \in V\) tienen anuladores primos relativos, \(\gcd(f_{\mathbf{u}}, f_{\mathbf{w}}) = 1\). Entonces el anulador de \(\mathbf{u} + \mathbf{w}\) es su producto, \(f_{\mathbf{u}+\mathbf{w}} = f_{\mathbf{u}} f_{\mathbf{w}}\).
-   Comprueba ambas divisibilidades. Claramente \(f_{\mathbf{u}}(T) f_{\mathbf{w}}(T)(\mathbf{u} + \mathbf{w}) = \mathbf{0}\), por lo que \(f_{\mathbf{u}+\mathbf{w}} \mid f_{\mathbf{u}} f_{\mathbf{w}}\). Recíprocamente, aplicar \(f_{\mathbf{w}}(T)\) a \(f_{\mathbf{u}+\mathbf{w}}(T)(\mathbf{u} + \mathbf{w}) = \mathbf{0}\) anula el término en \(\mathbf{w}\) y deja \(f_{\mathbf{u}+\mathbf{w}}(T) f_{\mathbf{w}}(T)\mathbf{u} = \mathbf{0}\), de modo que \(f_{\mathbf{u}} \mid f_{\mathbf{u}+\mathbf{w}} f_{\mathbf{w}}\). Como \(\gcd(f_{\mathbf{u}}, f_{\mathbf{w}}) = 1\), debemos tener \(f_{\mathbf{u}} \mid f_{\mathbf{u}+\mathbf{w}}\). Simétricamente, \(f_{\mathbf{w}} \mid f_{\mathbf{u}+\mathbf{w}}\), y como son coprimos, \(f_{\mathbf{u}} f_{\mathbf{w}} \mid f_{\mathbf{u}+\mathbf{w}}\). Ambos son mónicos, por lo que \(f_{\mathbf{u}+\mathbf{w}} = f_{\mathbf{u}} f_{\mathbf{w}}\).
-2. Construir un vector con anulador \(m_T\): Factoriza \(m_T(x) = q_1(x)^{e_1} q_2(x)^{e_2}\cdots q_k(x)^{e_k}\) en potencias de polinomios mónicos irreducibles distintos sobre \(F\). Para cada \(i\), como \(m_T(x) / q_i(x)\) tiene grado estrictamente menor que \(m_T(x)\), no anula a \(T\); por lo tanto podemos elegir \(\mathbf{w}_i \in V\) con \((m_T / q_i)(T)\mathbf{w}_i \neq \mathbf{0}\). Define
+(\(\Leftarrow\)) Esta dirección necesita un hecho que es cierto para todo operador: algún vector \(\mathbf{v}\) tiene \(f_{\mathbf{v}}(x) = m_T(x)\). Lo demostramos en dos pasos.
+1. Sumar vectores. Si \(f_{\mathbf{u}}\) y \(f_{\mathbf{w}}\) no tienen factores comunes, entonces \(f_{\mathbf{u}+\mathbf{w}} = f_{\mathbf{u}} f_{\mathbf{w}}\).
+El producto \(f_{\mathbf{u}}(T) f_{\mathbf{w}}(T)\) lleva \(\mathbf{u} + \mathbf{w}\) a \(\mathbf{0}\), así que \(f_{\mathbf{u}+\mathbf{w}}\) divide a \(f_{\mathbf{u}} f_{\mathbf{w}}\). En el otro sentido, aplica \(f_{\mathbf{w}}(T)\) a \(f_{\mathbf{u}+\mathbf{w}}(T)(\mathbf{u} + \mathbf{w}) = \mathbf{0}\). La parte con \(\mathbf{w}\) desaparece y queda \(f_{\mathbf{u}+\mathbf{w}}(T) f_{\mathbf{w}}(T)\mathbf{u} = \mathbf{0}\), así que \(f_{\mathbf{u}}\) divide a \(f_{\mathbf{u}+\mathbf{w}} f_{\mathbf{w}}\). No tiene factores en común con \(f_{\mathbf{w}}\), así que divide a \(f_{\mathbf{u}+\mathbf{w}}\). Del mismo modo \(f_{\mathbf{w}}\) divide a \(f_{\mathbf{u}+\mathbf{w}}\), y entonces también lo hace su producto.
+2. Construir \(\mathbf{v}\). Factoriza \(m_T(x) = q_1(x)^{e_1} q_2(x)^{e_2}\cdots q_k(x)^{e_k}\) en potencias de polinomios irreducibles distintos sobre \(F\). El polinomio \(m_T(x) / q_i(x)\) tiene grado menor que \(m_T(x)\), así que no se anula en \(T\), y hay algún \(\mathbf{w}_i\) con \((m_T / q_i)(T)\mathbf{w}_i \neq \mathbf{0}\). Sea
 \[
 \mathbf{u}_i = \left(\frac{m_T}{q_i^{e_i}}\right)(T)\mathbf{w}_i.
 \]
-Entonces \(q_i(T)^{e_i}\mathbf{u}_i = m_T(T)\mathbf{w}_i = \mathbf{0}\) (luego \(f_{\mathbf{u}_i} \mid q_i^{e_i}\)), mientras que \(q_i(T)^{e_i - 1}\mathbf{u}_i = (m_T / q_i)(T)\mathbf{w}_i \neq \mathbf{0}\) (luego \(f_{\mathbf{u}_i}\) no puede ser una potencia menor de \(q_i\)). Por lo tanto \(f_{\mathbf{u}_i} = q_i^{e_i}\). Como \(q_1^{e_1}, \dots, q_k^{e_k}\) son coprimos dos a dos, aplicar repetidamente el paso 1 a \(\mathbf{v} = \mathbf{u}_1 + \mathbf{u}_2 + \dots + \mathbf{u}_k\) arroja \(f_{\mathbf{v}}(x) = q_1^{e_1}\cdots q_k^{e_k} = m_T(x)\).
+Entonces \(q_i(T)^{e_i}\mathbf{u}_i = m_T(T)\mathbf{w}_i = \mathbf{0}\), pero \(q_i(T)^{e_i - 1}\mathbf{u}_i = (m_T / q_i)(T)\mathbf{w}_i \neq \mathbf{0}\). Así que \(f_{\mathbf{u}_i} = q_i^{e_i}\) exactamente. Estas potencias no tienen factores comunes, así que por el paso 1 el vector \(\mathbf{v} = \mathbf{u}_1 + \mathbf{u}_2 + \dots + \mathbf{u}_k\) tiene \(f_{\mathbf{v}}(x) = q_1^{e_1}\cdots q_k^{e_k} = m_T(x)\).
 
-Supón ahora que \(m_T(x) = p_T(x)\). Elegir ese vector \(\mathbf{v}\) con \(f_{\mathbf{v}} = m_T = p_T\) da \(\dim Z(\mathbf{v}; T) = \deg(p_T) = n = \dim V\), por lo que \(Z(\mathbf{v}; T) = V\) y \(T\) es cíclico.
+Ahora supón que \(m_T(x) = p_T(x)\). Para este \(\mathbf{v}\), \(\dim Z(\mathbf{v}; T) = \deg(p_T) = n\), así que \(Z(\mathbf{v}; T) = V\) y \(T\) es cíclico.
 
-Nota una consecuencia notable: si \(A \in M_n(F)\) tiene un polinomio característico irreducible sobre \(F\) (como \(x^3 - 2\) sobre \(\mathbb{Q}\)), entonces \(m_A(x) \mid p_A(x)\) obliga a \(m_A = p_A\), por lo que \(A\) es automáticamente cíclica —y de hecho todo vector no nulo \(\mathbf{v} \in F^n\) genera una base cíclica de todo el espacio. En contraste, una matriz derogatoria como \(\operatorname{diag}(2, 2, 3)\) tiene \(m_A(x) = (x - 2)(x - 3) \neq (x - 2)^2(x - 3) = p_A(x)\), de modo que la órbita de ningún vector individual puede generar jamás todo \(\mathbb{R}^3\).
+Si \(p_A(x)\) es irreducible sobre \(F\), como \(x^3 - 2\) sobre \(\mathbb{Q}\), entonces su divisor \(m_A\) debe ser todo él, así que \(A\) es cíclica. En ese caso todo vector no nulo genera el espacio entero, porque \(f_{\mathbf{v}}\) también divide a \(p_A\). En cambio, \(\operatorname{diag}(2, 2, 3)\) tiene \(m_A(x) = (x - 2)(x - 3)\), de grado \(2\), así que aplicar \(A\) repetidamente a un vector nunca da más que un plano.
 
 [QUESTION 2]
 [ANSWER: D]
@@ -110,11 +113,14 @@ Nota una consecuencia notable: si \(A \in M_n(F)\) tiene un polinomio caracterí
 (C) \(\begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 5 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 0 & 3 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}\)
+[WHY]
+Usa [REF: cyclic-criterion | la prueba] \(m = p\). La matriz con un solo \(1\) sobre una diagonal de doses tiene \(p(x) = (x - 2)^3\) pero \((A - 2I)^2 = 0\), así que \(m(x) = (x - 2)^2\) y no es cíclica. La que tiene dos unos sobre la diagonal se parece, pero su cuadrado \((A - 2I)^2\) no es cero, así que \(m = p\). Las otras tres tienen polinomios sin factores repetidos, así que también \(m = p\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Factores invariantes y Forma Canónica Racional ===
 
-Cuando \(m_T(x) \neq p_T(x)\), un único subespacio cíclico \(Z(\mathbf{v}; T)\) no puede llenar \(V\). En su lugar, \(V\) se descompone en una suma directa de subespacios \(T\)-cíclicos cuyos anuladores forman una cadena anidada de divisibilidad. La demostración general de existencia y unicidad de esta descomposición pertenece al Álgebra Abstracta (el teorema de estructura para módulos finitamente generados sobre el dominio de ideales principales \(F[x]\)); aquí tomamos el teorema como fundamento estructural dado y aprendemos a calcular con él y a usarlo para decidir la semejanza matricial sobre cualquier cuerpo \(F\).
+Cuando \(m_T(x) \neq p_T(x)\), un solo subespacio cíclico no basta. Pero \(V\) siempre es suma directa de varios, y pueden elegirse de modo que cada anulador divida al siguiente. La demostración pertenece al Álgebra Abstracta, donde es un caso del teorema de estructura para módulos sobre \(F[x]\). Aquí aceptamos el teorema y aprendemos a usarlo.
 
 [CALLOUT]
 id: rcf-theorem
@@ -126,31 +132,31 @@ Sea \(A \in M_n(F)\) para cualquier cuerpo \(F\) (como \(\mathbb{Q}\), \(\mathbb
 \[
 R = C(f_1) \oplus C(f_2) \oplus \dots \oplus C(f_s) = \begin{bmatrix} C(f_1) & 0 & \cdots & 0 \\ 0 & C(f_2) & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & C(f_s) \end{bmatrix},
 \]
-donde \(f_1, f_2, \dots, f_s \in F[x]\) son polinomios mónicos de grado \(\ge 1\) —llamados los factores invariantes de \(A\)— que satisfacen:
+donde \(f_1, f_2, \dots, f_s \in F[x]\) son polinomios mónicos de grado \(\ge 1\), llamados los factores invariantes de \(A\), que satisfacen:
 
 (1) Cadena de divisibilidad: \(f_1(x) \mid f_2(x) \mid \dots \mid f_s(x)\) en \(F[x]\).
 (2) Polinomio mínimo: el mayor factor invariante es \(f_s(x) = m_A(x)\).
 (3) Polinomio característico: el producto de todos los factores invariantes es \(f_1(x) f_2(x) \cdots f_s(x) = p_A(x)\) (de modo que \(\sum_{i=1}^s \deg f_i = n\)).
-(4) Unicidad y semejanza: la lista \((f_1, \dots, f_s)\) está únicamente determinada por \(A\). Dos matrices \(A, B \in M_n(F)\) son semejantes sobre \(F\) si y solo si tienen exactamente los mismos factores invariantes (equivalentemente, la misma Forma Canónica Racional \(R\)).
+(4) Unicidad y semejanza: la lista \((f_1, \dots, f_s)\) está únicamente determinada por \(A\). Dos matrices \(A, B \in M_n(F)\) son semejantes sobre \(F\) si y solo si tienen los mismos factores invariantes (equivalentemente, la misma Forma Canónica Racional \(R\)).
 [/CALLOUT]
 
-Nota una notable consecuencia de [REF: rcf-theorem.4 | la unicidad]: como los factores invariantes de \(A \in M_n(\mathbb{Q})\) pertenecen a \(\mathbb{Q}[x] \subset \mathbb{R}[x] \subset \mathbb{C}[x]\) y siguen satisfaciendo exactamente la misma cadena de divisibilidad sobre cualquier cuerpo mayor, la Forma Canónica Racional de \(A\) no cambia al ampliar el cuerpo. En consecuencia, dos matrices racionales (o reales) son semejantes sobre \(\mathbb{Q}\) (o \(\mathbb{R}\)) si y solo si son semejantes sobre \(\mathbb{C}\).
+¿Cambia la forma si ampliamos el cuerpo? Por [REF: rcf-theorem.4 | la unicidad], no. Los factores invariantes de una matriz racional siguen formando una cadena de divisibilidad sobre \(\mathbb{R}\) o \(\mathbb{C}\), así que también son allí los factores invariantes. Como resultado, dos matrices racionales son semejantes sobre \(\mathbb{Q}\) exactamente cuando lo son sobre \(\mathbb{C}\), y lo mismo vale para matrices reales y \(\mathbb{R}\).
 
-Observa cómo las reglas [REF: rcf-theorem.1 | \(f_1 \mid \dots \mid f_s\)], [REF: rcf-theorem.2 | \(f_s = m_A\)] y [REF: rcf-theorem.3 | \(\prod f_i = p_A\)] determinan las Formas Canónicas Racionales en dimensiones \(2, 3,\) y \(4\):
+Para hallar la forma, usa tres hechos: [REF: rcf-theorem.1 | cada factor divide al siguiente], [REF: rcf-theorem.2 | el último es \(m_A\)], y [REF: rcf-theorem.3 | su producto es \(p_A\)]. Así funciona para matrices pequeñas:
 
-- Toda matriz \(2 \times 2\): o bien \(\deg m_A = 2\) (de modo que \(m_A = p_A\) y \(R = C(p_A)\) es un solo bloque compañero \(2 \times 2\)), o bien \(\deg m_A = 1\), lo cual obliga a \(m_A(x) = x - c\), \(f_1 = f_2 = x - c\), y \(R = cI_2\).
-- Un ejemplo \(3 \times 3\) sobre \(\mathbb{Q}\): supón \(p_A(x) = (x - 1)^2(x + 2)\) y \(m_A(x) = (x - 1)(x + 2)\). Entonces \(f_s = (x - 1)(x + 2) = x^2 + x - 2\), y el factor restante debe ser \(f_1 = p_A / f_s = x - 1\). Verifica la cadena de divisibilidad: \((x - 1) \mid (x - 1)(x + 2)\) se cumple. Así, la Forma Canónica Racional es
+- Tamaño \(2\). Si \(m_A\) tiene grado \(2\), entonces \(m_A = p_A\) y \(R = C(p_A)\). Si tiene grado \(1\), entonces \(m_A(x) = x - c\), ambos factores son \(x - c\), y \(R = cI_2\).
+- Tamaño \(3\). Supón que \(p_A(x) = (x - 1)^2(x + 2)\) y \(m_A(x) = (x - 1)(x + 2) = x^2 + x - 2\). El último factor es \(m_A\), y lo que queda es \(p_A / m_A = x - 1\), que sí divide a \(m_A\). Así que
 \[
 R = C(x - 1) \oplus C(x^2 + x - 2) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix}.
 \]
-  Cuidado con un error frecuente aquí. La matriz diagonal \(\operatorname{diag}(1, 1, -2)\) es semejante a \(R\), pero \(\operatorname{diag}(1, 1, -2) = C(x - 1) \oplus C(x - 1) \oplus C(x + 2)\) no está en Forma Canónica Racional porque \((x - 1)\) no divide a \((x + 2)\). La cadena de divisibilidad nos obliga a fusionar un \((x - 1)\) con \((x + 2)\) en el único bloque \(2 \times 2\) \(C(x^2 + x - 2)\).
-- Un ejemplo \(4 \times 4\) con una cuadrática irreducible sobre \(\mathbb{R}\) o \(\mathbb{Q}\): supón \(p_A(x) = (x^2 + 1)^2\). Como \(x^2 + 1\) es irreducible sobre \(\mathbb{R}\) (y \(\mathbb{Q}\)), solo hay dos posibilidades para \(m_A(x)\):
+La matriz \(\operatorname{diag}(1, 1, -2)\) es semejante a esta \(R\), pero no está en Forma Canónica Racional. Sus bloques corresponden a \(x - 1\), \(x - 1\) y \(x + 2\), y \(x - 1\) no divide a \(x + 2\). Un factor \(x - 1\) tiene que unirse con \(x + 2\) en el bloque \(C(x^2 + x - 2)\).
+- Tamaño \(4\), con \(p_A(x) = (x^2 + 1)^2\) sobre \(\mathbb{R}\) o \(\mathbb{Q}\). El factor \(x^2 + 1\) es irreducible, así que hay dos posibilidades para \(m_A(x)\):
   - Si \(m_A(x) = x^2 + 1\), entonces \(f_2 = x^2 + 1\) y \(f_1 = x^2 + 1\), dando \(R = C(x^2 + 1) \oplus C(x^2 + 1)\) (dos bloques \(2 \times 2\)).
   - Si \(m_A(x) = (x^2 + 1)^2 = x^4 + 2x^2 + 1\), entonces \(f_1 = x^4 + 2x^2 + 1\), dando un solo bloque \(4 \times 4\) \(R = C(x^4 + 2x^2 + 1)\).
-- Un ejemplo \(4 \times 4\) donde \(p_A\) y \(m_A\) por sí solos dejan dos opciones: supón \(p_A(x) = (x - 2)^4\) y \(m_A(x) = (x - 2)^2\). Los factores invariantes restantes multiplican \((x - 2)^2\) y deben dividir a \((x - 2)^2\), lo que permite dos cadenas válidas:
+- Tamaño \(4\), con \(p_A(x) = (x - 2)^4\) y \(m_A(x) = (x - 2)^2\). Aquí los dos polinomios no bastan. Los demás factores multiplican \((x - 2)^2\), y hay dos cadenas:
   - Cadena 1: \(f_1 = (x - 2)^2,\; f_2 = (x - 2)^2\) (dos bloques \(2 \times 2\)).
   - Cadena 2: \(f_1 = x - 2,\; f_2 = x - 2,\; f_3 = (x - 2)^2\) (dos bloques \(1 \times 1\) y un bloque \(2 \times 2\)).
-  ¿Cómo distinguirlas? Observa \(\dim \ker(C((x - \lambda)^k) - \lambda I_k)\): como \(C((x - \lambda)^k)\) representa un único bloque cíclico \(Z(\mathbf{v}; T)\) con polinomio mínimo \((x - \lambda)^k\), su espacio propio para \(\lambda\) es \(1\)-dimensional (generado por \((T - \lambda I)^{k-1}\mathbf{v}\); si existiera un segundo vector propio linealmente independiente, \(\ker(T - \lambda I)\) tendría dimensión \(\ge 2\) y \((T - \lambda I)^{k-1}\) tendría rango a lo sumo \(0\), contradiciendo \(m_C = (x - \lambda)^k\)). Por lo tanto, cada factor invariante divisible por \((x - \lambda)\) aporta exactamente \(1\) a \(\dim \ker(A - \lambda I)\):
+Para distinguirlas, cuenta vectores propios. En un bloque \(C(f) - \lambda I\) de \(d \times d\), los unos debajo de la diagonal hacen independientes las primeras \(d - 1\) columnas, así que su nulidad es a lo sumo \(1\). Es exactamente \(1\) cuando \(\lambda\) es raíz de \(f\). Así que cada factor invariante divisible por \(x - \lambda\) suma \(1\) a \(\dim \ker(A - \lambda I)\):
   - La Cadena 1 tiene \(2\) factores invariantes \(\implies \operatorname{nullity}(A - 2I_4) = 2\).
   - La Cadena 2 tiene \(3\) factores invariantes \(\implies \operatorname{nullity}(A - 2I_4) = 3\).
 
@@ -172,6 +178,9 @@ Supón que \(A \in M_3(\mathbb{Q})\) tiene polinomio característico \(p_A(x) = 
 (C) \(\begin{bmatrix} 2 & 0 & 0 \\ 0 & 0 & -6 \\ 0 & 1 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} -3 & 0 & 0 \\ 0 & 0 & -4 \\ 0 & 1 & 4 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 0 & -12 \\ 1 & 0 & 8 \\ 0 & 1 & 1 \end{bmatrix}\)
+[WHY]
+El último factor invariante es \(m_A(x) = (x - 2)(x + 3) = x^2 + x - 6\), y el otro es \(p_A / m_A = x - 2\). Así que \(R = C(x - 2) \oplus C(x^2 + x - 6)\), donde el segundo bloque tiene última columna \((6, -1)^T\). La matriz diagonal \(\operatorname{diag}(2, 2, -3)\) es semejante a \(A\), pero [REF: rcf-theorem.1 | sus factores no forman una cadena]. El bloque con última columna \((-6, 1)^T\) olvida cambiar los signos.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -183,6 +192,9 @@ Supón que \(A \in M_3(\mathbb{Q})\) tiene polinomio característico \(p_A(x) = 
 (C) \(f_1(x) = x - 2,\quad f_2(x) = (x - 2)(x^2 + 1)\)
 (D) \(f_1(x) = (x - 1)^2,\quad f_2(x) = (x - 1)(x + 1)\)
 (E) \(f_1(x) = x^2 + 1,\quad f_2(x) = x - 1,\quad f_3(x) = x - 1\)
+[WHY]
+Cada polinomio debe dividir al siguiente, y los grados deben sumar \(4\). Para \(x - 2\) y \((x - 2)(x^2 + 1)\) se cumplen ambas cosas. La lista \(x^2 + 1, x - 1, x - 1\) tiene el grado total correcto, pero \(x^2 + 1\) no divide a \(x - 1\). En \((x - 1)^2\) y \((x - 1)(x + 1)\) los dos comparten un factor, pero compartir no es dividir: el segundo tiene solo un factor \(x - 1\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -194,6 +206,9 @@ Supón que \(A, B \in M_4(\mathbb{Q})\) tienen ambas polinomio característico \
 (C) \(A\) tiene un único factor invariante \((x^2 + 3)^2\), mientras que \(B\) tiene factores invariantes \(x^2 + 3,\; x^2 + 3\).
 (D) Ni \(A\) ni \(B\) tiene una Forma Canónica Racional sobre \(\mathbb{Q}\), porque \(x^2 + 3\) no tiene raíces racionales.
 (E) \(A\) tiene factores invariantes \(x^2 + 3,\; x^2 + 3\), mientras que \(B\) tiene el único factor invariante \((x^2 + 3)^2\), de modo que \(A\) y \(B\) no son semejantes sobre \(\mathbb{Q}\) (ni sobre \(\mathbb{C}\)).
+[WHY]
+\(x^2 + 3\) es irreducible sobre \(\mathbb{Q}\). Como \(A^2 + 3I = 0\), \(m_A = x^2 + 3\), y el factor que queda es otra vez \(x^2 + 3\). Como \(B^2 + 3I \neq 0\), \(m_B = (x^2 + 3)^2\), un solo factor. Listas distintas significan que no son semejantes, y [REF: rcf-theorem.4 | eso no cambia sobre \(\mathbb{C}\)]. Compartir el polinomio característico es necesario para la semejanza, pero no suficiente.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -205,6 +220,9 @@ Supón que \(A, B \in M_4(\mathbb{Q})\) tienen ambas polinomio característico \
 (C) \(\begin{bmatrix} 0 & 0 & 2 \\ 1 & 0 & -1 \\ 0 & 1 & -2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 2 \\ 0 & 1 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 2 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}\)
+[WHY]
+Los tres valores propios son distintos, así que \(m_D = p_D\) y hay un solo bloque. Desarrolla \((x - 1)(x + 1)(x - 2) = x^3 - 2x^2 - x + 2\). La última columna es \((-2, 1, 2)^T\). La columna \((2, -1, -2)^T\) copia los coeficientes sin cambiar los signos. La propia matriz diagonal no sirve, porque \(x - 1\) no divide a \(x + 1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -216,6 +234,9 @@ Supón que \(A, B \in M_4(\mathbb{Q})\) tienen ambas polinomio característico \
 (C) \(3\)
 (D) \(4\)
 (E) Infinitas
+[WHY]
+Sobre \(\mathbb{Q}\) tanto \(x^2 + 1\) como \(x^2 - 2\) son irreducibles, y son distintos. El polinomio mínimo contiene todo factor irreducible de \(p\), así que \(m = p\) y la única lista es el único factor \(p\). Eso da una clase. Podríamos contar dos, con bloques separados para \(x^2 + 1\) y \(x^2 - 2\), pero ninguno divide al otro, y esa matriz es semejante al bloque único.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -227,4 +248,7 @@ Supón que \(A \in M_4(\mathbb{R})\) tiene polinomio característico \(p_A(x) = 
 (C) \(x - 3,\; x - 3,\; (x - 3)^2\)
 (D) \((x - 3)^2,\; (x - 3)^2\)
 (E) \(x - 3,\; x - 3,\; x - 3,\; x - 3\)
+[WHY]
+La nulidad de \(A - 3I_4\) es \(4 - 2 = 2\), y cada factor invariante le suma \(1\), así que hay dos factores. El último es \(m_A = (x - 3)^2\), y el producto es \((x - 3)^4\), así que el otro también es \((x - 3)^2\). La lista \(x - 3, x - 3, (x - 3)^2\) tiene los mismos \(p_A\) y \(m_A\), pero tres factores darían nulidad \(3\) y rango \(1\).
+[/WHY]
 [/BONUS]

@@ -1,6 +1,6 @@
 === SECTION 1: Bases propias compartidas, conmutatividad e invariancia de espacios propios ===
 
-Dos operadores lineales \(S, T : V \to V\) pueden ser diagonalizables cada uno por separado, es decir, \(S\) tiene una base propia \(\mathcal{B}_1\) y \(T\) tiene una base propia \(\mathcal{B}_2\). Sin embargo, cambiar a \(\mathcal{B}_1\) suele desordenar \(T\) convirtiéndolo en una matriz no diagonal, y cambiar a \(\mathcal{B}_2\) desordena \(S\). ¿Cuándo podemos encontrar una única base de \(V\) que diagonalice tanto a \(S\) como a \(T\) al mismo tiempo?
+Supón que \(S\) y \(T\) son ambos operadores diagonalizables en \(V\). Cada uno tiene su propia base de vectores propios, pero la base que hace diagonal a \(S\) puede darle a \(T\) una matriz nada diagonal. ¿Cuándo hay una base que sirva para ambos?
 
 [CALLOUT]
 id: sim-diag-def
@@ -13,13 +13,13 @@ Dos operadores lineales \(S, T : V \to V\) sobre un espacio \(n\)-dimensional so
 En términos matriciales, \(A, B \in M_n(F)\) son simultáneamente diagonalizables sobre \(F\) si existe una única matriz invertible \(P \in M_n(F)\) tal que tanto \(P^{-1} A P\) como \(P^{-1} B P\) son diagonales.
 [/CALLOUT]
 
-Una condición necesaria salta a la vista de inmediato. Si \(A = P D_1 P^{-1}\) y \(B = P D_2 P^{-1}\) para matrices diagonales \(D_1\) y \(D_2\), entonces como las matrices diagonales siempre conmutan (\(D_1 D_2 = D_2 D_1\)), obtenemos
+Hay una condición necesaria. Las matrices diagonales conmutan, así que si \(A = P D_1 P^{-1}\) y \(B = P D_2 P^{-1}\) con la misma \(P\), entonces
 \[
 AB = (P D_1 P^{-1})(P D_2 P^{-1}) = P D_1 D_2 P^{-1} = P D_2 D_1 P^{-1} = (P D_2 P^{-1})(P D_1 P^{-1}) = BA.
 \]
-Por lo tanto, la diagonalizabilidad simultánea obliga a que \(S\) y \(T\) conmuten: \(ST = TS\).
+Así que los operadores que comparten una base propia deben conmutar: \(ST = TS\).
 
-Sorprendentemente, la conmutatividad crea un vínculo estructural inmediato entre los espacios propios de \(T\) y la acción de \(S\).
+¿Basta con que conmuten? Para averiguarlo, veamos qué le hace \(S\) a un espacio propio de \(T\) cuando los dos conmutan.
 
 [CALLOUT]
 id: commute-invariance
@@ -33,13 +33,13 @@ S\bigl(E_\lambda(T)\bigr) \subseteq E_\lambda(T).
 \]
 [/CALLOUT]
 
-La demostración de [REF: commute-invariance | este lema de invariancia] ocupa una sola línea. Elige cualquier \(\mathbf{v} \in E_\lambda(T)\), de modo que \(T\mathbf{v} = \lambda\mathbf{v}\). Aplica \(T\) al vector \(S\mathbf{v}\) y usa \(TS = ST\):
+Para ver [REF: commute-invariance | por qué], toma \(\mathbf{v} \in E_\lambda(T)\), así que \(T\mathbf{v} = \lambda\mathbf{v}\). Aplica \(T\) a \(S\mathbf{v}\) y usa \(TS = ST\):
 \[
 T(S\mathbf{v}) = S(T\mathbf{v}) = S(\lambda\mathbf{v}) = \lambda(S\mathbf{v}).
 \]
-Esa ecuación afirma que \(S\mathbf{v} \in E_\lambda(T)\), ya sea \(S\mathbf{v}\) no nulo o igual a \(\mathbf{0}\).
+Así que \(S\mathbf{v}\) también pertenece a \(E_\lambda(T)\), incluso si resulta ser \(\mathbf{0}\).
 
-Observa geométricamente qué falla cuando dos matrices diagonalizables no conmutan. Toma \(T = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\) y \(S = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\). Ambas son diagonalizables sobre \(\mathbb{R}\), pero \(ST = \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix} \neq \begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix} = TS\). El espacio propio \(E_2(T)\) es el eje horizontal \(\operatorname{span}\{\mathbf{e}_1\}\), mientras que \(S\mathbf{e}_1 = (1, 1)^T\) salta fuera del eje horizontal hacia la recta diagonal \(y = x\). Como \(S\) no mantiene \(E_2(T)\) invariante, \(S\) y \(T\) no pueden compartir una base propia.
+El gráfico muestra qué falla cuando no conmutan. Toma \(T = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}\) y \(S = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\). Ambas son diagonalizables sobre \(\mathbb{R}\), pero \(ST = \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}\) y \(TS = \begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix}\). El espacio propio \(E_2(T)\) es el eje horizontal, y \(S\mathbf{e}_1 = (1, 1)^T\) no está en él. Así que \(\mathbf{e}_1\) no es un vector propio de \(S\), y \(S\) y \(T\) no comparten ninguna base propia.
 
 [GRAPH]
 type: parametric2d
@@ -65,17 +65,20 @@ Supón que \(S, T : \mathbb{R}^3 \to \mathbb{R}^3\) conmutan (\(ST = TS\)), y qu
 (C) \(\mathbf{v}\) es un vector propio de \(S\) (para algún valor propio real \(\mu\), posiblemente \(\mu = 0\)).
 (D) \(S\) debe ser un múltiplo escalar de \(T\).
 (E) \(S\) no puede tener a \(4\) como valor propio.
+[WHY]
+Por [REF: commute-invariance | la invariancia], \(S\mathbf{v}\) está en \(E_4(T) = \operatorname{span}\{\mathbf{v}\}\). Así que \(S\mathbf{v} = \mu\mathbf{v}\) para algún \(\mu\) real, y \(\mathbf{v}\) es un vector propio de \(S\). El número \(\mu\) puede ser cualquiera. Escribir \(S\mathbf{v} = 4\mathbf{v}\) confunde los dos operadores: \(4\) es el valor propio de \(T\). Por ejemplo, \(S = 0\) y \(S = I\) conmutan ambos con \(T\), con \(\mu = 0\) y \(\mu = 1\).
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: El lema hereditario y el teorema de diagonalización simultánea ===
+=== SECTION 2: El teorema de diagonalización simultánea ===
 
-Supón ahora que tanto \(S\) como \(T\) son diagonalizables sobre \(F\) y conmutan (\(ST = TS\)). Como \(T\) es diagonalizable, \(V\) se descompone como suma directa de sus espacios propios:
+Sean ahora \(S\) y \(T\) diagonalizables sobre \(F\), y que conmuten. Como \(T\) es diagonalizable, \(V\) es la suma directa de sus espacios propios:
 \[
 V = E_{\lambda_1}(T) \oplus E_{\lambda_2}(T) \oplus \dots \oplus E_{\lambda_r}(T).
 \]
-Por [REF: commute-invariance | la invariancia de los espacios propios], cada sumando \(E_{\lambda_i}(T)\) es \(S\)-invariante, de modo que la restricción \(S|_{E_{\lambda_i}(T)} : E_{\lambda_i}(T) \to E_{\lambda_i}(T)\) es un operador lineal bien definido. Si logramos hallar una base propia de \(S|_{E_{\lambda_i}(T)}\) dentro de cada \(E_{\lambda_i}(T)\), entonces concatenar esas bases da una base de \(V\) cuyos vectores son vectores propios de \(S\), y ya pertenecen a \(E_{\lambda_i}(T)\), así que también son vectores propios de \(T\).
+Por [REF: commute-invariance | lo que acabamos de ver], \(S\) lleva cada \(E_{\lambda_i}(T)\) a sí mismo. Todo vector no nulo de allí es un vector propio de \(T\). Si pudiéramos elegir en cada \(E_{\lambda_i}(T)\) una base de vectores propios de \(S\), juntar esas bases daría una base propia para ambos.
 
-Falta un único puente: sabiendo que \(S\) es diagonalizable en todo el espacio \(V\), ¿debe su restricción \(S|_W\) a un subespacio \(S\)-invariante \(W \subseteq V\) ser también diagonalizable? Sin el polinomio mínimo, demostrar esto directamente a partir de vectores propios resulta sorprendentemente incómodo (un vector propio de \(S\) en \(V\) podría no pertenecer a \(W\)). Con el criterio del polinomio mínimo de la lección anterior, la demostración toma tres líneas.
+Queda una pregunta. \(S\) es diagonalizable en \(V\). ¿Sigue siendo diagonalizable cuando lo restringimos a un subespacio invariante \(W\)? No es evidente, porque los vectores propios de \(S\) no tienen por qué estar en \(W\). El polinomio mínimo lo resuelve.
 
 [CALLOUT]
 id: hereditary-diag
@@ -86,13 +89,13 @@ tone: key
 Sea \(S : V \to V\) diagonalizable sobre \(F\), y sea \(W \subseteq V\) cualquier subespacio \(S\)-invariante no nulo. Entonces la restricción \(S|_W : W \to W\) también es diagonalizable sobre \(F\).
 [/CALLOUT]
 
-Demostración de [REF: hereditary-diag | el lema hereditario]: Como \(S\) es diagonalizable sobre \(F\), su polinomio mínimo \(m_S(x)\) se escinde en factores lineales distintos sobre \(F\). Para todo \(\mathbf{w} \in W\), \(S|_W(\mathbf{w}) = S(\mathbf{w})\), y por inducción \((S|_W)^k(\mathbf{w}) = S^k(\mathbf{w})\) para todo \(k \ge 0\). En consecuencia,
+Para demostrar [REF: hereditary-diag | esto], recuerda que \(m_S(x)\) es un producto de factores lineales distintos sobre \(F\). En los vectores de \(W\), la restricción \(S|_W\) hace lo mismo que \(S\), y sus potencias también. Así que
 \[
 m_S(S|_W)(\mathbf{w}) = m_S(S)(\mathbf{w}) = \mathbf{0} \qquad \text{para todo } \mathbf{w} \in W,
 \]
-lo que significa \(m_S(S|_W) = 0\). Por la propiedad de divisibilidad de los polinomios mínimos, \(m_{S|_W}(x)\) divide a \(m_S(x)\). Todo divisor de un polinomio que se escinde en factores lineales distintos sobre \(F\) debe él mismo escindirse en factores lineales distintos sobre \(F\). Por el criterio del polinomio mínimo, \(S|_W\) es diagonalizable sobre \(F\).
+Esto dice que \(m_S(S|_W) = 0\), así que el polinomio mínimo de \(S|_W\) divide a \(m_S(x)\). Un divisor de un producto de factores lineales distintos es también un producto de ese tipo. Por el criterio del polinomio mínimo, \(S|_W\) es diagonalizable.
 
-Combinar [REF: commute-invariance | la invariancia de espacios propios] con [REF: hereditary-diag | el lema hereditario] completa la demostración del teorema principal.
+Ese era el paso que faltaba, así que basta con que conmuten.
 
 [CALLOUT]
 id: sim-diag-thm
@@ -105,21 +108,21 @@ Sean \(S, T : V \to V\) dos operadores lineales diagonalizables sobre un espacio
 Más generalmente, una familia finita \(\{T_1, T_2, \dots, T_m\}\) de operadores diagonalizables sobre \(V\) es simultáneamente diagonalizable sobre \(F\) si y solo si los operadores conmutan dos a dos (\(T_i T_j = T_j T_i\) para todo \(i, j\)).
 [/CALLOUT]
 
-La extensión a una familia finita que conmuta dos a dos \(\{T_1, \dots, T_m\}\) sigue inmediatamente por inducción sobre \(m\):
-- Caso base \(m = 1\): \(T_1\) es diagonalizable por hipótesis.
-- Paso inductivo: descompón \(V = E_{\lambda_1}(T_1) \oplus \dots \oplus E_{\lambda_r}(T_1)\). Como todo \(T_j\) (\(j \ge 2\)) conmuta con \(T_1\), cada subespacio \(W_i = E_{\lambda_i}(T_1)\) es invariante bajo todos los operadores \(T_2, \dots, T_m\). Por [REF: hereditary-diag | el lema hereditario], las \(m - 1\) restricciones \(T_2|_{W_i}, \dots, T_m|_{W_i}\) siguen siendo diagonalizables sobre \(W_i\), y siguen conmutando dos a dos. Por la hipótesis de inducción, cada \(W_i\) admite una base propia conjunta para \(T_2|_{W_i}, \dots, T_m|_{W_i}\), cuyos vectores son automáticamente vectores propios de \(T_1\) (con valor propio \(\lambda_i\)). Concatenar estas bases para \(i = 1, \dots, r\) da una base propia conjunta de \(V\) para toda la familia.
+Para una familia \(\{T_1, \dots, T_m\}\) usamos inducción en \(m\):
+- Para \(m = 1\), el operador \(T_1\) es diagonalizable por hipótesis.
+- Para \(m\) mayor, separa \(V\) en los espacios propios \(W_i = E_{\lambda_i}(T_1)\). Los operadores \(T_2, \dots, T_m\) conmutan con \(T_1\), así que llevan cada \(W_i\) a sí mismo. Restringidos a \(W_i\) [REF: hereditary-diag | siguen siendo diagonalizables], y siguen conmutando. Por la hipótesis de inducción, \(W_i\) tiene una base de vectores propios para todos ellos, que también son vectores propios de \(T_1\). Junta las bases de todos los \(W_i\).
 
-Cuida de no omitir ninguna de las dos hipótesis de [REF: sim-diag-thm | el Teorema de Diagonalización Simultánea].
+[REF: sim-diag-thm | El teorema] tiene dos hipótesis, y ambas son necesarias.
 
 [CALLOUT]
 id: sim-diag-caution
 label: Error frecuente
-title: Ambas hipótesis —conmutatividad y diagonalizabilidad individual— son esenciales
+title: Hace falta que conmuten y que sean diagonalizables
 tone: caution
 
-(1) Conmutar por sí solo no implica diagonalizabilidad simultánea: \(I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\) y el cizallamiento \(B = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) satisfacen \(I_2 B = B I_2\), pero \(B\) es defectiva y no puede diagonalizarse en ninguna base.
-(2) La diagonalizabilidad individual por sí sola no implica diagonalizabilidad simultánea: \(A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\) y \(B = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\) son ambas diagonalizables sobre \(\mathbb{R}\), pero \(AB = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix} \neq \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = BA\), por lo que no comparten ninguna base propia.
-(3) La dependencia del cuerpo sigue importando: dos rotaciones reales que conmutan como \(R_{\pi/2} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\) y \(2 R_{\pi/2}\) son simultáneamente diagonalizables sobre \(\mathbb{C}\), pero no sobre \(\mathbb{R}\), porque ninguna de las dos es diagonalizable sobre \(\mathbb{R}\).
+(1) No basta con conmutar. \(I_2\) conmuta con el cizallamiento \(B = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), pero \(B\) tiene muy pocos vectores propios y no es diagonal en ninguna base.
+(2) No basta con ser diagonalizables. \(A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\) y \(B = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\) son ambas diagonalizables sobre \(\mathbb{R}\), pero \(AB = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}\) y \(BA = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\), así que no comparten ninguna base propia.
+(3) El cuerpo importa. La rotación \(R_{\pi/2} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\) y \(2 R_{\pi/2}\) conmutan. Sobre \(\mathbb{C}\) son simultáneamente diagonalizables. Sobre \(\mathbb{R}\) ninguna es diagonalizable ni siquiera por separado.
 [/CALLOUT]
 
 [TABLE]
@@ -139,6 +142,9 @@ No | No | Siempre no | \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) y \(\beg
 (C) \(A = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}, \quad B = \begin{bmatrix} 0 & -2 \\ 2 & 0 \end{bmatrix}\)
 (D) \(A = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}, \quad B = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}\)
 (E) \(A = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}, \quad B = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}\)
+[WHY]
+El par con filas \((1, 2), (2, 1)\) y \((3, -1), (-1, 3)\) comparte los vectores propios \((1, 1)^T\) y \((1, -1)^T\). Cada uno de los otros pares incumple una condición. \(\operatorname{diag}(1, -1)\) no conmuta con la matriz que intercambia coordenadas, y las dos matrices triangulares tampoco conmutan. \(2I\) conmuta con su pareja, pero esa pareja no es diagonalizable. Las dos rotaciones conmutan, pero son diagonalizables solo sobre \(\mathbb{C}\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -150,38 +156,41 @@ Supón que \(S : V \to V\) es diagonalizable sobre \(F\) y \(W \subseteq V\) es 
 (C) Como \(p_{S|_W}(x)\) divide a \(p_S(x)\), \(S|_W\) debe tener \(\dim(W)\) valores propios distintos.
 (D) Como \(S\) es diagonalizable, todo subespacio \(W \subseteq V\) es \(S\)-invariante y tiene una base de vectores propios de \(S\).
 (E) Como \(S\) es invertible, \(S|_W\) es invertible y por ende diagonalizable.
+[WHY]
+El polinomio mínimo lo resuelve: \(m_S\) se anula en \(S|_W\), así que \(m_{S|_W}\) lo divide y solo tiene factores lineales distintos. El argumento de que todo vector propio de \(S\) pertenece a \(W\) falla, porque una base propia de \(V\) puede no tener ningún vector en \(W\). Para \(S = I_2\) y \(W = \operatorname{span}\{(1, 1)^T\}\), ni \(\mathbf{e}_1\) ni \(\mathbf{e}_2\) están en \(W\). Además, puede haber valores propios repetidos, y \(S\) no tiene por qué ser invertible.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Construcción práctica de una base propia conjunta ===
+=== SECTION 3: Cómo hallar una base propia conjunta ===
 
-La demostración de [REF: sim-diag-thm | el Teorema de Diagonalización Simultánea] es completamente constructiva: nos entrega una receta directa de tres pasos para calcular una matriz invertible \(P\) que diagonaliza simultáneamente dos matrices diagonalizables que conmutan \(A, B \in M_n(F)\):
+La demostración del [REF: sim-diag-thm | teorema] es también un método. Dadas dos matrices diagonalizables \(A, B \in M_n(F)\) que conmutan:
 
-1. Diagonaliza primero \(A\): halla sus valores propios distintos \(\lambda_1, \dots, \lambda_r\) y una base \(\mathcal{U}_i\) de cada espacio propio \(E_{\lambda_i}(A)\). (Consejo: comienza con la matriz que tenga más valores propios distintos, porque todo espacio propio \(1\)-dimensional ya consta de vectores propios conjuntos y requiere cero trabajo adicional.)
-2. Restringe \(B\) a cada espacio propio multidimensional \(E_{\lambda_i}(A)\): si \(\mathcal{U}_i = \{\mathbf{u}_1, \dots, \mathbf{u}_d\}\) con \(d > 1\), calcula \(B\mathbf{u}_1, \dots, B\mathbf{u}_d\) y expresa cada uno como combinación lineal de \(\mathbf{u}_1, \dots, \mathbf{u}_d\) (garantizadamente posible porque \(E_{\lambda_i}(A)\) es \(B\)-invariante). Colocar estas columnas de coordenadas una al lado de otra da la matriz de restricción \(d \times d\) \(M_i = [B|_{E_{\lambda_i}(A)}]_{\mathcal{U}_i}\).
-3. Diagonaliza cada \(M_i\): halla una base propia \(\{\mathbf{c}^{(1)}, \dots, \mathbf{c}^{(d)}\}\) de \(M_i\) en \(F^d\), levanta cada vector de coordenadas de vuelta a \(F^n\) mediante \(\mathbf{v}^{(k)} = c_1^{(k)}\mathbf{u}_1 + \dots + c_d^{(k)}\mathbf{u}_d\), y reúne todos los vectores propios conjuntos resultantes como las columnas de \(P\).
+1. Halla los valores propios de \(A\) y una base de cada espacio propio \(E_{\lambda_i}(A)\). Si puedes elegir, que \(A\) sea la matriz con más valores propios distintos. Un espacio propio de dimensión \(1\) no necesita más trabajo, porque sus vectores ya son vectores propios de \(B\).
+2. Para un espacio propio con base \(\mathbf{u}_1, \dots, \mathbf{u}_d\) y \(d > 1\), calcula \(B\mathbf{u}_1, \dots, B\mathbf{u}_d\) y escribe cada uno en términos de \(\mathbf{u}_1, \dots, \mathbf{u}_d\). Siempre es posible, porque \(B\) lleva el espacio propio a sí mismo. Las coordenadas son las columnas de una matriz \(M_i\) de \(d \times d\).
+3. Halla una base propia de cada \(M_i\). Un vector propio \((c_1, \dots, c_d)^T\) de \(M_i\) da el vector propio conjunto \(c_1\mathbf{u}_1 + \dots + c_d\mathbf{u}_d\). Pon todos los vectores propios conjuntos en las columnas de \(P\).
 
-Ejecutemos este procedimiento en el par
+Hagámoslo para
 \[
 A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 3 & 1 \\ 0 & 1 & 3 \end{bmatrix}, \qquad B = \begin{bmatrix} 4 & 1 & -1 \\ 2 & 3 & -1 \\ -2 & -1 & 3 \end{bmatrix}.
 \]
-Comprueba primero la conmutatividad: la multiplicación directa confirma
+Conmutan:
 \[
 AB = BA = \begin{bmatrix} 8 & 2 & -2 \\ 4 & 8 & 0 \\ -4 & 0 & 8 \end{bmatrix}.
 \]
 - Paso 1 (espacios propios de \(A\)): \(p_A(\lambda) = (\lambda - 2)\bigl((\lambda - 3)^2 - 1\bigr) = (\lambda - 2)^2(\lambda - 4)\).
   - Resolver \((A - 2I_3)\mathbf{x} = \mathbf{0}\) da \(x_2 + x_3 = 0\), de modo que \(E_2(A)\) es \(2\)-dimensional con base \(\mathbf{u}_1 = (1, 0, 0)^T\) y \(\mathbf{u}_2 = (0, 1, -1)^T\).
   - Resolver \((A - 4I_3)\mathbf{x} = \mathbf{0}\) da \(x_1 = 0\) y \(x_2 = x_3\), de modo que \(E_4(A)\) es \(1\)-dimensional con base \(\mathbf{u}_3 = (0, 1, 1)^T\).
-  - Comprueba \(B\mathbf{u}_3 = (0, 2, 2)^T = 2\mathbf{u}_3\): como estaba garantizado para un espacio propio \(1\)-dimensional, \(\mathbf{v}_3 = \mathbf{u}_3 = (0, 1, 1)^T\) ya es un vector propio conjunto (valor propio \(4\) para \(A\), \(2\) para \(B\)).
+- Como \(E_4(A)\) tiene dimensión \(1\), \(\mathbf{u}_3\) también debe ser un vector propio de \(B\). Lo es: \(B\mathbf{u}_3 = (0, 2, 2)^T = 2\mathbf{u}_3\). Así que \(\mathbf{v}_3 = \mathbf{u}_3\).
 - Paso 2 (restringir \(B\) a \(E_2(A)\)): calcula la acción de \(B\) sobre \(\mathbf{u}_1\) y \(\mathbf{u}_2\) y escribe los resultados en la base \(\{\mathbf{u}_1, \mathbf{u}_2\}\):
 \[
 B\mathbf{u}_1 = \begin{bmatrix} 4 \\ 2 \\ -2 \end{bmatrix} = 4\mathbf{u}_1 + 2\mathbf{u}_2, \qquad B\mathbf{u}_2 = \begin{bmatrix} 2 \\ 4 \\ -4 \end{bmatrix} = 2\mathbf{u}_1 + 4\mathbf{u}_2.
 \]
-Por lo tanto, la matriz de restricción \(2 \times 2\) es \(M = \begin{bmatrix} 4 & 2 \\ 2 & 4 \end{bmatrix}\).
+Así que \(M = \begin{bmatrix} 4 & 2 \\ 2 & 4 \end{bmatrix}\).
 - Paso 3 (diagonalizar \(M\) y levantar de vuelta): \(p_M(\mu) = (\mu - 4)^2 - 4 = (\mu - 6)(\mu - 2)\), dando valores propios \(\mu_1 = 6\) con vector propio en coordenadas \((1, 1)^T\) y \(\mu_2 = 2\) con vector propio en coordenadas \((1, -1)^T\). Levantar de vuelta a \(\mathbb{R}^3\) produce
 \[
 \mathbf{v}_1 = \mathbf{u}_1 + \mathbf{u}_2 = \begin{bmatrix} 1 \\ 1 \\ -1 \end{bmatrix}, \qquad \mathbf{v}_2 = \mathbf{u}_1 - \mathbf{u}_2 = \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}.
 \]
-Verificación rápida: \(B\mathbf{v}_1 = (6, 6, -6)^T = 6\mathbf{v}_1\) y \(B\mathbf{v}_2 = (2, -2, 2)^T = 2\mathbf{v}_2\), mientras que ambos yacen en \(E_2(A)\) de modo que \(A\mathbf{v}_1 = 2\mathbf{v}_1\) y \(A\mathbf{v}_2 = 2\mathbf{v}_2\). Ensamblar \(P = \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 1 \\ -1 & 1 & 1 \end{bmatrix}\) arroja
+Comprobación: \(B\mathbf{v}_1 = (6, 6, -6)^T = 6\mathbf{v}_1\) y \(B\mathbf{v}_2 = (2, -2, 2)^T = 2\mathbf{v}_2\). Ambos vectores están en \(E_2(A)\), así que \(A\mathbf{v}_1 = 2\mathbf{v}_1\) y \(A\mathbf{v}_2 = 2\mathbf{v}_2\). Con \(P = \begin{bmatrix} 1 & 1 & 0 \\ 1 & -1 & 1 \\ -1 & 1 & 1 \end{bmatrix}\),
 \[
 P^{-1} A P = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 4 \end{bmatrix}, \qquad P^{-1} B P = \begin{bmatrix} 6 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 2 \end{bmatrix}.
 \]
@@ -199,20 +208,27 @@ A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 4 \end{bmatrix}, \qquad B 
 (C) \((1, 1, 0)^T\)
 (D) \((1, -1, 1)^T\)
 (E) \((1, 0, 0)^T\)
+[WHY]
+\(A\mathbf{v} = \mathbf{v}\) exige que la tercera entrada sea \(0\). En ese plano \(B\) actúa como \(\begin{bmatrix} 2 & 3 \\ 3 & 2 \end{bmatrix}\), con valor propio \(5\) para \((1, 1)^T\) y \(-1\) para \((1, -1)^T\). Así que \(\mathbf{v} = (1, -1, 0)^T\). El vector \(\mathbf{e}_3\) sí cumple \(B\mathbf{v} = -\mathbf{v}\), pero \(A\mathbf{e}_3 = 4\mathbf{e}_3\). La suma \((1, -1, 1)^T\) también sirve para \(B\) y falla para \(A\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
 [ANSWER: E]
-¿Para qué valor(es) real(es) de \(c\) son simultáneamente diagonalizables sobre \(\mathbb{R}\) las dos matrices
+¿Para qué valor(es) real(es) de \(c\) las dos matrices
 \[
-A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 5 \end{bmatrix}, \qquad B(c) = \begin{bmatrix} 1 & 1 & c \\ 1 & 1 & 0 \\ 0 & 0 & 3 \end{bmatrix}?
+A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 5 \end{bmatrix}, \qquad B(c) = \begin{bmatrix} 1 & 1 & c \\ 1 & 1 & 0 \\ 0 & 0 & 3 \end{bmatrix}
 \]
+son simultáneamente diagonalizables sobre \(\mathbb{R}\)?
 
 (A) Todos los \(c \in \mathbb{R}\)
 (B) Ningún valor de \(c \in \mathbb{R}\)
 (C) Solo \(c = 1\)
 (D) Solo \(c = -1\)
 (E) Solo \(c = 0\)
+[WHY]
+Deben conmutar. La entrada de la fila \(1\), columna \(3\) es \(2c\) en \(AB\) y \(5c\) en \(BA\), así que \(c = 0\). Entonces \(B\) tiene el bloque \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\), con valores propios \(0\) y \(2\), y la entrada \(3\), así que es diagonalizable y [REF: sim-diag-thm | el teorema] se aplica. Para otros valores de \(c\), \(B\) sigue siendo diagonalizable, porque \(0\), \(2\) y \(3\) son distintos. Pero eso no basta si no conmutan.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -224,6 +240,9 @@ Supón que \(A, B \in M_2(\mathbb{C})\) son matrices diagonalizables que conmuta
 (C) \(13\) o \(22\)
 (D) Cualquier número complejo entre \(13\) y \(22\)
 (E) Solo \(35\)
+[WHY]
+Hay una base propia conjunta, así que cada valor propio de \(AB\) es un producto de uno de \(A\) y uno de \(B\). El emparejamiento puede hacerse de dos maneras: \(1 \cdot 2 + 4 \cdot 5 = 22\) o \(1 \cdot 5 + 4 \cdot 2 = 13\). Ambas ocurren, con matrices diagonales. Nada en el enunciado dice qué valores propios van juntos, así que no podemos quedarnos con uno solo. El valor \(35\) es \(\operatorname{tr}(A)\operatorname{tr}(B)\), que no es \(\operatorname{tr}(AB)\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -235,6 +254,9 @@ Supón que \(T \in M_3(\mathbb{R})\) tiene tres valores propios reales distintos
 (C) \(S\) es diagonalizable sobre \(\mathbb{C}\), pero no tiene por qué ser diagonalizable sobre \(\mathbb{R}\).
 (D) \(S\) también debe tener tres valores propios reales distintos.
 (E) \(S\) debe ser un múltiplo escalar de \(I_3\).
+[WHY]
+Cada espacio propio de \(T\) es una recta, y por [REF: commute-invariance | la invariancia] \(S\) lleva cada recta a sí misma. Así que todo vector propio de \(T\) es un vector propio de \(S\), y los tres forman una base propia para \(S\) sobre \(\mathbb{R}\). El operador \(S\) puede tener valores propios repetidos, como \(S = I_3\). Eso no estorba, porque los vectores propios ya están ahí.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -246,4 +268,7 @@ Supón que \(S, T \in M_n(\mathbb{C})\) conmutan (\(ST = TS\)) y satisfacen \(S^
 (C) \(n\) (sin cota superior fija independiente de \(n\))
 (D) \(4\)
 (E) \(6\)
+[WHY]
+\(S\) satisface \(x(x - 1)\) y \(T\) satisface \((x - 1)(x + 1)\), así que ambos son diagonalizables. Conmutan, así que comparten una base propia. Los valores propios de \(S + T\) son \(0\) o \(1\) más \(1\) o \(-1\): a lo sumo \(-1\), \(0\), \(1\) y \(2\). El polinomio mínimo tiene un factor para cada uno, así que su grado es a lo sumo \(4\), y matrices diagonales con \(n \ge 4\) lo alcanzan. La respuesta \(3\) no ve que las cuatro sumas son distintas.
+[/WHY]
 [/BONUS]

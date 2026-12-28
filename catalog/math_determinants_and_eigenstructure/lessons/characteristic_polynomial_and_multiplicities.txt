@@ -1,8 +1,8 @@
 === SECTION 1: The characteristic polynomial and similarity invariance ===
 
-In the previous lesson we verified candidate eigenvalues by checking whether the homogeneous system \((A - \lambda I)\mathbf{x} = \mathbf{0}\) had a nontrivial solution, and we deduced eigenvalues of simple geometric operators directly from their geometry. For a general \(n \times n\) matrix \(A \in M_n(F)\), how do we find all unknown eigenvalues systematically?
+We can now check whether a given number is an eigenvalue, and for simple geometric operators we can see the eigenvalues directly. But for a general matrix \(A \in M_n(F)\), how do we find them all?
 
-Combine the definition of an eigenspace with the determinant test for invertibility:
+The determinant gives the answer, because it is zero exactly for singular matrices:
 \[
 \begin{aligned}
 \lambda \in F \text{ is an eigenvalue of } A
@@ -11,7 +11,7 @@ Combine the definition of an eigenspace with the determinant test for invertibil
 &\iff \det(\lambda I - A) = 0.
 \end{aligned}
 \]
-Because the entries of \(\lambda I - A\) are linear polynomials in the variable \(\lambda\) (along the diagonal) and constants (off the diagonal), expanding \(\det(\lambda I - A)\) produces a monic polynomial of degree \(n\) in \(\lambda\).
+Each diagonal entry of \(\lambda I - A\) is \(\lambda\) minus a number, and the other entries are constants. So \(\det(\lambda I - A)\) is a polynomial in \(\lambda\) of degree \(n\), and it is monic: its leading coefficient is \(1\).
 
 [CALLOUT]
 id: char-poly-def
@@ -26,17 +26,17 @@ p_A(\lambda) = \det(\lambda I_n - A).
 The equation \(p_A(\lambda) = 0\) is the characteristic equation of \(A\). A scalar \(\lambda \in F\) is an eigenvalue of \(A\) if and only if \(\lambda\) is a root of \(p_A\) in \(F\).
 [/CALLOUT]
 
-Note on sign conventions: some textbooks define the characteristic polynomial as \(\det(A - \lambda I_n)\). Because \(A - \lambda I_n = -(\lambda I_n - A)\), the scalar-multiple determinant rule gives
+Some textbooks use \(\det(A - \lambda I_n)\) instead. Since \(A - \lambda I_n = -(\lambda I_n - A)\) and the matrix has \(n\) rows,
 \[
 \det(A - \lambda I_n) = (-1)^n \det(\lambda I_n - A) = (-1)^n p_A(\lambda).
 \]
-Both conventions have the exact same roots with the exact same multiplicities. Throughout this tree we standardize on \(p_A(\lambda) = \det(\lambda I_n - A)\) so that \(p_A(\lambda)\) is always monic (leading term \(+\lambda^n\)), which keeps later theorems on minimal polynomials and canonical forms sign-clean.
+The roots and their multiplicities are the same. We use \(\det(\lambda I_n - A)\) because it is always monic, and later theorems are then free of extra signs.
 
-Does the characteristic polynomial depend on the basis chosen to represent a linear operator \(T : V \to V\)? Suppose \(B = P^{-1} A P\) is similar to \(A\). Write \(\lambda I_n = P^{-1}(\lambda I_n)P\), so
+Does the characteristic polynomial of an operator \(T : V \to V\) depend on the basis? Suppose \(B = P^{-1} A P\). We can write \(\lambda I_n = P^{-1}(\lambda I_n)P\), so
 \[
 \lambda I_n - B = P^{-1}(\lambda I_n)P - P^{-1} A P = P^{-1}(\lambda I_n - A)P.
 \]
-Taking determinants and applying similarity invariance of \(\det\) immediately yields
+These two matrices are similar, so they have the same determinant:
 \[
 p_B(\lambda) = \det\bigl(P^{-1}(\lambda I_n - A)P\bigr) = \det(\lambda I_n - A) = p_A(\lambda).
 \]
@@ -47,25 +47,25 @@ label: Theorem
 title: Similarity invariance of the characteristic polynomial
 tone: key
 
-(1) Similar matrices have the exact same characteristic polynomial: \(p_{P^{-1}AP}(\lambda) = p_A(\lambda)\).
+(1) Similar matrices have the same characteristic polynomial: \(p_{P^{-1}AP}(\lambda) = p_A(\lambda)\).
 (2) For any linear operator \(T : V \to V\) on a finite-dimensional space \(V\), the characteristic polynomial \(p_T(\lambda) = p_{[T]_{\mathcal{B}}}(\lambda)\) is independent of the choice of basis \(\mathcal{B}\) of \(V\).
 [/CALLOUT]
 
-Consequently, similar matrices have the same eigenvalues (though generally different eigenvectors: if \(A\mathbf{v} = \lambda \mathbf{v}\), then \((P^{-1}AP)(P^{-1}\mathbf{v}) = \lambda(P^{-1}\mathbf{v})\), so the eigenvector transforms to \(P^{-1}\mathbf{v}\)).
+So similar matrices have the same eigenvalues. Their eigenvectors are usually different: if \(A\mathbf{v} = \lambda \mathbf{v}\), then \((P^{-1}AP)(P^{-1}\mathbf{v}) = \lambda(P^{-1}\mathbf{v})\), and the eigenvector becomes \(P^{-1}\mathbf{v}\).
 
-Let us compute a concrete \(3 \times 3\) example:
+Here is a \(3 \times 3\) example:
 \[
 A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 0 \\ 3 & -1 & -2 \end{bmatrix}.
 \]
-Form \(\lambda I_3 - A\) and expand along column \(3\) (which has only one nonzero entry):
+Column \(3\) of \(\lambda I_3 - A\) has only one nonzero entry, so expand along it:
 \[
 p_A(\lambda) = \det\begin{bmatrix} \lambda - 1 & -2 & 0 \\ 0 & \lambda - 1 & 0 \\ -3 & 1 & \lambda + 2 \end{bmatrix} = (\lambda + 2)\det\begin{bmatrix} \lambda - 1 & -2 \\ 0 & \lambda - 1 \end{bmatrix} = (\lambda + 2)(\lambda - 1)^2.
 \]
-The eigenvalues are \(\lambda = -2\) (simple root) and \(\lambda = 1\) (double root). More generally, if \(A\) is upper or lower triangular, then \(\lambda I_n - A\) is also triangular with diagonal entries \(\lambda - a_{ii}\), so
+The eigenvalues are \(-2\), a simple root, and \(1\), a double root. For a triangular matrix there is even less to do: \(\lambda I_n - A\) is also triangular, with diagonal entries \(\lambda - a_{ii}\), so
 \[
 p_A(\lambda) = \prod_{i=1}^n (\lambda - a_{ii}),
 \]
-and the eigenvalues of any triangular matrix are simply its diagonal entries. Likewise, for a block-triangular matrix \(M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}\), the matrix \(\lambda I - M = \begin{bmatrix} \lambda I - A & -B \\ 0 & \lambda I - D \end{bmatrix}\) is also block-triangular, so the block-triangular determinant theorem immediately gives
+and the eigenvalues are the diagonal entries. Blocks work in the same way. If \(M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}\), then \(\lambda I - M = \begin{bmatrix} \lambda I - A & -B \\ 0 & \lambda I - D \end{bmatrix}\) is block triangular too, and
 \[
 p_M(\lambda) = p_A(\lambda)\,p_D(\lambda).
 \]
@@ -82,30 +82,33 @@ A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & -1 & 3 \\ 1 & 0 & 2 \end{bmatrix}?
 (C) \(\lambda(\lambda + 1)(\lambda - 3)\)
 (D) \(-(\lambda + 1)(\lambda - 3)\lambda\)
 (E) \((\lambda + 1)(\lambda^2 - 3\lambda + 4)\)
+[WHY]
+Column \(2\) of \(\lambda I_3 - A\) has only the entry \(\lambda + 1\), so expand along it. What is left is \((\lambda - 1)(\lambda - 2) - (-2)(-1) = \lambda^2 - 3\lambda = \lambda(\lambda - 3)\). So \(p_A(\lambda) = \lambda(\lambda + 1)(\lambda - 3)\). The factor \(\lambda^2 - 3\lambda + 4\) comes from adding the \(2\) instead of subtracting it. As a check, the roots add up to \(0 - 1 + 3 = 2\), which is the trace.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Coefficients of \(p_A(\lambda)\), trace, and determinant ===
 
-Three coefficients of the degree-\(n\) polynomial \(p_A(\lambda) = \lambda^n + c_{n-1}\lambda^{n-1} + \dots + c_1 \lambda + c_0\) carry direct, basis-independent invariants of \(A\):
-1. Leading term: Look at the diagonal product \((\lambda - a_{11})(\lambda - a_{22})\cdots(\lambda - a_{nn})\). Every other permutation term in the expansion of \(\det(\lambda I_n - A)\) picks at least two off-diagonal entries (which are constants, degree \(0\) in \(\lambda\)), so every off-diagonal permutation term has degree at most \(n - 2\). Therefore the \(\lambda^n\) and \(\lambda^{n-1}\) terms of \(p_A(\lambda)\) come solely from expanding \(\prod_{i=1}^n (\lambda - a_{ii})\):
+In \(p_A(\lambda) = \lambda^n + c_{n-1}\lambda^{n-1} + \dots + c_1 \lambda + c_0\), two coefficients can be read from \(A\) without expanding everything:
+1. The coefficient of \(\lambda^{n-1}\). Each product in the expansion of \(\det(\lambda I_n - A)\) takes one entry from every row and every column. A product that uses an off-diagonal entry must miss at least two diagonal positions, so its degree is at most \(n - 2\). The terms in \(\lambda^n\) and \(\lambda^{n-1}\) therefore come only from the product of the diagonal:
 \[
 \prod_{i=1}^n (\lambda - a_{ii}) = \lambda^n - (a_{11} + a_{22} + \dots + a_{nn})\lambda^{n-1} + (\text{terms of degree } \le n - 2).
 \]
-Recall that the sum of the diagonal entries of \(A\) is the trace, \(\operatorname{tr}(A) = \sum_{i=1}^n a_{ii}\). Thus \(c_{n-1} = -\operatorname{tr}(A)\)—which simultaneously proves that \(\operatorname{tr}(A)\) is similarity invariant, since \(p_A(\lambda)\) is.
-2. Constant term: Substitute \(\lambda = 0\) into \(p_A(\lambda) = \det(\lambda I_n - A)\):
+The sum of the diagonal entries is the trace, \(\operatorname{tr}(A) = \sum_{i=1}^n a_{ii}\), so \(c_{n-1} = -\operatorname{tr}(A)\). Since \(p_A(\lambda)\) is the same for similar matrices, so is the trace.
+2. The constant term. Put \(\lambda = 0\) in \(p_A(\lambda) = \det(\lambda I_n - A)\):
 \[
 c_0 = p_A(0) = \det(-A) = (-1)^n \det(A).
 \]
 
-In particular, for every \(2 \times 2\) matrix \(A\), this gives the ultra-fast formula
+For a \(2 \times 2\) matrix these are all the coefficients, so
 \[
 p_A(\lambda) = \lambda^2 - \operatorname{tr}(A)\,\lambda + \det(A).
 \]
-Moreover, over \(\mathbb{C}\) (by the Fundamental Theorem of Algebra), \(p_A(\lambda)\) always factors completely into linear factors \(p_A(\lambda) = (\lambda - \lambda_1)(\lambda - \lambda_2)\cdots(\lambda - \lambda_n)\), where \(\lambda_1, \dots, \lambda_n \in \mathbb{C}\) are the eigenvalues repeated according to their root multiplicities. Expanding that product and matching the \(\lambda^{n-1}\) and constant terms yields Vieta's formulas for matrices:
+Over \(\mathbb{C}\), the Fundamental Theorem of Algebra says that \(p_A(\lambda)\) always factors as \((\lambda - \lambda_1)(\lambda - \lambda_2)\cdots(\lambda - \lambda_n)\), where the eigenvalues are repeated according to their multiplicity. Expanding this product and comparing coefficients gives
 \[
 \operatorname{tr}(A) = \sum_{i=1}^n \lambda_i, \qquad \det(A) = \prod_{i=1}^n \lambda_i.
 \]
-(Note carefully: over \(\mathbb{R}\), these identities hold whenever \(p_A(\lambda)\) splits completely into real linear factors; if \(p_A(\lambda)\) has nonreal complex roots, the identities still hold once all \(n\) complex roots are included in the sum and product.)
+For a real matrix with nonreal eigenvalues, the two formulas still hold, as long as you include all \(n\) complex roots.
 
 [CALLOUT]
 id: trace-det-charpoly
@@ -123,7 +126,7 @@ Whenever \(p_A(\lambda) = \prod_{i=1}^n (\lambda - \lambda_i)\) splits into line
 \]
 [/CALLOUT]
 
-These two identities provide an easy sanity check whenever you compute eigenvalues by hand: add your eigenvalues (with multiplicities) and verify the sum equals \(\operatorname{tr}(A)\); multiply them and verify the product equals \(\det(A)\).
+Use [REF: trace-det-charpoly | these formulas] to check your eigenvalues. Counted with multiplicity, they must add up to \(\operatorname{tr}(A)\) and multiply to \(\det(A)\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -134,6 +137,9 @@ Suppose \(A \in M_3(\mathbb{C})\) has characteristic polynomial \(p_A(\lambda) =
 (C) \(\operatorname{tr}(A) = -5\) and \(\det(A) = -24\)
 (D) \(\operatorname{tr}(A) = 5\) and \(\det(A) = 24\)
 (E) \(\operatorname{tr}(A) = 2\) and \(\det(A) = 24\)
+[WHY]
+By [REF: trace-det-charpoly | the coefficient formulas], the coefficient of \(\lambda^2\) is \(-\operatorname{tr}(A)\), so \(\operatorname{tr}(A) = -5\). The constant term is \((-1)^3 \det(A) = -24\), so \(\det(A) = 24\). Reading \(5\) and \(-24\) straight from the polynomial forgets both signs. The sign of the constant term changes only when \(n\) is odd, as it is here.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -149,11 +155,14 @@ over \(\mathbb{C}\).
 (C) \(-3, 2, 2 + i, 2 - i\)
 (D) \(3, -2, 2 + i, 2 - i\)
 (E) \(3, -2, 1 + 2i, 1 - 2i\)
+[WHY]
+The eigenvalues are those of the two diagonal blocks. The first has trace \(1\) and determinant \(-6\), so \(\lambda^2 - \lambda - 6 = (\lambda - 3)(\lambda + 2)\). The second has trace \(4\) and determinant \(5\), so \(\lambda^2 - 4\lambda + 5 = 0\) and \(\lambda = 2 \pm i\). The diagonal entries \(1, 0, 3, 1\) would be the eigenvalues only if the blocks themselves were triangular.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Algebraic versus geometric multiplicity ===
 
-When a root \(\lambda_0\) of \(p_T(\lambda)\) is repeated, two different integers measure how strongly \(\lambda_0\) appears in the structure of \(T\): one counts its multiplicity as a root of the polynomial, and the other measures the dimension of its eigenspace.
+When a root \(\lambda_0\) of \(p_T(\lambda)\) is repeated, there are two different things to count: how many times it is a root, and how many independent eigenvectors it has.
 
 [CALLOUT]
 id: multiplicities-def
@@ -163,7 +172,7 @@ tone: key
 
 Let \(\lambda_0 \in F\) be an eigenvalue of a linear operator \(T : V \to V\) (or matrix \(A \in M_n(F)\)).
 
-(1) The algebraic multiplicity \(m_a(\lambda_0)\) is the multiplicity of \(\lambda_0\) as a root of \(p_T(\lambda)\)—that is, the largest positive integer \(m\) such that \((\lambda - \lambda_0)^m\) divides \(p_T(\lambda)\).
+(1) The algebraic multiplicity \(m_a(\lambda_0)\) is the multiplicity of \(\lambda_0\) as a root of \(p_T(\lambda)\): the largest integer \(m\) such that \((\lambda - \lambda_0)^m\) divides \(p_T(\lambda)\).
 (2) The geometric multiplicity \(m_g(\lambda_0)\) is the dimension of the eigenspace \(E_{\lambda_0}\):
 \[
 m_g(\lambda_0) = \dim(E_{\lambda_0}) = \dim\ker(T - \lambda_0 I) = n - \operatorname{rank}(A - \lambda_0 I).
@@ -171,15 +180,15 @@ m_g(\lambda_0) = \dim(E_{\lambda_0}) = \dim\ker(T - \lambda_0 I) = n - \operator
 (3) An eigenvalue \(\lambda_0\) is called defective if \(m_g(\lambda_0) < m_a(\lambda_0)\).
 [/CALLOUT]
 
-Compare two \(3 \times 3\) matrices that share the exact same characteristic polynomial \(p(\lambda) = (\lambda - 1)^2(\lambda + 2)\):
+Compare two \(3 \times 3\) matrices with the same characteristic polynomial, \(p(\lambda) = (\lambda - 1)^2(\lambda + 2)\):
 \[
 A_1 = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -2 \end{bmatrix}, \qquad A_2 = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & -2 \end{bmatrix}.
 \]
-Both have the exact same polynomial graph below—a simple root at \(\lambda = -2\) (\(m_a(-2) = 1\)) and a tangent double root at \(\lambda = 1\) (\(m_a(1) = 2\)). Yet look at their eigenspaces for \(\lambda = 1\):
+Both give the graph below, with a simple root at \(-2\) and a double root at \(1\). But their eigenspaces for \(\lambda = 1\) are different:
 - For \(A_1\), \(A_1 - I = \operatorname{diag}(0, 0, -3)\) has rank \(1\), so \(m_g(1) = 3 - 1 = 2 = m_a(1)\).
 - For \(A_2\), \(A_2 - I = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & -3 \end{bmatrix}\) has rank \(2\), so \(m_g(1) = 3 - 2 = 1 < m_a(1) = 2\): \(\lambda = 1\) is defective for \(A_2\).
 
-The graph of \(p(\lambda)\) determines \(m_a(\lambda_0)\) completely, but it cannot distinguish \(A_1\) from \(A_2\); computing \(m_g(\lambda_0)\) always requires finding the nullity of \(A - \lambda_0 I\).
+So the polynomial tells us \(m_a(\lambda_0)\) and nothing more about these two matrices. To find \(m_g(\lambda_0)\) we must reduce \(A - \lambda_0 I\).
 
 [GRAPH]
 type: function2d
@@ -194,7 +203,7 @@ point: -2, 0 | label: \((-2, 0)\)
 point: 1, 0 | label: \((1, 0)\)
 [/GRAPH]
 
-Can \(m_g(\lambda_0)\) ever exceed \(m_a(\lambda_0)\)? Never. Here is the central inequality connecting the two multiplicities, proved via basis extension and block-triangular determinants.
+In \(A_2\) the geometric multiplicity is the smaller one. Could it ever be the larger one? No.
 
 [CALLOUT]
 id: mult-inequality
@@ -206,24 +215,24 @@ For every eigenvalue \(\lambda_0 \in F\) of a linear operator \(T : V \to V\) on
 \[
 1 \le m_g(\lambda_0) \le m_a(\lambda_0).
 \]
-In particular, every simple root of \(p_T(\lambda)\) (where \(m_a(\lambda_0) = 1\)) automatically satisfies \(m_g(\lambda_0) = 1\).
+In particular, every simple root of \(p_T(\lambda)\) (where \(m_a(\lambda_0) = 1\)) satisfies \(m_g(\lambda_0) = 1\).
 [/CALLOUT]
 
-To prove [REF: mult-inequality | the multiplicity inequality], first note that \(m_g(\lambda_0) \ge 1\) because \(\lambda_0\) is an eigenvalue, so \(E_{\lambda_0}\) contains at least one nonzero eigenvector. Let \(k = m_g(\lambda_0) = \dim(E_{\lambda_0})\), and choose a basis \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) of \(E_{\lambda_0}\). Extend this linearly independent set to a basis
+To prove [REF: mult-inequality | this], let \(k = m_g(\lambda_0)\). It is at least \(1\), because an eigenvalue has a nonzero eigenvector. Take a basis \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) of \(E_{\lambda_0}\) and extend it to a basis
 \[
 \mathcal{B} = \{\mathbf{v}_1, \dots, \mathbf{v}_k, \mathbf{w}_1, \dots, \mathbf{w}_{n-k}\}
 \]
-of the entire space \(V\). What does the matrix \([T]_{\mathcal{B}}\) look like in this basis? For each \(j = 1, \dots, k\), we have \(T(\mathbf{v}_j) = \lambda_0 \mathbf{v}_j\), so column \(j\) of \([T]_{\mathcal{B}}\) has \(\lambda_0\) in row \(j\) and \(0\) in every other row. Consequently, \([T]_{\mathcal{B}}\) has the block upper-triangular form
+of \(V\). For \(j \le k\) we have \(T(\mathbf{v}_j) = \lambda_0 \mathbf{v}_j\), so column \(j\) of \([T]_{\mathcal{B}}\) has \(\lambda_0\) in row \(j\) and zeros elsewhere. The matrix is block triangular:
 \[
 [T]_{\mathcal{B}} = \begin{bmatrix} \lambda_0 I_k & B \\ 0 & C \end{bmatrix},
 \]
-where \(B\) is \(k \times (n - k)\) and \(C \in M_{n-k}(F)\). By [REF: char-poly-similarity.2 | basis independence of \(p_T\)] and the block-triangular determinant formula,
+where \(B\) is \(k \times (n - k)\) and \(C\) is square of size \(n - k\). [REF: char-poly-similarity.2 | Any basis gives the same polynomial], so
 \[
 p_T(\lambda) = \det(\lambda I_n - [T]_{\mathcal{B}}) = \det\begin{bmatrix} (\lambda - \lambda_0)I_k & -B \\ 0 & \lambda I_{n-k} - C \end{bmatrix} = (\lambda - \lambda_0)^k \, p_C(\lambda).
 \]
-Because \((\lambda - \lambda_0)^k\) divides \(p_T(\lambda)\) and \(m_a(\lambda_0)\) is the largest power of \((\lambda - \lambda_0)\) dividing \(p_T(\lambda)\), we conclude immediately that \(k \le m_a(\lambda_0)\), i.e., \(m_g(\lambda_0) \le m_a(\lambda_0)\).
+So \((\lambda - \lambda_0)^k\) divides \(p_T(\lambda)\). Since \(m_a(\lambda_0)\) is the largest power that does, \(k \le m_a(\lambda_0)\).
 
-Look at how that proof works: even if \(C\) happens to have \(\lambda_0\) as an eigenvalue too (which is exactly what happens for a defective matrix like \(A_2\) above, where \(k = 1\) and \((\lambda - 1)\) also divides \(p_C(\lambda) = (\lambda - 1)(\lambda + 2)\)), the factor \((\lambda - \lambda_0)^k\) is always guaranteed to divide \(p_T(\lambda)\).
+When is the inequality strict? When \(\lambda_0\) is also a root of \(p_C(\lambda)\). That is what happens for \(A_2\): there \(k = 1\) and \(p_C(\lambda) = (\lambda - 1)(\lambda + 2)\) contributes a second factor \(\lambda - 1\) without a second eigenvector.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -238,6 +247,9 @@ What are the algebraic multiplicity \(m_a(3)\) and geometric multiplicity \(m_g(
 (C) \(m_a(3) = 1\) and \(m_g(3) = 1\) (non-defective)
 (D) \(m_a(3) = 3\) and \(m_g(3) = 1\) (defective)
 (E) \(m_a(3) = 1\) and \(m_g(3) = 2\) (defective)
+[WHY]
+Expand along column \(2\): \(p_B(\lambda) = (\lambda - 3)((\lambda - 2)^2 - 1) = (\lambda - 3)^2(\lambda - 1)\), so \(m_a(3) = 2\). The rows of \(B - 3I\) are \((-1, 0, 1)\), \((-1, 0, -1)\) and \((1, 0, -1)\). The first two are independent, so the rank is \(2\) and \(m_g(3) = 3 - 2 = 1\). Assuming that a double root always has two independent eigenvectors gives \(m_g(3) = 2\), but that must be checked with the rank.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -249,6 +261,9 @@ Suppose \(A \in M_4(\mathbb{R})\) has characteristic polynomial \(p_A(\lambda) =
 (C) \(A\) is singular
 (D) \(\operatorname{tr}(A) = -3\)
 (E) \(A\) is similar to \(\operatorname{diag}(2, 2, 2, -5)\)
+[WHY]
+The root \(-5\) is simple, so [REF: mult-inequality | \(1 \le m_g(-5) \le 1\)] and \(\dim\ker(A + 5I_4) = 1\). For the root \(2\) we only know that the dimension is \(1\), \(2\) or \(3\). Claiming \(3\), or that \(A\) is similar to a diagonal matrix, is true for some of these matrices but not for all. The trace is \(2 + 2 + 2 - 5 = 1\), and \(\det(A) = -40 \neq 0\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -260,6 +275,9 @@ Let \(A, B \in M_3(\mathbb{R})\) with \(A\) invertible. Suppose the product \(AB
 (C) \(-6\)
 (D) \(6\)
 (E) Cannot be determined without knowing \(A\) and \(B\) separately
+[WHY]
+Since \(A\) is invertible, \(BA = A^{-1}(AB)A\). So \(BA\) is similar to \(AB\) and has the same eigenvalues: \(1\), \(-2\) and \(5\). Then \(\operatorname{tr}(BA) = 4\), \(\det(BA) = -10\), and the sum is \(-6\). The answer \(14\) loses the sign of the determinant. We do not need \(A\) and \(B\) separately, although \(AB\) and \(BA\) are usually different matrices.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -271,6 +289,9 @@ Suppose \(A \in M_n(\mathbb{C})\) (\(n \ge 2\)) has \(\operatorname{rank}(A) = 1
 (C) \(\lambda^{n-1}(\lambda + \operatorname{tr}(A))\)
 (D) \(\lambda^{n-2}(\lambda - \operatorname{tr}(A))^2\)
 (E) \(\lambda^{n-1}(\lambda - \operatorname{tr}(A))\)
+[WHY]
+The nullity is \(n - 1\), so \(0\) is an eigenvalue with geometric multiplicity \(n - 1\), and [REF: mult-inequality | its algebraic multiplicity is at least that]. So \(\lambda^{n-1}\) divides \(p_A(\lambda)\), and one factor \(\lambda - c\) remains. The eigenvalues add up to the trace, so \(c = \operatorname{tr}(A)\). Writing \(\lambda + \operatorname{tr}(A)\) has the wrong sign: its root is \(-\operatorname{tr}(A)\). Test \(\operatorname{diag}(1, 0)\), where \(p(\lambda) = \lambda(\lambda - 1)\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -282,4 +303,7 @@ Suppose \(A \in M_3(\mathbb{R})\) has characteristic polynomial \(p_A(\lambda) =
 (C) \(6\lambda^3 - 11\lambda^2 + 6\lambda - 1\)
 (D) \(\lambda^3 - \dfrac{11}{6}\lambda^2 + \lambda - \dfrac{1}{6}\)
 (E) \(\lambda^3 - \dfrac{1}{6}\lambda^2 + \dfrac{1}{11}\lambda - \dfrac{1}{6}\)
+[WHY]
+If \(A\mathbf{v} = \lambda\mathbf{v}\), then \(A^{-1}\mathbf{v} = \frac{1}{\lambda}\mathbf{v}\), so the eigenvalues of \(A^{-1}\) are \(1\), \(\frac{1}{2}\) and \(\frac{1}{3}\). Their sum is \(\frac{11}{6}\), the products in pairs add up to \(\frac{1}{2} + \frac{1}{3} + \frac{1}{6} = 1\), and the product of all three is \(\frac{1}{6}\). The polynomial \(6\lambda^3 - 11\lambda^2 + 6\lambda - 1\) has the same roots, but a characteristic polynomial must start with \(\lambda^3\).
+[/WHY]
 [/BONUS]

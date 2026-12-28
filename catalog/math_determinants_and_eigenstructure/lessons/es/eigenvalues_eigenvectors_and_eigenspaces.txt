@@ -1,8 +1,8 @@
 === SECTION 1: Direcciones invariantes, valores propios y vectores propios ===
 
-Cuando un operador lineal \(T : V \to V\) actúa sobre un vector \(\mathbf{v} \in V\), por lo general cambia tanto la dirección como la magnitud del vector. Observar cómo se mueve \(T(\mathbf{v})\) en una base general puede parecer enredado y opaco: cada coordenada se mezcla con todas las demás. Sin embargo, para muchos operadores, ciertas direcciones especiales no nulas se comportan con suma sencillez: aplicar \(T\) deja esas rectas completamente invariantes, limitándose a estirar, encoger, invertir o aplastar los vectores a lo largo de la misma recta. Esas direcciones invariantes son los vectores propios de \(T\).
+Un operador lineal suele cambiar tanto la dirección como la longitud de un vector. Pero para algunos vectores especiales solo cambia la longitud. El operador los estira, los encoge, los invierte o los lleva a cero, pero siguen en su propia recta. A lo largo de esas rectas, un operador complicado es solo una multiplicación por un número.
 
-A lo largo de esta lección, \(V\) es un espacio vectorial de dimensión finita sobre \(F = \mathbb{R}\) o \(F = \mathbb{C}\), y \(T : V \to V\) es un operador lineal (o concretamente, \(T(\mathbf{x}) = A\mathbf{x}\) para una matriz cuadrada \(A \in M_n(F)\)).
+En esta lección \(V\) es un espacio vectorial de dimensión finita sobre \(F\), donde \(F\) es \(\mathbb{R}\) o \(\mathbb{C}\), y \(T : V \to V\) es un operador lineal. Puedes pensar en \(T(\mathbf{x}) = A\mathbf{x}\) para una matriz cuadrada \(A\).
 
 [CALLOUT]
 id: eigen-def
@@ -19,7 +19,7 @@ T(\mathbf{v}) = \lambda \mathbf{v}.
 (2) Todo vector no nulo \(\mathbf{v} \neq \mathbf{0}\) que satisface \(T(\mathbf{v}) = \lambda \mathbf{v}\) se llama vector propio de \(T\) correspondiente al valor propio \(\lambda\).
 [/CALLOUT]
 
-Detente en la asimetría entre \(\mathbf{v} = \mathbf{0}\) y \(\lambda = 0\): es una de las distinciones más importantes del álgebra lineal.
+El cero cumple aquí dos papeles distintos, y es fácil confundirlos.
 
 [CALLOUT]
 id: zero-distinction
@@ -31,7 +31,7 @@ tone: caution
 (2) El escalar \(\lambda = 0\) sí es un valor propio perfectamente válido: \(\lambda = 0\) es valor propio de \(T\) si y solo si existe \(\mathbf{v} \neq \mathbf{0}\) con \(T(\mathbf{v}) = 0 \cdot \mathbf{v} = \mathbf{0}\), es decir, si y solo si \(\ker(T) \neq \{\mathbf{0}\}\) (equivalentemente, \(T\) es singular / no invertible).
 [/CALLOUT]
 
-Nota también que si \(\mathbf{v}\) es un vector propio para \(\lambda\), entonces todo múltiplo escalar no nulo \(c\mathbf{v}\) (\(c \neq 0\)) también es un vector propio para el mismo \(\lambda\), porque \(T(c\mathbf{v}) = c T(\mathbf{v}) = c(\lambda \mathbf{v}) = \lambda(c\mathbf{v})\). Aún mejor, la suma de dos vectores propios para el mismo \(\lambda\) satisface \(T(\mathbf{v}_1 + \mathbf{v}_2) = \lambda \mathbf{v}_1 + \lambda \mathbf{v}_2 = \lambda(\mathbf{v}_1 + \mathbf{v}_2)\). Reescribir \(T(\mathbf{v}) = \lambda \mathbf{v}\) como \((T - \lambda I)(\mathbf{v}) = \mathbf{0}\) (donde \(I\) es el operador identidad en \(V\)) reúne a todos los vectores propios para \(\lambda\), junto con \(\mathbf{0}\), en un solo subespacio.
+Si \(\mathbf{v}\) es un vector propio para \(\lambda\), también lo es todo múltiplo \(c\mathbf{v}\) con \(c \neq 0\), porque \(T(c\mathbf{v}) = c\lambda\mathbf{v} = \lambda(c\mathbf{v})\). Las sumas también funcionan: \(T(\mathbf{v}_1 + \mathbf{v}_2) = \lambda(\mathbf{v}_1 + \mathbf{v}_2)\) cuando ambos corresponden al mismo \(\lambda\). Así que los vectores propios de \(\lambda\), junto con \(\mathbf{0}\), forman un subespacio. Podemos describirlo escribiendo \(T(\mathbf{v}) = \lambda \mathbf{v}\) como \((T - \lambda I)(\mathbf{v}) = \mathbf{0}\), donde \(I\) es el operador identidad.
 
 [CALLOUT]
 id: eigenspace-def
@@ -46,17 +46,17 @@ E_\lambda = \ker(T - \lambda I) = \{\mathbf{v} \in V : T(\mathbf{v}) = \lambda \
 Como \(E_\lambda\) es el núcleo del operador lineal \(T - \lambda I\), es un subespacio de \(V\); como \(\lambda\) es un valor propio, \(E_\lambda\) contiene al menos un vector no nulo, por lo que \(\dim(E_\lambda) \ge 1\). Además, \(E_\lambda\) es \(T\)-invariante: para todo \(\mathbf{v} \in E_\lambda\), \(T(\mathbf{v}) = \lambda \mathbf{v} \in E_\lambda\).
 [/CALLOUT]
 
-Para una matriz \(A \in M_n(F)\) y un escalar candidato dado \(\lambda \in F\), comprobar si \(\lambda\) es un valor propio —y hallar una base de \(E_\lambda\)— no requiere más que resolver el sistema lineal homogéneo \((A - \lambda I)\mathbf{x} = \mathbf{0}\) mediante reducción por filas. Si el sistema solo tiene la solución trivial \(\mathbf{x} = \mathbf{0}\), entonces \(\lambda\) no es un valor propio; si hay variables libres, entonces \(\lambda\) sí es un valor propio y las soluciones básicas del espacio nulo forman una base de \(E_\lambda\).
+Dada una matriz \(A\) y un número \(\lambda\), ¿cómo sabemos si \(\lambda\) es un valor propio? Reduce \(A - \lambda I\). Si \((A - \lambda I)\mathbf{x} = \mathbf{0}\) solo tiene la solución trivial, no lo es. Si hay variables libres, sí lo es, y las soluciones especiales forman una base de \(E_\lambda\).
 
-Verifiquemos esto en \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\). Prueba \(\lambda = 3\):
+Pruébalo en \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\) con \(\lambda = 3\):
 \[
 A - 3I = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix} \sim \begin{bmatrix} 1 & -1 \\ 0 & 0 \end{bmatrix},
 \]
-así que \(x_1 = x_2\) y \(E_3 = \operatorname{span}\{(1, 1)^T\}\). Prueba \(\lambda = 1\):
+así que \(x_1 = x_2\) y \(E_3 = \operatorname{span}\{(1, 1)^T\}\). Con \(\lambda = 1\):
 \[
 A - I = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \sim \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix},
 \]
-así que \(x_1 = -x_2\) y \(E_1 = \operatorname{span}\{(-1, 1)^T\}\). En la gráfica siguiente, observa cómo \(A\) deforma la circunferencia unitaria en una elipse: el vector unitario a lo largo de \(E_3\) se estira por un factor de \(3\) sobre su propia recta, el vector unitario a lo largo de \(E_1\) permanece completamente fijo sobre su propia recta, mientras que un no vector propio como \(\mathbf{e}_1 = (1, 0)^T\) se envía a \((2, 1)^T\), rotando fuera del eje horizontal.
+así que \(x_1 = -x_2\) y \(E_1 = \operatorname{span}\{(-1, 1)^T\}\). En el gráfico, \(A\) convierte la circunferencia unitaria en una elipse. El vector unitario a lo largo de \(E_3\) se hace \(3\) veces más largo y sigue en su recta. El que está a lo largo de \(E_1\) no se mueve. El vector \(\mathbf{e}_1 = (1, 0)^T\) va a \((2, 1)^T\), fuera de su recta, así que no es un vector propio.
 
 [GRAPH]
 type: parametric2d
@@ -91,6 +91,9 @@ A = \begin{bmatrix} 4 & -2 & 2 \\ 2 & 0 & 2 \\ -1 & 1 & 1 \end{bmatrix}.
 (C) \(\mathbf{v} = (1, 1, 0)^T\), \(\lambda = 3\)
 (D) \(\mathbf{v} = (1, 1, 1)^T\), \(\lambda = 4\)
 (E) \(\mathbf{v} = (1, 0, 1)^T\), \(\lambda = 2\)
+[WHY]
+Multiplica y compara: \(A(1, 1, 0)^T = (4 - 2, 2, -1 + 1)^T = (2, 2, 0)^T\), que es \(2(1, 1, 0)^T\). Así que el valor propio es \(2\), no \(3\). Para \((1, 1, 1)^T\) el resultado es \((4, 4, 1)^T\): dos entradas sugieren \(\lambda = 4\), pero la tercera no coincide. El vector cero cumple \(A\mathbf{v} = 2\mathbf{v}\), pero [REF: zero-distinction.1 | nunca es un vector propio].
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -106,24 +109,27 @@ y supón que se te indica que \(\lambda = 2\) es un valor propio de \(A\). ¿Qu�
 (C) \(\{(1, 0, 1)^T,\; (0, 1, 0)^T\}\)
 (D) \(\{(1, 1, 0)^T,\; (-1, 0, 1)^T\}\)
 (E) \(\{(1, 1, 0)^T,\; (-1, 0, 1)^T,\; (0, 1, 1)^T\}\)
+[WHY]
+La matriz \(A - 2I\) tiene filas \(1, -1, 1\) y \(0, 0, 0\) y \(1, -1, 1\), así que la única condición es \(x_1 = x_2 - x_3\). Con dos variables libres, \((x_2, x_3) = (1, 0)\) da \((1, 1, 0)^T\) y \((0, 1)\) da \((-1, 0, 1)^T\). El vector \((1, 1, 0)^T\) por sí solo genera únicamente una recta del plano \(E_2\). Agregar \((0, 1, 1)^T\) da una lista dependiente, porque es la suma de los otros dos.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Estructura propia geométrica antes de los determinantes ===
 
-Antes de siquiera tocar determinantes para calcular valores propios desconocidos algebraicamente, podemos leer toda la estructura propia de operadores geométricos estándar directamente de su geometría. Hacerlo construye una intuición que las fórmulas algebraicas por sí solas rara vez aportan.
+Para muchos operadores conocidos podemos hallar los valores propios con solo pensar en lo que hace el operador.
 
-1. Proyecciones: Sea \(P : \mathbb{R}^n \to \mathbb{R}^n\) la proyección ortogonal sobre un subespacio propio no nulo \(W \subset \mathbb{R}^n\). Todo vector no nulo \(\mathbf{w} \in W\) satisface \(P(\mathbf{w}) = \mathbf{w}\), de modo que \(\lambda = 1\) es un valor propio con \(E_1 = W\). Todo vector no nulo \(\mathbf{u} \in W^\perp\) (perpendicular a \(W\)) satisface \(P(\mathbf{u}) = \mathbf{0}\), de modo que \(\lambda = 0\) es un valor propio con \(E_0 = W^\perp\). ¿Puede \(P\) tener algún otro valor propio \(\lambda\)? Como \(P^2 = P\), cualquier vector propio \(P(\mathbf{v}) = \lambda \mathbf{v}\) satisface \(\lambda^2 \mathbf{v} = P^2(\mathbf{v}) = P(\mathbf{v}) = \lambda \mathbf{v}\), así que \((\lambda^2 - \lambda)\mathbf{v} = \mathbf{0}\). Como \(\mathbf{v} \neq \mathbf{0}\), \(\lambda \in \{0, 1\}\).
-2. Reflexiones: Sea \(R : \mathbb{R}^n \to \mathbb{R}^n\) la reflexión respecto a un hiperplano \(H\). Todo vector no nulo en \(H\) queda fijo (\(R(\mathbf{v}) = \mathbf{v}\), dando \(E_1 = H\)), mientras que todo vector no nulo perpendicular a \(H\) se invierte de signo (\(R(\mathbf{v}) = -\mathbf{v}\), dando \(E_{-1} = H^\perp\)). Como \(R^2 = I\), todo valor propio satisface \(\lambda^2 = 1\), por lo que \(\lambda \in \{1, -1\}\).
-3. Escalamientos: \(T(\mathbf{v}) = c\mathbf{v}\) tiene a todo vector no nulo de \(V\) como vector propio con \(\lambda = c\), de modo que \(E_c = V\) y no hay otros valores propios.
-4. Cizallamiento horizontal en \(\mathbb{R}^2\): Considera \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), que envía \((x, y)^T \mapsto (x + y, y)^T\). Si \(S(x, y)^T = \lambda(x, y)^T\), entonces \(x + y = \lambda x\) e \(y = \lambda y\). De la segunda ecuación, o bien \(y = 0\) o bien \(\lambda = 1\):
+1. Proyecciones. Sea \(P\) la proyección ortogonal sobre un subespacio \(W\) de \(\mathbb{R}^n\), que no sea \(\{\mathbf{0}\}\) ni todo \(\mathbb{R}^n\). Los vectores de \(W\) no se mueven, así que \(E_1 = W\). Los vectores perpendiculares a \(W\) van a \(\mathbf{0}\), así que \(E_0 = W^\perp\). No hay otros valores propios: proyectar dos veces es lo mismo que proyectar una, \(P^2 = P\), así que un valor propio cumple \(\lambda^2 = \lambda\) y es \(0\) o \(1\).
+2. Reflexiones. Sea \(R\) la reflexión de \(\mathbb{R}^n\) respecto a un hiperplano \(H\). Los vectores de \(H\) no se mueven, así que \(E_1 = H\). Los vectores perpendiculares a \(H\) se invierten, así que \(E_{-1} = H^\perp\). Reflejar dos veces devuelve al inicio, \(R^2 = I\), así que \(\lambda^2 = 1\) y no hay otros.
+3. Escalamientos. Para \(T(\mathbf{v}) = c\mathbf{v}\), todo vector no nulo es un vector propio con \(\lambda = c\), así que \(E_c = V\).
+4. Cizallamiento horizontal. La matriz \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) lleva \((x, y)^T\) a \((x + y, y)^T\). Un vector propio necesita \(x + y = \lambda x\) e \(y = \lambda y\). La segunda ecuación dice que \(y = 0\) o \(\lambda = 1\):
    - Si \(\lambda = 1\), la primera ecuación pasa a \(x + y = x \implies y = 0\).
    - Si \(y = 0\) (y \(x \neq 0\) para que el vector sea no nulo), la primera ecuación pasa a \(x = \lambda x \implies \lambda = 1\).
-   En cualquiera de los dos casos, \(\lambda = 1\) e \(y = 0\). Así, \(S\) tiene un solo valor propio \(\lambda = 1\) y una sola recta invariante \(E_1 = \operatorname{span}\{(1, 0)^T\}\), a pesar de que \(\mathbb{R}^2\) es \(2\)-dimensional. Todo vector fuera del eje \(x\) se inclina horizontalmente y no permanece sobre su recta.
-5. Rotación antihoraria de \(90^\circ\) en \(\mathbb{R}^2\): Considera \(R_{\pi/2} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\). Sobre \(\mathbb{R}\), todo vector no nulo en \(\mathbb{R}^2\) rota \(90^\circ\), de modo que ningún vector real no nulo puede ser un múltiplo escalar real de sí mismo: \(R_{\pi/2}\) no tiene ningún valor propio real. Sin embargo, observa exactamente la misma matriz como operador sobre \(\mathbb{C}^2\): prueba \(\mathbf{v}_1 = (1, -i)^T\) y \(\mathbf{v}_2 = (1, i)^T\):
+En ambos casos, \(\lambda = 1\) e \(y = 0\). Hay un solo valor propio y una sola recta, \(E_1 = \operatorname{span}\{(1, 0)^T\}\), aunque \(\mathbb{R}^2\) tiene dimensión \(2\). Todo vector fuera del eje horizontal abandona su recta.
+5. Rotación de \(90^\circ\). La matriz \(R_{\pi/2} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}\) saca de su recta a todo vector no nulo de \(\mathbb{R}^2\), así que no tiene valores propios reales. Sobre \(\mathbb{C}\) sí los tiene. Prueba \(\mathbf{v}_1 = (1, -i)^T\) y \(\mathbf{v}_2 = (1, i)^T\):
 \[
 \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 \\ -i \end{bmatrix} = \begin{bmatrix} i \\ 1 \end{bmatrix} = i \begin{bmatrix} 1 \\ -i \end{bmatrix}, \qquad \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 \\ i \end{bmatrix} = \begin{bmatrix} -i \\ 1 \end{bmatrix} = -i \begin{bmatrix} 1 \\ i \end{bmatrix}.
 \]
-Sobre \(\mathbb{C}\), \(R_{\pi/2}\) adquiere dos valores propios \(\lambda = i\) y \(\lambda = -i\). Esto ilustra una lección crucial: la existencia de valores propios depende del cuerpo de escalares \(F\).
+Los valores propios son \(i\) y \(-i\). Así que la existencia de valores propios puede depender de qué números admitimos.
 
 [GRAPH]
 type: parametric2d
@@ -160,6 +166,9 @@ Sea \(T : \mathbb{R}^3 \to \mathbb{R}^3\) la proyección ortogonal sobre el plan
 (C) \(\lambda = 1\) con \(\dim(E_1) = 2\), y \(\lambda = -1\) con \(\dim(E_{-1}) = 1\)
 (D) Solo \(\lambda = 1\), con \(\dim(E_1) = 2\)
 (E) \(\lambda = 0\) con \(\dim(E_0) = 1\), \(\lambda = 1\) con \(\dim(E_1) = 1\), y \(\lambda = -1\) con \(\dim(E_{-1}) = 1\)
+[WHY]
+Una proyección deja los vectores de \(W\) donde están, así que \(E_1 = W\), un plano de dimensión \(2\). Lleva la dirección perpendicular \((1, 1, 1)^T\) a \(\mathbf{0}\), así que \(E_0\) es una recta. La respuesta con \(\lambda = -1\) describe una reflexión, que invierte la dirección perpendicular en lugar de eliminarla. Omitir \(\lambda = 0\) olvida que [REF: zero-distinction.2 | cero puede ser un valor propio].
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -171,11 +180,14 @@ Sea \(T : \mathbb{R}^3 \to \mathbb{R}^3\) la proyección ortogonal sobre el plan
 (C) Solo \(\theta = 0\) y \(\theta = \pi\)
 (D) Todo \(\theta \in [0, 2\pi)\)
 (E) Ningún \(\theta \in [0, 2\pi)\)
+[WHY]
+Un vector propio real debe seguir en su propia recta después de la rotación. Eso ocurre para \(\theta = 0\), donde nada se mueve, y para \(\theta = \pi\), donde todo vector se invierte y \(\lambda = -1\). Con cualquier otro ángulo toda recta gira. Los ángulos \(\frac{\pi}{2}\) y \(\frac{3\pi}{2}\) llevan un eje al otro, pero ningún eje va a sí mismo.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Independencia lineal de vectores propios y sumas directas ===
 
-Supón que un operador \(T : V \to V\) tiene varios valores propios distintos \(\lambda_1, \dots, \lambda_k\). ¿Podría un vector propio de \(\lambda_3\) ser accidentalmente una combinación lineal de vectores propios de \(\lambda_1\) y \(\lambda_2\)? El siguiente teorema fundamental demuestra que esto es imposible: valores propios distintos obligan a sus vectores propios —y de hecho a sus espacios propios completos— a mantenerse linealmente independientes.
+Supón que \(T\) tiene varios valores propios distintos. ¿Podría un vector propio de \(\lambda_3\) ser combinación de vectores propios de \(\lambda_1\) y \(\lambda_2\)? No puede: los vectores propios de valores propios distintos siempre son independientes.
 
 [CALLOUT]
 id: eigen-independence
@@ -193,23 +205,23 @@ Sea \(T : V \to V\) un operador lineal sobre \(F\), y sean \(\lambda_1, \dots, \
 y un operador sobre un espacio \(n\)-dimensional \(V\) tiene a lo sumo \(n\) valores propios distintos.
 [/CALLOUT]
 
-Demostremos [REF: eigen-independence.1 | la parte (1)] por inducción sobre \(k\), usando un limpio truco de eliminación que reaparece a lo largo de toda la teoría de operadores.
-- Caso base \(k = 1\): un solo vector propio \(\mathbf{v}_1\) es no nulo por [REF: eigen-def.2 | definición], por lo que \(\{\mathbf{v}_1\}\) es linealmente independiente.
-- Paso inductivo: supón que cualesquiera \(k - 1\) vectores propios pertenecientes a valores propios distintos dos a dos son linealmente independientes, y supón que
+Demostramos [REF: eigen-independence.1 | la parte (1)] por inducción en \(k\). La idea es aplicar un operador que elimine uno de los vectores.
+- Para \(k = 1\): un vector propio es [REF: eigen-def.2 | no nulo], así que por sí solo es independiente.
+- Supón que el resultado vale para \(k - 1\) vectores, y sea
 \[
 c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \dots + c_{k-1} \mathbf{v}_{k-1} + c_k \mathbf{v}_k = \mathbf{0}
 \]
-para escalares \(c_1, \dots, c_k \in F\). Queremos eliminar el último término \(c_k \mathbf{v}_k\) sin perder el rastro de los demás términos. Aplica el operador \(T - \lambda_k I\) a ambos lados. Como \((T - \lambda_k I)(\mathbf{v}_i) = T(\mathbf{v}_i) - \lambda_k \mathbf{v}_i = (\lambda_i - \lambda_k)\mathbf{v}_i\) para todo \(i\), el último término se convierte en \((\lambda_k - \lambda_k)\mathbf{v}_k = \mathbf{0}\) y desaparece por completo, dejando
+Debemos mostrar que todo \(c_i\) es \(0\). Aplica \(T - \lambda_k I\) a ambos lados. Multiplica cada \(\mathbf{v}_i\) por \(\lambda_i - \lambda_k\), así que el último término desaparece:
 \[
 c_1(\lambda_1 - \lambda_k)\mathbf{v}_1 + c_2(\lambda_2 - \lambda_k)\mathbf{v}_2 + \dots + c_{k-1}(\lambda_{k-1} - \lambda_k)\mathbf{v}_{k-1} = \mathbf{0}.
 \]
-Por la hipótesis de inducción, \(\{\mathbf{v}_1, \dots, \mathbf{v}_{k-1}\}\) es linealmente independiente, de modo que cada coeficiente se anula: \(c_i(\lambda_i - \lambda_k) = 0\) para \(i = 1, \dots, k - 1\). Como los valores propios son distintos dos a dos, \(\lambda_i - \lambda_k \neq 0\) para todo \(i < k\), lo cual obliga a que \(c_1 = c_2 = \dots = c_{k-1} = 0\). Sustituir esos ceros de vuelta en la relación original deja \(c_k \mathbf{v}_k = \mathbf{0}\), y como \(\mathbf{v}_k \neq \mathbf{0}\), concluimos \(c_k = 0\). Así, \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) es linealmente independiente.
+Estos \(k - 1\) vectores son independientes por hipótesis, así que \(c_i(\lambda_i - \lambda_k) = 0\) para cada \(i < k\). Los valores propios son distintos, así que \(c_i = 0\). La ecuación original queda entonces \(c_k \mathbf{v}_k = \mathbf{0}\) y, como \(\mathbf{v}_k \neq \mathbf{0}\), también \(c_k = 0\).
 
-Deduce ahora [REF: eigen-independence.2 | la propiedad de suma directa] directamente a partir de [REF: eigen-independence.1 | la parte (1)]. Recuerda que una suma \(E_{\lambda_1} + \dots + E_{\lambda_k}\) es suma directa si y solo si siempre que \(\mathbf{w}_1 + \dots + \mathbf{w}_k = \mathbf{0}\) con cada \(\mathbf{w}_i \in E_{\lambda_i}\), todo \(\mathbf{w}_i = \mathbf{0}\). Supón por el contrario que \(\mathbf{w}_1 + \dots + \mathbf{w}_k = \mathbf{0}\) con al menos un \(\mathbf{w}_i \neq \mathbf{0}\). Quédate solo con los vectores no nulos de esa suma: cada \(\mathbf{w}_i\) no nulo es un vector propio para \(\lambda_i\), y sus valores propios son distintos dos a dos, de modo que [REF: eigen-independence.1 | la parte (1)] dice que esos vectores no nulos son linealmente independientes, haciendo imposible que su suma sea igual a \(\mathbf{0}\). Por tanto todo \(\mathbf{w}_i = \mathbf{0}\), lo que demuestra que la suma es directa.
+Ahora [REF: eigen-independence.2 | la parte (2)]. La suma es directa si \(\mathbf{w}_1 + \dots + \mathbf{w}_k = \mathbf{0}\), con cada \(\mathbf{w}_i \in E_{\lambda_i}\), ocurre solo cuando todo \(\mathbf{w}_i\) es \(\mathbf{0}\). Supón que algunos no lo son. Esos son vectores propios de valores propios distintos, así que por [REF: eigen-independence.1 | la parte (1)] son independientes, y su suma no puede ser \(\mathbf{0}\). Así que todos son \(\mathbf{0}\).
 
-Como la dimensión de una suma directa es la suma de las dimensiones de sus sumandos, y \(E_{\lambda_1} \oplus \dots \oplus E_{\lambda_k} \subseteq V\), obtenemos de inmediato \(\sum_{i=1}^k \dim(E_{\lambda_i}) \le \dim(V)\). Puesto que cada \(\dim(E_{\lambda_i}) \ge 1\), tenemos \(k \le \sum_{i=1}^k \dim(E_{\lambda_i}) \le n\): un operador en un espacio \(n\)-dimensional no puede tener más de \(n\) valores propios distintos. Además, concatenar bases de los distintos espacios propios \(E_{\lambda_1}, \dots, E_{\lambda_k}\) produce automáticamente un conjunto linealmente independiente de vectores propios.
+La dimensión de una suma directa es la suma de las dimensiones, y no puede superar \(\dim(V) = n\). Cada espacio propio tiene dimensión al menos \(1\), así que hay a lo sumo \(n\) valores propios distintos. También significa que, si juntas bases de los espacios propios en una sola lista, la lista es independiente.
 
-¿Cómo hallamos sistemáticamente todos los valores propios desconocidos de una matriz general \(A\) sin adivinar? Ese es exactamente el problema que resolveremos en la siguiente lección uniendo \(E_\lambda = \ker(A - \lambda I)\) con el criterio de invertibilidad del determinante.
+Ya podemos comprobar un \(\lambda\) dado, pero no tenemos manera de hallar uno. La próxima lección lo resuelve con el determinante.
 
 [QUESTION 5]
 [ANSWER: E]
@@ -220,6 +232,9 @@ Supón que \(T : V \to V\) es un operador lineal sobre un espacio vectorial \(5\
 (C) \(\dim(E_4)\) podría ser \(0\) si \(E_{-1} + E_2\) ya tiene dimensión \(4\)
 (D) \(E_{-1} \cap E_2\) debe ser \(1\)-dimensional
 (E) \(\dim(E_4) = 1\), y \(T\) no puede tener ningún cuarto valor propio distinto
+[WHY]
+Por [REF: eigen-independence.2 | el resultado de la suma directa], las dimensiones suman a lo sumo \(5\), así que \(\dim(E_4) \le 5 - 2 - 2 = 1\). Un valor propio siempre tiene al menos un vector propio, así que \(\dim(E_4) = 1\) exactamente. Todo el espacio queda ocupado, y un cuarto valor propio necesitaría una dimensión más. Una dimensión de \(0\) significaría que \(4\) no es un valor propio.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -231,6 +246,9 @@ Supón que \(A \in M_n(\mathbb{R})\) satisface la ecuación matricial \(A^2 - 3A
 (C) \(\{0, 1, 2\}\)
 (D) \(\{1, 2, 3\}\)
 (E) \(\{-2, 1\}\)
+[WHY]
+Aplica la ecuación a un vector propio \(\mathbf{v}\). Como \(A^2\mathbf{v} = \lambda^2\mathbf{v}\), obtenemos \((\lambda^2 - 3\lambda + 2)\mathbf{v} = \mathbf{0}\), y \(\mathbf{v} \neq \mathbf{0}\), así que \((\lambda - 1)(\lambda - 2) = 0\). Solo \(1\) y \(2\) son posibles, y ambos ocurren: \(I_n\) y \(2I_n\) cumplen la ecuación. Los valores \(-1\) y \(-2\) salen de leer las raíces de \((\lambda - 1)(\lambda - 2)\) con el signo equivocado.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -242,6 +260,9 @@ Sean \(\mathbf{v}_1\) y \(\mathbf{v}_2\) vectores propios de un operador lineal 
 (C) Siempre que \(\lambda_1 = -\lambda_2\)
 (D) Siempre, con valor propio \(\lambda_1 + \lambda_2\)
 (E) Solo cuando uno de \(\lambda_1\) o \(\lambda_2\) es igual a \(0\)
+[WHY]
+Supón que \(T(\mathbf{v}_1 + \mathbf{v}_2) = \mu(\mathbf{v}_1 + \mathbf{v}_2)\). El lado izquierdo es \(\lambda_1\mathbf{v}_1 + \lambda_2\mathbf{v}_2\), así que \((\lambda_1 - \mu)\mathbf{v}_1 + (\lambda_2 - \mu)\mathbf{v}_2 = \mathbf{0}\). Los dos vectores son [REF: eigen-independence.1 | independientes], así que \(\lambda_1 = \mu = \lambda_2\), lo que contradice \(\lambda_1 \neq \lambda_2\). El valor propio \(\lambda_1 + \lambda_2\) es tentador, pero sumar vectores no suma sus valores propios: cada parte se estira por su propio factor.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -253,4 +274,7 @@ Sea \(\mathcal{P}_3(\mathbb{R})\) el espacio vectorial \(4\)-dimensional de poli
 (C) Solo \(\lambda = 0\), con \(\dim(E_0) = 3\)
 (D) Solo \(\lambda = 0\), con \(\dim(E_0) = 1\)
 (E) \(\lambda = 0\) y \(\lambda = 1\), cada uno con un espacio propio \(1\)-dimensional
+[WHY]
+Supón que \(p' = \lambda p\) con \(p \neq 0\). Si \(\lambda \neq 0\), el lado derecho tiene el mismo grado que \(p\), pero la derivada tiene un grado menor, así que es imposible. Para \(\lambda = 0\) necesitamos \(p' = 0\), y las soluciones son las constantes, un espacio de dimensión \(1\). Los valores \(0, 1, 2, 3\) son los exponentes en \(x^n \mapsto nx^{n-1}\). No son valores propios, porque \(nx^{n-1}\) no es un múltiplo de \(x^n\).
+[/WHY]
 [/BONUS]

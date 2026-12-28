@@ -1,6 +1,6 @@
 === SECTION 1: Subespacios invariantes y matrices triangulares por bloques ===
 
-La diagonalización ofrece un sistema de coordenadas ideal siempre que un operador posee suficientes vectores propios; sin embargo, matrices defectivas como el cizallamiento \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) no pueden diagonalizarse ni siquiera sobre \(\mathbb{C}\). ¿Cuán sencilla podemos hacer aún la representación matricial de un operador lineal arbitrario \(T : V \to V\)? La clave consiste en ampliar nuestra atención de las rectas invariantes \(1\)-dimensionales (vectores propios) a subespacios invariantes generales de cualquier dimensión.
+Algunas matrices, como el cizallamiento \(\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), no tienen suficientes vectores propios para diagonalizarse, ni siquiera sobre \(\mathbb{C}\). ¿Qué tan sencilla podemos hacer la matriz de un operador así? Un vector propio da una recta que \(T\) lleva a sí misma. Ahora buscamos subespacios más grandes con la misma propiedad.
 
 [CALLOUT]
 id: inv-subspace-def
@@ -15,28 +15,28 @@ T(\mathbf{w}) \in W \qquad \text{para todo } \mathbf{w} \in W,
 lo que se escribe de manera compacta como \(T(W) \subseteq W\).
 [/CALLOUT]
 
-Cuando \(W\) es \(T\)-invariante, la restricción \(T|_W : W \to W\) definida por \(T|_W(\mathbf{w}) = T(\mathbf{w})\) es a su vez un operador lineal bien definido sobre \(W\). Ya conocemos varios ejemplos de subespacios \(T\)-invariantes: los subespacios triviales \(\{\mathbf{0}\}\) y \(V\), el núcleo \(\ker(T)\), la imagen \(\operatorname{im}(T)\) y todo espacio propio \(E_\lambda = \ker(T - \lambda I)\).
+Si \(W\) es \(T\)-invariante, podemos olvidar el resto de \(V\) y dejar que \(T\) actúe solo en \(W\). Esto da un operador \(T|_W : W \to W\), la restricción de \(T\) a \(W\). Ya conoces varios subespacios invariantes: \(\{\mathbf{0}\}\), \(V\), el núcleo \(\ker(T)\), la imagen \(\operatorname{im}(T)\) y todo espacio propio \(E_\lambda = \ker(T - \lambda I)\).
 
-¿Qué ocurre con la matriz de \(T\) cuando construimos una base de \(V\) comenzando con una base de un subespacio \(T\)-invariante \(W\)? Supón que \(\dim(W) = k\) y \(\dim(V) = n\). Elige una base \(\{\mathbf{w}_1, \dots, \mathbf{w}_k\}\) de \(W\), y extiéndela a una base
+¿Cómo es la matriz de \(T\) si la base empieza con una base de \(W\)? Toma una base \(\{\mathbf{w}_1, \dots, \mathbf{w}_k\}\) de \(W\) y extiéndela a una base
 \[
 \mathcal{B} = \{\mathbf{w}_1, \dots, \mathbf{w}_k,\; \mathbf{u}_1, \dots, \mathbf{u}_{n-k}\}
 \]
-de \(V\). Para cada \(j = 1, \dots, k\), como \(W\) es \(T\)-invariante, \(T(\mathbf{w}_j) \in W = \operatorname{span}\{\mathbf{w}_1, \dots, \mathbf{w}_k\}\), de modo que sus coordenadas a lo largo de \(\mathbf{u}_1, \dots, \mathbf{u}_{n-k}\) son todas cero. Mientras tanto, para cada \(\mathbf{u}_m\), \(T(\mathbf{u}_m)\) puede tener componentes tanto a lo largo de los vectores \(\mathbf{w}\) como de los vectores \(\mathbf{u}\). En consecuencia, \([T]_{\mathcal{B}}\) adopta la forma triangular superior por bloques
+de \(V\). Cada \(T(\mathbf{w}_j)\) se queda en \(W\), así que no tiene componente a lo largo de los vectores \(\mathbf{u}_m\). Los vectores \(T(\mathbf{u}_m)\) pueden tener componentes a lo largo de todos. Así que la matriz tiene un bloque de ceros abajo a la izquierda:
 \[
 [T]_{\mathcal{B}} = \begin{bmatrix} A & B \\ 0 & C \end{bmatrix},
 \]
-donde \(A = [T|_W]_{\{\mathbf{w}_1, \dots, \mathbf{w}_k\}} \in M_k(F)\), \(B\) es \(k \times (n - k)\), \(0\) es \((n - k) \times k\) y \(C \in M_{n-k}(F)\). De inmediato, por el teorema del determinante triangular por bloques, el polinomio característico se factoriza como
+Aquí \(A\) es la matriz \(k \times k\) de \(T|_W\), y \(C\) es cuadrada de tamaño \(n - k\). El determinante de una matriz triangular por bloques es el producto de los de sus bloques diagonales, así que
 \[
 p_T(\lambda) = p_A(\lambda)\,p_C(\lambda) = p_{T|_W}(\lambda)\,p_C(\lambda),
 \]
-de modo que \(p_{T|_W}(\lambda)\) siempre divide a \(p_T(\lambda)\).
+y \(p_{T|_W}(\lambda)\) siempre divide a \(p_T(\lambda)\).
 
-¿Cuándo se anula también el bloque superior derecho \(B\), haciendo que \([T]_{\mathcal{B}}\) sea diagonal por bloques? Precisamente cuando el subespacio complementario \(U = \operatorname{span}\{\mathbf{u}_1, \dots, \mathbf{u}_{n-k}\}\) es también \(T\)-invariante (de modo que \(T(\mathbf{u}_m) \in U\) tiene coordenadas nulas a lo largo de \(\mathbf{w}_1, \dots, \mathbf{w}_k\)). Más generalmente, si \(V = W_1 \oplus W_2 \oplus \dots \oplus W_m\) es una suma directa de subespacios \(T\)-invariantes y \(\mathcal{B}\) se forma concatenando bases \(\mathcal{B}_1, \dots, \mathcal{B}_m\) de \(W_1, \dots, W_m\), entonces \([T]_{\mathcal{B}}\) es diagonal por bloques:
+¿Cuándo es cero también el bloque \(B\)? Cuando ningún \(T(\mathbf{u}_m)\) tiene componente en \(W\), es decir, cuando \(U = \operatorname{span}\{\mathbf{u}_1, \dots, \mathbf{u}_{n-k}\}\) también es \(T\)-invariante. Lo mismo vale para más partes. Si \(V = W_1 \oplus W_2 \oplus \dots \oplus W_m\) con todo \(W_i\) invariante, y \(\mathcal{B}\) junta bases \(\mathcal{B}_1, \dots, \mathcal{B}_m\) de estos subespacios, la matriz es diagonal por bloques:
 \[
 [T]_{\mathcal{B}} = \begin{bmatrix} [T|_{W_1}]_{\mathcal{B}_1} & 0 & \cdots & 0 \\ 0 & [T|_{W_2}]_{\mathcal{B}_2} & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ 0 & 0 & \cdots & [T|_{W_m}]_{\mathcal{B}_m} \end{bmatrix}.
 \]
 
-Observa la distinción geométrica en \(\mathbb{R}^2\) para \(A = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}\). El eje horizontal \(W = \operatorname{span}\{\mathbf{e}_1\}\) es \(A\)-invariante (\(A\mathbf{e}_1 = 2\mathbf{e}_1 \in W\)), lo que pone \(0\) en la entrada inferior izquierda. En contraste, el eje vertical \(U = \operatorname{span}\{\mathbf{e}_2\}\) no es \(A\)-invariante: \(A\mathbf{e}_2 = (1, 3)^T = \mathbf{e}_1 + 3\mathbf{e}_2\) se inclina fuera del eje vertical, creando la entrada superior derecha no nula \(1\). (Aquí \(A\) sí tiene una segunda recta invariante \(E_3 = \operatorname{span}\{(1, 1)^T\}\) que haría \(B = 0\), mientras que para un cizallamiento defectivo \(\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}\) no existe ninguna recta invariante complementaria en absoluto.)
+El gráfico lo muestra para \(A = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}\). El eje horizontal es invariante, porque \(A\mathbf{e}_1 = 2\mathbf{e}_1\), y por eso la entrada inferior izquierda es \(0\). El eje vertical no lo es: \(A\mathbf{e}_2 = (1, 3)^T = \mathbf{e}_1 + 3\mathbf{e}_2\) sale de él, y por eso la entrada superior derecha es \(1\). Esta matriz tiene otra recta invariante, \(E_3 = \operatorname{span}\{(1, 1)^T\}\). Con \((1, 1)^T\) como segundo vector de la base, \(B\) sería \(0\). Para el cizallamiento \(\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}\) no hay una segunda recta invariante, así que \(B\) nunca puede ser \(0\).
 
 [GRAPH]
 type: parametric2d
@@ -69,6 +69,9 @@ A = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & -1 \end{bmatrix}.
 (C) \(\operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2\}\)
 (D) \(\operatorname{span}\{\mathbf{e}_2, \mathbf{e}_3\}\)
 (E) \(\operatorname{span}\{\mathbf{e}_1, \mathbf{e}_3\}\)
+[WHY]
+Prueba los vectores de la base de cada subespacio. Las columnas de \(A\) dan \(A\mathbf{e}_1 = 2\mathbf{e}_1\), \(A\mathbf{e}_2 = \mathbf{e}_1 + 2\mathbf{e}_2\) y \(A\mathbf{e}_3 = -\mathbf{e}_3\). Así que \(\mathbf{e}_2\) necesita a \(\mathbf{e}_1\) a su lado, y \(\operatorname{span}\{\mathbf{e}_2, \mathbf{e}_3\}\) no contiene a \(\mathbf{e}_1\). El subespacio \(\operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2\}\) es invariante aunque \(\mathbf{e}_2\) no sea un vector propio: su imagen solo tiene que quedarse en el plano, no en la misma recta.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -80,11 +83,14 @@ Sea \(T : \mathbb{R}^4 \to \mathbb{R}^4\) un operador lineal con polinomio carac
 (C) \(\lambda^2 - 4\lambda + 4\)
 (D) \(\lambda^2 - 2\lambda + 2\)
 (E) \(\lambda^2 + 2\lambda\)
+[WHY]
+Como \(p_T(\lambda) = p_{T|_W}(\lambda)\,p_C(\lambda)\), divide. Al factorizar, \(p_T(\lambda) = \lambda(\lambda - 1)(\lambda - 2)^2\) y \(p_{T|_W}(\lambda) = (\lambda - 1)(\lambda - 2)\). El cociente es \(\lambda(\lambda - 2) = \lambda^2 - 2\lambda\). La opción \((\lambda - 2)^2\) conserva los dos factores \(\lambda - 2\), pero uno de ellos ya pertenece a \(W\). Como comprobación, las trazas deben sumar: \(3 + 2 = 5\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: El Teorema de Triangularización Superior Algebraica ===
 
-Incluso cuando un operador \(T : V \to V\) es defectivo y no puede diagonalizarse, ¿podemos encontrar siempre una base \(\mathcal{B}\) de \(V\) en la cual \([T]_{\mathcal{B}}\) sea triangular superior? Observa primero qué es necesario: si \([T]_{\mathcal{B}} = U\) es triangular superior con entradas diagonales \(\lambda_1, \dots, \lambda_n \in F\), entonces \(p_T(\lambda) = p_U(\lambda) = \prod_{i=1}^n (\lambda - \lambda_i)\) se escinde completamente en factores lineales sobre \(F\). Sorprendentemente, esa única condición es también suficiente.
+Si no podemos llegar a una matriz diagonal, ¿podemos al menos llegar a una triangular superior? Para eso hace falta algo. Si \([T]_{\mathcal{B}}\) es triangular superior con entradas diagonales \(\lambda_1, \dots, \lambda_n \in F\), entonces \(p_T(\lambda) = \prod_{i=1}^n (\lambda - \lambda_i)\), así que \(p_T\) se descompone en factores lineales sobre \(F\). Resulta que eso también es suficiente.
 
 [CALLOUT]
 id: upper-tri-theorem
@@ -97,25 +103,25 @@ Sea \(V\) un espacio vectorial \(n\)-dimensional sobre \(F\) y \(T : V \to V\) u
 En particular, sobre \(\mathbb{C}\) (donde todo polinomio se escinde en factores lineales por el Teorema Fundamental del Álgebra), toda matriz cuadrada compleja \(A \in M_n(\mathbb{C})\) es semejante a una matriz triangular superior \(U = P^{-1} A P\) cuyas entradas diagonales son los valores propios de \(A\), contados con multiplicidad algebraica.
 [/CALLOUT]
 
-Demostremos [REF: upper-tri-theorem | el teorema de triangularización superior] de manera puramente algebraica —sin productos internos ni ortogonalidad— por inducción sobre \(n = \dim(V)\). (Más adelante, en Espacios con producto interno, el Teorema de Schur refuerza esto sobre \(\mathbb{C}\) eligiendo la base ortonormal para que \(P\) sea unitaria; aquí solo necesitamos extensión elemental de bases y matrices por bloques.)
+Demostramos [REF: upper-tri-theorem | el teorema] por inducción en \(n = \dim(V)\). La idea es usar un vector propio para la primera columna y luego ocuparse de una matriz más pequeña. (En Espacios con Producto Interno, el Teorema de Schur añade que sobre \(\mathbb{C}\) la base puede ser ortonormal).
 
 - Caso base \(n = 1\): toda matriz \(1 \times 1\) ya es triangular superior.
-- Paso inductivo: supón que el teorema se cumple en dimensión \(n - 1\), y sea \(T : V \to V\) un operador sobre un espacio \(n\)-dimensional \(V\) cuyo polinomio característico \(p_T(\lambda)\) se escinde completamente sobre \(F\).
-  1. Como \(p_T(\lambda)\) se escinde en factores lineales sobre \(F\), tiene al menos una raíz \(\lambda_1 \in F\). Por lo tanto, \(T\) tiene al menos un vector propio \(\mathbf{v}_1 \in V \setminus \{\mathbf{0}\}\) con \(T(\mathbf{v}_1) = \lambda_1 \mathbf{v}_1\).
-  2. Extiende \(\{\mathbf{v}_1\}\) a una base \(\mathcal{B}_1 = \{\mathbf{v}_1, \mathbf{w}_2, \dots, \mathbf{w}_n\}\) de \(V\). Como \(W = \operatorname{span}\{\mathbf{v}_1\}\) es un subespacio \(T\)-invariante \(1\)-dimensional, la matriz de \(T\) en \(\mathcal{B}_1\) tiene la forma triangular superior por bloques
+- Paso inductivo: supón que el teorema vale en dimensión \(n - 1\), y que \(p_T(\lambda)\) se descompone sobre \(F\), con \(\dim(V) = n\).
+1. Como \(p_T(\lambda)\) se descompone, tiene una raíz \(\lambda_1 \in F\), y \(T\) tiene un vector propio \(\mathbf{v}_1\) con \(T(\mathbf{v}_1) = \lambda_1 \mathbf{v}_1\).
+2. Extiéndelo a una base \(\mathcal{B}_1 = \{\mathbf{v}_1, \mathbf{w}_2, \dots, \mathbf{w}_n\}\) de \(V\). La recta \(\operatorname{span}\{\mathbf{v}_1\}\) es invariante, así que
 \[
 [T]_{\mathcal{B}_1} = \begin{bmatrix} \lambda_1 & \mathbf{b}^T \\ \mathbf{0} & C \end{bmatrix},
 \]
 donde \(\mathbf{b}^T\) es \(1 \times (n - 1)\) y \(C \in M_{n-1}(F)\).
-  3. Por la fórmula triangular por bloques, \(p_T(\lambda) = (\lambda - \lambda_1)\,p_C(\lambda)\). Como \(p_T(\lambda)\) se escinde completamente en factores lineales sobre \(F\), su factor \(p_C(\lambda)\) debe escindirse también completamente en factores lineales sobre \(F\).
-  4. Aplica la hipótesis de inducción a la matriz \((n - 1) \times (n - 1)\) \(C\): existe una matriz invertible \(Q \in M_{n-1}(F)\) tal que \(Q^{-1} C Q = U_1\) es triangular superior.
+3. Ahora \(p_T(\lambda) = (\lambda - \lambda_1)\,p_C(\lambda)\). Como \(p_T\) es un producto de factores lineales, su divisor \(p_C\) también lo es.
+4. La matriz \(C\) tiene tamaño \(n - 1\), así que por la hipótesis de inducción hay una \(Q\) invertible tal que \(Q^{-1} C Q = U_1\) es triangular superior.
   5. Forma ahora la matriz de cambio de base \(n \times n\) diagonal por bloques \(R = \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & Q \end{bmatrix}\), que es invertible con \(R^{-1} = \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & Q^{-1} \end{bmatrix}\). Calcula explícitamente la transformación de semejanza mediante multiplicación por bloques:
 \[
 R^{-1} [T]_{\mathcal{B}_1} R = \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & Q^{-1} \end{bmatrix} \begin{bmatrix} \lambda_1 & \mathbf{b}^T \\ \mathbf{0} & C \end{bmatrix} \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{0} & Q \end{bmatrix} = \begin{bmatrix} \lambda_1 & \mathbf{b}^T Q \\ \mathbf{0} & Q^{-1} C Q \end{bmatrix} = \begin{bmatrix} \lambda_1 & \mathbf{b}^T Q \\ \mathbf{0} & U_1 \end{bmatrix}.
 \]
-Como \(U_1\) es triangular superior, toda la matriz \(n \times n\) \(\begin{bmatrix} \lambda_1 & \mathbf{b}^T Q \\ \mathbf{0} & U_1 \end{bmatrix}\) es triangular superior. Tomar \(P = P_1 R\) (donde \(P_1\) es la matriz de cambio de base para \(\mathcal{B}_1\)) completa la inducción.
+El bloque \(U_1\) es triangular superior, así que toda la matriz lo es. Si \(P_1\) es la matriz de cambio de base para \(\mathcal{B}_1\), la matriz que buscamos es \(P = P_1 R\), y la inducción está completa.
 
-Nota cuán limpio es ese paso 5: jamás tuvimos que preocuparnos por si \(\operatorname{span}\{\mathbf{w}_2, \dots, \mathbf{w}_n\}\) era \(T\)-invariante; conjugar por \(\operatorname{diag}(1, Q)\) dejó completamente intacta la primera columna \(\begin{bmatrix} \lambda_1 \\ \mathbf{0} \end{bmatrix}\) mientras triangularizó \(C\) superiormente.
+No necesitamos que \(\operatorname{span}\{\mathbf{w}_2, \dots, \mathbf{w}_n\}\) fuera invariante. La matriz \(R\) deja la primera columna como estaba y solo reorganiza el resto.
 
 [QUESTION 3]
 [ANSWER: B]
@@ -126,6 +132,9 @@ Nota cuán limpio es ese paso 5: jamás tuvimos que preocuparnos por si \(\opera
 (C) \(\begin{bmatrix} 0 & -3 \\ 1 & 2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 2 & -5 \\ 2 & -2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 1 \\ -2 & 3 \end{bmatrix}\)
+[WHY]
+Por [REF: upper-tri-theorem | el teorema], necesitamos valores propios reales, así que \(\operatorname{tr}(A)^2 - 4\det(A) \ge 0\). Para la matriz con filas \((5, -4)\) y \((1, 1)\) esto es \(36 - 36 = 0\): una raíz real doble \(3\). Las otras cuatro dan \(-16\), \(-8\), \(-24\) y \(-4\), así que sus valores propios no son reales. La matriz con raíz \(3\) no es diagonalizable, pero una forma triangular no lo exige.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -137,26 +146,29 @@ Supón que \(W \subset V\) es un subespacio \(T\)-invariante \(k\)-dimensional c
 (C) \(U\) es también un subespacio \(T\)-invariante (\(T(U) \subseteq U\)).
 (D) \(A\) y \(C\) son ambas invertibles.
 (E) \(k = n - k\).
+[WHY]
+La columna \(m\) de \(B\) contiene las componentes de \(T(\mathbf{u}_m)\) a lo largo de \(\mathbf{w}_1, \dots, \mathbf{w}_k\). Son todas cero exactamente cuando todo \(T(\mathbf{u}_m)\) se queda en \(U\), lo que dice que \(U\) es \(T\)-invariante. No tener raíces comunes no basta para un \(U\) dado: para \(\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}\) las raíces \(2\) y \(3\) son distintas, pero \(B = 1\), porque \(\mathbf{e}_2\) no era el vector adecuado para agregar.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Consecuencias universales para todas las matrices complejas ===
+=== SECTION 3: Consecuencias para todas las matrices complejas ===
 
-La triangularización superior sobre \(\mathbb{C}\) es un motor de demostración extraordinariamente potente: cada vez que desees demostrar una identidad sobre valores propios, trazas, determinantes o polinomios de una matriz compleja arbitraria \(A \in M_n(\mathbb{C})\) —incluidas las matrices defectivas—, puedes reemplazar \(A\) por una matriz triangular superior \(U = P^{-1} A P\) con los valores propios \(\lambda_1, \dots, \lambda_n\) a lo largo de su diagonal.
+Sobre \(\mathbb{C}\) todo polinomio se descompone, así que [REF: upper-tri-theorem | el teorema] se aplica a toda matriz \(A \in M_n(\mathbb{C})\), sea o no diagonalizable. Para demostrar algo sobre valores propios, trazas o determinantes, podemos reemplazar \(A\) por una matriz triangular superior \(U = P^{-1} A P\) con los valores propios en su diagonal.
 
-Comprueba cómo actúan los polinomios sobre matrices triangulares superiores. Si \(U\) es triangular superior con entradas diagonales \(\lambda_1, \dots, \lambda_n\), entonces multiplicar dos matrices triangulares superiores produce otra matriz triangular superior cuyas entradas diagonales son simplemente los productos de las entradas diagonales correspondientes. Por inducción, para todo entero \(k \ge 0\), \(U^k\) es triangular superior con entradas diagonales \(\lambda_1^k, \dots, \lambda_n^k\). Tomando cualquier polinomio \(f(x) = c_0 + c_1 x + \dots + c_m x^m \in \mathbb{C}[x]\), la matriz \(f(U) = c_0 I_n + c_1 U + \dots + c_m U^m\) sigue siendo triangular superior, con entradas diagonales
+Por ejemplo, ¿cuáles son los valores propios de un polinomio en \(A\)? Al multiplicar dos matrices triangulares superiores, el resultado es triangular superior y sus entradas diagonales son los productos de las de ellas. Así que \(U^k\) tiene entradas diagonales \(\lambda_1^k, \dots, \lambda_n^k\). Para \(f(x) = c_0 + c_1 x + \dots + c_m x^m\), la matriz \(f(U) = c_0 I_n + c_1 U + \dots + c_m U^m\) es entonces triangular superior con entradas diagonales
 \[
 f(\lambda_1),\; f(\lambda_2),\; \dots,\; f(\lambda_n).
 \]
-Ahora deshaga la semejanza: como \((P^{-1} A P)^k = P^{-1} A^k P\) para todo \(k \ge 0\), la linealidad da
+Ahora vuelve a \(A\). Como \((P^{-1} A P)^k = P^{-1} A^k P\) para todo \(k\),
 \[
 f(U) = f(P^{-1} A P) = P^{-1} f(A) P.
 \]
-Puesto que matrices semejantes tienen exactamente el mismo polinomio característico, obtenemos de inmediato el teorema universal de polinomios de valores propios, válido para toda matriz compleja \(A\), defectiva o no.
+Así que \(f(A)\) es semejante a \(f(U)\) y tiene el mismo polinomio característico.
 
 [CALLOUT]
 id: poly-eigenvalues
 label: Teorema
-title: Mapeo espectral universal e identidades de traza y determinante sobre \(\mathbb{C}\)
+title: Valores propios, traza y determinante de un polinomio en \(A\) sobre \(\mathbb{C}\)
 tone: key
 
 Sea \(A \in M_n(\mathbb{C})\) con valores propios \(\lambda_1, \dots, \lambda_n \in \mathbb{C}\) (contados con multiplicidad algebraica).
@@ -165,13 +177,13 @@ Sea \(A \in M_n(\mathbb{C})\) con valores propios \(\lambda_1, \dots, \lambda_n 
 \[
 p_{f(A)}(\mu) = \prod_{i=1}^n \bigl(\mu - f(\lambda_i)\bigr).
 \]
-(2) Universalmente (sin suponer diagonalizabilidad),
+(2) Sin suponer que \(A\) es diagonalizable,
 \[
 \operatorname{tr}(A) = \sum_{i=1}^n \lambda_i, \qquad \det(A) = \prod_{i=1}^n \lambda_i, \qquad \operatorname{tr}(f(A)) = \sum_{i=1}^n f(\lambda_i), \qquad \det(f(A)) = \prod_{i=1}^n f(\lambda_i).
 \]
 [/CALLOUT]
 
-Observa cómo [REF: poly-eigenvalues.1 | el mapeo espectral para polinomios] va mucho más allá de lo que los vectores propios por sí solos pueden demostrar. A partir de \(A\mathbf{v} = \lambda \mathbf{v}\) es fácil comprobar \(f(A)\mathbf{v} = f(\lambda)\mathbf{v}\), lo que muestra que cada \(f(\lambda_i)\) es un valor propio de \(f(A)\); pero para una matriz defectiva, los cálculos con vectores propios por sí solos no te indican las multiplicidades algebraicas de los valores propios de \(f(A)\), ni descartan valores propios adicionales de \(f(A)\) que pudieran no provenir de vectores propios de \(A\). La triangularización superior resuelve ambas cuestiones en tres líneas.
+Parte de [REF: poly-eigenvalues.1 | este resultado] es fácil con vectores propios: si \(A\mathbf{v} = \lambda \mathbf{v}\), entonces \(f(A)\mathbf{v} = f(\lambda)\mathbf{v}\), así que todo \(f(\lambda_i)\) es un valor propio de \(f(A)\). Pero cuando a \(A\) le faltan vectores propios, eso no nos dice las multiplicidades, ni si \(f(A)\) tiene otros valores propios. La matriz triangular responde ambas cosas.
 
 [QUESTION 5]
 [ANSWER: A]
@@ -182,6 +194,9 @@ Supón que \(A \in M_3(\mathbb{C})\) (NO supuesta diagonalizable) tiene polinomi
 (C) \(\operatorname{tr} = 12\) y \(\det = -32\)
 (D) \(\operatorname{tr} = 8\) y \(\det = 16\)
 (E) No pueden determinarse a menos que \(A\) sea diagonalizable
+[WHY]
+Sea \(f(x) = x^2 - 3x + 4\). Por [REF: poly-eigenvalues | el teorema], los valores propios de \(f(A)\) son \(f(2) = 2\), dos veces, y \(f(-1) = 1 + 3 + 4 = 8\). Así que la traza es \(2 + 2 + 8 = 12\) y el determinante es \(2 \cdot 2 \cdot 8 = 32\). Los valores \(10\) y \(16\) cuentan \(f(2)\) una sola vez. No hace falta la diagonalizabilidad, porque basta la forma triangular.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -193,6 +208,9 @@ Supón que \(A \in M_4(\mathbb{C})\) tiene valores propios \(1, 1, -2, 3\) (cont
 (C) \(-104\)
 (D) \(-416\)
 (E) \(0\)
+[WHY]
+Sea \(f(x) = x^3 - x + 2\). Entonces \(f(1) = 2\), \(f(-2) = -8 + 2 + 2 = -4\) y \(f(3) = 27 - 3 + 2 = 26\). Por [REF: poly-eigenvalues.2 | la fórmula del determinante], multiplica los cuatro valores, con \(f(1)\) dos veces: \(2 \cdot 2 \cdot (-4) \cdot 26 = -416\). La respuesta \(-208\) usa \(f(1)\) una sola vez, y \(416\) pierde el signo de \(f(-2)\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -204,6 +222,9 @@ Sea \(T : V \to V\) cualquier operador lineal sobre un espacio vectorial complej
 (C) Sí, pero solo cuando \(T\) es invertible.
 (D) No: existe un subespacio \(T\)-invariante \(2\)-dimensional si y solo si \(T\) tiene al menos dos valores propios distintos.
 (E) Sí, y todo subespacio \(2\)-dimensional que contenga un vector propio de \(T\) es automáticamente \(T\)-invariante.
+[WHY]
+Sobre \(\mathbb{C}\) hay una base \(\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}\) en la que la matriz es triangular superior. Las dos primeras columnas tienen ceros en la fila \(3\), así que \(T(\mathbf{v}_1)\) y \(T(\mathbf{v}_2)\) se quedan en \(\operatorname{span}\{\mathbf{v}_1, \mathbf{v}_2\}\). Esto funciona incluso con una sola recta propia, porque \(\mathbf{v}_2\) no tiene que ser un vector propio. Pero no todo plano que contiene un vector propio es invariante: para \(\operatorname{diag}(1, 2, 3)\), el plano de \(\mathbf{e}_1\) y \(\mathbf{e}_2 + \mathbf{e}_3\) no lo es.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -215,4 +236,7 @@ Supón que \(A, B \in M_n(\mathbb{C})\) son simultáneamente triangularizables s
 (C) Suman \(0\), pero no tienen por qué anularse todos individualmente.
 (D) Todos son puramente imaginarios.
 (E) Todo valor propio de \(AB - BA\) es \(0\) (con multiplicidad algebraica \(n\)).
+[WHY]
+Sean \(U\) y \(W\) las dos matrices triangulares superiores. Entonces \(AB - BA\) es semejante a \(UW - WU\). Las entradas diagonales de \(UW\) son \(u_{ii}w_{ii}\), y las de \(WU\) son los mismos números, así que la diferencia es triangular superior con ceros en la diagonal. Todo valor propio es \(0\). Para dos matrices cualesquiera la traza de \(AB - BA\) es \(0\), pero aquí podemos decir más, porque ambas tienen la misma base triangular.
+[/WHY]
 [/BONUS]

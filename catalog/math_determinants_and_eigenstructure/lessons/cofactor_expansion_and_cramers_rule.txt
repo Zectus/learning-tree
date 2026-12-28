@@ -1,8 +1,8 @@
 === SECTION 1: Minors, cofactors, and Laplace expansion ===
 
-Gaussian elimination computes the determinant of a numeric \(n \times n\) matrix rapidly, yet it has two gaps we have not closed. First, in our axiomatic lesson we proved uniqueness of the determinant for every \(n \ge 1\), while leaving existence for general \(n \ge 4\) unproved. Second, when a matrix contains symbolic variables or mostly zero entries in a row or column, we want an explicit recursive formula that expresses an \(n \times n\) determinant in terms of \((n - 1) \times (n - 1)\) determinants without dividing by unknown parameters. Both needs are met by Laplace's cofactor expansion.
+Elimination computes determinants quickly, but it leaves two gaps. We have not shown that the determinant exists for \(n \ge 4\). And when a matrix contains letters, elimination may ask us to divide by an expression that could be zero. Cofactor expansion fills both gaps, by writing an \(n \times n\) determinant in terms of smaller ones.
 
-For any matrix \(A = [a_{ij}] \in M_n(F)\) with \(n \ge 2\) and any indices \(1 \le i, j \le n\), let \(A_{ij} \in M_{n-1}(F)\) denote the \((n - 1) \times (n - 1)\) submatrix obtained by deleting row \(i\) and column \(j\) of \(A\).
+For an \(n \times n\) matrix \(A\) with \(n \ge 2\), let \(A_{ij}\) be the smaller matrix left after deleting row \(i\) and column \(j\).
 
 [CALLOUT]
 id: minor-cofactor-def
@@ -16,25 +16,25 @@ Let \(A = [a_{ij}] \in M_n(F)\) with \(n \ge 2\).
 (2) The \((i, j)\)-cofactor of \(A\) is the signed minor \(C_{ij} = (-1)^{i+j} M_{ij}\).
 [/CALLOUT]
 
-The sign factor \((-1)^{i+j}\) follows a checkerboard pattern starting with \(+\) at \((1, 1)\): moving one step horizontally or vertically always flips the sign.
+The signs \((-1)^{i+j}\) form a checkerboard that starts with \(+\) in the top-left corner. Each step to a neighboring position changes the sign.
 
-Where does the cofactor expansion formula come from? Suppose we already know determinants exist for \((n - 1) \times (n - 1)\) matrices, and we want to evaluate \(\det(A)\) for an \(n \times n\) matrix \(A\) by expanding along row \(i\). Write row \(i\) as a linear combination of the standard basis row vectors \(\mathbf{e}_1, \dots, \mathbf{e}_n\):
+Where do these signs come from? Write row \(i\) of \(A\) with the standard basis rows:
 \[
 \mathbf{r}_i = \sum_{j=1}^n a_{ij} \mathbf{e}_j.
 \]
-By multilinearity in row \(i\),
+Since the determinant is linear in row \(i\),
 \[
 \det(A) = \sum_{j=1}^n a_{ij} \det(A^{(i, j)}),
 \]
-where \(A^{(i, j)}\) is identical to \(A\) except that row \(i\) has been replaced by \(\mathbf{e}_j\) (a \(1\) in entry \((i, j)\) and \(0\)s elsewhere in row \(i\)). How do we evaluate \(\det(A^{(i, j)})\)? Move row \(i\) upward to row \(1\) via \(i - 1\) adjacent row swaps (multiplying \(\det\) by \((-1)^{i-1}\)), and move column \(j\) leftward to column \(1\) via \(j - 1\) adjacent column swaps (valid by transpose invariance, multiplying \(\det\) by \((-1)^{j-1}\)). Neither sequence disturbs the relative order of the remaining \(n - 1\) rows or \(n - 1\) columns. The resulting matrix has the block form
+where \(A^{(i, j)}\) is \(A\) with row \(i\) replaced by \(\mathbf{e}_j\). To find its determinant, move the \(1\) to the top-left corner. Moving row \(i\) up takes \(i - 1\) swaps, and moving column \(j\) left takes \(j - 1\). The other rows and columns keep their order, and we reach
 \[
 \begin{bmatrix} 1 & \mathbf{0}^T \\ \mathbf{c} & A_{ij} \end{bmatrix},
 \]
-where \(\mathbf{c}\) is the remaining part of column \(j\) and \(A_{ij}\) is the exact submatrix obtained by deleting row \(i\) and column \(j\). Since this matrix is block lower-triangular with diagonal blocks \([1]\) and \(A_{ij}\), its determinant is \(1 \cdot \det(A_{ij}) = M_{ij}\). Accounting for the \((i - 1) + (j - 1) = i + j - 2\) swaps (and noting \((-1)^{i+j-2} = (-1)^{i+j}\)) gives
+This matrix is block triangular, so its determinant is \(1 \cdot \det(A_{ij}) = M_{ij}\). Each swap changed the sign, and \((-1)^{(i-1)+(j-1)} = (-1)^{i+j}\), so
 \[
 \det(A^{(i, j)}) = (-1)^{i+j} M_{ij} = C_{ij}.
 \]
-Substituting this back into the multilinear expansion produces Laplace's cofactor expansion along row \(i\); applying the same formula to \(A^T\) (whose \((j, i)\)-submatrix is \((A_{ij})^T\), so it has the same determinant \(M_{ij}\)) immediately yields cofactor expansion along column \(j\).
+Substituting this into the sum gives the expansion along row \(i\). Applying it to \(A^T\) gives the expansion along a column.
 
 [CALLOUT]
 id: laplace-expansion
@@ -54,26 +54,26 @@ For every \(A = [a_{ij}] \in M_n(F)\) (\(n \ge 2\)):
 \]
 [/CALLOUT]
 
-This formula also closes the existence proof left open in our very first lesson. Proceed by induction on \(n\). For \(n = 1\), \(\det([a]) = a\) trivially satisfies all three axioms. Assuming existence (and hence uniqueness) of \(\det\) on \(M_{n-1}(F)\), define a candidate function \(D : M_n(F) \to F\) using the row-\(1\) cofactor formula \(D(A) = \sum_{j=1}^n (-1)^{1+j} a_{1j} \det(A_{1j})\). Let us verify all three axioms for \(D\):
-- Normalization: for \(A = I_n\), \(a_{11} = 1\) with \((I_n)_{11} = I_{n-1}\), and \(a_{1j} = 0\) for \(j > 1\), so \(D(I_n) = 1 \cdot \det(I_{n-1}) = 1\).
-- Multilinearity in each row: in row \(1\), each \(A_{1j}\) does not contain row \(1\), so \(D(A)\) is an explicit linear combination of the entries \(a_{11}, \dots, a_{1n}\). In any row \(k \ge 2\), the coefficient \(a_{1j}\) is fixed while row \(k\) of \(A\) appears as row \(k - 1\) of each \((n - 1) \times (n - 1)\) submatrix \(A_{1j}\); by the induction hypothesis \(\det(A_{1j})\) is linear in that row, so the sum \(D(A)\) is linear in row \(k\).
-- Alternating property: suppose two rows \(\mathbf{r}_p = \mathbf{r}_q\) (\(p < q\)) of \(A\) are equal. If \(p \ge 2\), then both equal rows survive inside every submatrix \(A_{1j}\), so every \(\det(A_{1j}) = 0\) by the induction hypothesis and \(D(A) = 0\). If \(p = 1\) and \(q \ge 2\), expand each \(\det(A_{1j})\) along its row containing \(\mathbf{r}_q\) (which is row \(q - 1\) of \(A_{1j}\)); every pair of indices \(j < k\) contributes two terms involving the \((n - 2) \times (n - 2)\) submatrix \(A_{1,q; j,k}\) (deleting rows \(1, q\) and columns \(j, k\)) with identical product \(a_{1j} a_{qk} = a_{1j} a_{1k}\) and opposite signs: deleting column \(j\) shifts column \(k\) leftward by \(1\), changing the sign exponent by \(1\). All pairs cancel identically, giving \(D(A) = 0\).
+That argument assumed that the \(n \times n\) determinant exists. We can now prove that it does, by induction on \(n\). For \(n = 1\), \(\det([a]) = a\) satisfies the three rules. Suppose the determinant exists for size \(n - 1\), and define \(D(A) = \sum_{j=1}^n (-1)^{1+j} a_{1j} \det(A_{1j})\) for size \(n\). We check the three rules for \(D\):
+- Normalization: in \(I_n\) only \(a_{11} = 1\) is nonzero in the first row, so \(D(I_n) = \det(I_{n-1}) = 1\).
+- Linearity in each row: the submatrices \(A_{1j}\) do not contain row \(1\), so \(D\) is linear in the entries \(a_{1j}\). Any other row appears in every \(A_{1j}\), and \(\det(A_{1j})\) is linear in it by the induction hypothesis.
+- Equal rows: if two rows below the first are equal, they appear in every \(A_{1j}\), so every \(\det(A_{1j})\) is \(0\). If row \(1\) equals row \(q\), expand each \(\det(A_{1j})\) along the row that came from row \(q\). For each pair of columns \(j < k\) there are two terms with the same product \(a_{1j} a_{1k}\) and the same smaller determinant. Their signs are opposite, because deleting column \(j\) first moves column \(k\) one place to the left. So the terms cancel in pairs.
 
-Thus \(D\) satisfies all three axioms, proving that the determinant exists (and is unique) for every \(n \ge 1\).
+So \(D\) satisfies the three rules, and the determinant exists for every \(n \ge 1\).
 
 === SECTION 2: Strategic expansion and symbolic determinants ===
 
-In practice, cofactor expansion shines in two situations: when a row or column has many zeros, or when a matrix depends on a symbolic parameter \(t\). Even better, we can combine row or column operations first to create extra zeros in a row or column, and then expand along that sparse line.
+Cofactor expansion is most useful when a row or column has many zeros, or when the matrix contains a parameter. You can also use row or column operations first to create zeros, and then expand along that line.
 
-Consider the parameter-dependent matrix
+Take
 \[
 A(t) = \begin{bmatrix} t & 0 & 2 \\ 1 & t - 2 & 0 \\ 3 & 0 & t + 1 \end{bmatrix}.
 \]
-Look at column \(2\): it has only one nonzero entry, \(a_{22} = t - 2\). Expanding along column \(2\) immediately gives
+Column \(2\) has only one nonzero entry, \(t - 2\), so expand along it:
 \[
 \det(A(t)) = (-1)^{2+2} (t - 2) \det\begin{bmatrix} t & 2 \\ 3 & t + 1 \end{bmatrix} = (t - 2)(t^2 + t - 6) = (t - 2)^2 (t + 3).
 \]
-Notice how cleanly that factored without ever dividing by \(t\) or \(t - 2\): we see at a glance that \(A(t)\) is invertible for all \(t \notin \{-3, 2\}\) and singular precisely at \(t = -3\) and \(t = 2\). The graph below plots \(f(t) = \det(A(t))\) as \(t\) varies, showing the sign change across the simple root \(t = -3\) and the tangency at the double root \(t = 2\).
+We never had to divide by an expression in \(t\), and the result is already factored. The matrix is singular for \(t = -3\) and \(t = 2\), and invertible for every other \(t\). In the graph, the curve crosses the axis at \(t = -3\). At \(t = 2\), a double root, it only touches it.
 
 [GRAPH]
 type: function2d
@@ -100,19 +100,22 @@ A = \begin{bmatrix} 2 & 0 & -1 & 3 \\ 0 & 4 & 0 & 0 \\ 1 & 5 & 2 & 0 \\ 3 & -2 &
 (C) \(-13\)
 (D) \(-40\)
 (E) \(28\)
+[WHY]
+Row \(2\) has a single nonzero entry, \(4\), in position \((2, 2)\), where the sign is \(+\). Delete row \(2\) and column \(2\): \(\det\begin{bmatrix} 2 & -1 & 3 \\ 1 & 2 & 0 \\ 3 & 0 & 1 \end{bmatrix} = 2(2) + 1(1) + 3(0 - 6) = -13\). So \(\det(A) = 4(-13) = -52\). Answering \(-13\) forgets to multiply by the entry \(4\). A positive \(52\) uses a minus sign for position \((2, 2)\), but \(2 + 2\) is even.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The classical adjugate and the symbolic inverse ===
 
-What happens if we take the dot product of row \(i\) of \(A\) with the cofactors of a different row \(k \neq i\), forming \(\sum_{j=1}^n a_{ij} C_{kj}\)? Consider the matrix \(\tilde{A}\) constructed by keeping every row of \(A\) the same except replacing row \(k\) with a copy of row \(i\). Because row \(k\) of \(\tilde{A}\) has entries \(a_{i1}, \dots, a_{in}\) while all other rows match \(A\), the \((k, j)\)-cofactors of \(\tilde{A}\) are identical to the \((k, j)\)-cofactors \(C_{kj}\) of \(A\). Expanding \(\det(\tilde{A})\) along row \(k\) gives
+Expansion pairs the entries of row \(i\) with their own cofactors. What if we use the cofactors of a different row \(k\)? The sum \(\sum_{j=1}^n a_{ij} C_{kj}\) is also a determinant: that of the matrix obtained from \(A\) by copying row \(i\) over row \(k\). The cofactors of row \(k\) do not see the change, because they are computed with row \(k\) deleted. That matrix has two equal rows, so
 \[
 \sum_{j=1}^n a_{ij} C_{kj} = \det(\tilde{A}) = 0 \qquad (i \neq k),
 \]
-because \(\tilde{A}\) has two identical rows (rows \(i\) and \(k\)). Putting this together with [REF: laplace-expansion.1 | row cofactor expansion] gives a single unified identity for all \(1 \le i, k \le n\):
+Together with [REF: laplace-expansion.1 | the expansion] itself, we have
 \[
 \sum_{j=1}^n a_{ij} C_{kj} = \begin{cases} \det(A) & \text{if } i = k, \\ 0 & \text{if } i \neq k. \end{cases}
 \]
-Look at the indices on the left-hand side: \(a_{ij}\) is multiplied by \(C_{kj}\), where the summed index \(j\) is the second index of both \(a_{ij}\) and \(C_{kj}\). To turn this sum into ordinary matrix multiplication (where the summed index must be the second index of the first factor and the first index of the second factor), we transpose the cofactor matrix \([C_{ij}]\).
+This looks like a matrix product, but not quite. In a product, the summed index must be the column of the first factor and the row of the second. Here \(j\) is a column in both. Transposing the matrix of cofactors fixes that.
 
 [CALLOUT]
 id: adjugate-def
@@ -126,7 +129,7 @@ The classical adjugate (or adjoint) of \(A \in M_n(F)\), denoted \(\operatorname
 \]
 [/CALLOUT]
 
-Watch that transpose carefully: entry \((j, k)\) of \(\operatorname{adj}(A)\) is \(C_{kj}\), not \(C_{jk}\). With the transpose in place, the \((i, k)\)-entry of the product \(A\,\operatorname{adj}(A)\) is precisely \(\sum_{j=1}^n a_{ij} C_{kj}\), which equals \(\det(A)\) when \(i = k\) and \(0\) when \(i \neq k\). Applying the analogous argument to columns (multiplying column \(j\) of \(A\) against the cofactors of column \(k\)) gives the exact same result for \(\operatorname{adj}(A)\,A\).
+So entry \((j, k)\) of \(\operatorname{adj}(A)\) is \(C_{kj}\), with the indices reversed. The \((i, k)\) entry of \(A\operatorname{adj}(A)\) is then the sum above, which is \(\det(A)\) on the diagonal and \(0\) elsewhere. The same argument with columns gives \(\operatorname{adj}(A)\,A\).
 
 [CALLOUT]
 id: adjugate-identity
@@ -144,11 +147,11 @@ A^{-1} = \frac{1}{\det(A)}\,\operatorname{adj}(A).
 \]
 [/CALLOUT]
 
-Check this on a general \(2 \times 2\) matrix \(A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\). Its four cofactors are \(C_{11} = d\), \(C_{12} = -c\), \(C_{21} = -b\), and \(C_{22} = a\). Transposing the cofactor matrix \(\begin{bmatrix} d & -c \\ -b & a \end{bmatrix}\) gives
+Check it for \(A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\). The cofactors are \(C_{11} = d\), \(C_{12} = -c\), \(C_{21} = -b\) and \(C_{22} = a\). Transposing their matrix gives
 \[
 \operatorname{adj}(A) = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}, \qquad A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix},
 \]
-recovering the standard \(2 \times 2\) inverse formula as a special case. Notice also that [REF: adjugate-identity.2 | the adjugate inverse formula] lets us extract a single entry of \(A^{-1}\) without computing the rest of the inverse: the \((i, j)\)-entry of \(A^{-1}\) is simply \(C_{ji} / \det(A)\).
+which is the formula you know. [REF: adjugate-identity.2 | The general formula] also gives a single entry of the inverse without the others: entry \((i, j)\) of \(A^{-1}\) is \(C_{ji} / \det(A)\).
 
 [QUESTION 2]
 [ANSWER: D]
@@ -163,6 +166,9 @@ Using [REF: adjugate-identity | the adjugate formula], what is the \((1, 3)\)-en
 (C) \(-\dfrac{6}{13}\)
 (D) \(\dfrac{6}{13}\)
 (E) \(\dfrac{6}{11}\)
+[WHY]
+[REF: adjugate-def | The transpose] reverses the indices: entry \((1, 3)\) of \(A^{-1}\) is \(C_{31} / \det(A)\). Expanding along row \(1\), \(\det(A) = 1(1) - 2(0 - 6) = 13\). Deleting row \(3\) and column \(1\) leaves \(\begin{bmatrix} 2 & 0 \\ 1 & 3 \end{bmatrix}\), so \(C_{31} = +6\) and the entry is \(\frac{6}{13}\). The value \(-\frac{2}{13}\) uses \(C_{13} = 0 - 2 = -2\), without the transpose.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -174,21 +180,24 @@ Suppose \(A \in M_4(\mathbb{R})\) is invertible with \(\det(A) = 3\). What is \(
 (C) \(9\)
 (D) \(\dfrac{1}{3}\)
 (E) \(3\)
+[WHY]
+Take determinants in [REF: adjugate-identity.1 | \(A\operatorname{adj}(A) = \det(A) I_4\)]. The right side is \(3I_4\), whose determinant is \(3^4 = 81\). So \(3 \det(\operatorname{adj}(A)) = 81\) and \(\det(\operatorname{adj}(A)) = 27\). Answering \(81\) forgets to divide by \(\det(A)\). Answering \(9\) uses \(3^3\) on the right side, which would fit a \(3 \times 3\) matrix.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Cramer's Rule and computational cost ===
 
-When \(A \in M_n(F)\) is invertible and \(\mathbf{b} \in F^n\), the linear system \(A\mathbf{x} = \mathbf{b}\) has a unique solution \(\mathbf{x} = (x_1, \dots, x_n)^T = A^{-1}\mathbf{b}\). Can we write each individual coordinate \(x_j\) directly as a ratio of determinants?
+If \(A\) is invertible, \(A\mathbf{x} = \mathbf{b}\) has one solution, \(\mathbf{x} = A^{-1}\mathbf{b}\). Sometimes we want only one of its coordinates. Can we get \(x_j\) without finding the rest?
 
-For any index \(j \in \{1, \dots, n\}\), let \(I_j(\mathbf{x})\) denote the \(n \times n\) matrix obtained by replacing column \(j\) of \(I_n\) with the column vector \(\mathbf{x}\), and let \(A_j(\mathbf{b})\) denote the matrix obtained by replacing column \(j\) of \(A\) with \(\mathbf{b}\). Multiply \(A\) by \(I_j(\mathbf{x})\) column by column:
-- For every \(k \neq j\), column \(k\) of \(I_j(\mathbf{x})\) is the standard basis vector \(\mathbf{e}_k\), so column \(k\) of \(A I_j(\mathbf{x})\) is \(A\mathbf{e}_k\), which is column \(k\) of \(A\).
-- For column \(j\), column \(j\) of \(A I_j(\mathbf{x})\) is \(A\mathbf{x} = \mathbf{b}\).
+Let \(I_j(\mathbf{x})\) be the identity with column \(j\) replaced by \(\mathbf{x}\), and let \(A_j(\mathbf{b})\) be \(A\) with column \(j\) replaced by \(\mathbf{b}\). Multiply \(A\) by \(I_j(\mathbf{x})\), column by column:
+- For \(k \neq j\), column \(k\) of \(I_j(\mathbf{x})\) is \(\mathbf{e}_k\), and \(A\mathbf{e}_k\) is column \(k\) of \(A\).
+- Column \(j\) is \(\mathbf{x}\), and \(A\mathbf{x} = \mathbf{b}\).
 
-Therefore we have the exact matrix factorization
+So
 \[
 A\,I_j(\mathbf{x}) = A_j(\mathbf{b}).
 \]
-Now take determinants of both sides. By multiplicativity, \(\det(A)\det(I_j(\mathbf{x})) = \det(A_j(\mathbf{b}))\). To find \(\det(I_j(\mathbf{x}))\), notice that row \(j\) of \(I_j(\mathbf{x})\) has \(x_j\) in column \(j\) and \(0\) in every other column (because each column \(k \neq j\) is \(\mathbf{e}_k\), which has its single \(1\) in row \(k \neq j\)). Expanding along row \(j\) leaves a single term: \((-1)^{j+j} x_j \det(I_{n-1}) = x_j\). Thus \(\det(A) x_j = \det(A_j(\mathbf{b}))\), and dividing by \(\det(A) \neq 0\) yields Cramer's Rule.
+Take determinants: \(\det(A)\det(I_j(\mathbf{x})) = \det(A_j(\mathbf{b}))\). Row \(j\) of \(I_j(\mathbf{x})\) has \(x_j\) in position \(j\) and zeros elsewhere, so expanding along it gives \(\det(I_j(\mathbf{x})) = x_j\). Dividing by \(\det(A)\) isolates \(x_j\).
 
 [CALLOUT]
 id: cramers-rule
@@ -203,7 +212,7 @@ x_j = \frac{\det(A_j(\mathbf{b}))}{\det(A)},
 where \(A_j(\mathbf{b})\) is formed by replacing column \(j\) of \(A\) with \(\mathbf{b}\).
 [/CALLOUT]
 
-As a quick worked example, suppose we only need \(x_2\) in the system
+As an example, find only \(x_2\) in
 \[
 \begin{bmatrix} 2 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 2 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 5 \\ 4 \\ 1 \end{bmatrix}.
 \]
@@ -213,7 +222,7 @@ A_2(\mathbf{b}) = \begin{bmatrix} 2 & 5 & 0 \\ 1 & 4 & 1 \\ 0 & 1 & 1 \end{bmatr
 \]
 so \(x_2 = 1/1 = 1\).
 
-It is tempting to ask: since [REF: laplace-expansion | cofactor expansion], [REF: adjugate-identity | the adjugate], and [REF: cramers-rule | Cramer's Rule] give closed-form formulas, why do numerical linear algebra libraries still use Gaussian elimination? Count the arithmetic operations. Naive cofactor expansion of an \(n \times n\) matrix makes \(n\) recursive calls of size \(n - 1\), so its operation count grows like \(n!\) (factorial). For \(n = 20\), \(20! \approx 2.4 \times 10^{18}\) operations—even at one billion operations per second, naive cofactor expansion would take over \(75\) years for a single \(20 \times 20\) determinant, and Cramer's Rule would need \(21\) such determinants. By contrast, Gaussian elimination takes roughly \(\frac{2}{3} n^3\) operations—fewer than \(6000\) operations for \(n = 20\), finishing in microseconds.
+With formulas for everything, why do computers still use elimination? [REF: laplace-expansion | Cofactor expansion] replaces one determinant of size \(n\) by \(n\) determinants of size \(n - 1\), so the work grows like \(n!\). For \(n = 20\) that is about \(2.4 \times 10^{18}\) operations, more than \(75\) years at a billion per second. [REF: cramers-rule | Cramer's Rule] would need \(21\) such determinants. Elimination takes about \(\frac{2}{3} n^3\) operations, fewer than \(6000\) for \(n = 20\).
 
 [TABLE]
 Method | Operation cost (general dense \(n \times n\)) | Best use case
@@ -235,6 +244,9 @@ where \(k \in \mathbb{R}\) is chosen so the coefficient matrix is invertible. Us
 (C) \(\dfrac{-3}{k^2 - 2}\)
 (D) \(\dfrac{-1}{k^2 - 2}\)
 (E) \(\dfrac{3}{k^2 + 2}\)
+[WHY]
+Expanding along row \(1\), \(\det(A) = k(k^2 - 1) - k = k(k^2 - 2)\). Replace column \(2\) by the right side: \(\det\begin{bmatrix} k & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 2 & k \end{bmatrix} = k(0 - 2) - 1(k - 0) = -3k\). The factor \(k\) cancels, because \(k \neq 0\) when the matrix is invertible, and \(x_2 = \frac{-3}{k^2 - 2}\). A positive \(3\) comes from losing the minus sign in \(0 \cdot k - 1 \cdot 2\). The form \(k^2 + 2\) comes from a sign error in \(\det(A)\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -246,6 +258,9 @@ Suppose \(A\) is a dense \(15 \times 15\) matrix with real floating-point entrie
 (C) Naive Cramer's Rule fails to give the exact mathematical solution whenever \(n > 3\).
 (D) Gaussian elimination requires \(O(n!)\) operations when \(\det(A)\) is also needed, making Cramer's Rule preferable.
 (E) Both methods define the same exact solution when \(\det(A) \neq 0\), but naive Cramer's Rule requires \(O((n+1)!)\) operations and is vastly slower than \(O(n^3)\) Gaussian elimination.
+[WHY]
+Cramer's Rule needs \(n + 1\) determinants, and cofactor expansion costs about \(n!\) for each, so about \((n + 1)!\) in all. For \(n = 15\) that is \(16! \approx 2 \times 10^{13}\), against roughly \(2000\) operations for elimination. The formula is exact for every \(n\). The objection to it is the amount of work, not that it is wrong. Elimination also gives \(\det(A)\) at no extra cost, as the product of the pivots with a sign.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -257,6 +272,9 @@ Suppose \(A \in M_n(\mathbb{Z})\) is a matrix with integer entries. Which condit
 (C) \(\det(A) = 1\)
 (D) Every entry of \(\operatorname{adj}(A)\) is divisible by \(n\)
 (E) \(\det(A)\) is a nonzero odd integer
+[WHY]
+If \(A^{-1}\) has integer entries, then \(\det(A)\) and \(\det(A^{-1})\) are integers with product \(1\), so \(\det(A) = \pm 1\). In the other direction, \(\operatorname{adj}(A)\) always has integer entries, and dividing by \(\pm 1\) keeps them integers. A nonzero determinant gives an inverse, but maybe with fractions: for \(\begin{bmatrix} 2 \end{bmatrix}\) it is \(\frac{1}{2}\). Requiring exactly \(1\) leaves out matrices such as \(\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\), with determinant \(-1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -268,6 +286,9 @@ Suppose \(A \in M_n(\mathbb{R})\) (\(n \ge 3\)) has rank strictly less than \(n 
 (C) A matrix of rank \(n - 1\)
 (D) An invertible matrix with determinant \(1\)
 (E) Impossible to determine without knowing the exact entries of \(A\)
+[WHY]
+Each entry of \(\operatorname{adj}(A)\) is, up to sign, the determinant of an \((n - 1) \times (n - 1)\) submatrix. If one of those were nonzero, that submatrix would have \(n - 1\) independent rows, and \(A\) would have rank at least \(n - 1\). The rank is smaller, so every cofactor is \(0\). An adjugate of rank \(1\) is what happens when the rank of \(A\) is exactly \(n - 1\), one step above this case.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -279,4 +300,7 @@ Let \(A \in M_n(\mathbb{R})\) (\(n \ge 2\)) be invertible, and let \(C\) be the 
 (C) \((\det A)^{-1} A\)
 (D) \((\det A)^{n-2} A\)
 (E) \((\det A)^{n} A^{-1}\)
+[WHY]
+Write \(d = \det(A)\). Then \(\operatorname{adj}(A) = dA^{-1}\), and its determinant is \(d^n \cdot \frac{1}{d} = d^{n-1}\). Use the same formula again: \(\operatorname{adj}(\operatorname{adj}(A)) = d^{n-1} (dA^{-1})^{-1} = d^{n-1} \cdot \frac{1}{d} A = d^{n-2} A\). Stopping at \(d^{n-1}A\) forgets that inverting \(dA^{-1}\) also inverts \(d\). For \(n = 2\) the result is \(A\) itself, as swapping the diagonal and changing signs twice confirms.
+[/WHY]
 [/BONUS]

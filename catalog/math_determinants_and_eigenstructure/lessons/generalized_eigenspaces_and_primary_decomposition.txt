@@ -1,8 +1,8 @@
 === SECTION 1: Generalized eigenvectors and the stabilizing kernel chain ===
 
-When the characteristic polynomial \(p_T(x)\) of an operator \(T : V \to V\) splits completely into linear factors over \(F\), diagonalization succeeds if and only if the ordinary eigenspaces \(E_{\lambda_i} = \ker(T - \lambda_i I)\) span all of \(V\). Whenever an eigenvalue \(\lambda\) is defective (\(m_g(\lambda) < m_a(\lambda)\)), \(\ker(T - \lambda I)\) is simply too small—it misses vectors that are "almost" eigenvectors.
+Suppose \(p_T(x)\) splits over \(F\). If \(T\) is not diagonalizable, some eigenvalue \(\lambda\) has \(m_g(\lambda) < m_a(\lambda)\), so its eigenspace \(\ker(T - \lambda I)\) is too small. Which vectors are missing?
 
-Watch what happens for the \(2 \times 2\) shear \(A = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}\). Here \(p_A(x) = (x - 2)^2\), yet \((A - 2I_2)\mathbf{e}_1 = \mathbf{0}\) gives only a \(1\)-dimensional eigenspace \(E_2 = \operatorname{span}\{\mathbf{e}_1\}\). Look at the missing basis vector \(\mathbf{e}_2\): although \((A - 2I_2)\mathbf{e}_2 = \mathbf{e}_1 \neq \mathbf{0}\), applying \((A - 2I_2)\) one more time kills it: \((A - 2I_2)^2\mathbf{e}_2 = \mathbf{0}\). Raising \((T - \lambda I)\) to higher powers captures the missing dimensions.
+Look at \(A = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}\). Its only eigenvalue is \(2\), and \(E_2 = \operatorname{span}\{\mathbf{e}_1\}\). The vector \(\mathbf{e}_2\) is not an eigenvector, because \((A - 2I_2)\mathbf{e}_2 = \mathbf{e}_1\). But one more application gives \((A - 2I_2)^2\mathbf{e}_2 = \mathbf{0}\). So the missing vector appears when we allow powers of \(T - \lambda I\).
 
 [CALLOUT]
 id: gen-eig-def
@@ -16,19 +16,19 @@ Let \(T : V \to V\) be a linear operator on a finite-dimensional space over \(F\
 \[
 (T - \lambda I)^k \mathbf{v} = \mathbf{0} \qquad \text{and} \qquad (T - \lambda I)^{k-1}\mathbf{v} \neq \mathbf{0}.
 \]
-(Thus a generalized eigenvector of rank \(1\) is simply an ordinary eigenvector.)
+(Thus a generalized eigenvector of rank \(1\) is an ordinary eigenvector.)
 (2) The generalized eigenspace of \(T\) corresponding to \(\lambda\) is the union of all these kernels:
 \[
 K_\lambda = \bigcup_{k=1}^{\infty} \ker\bigl((T - \lambda I)^k\bigr).
 \]
 [/CALLOUT]
 
-At first glance, \(K_\lambda\) looks like an infinite union of subspaces. Because \(\dim(V) = n\) is finite, however, the ascending sequence of kernels cannot grow forever—and even better, the moment two consecutive kernels match, the entire infinite chain freezes permanently.
+Do we need infinitely many powers? No. The kernels can only grow, and their dimension cannot exceed \(n\). And once two consecutive kernels are equal, all the later ones are equal too.
 
 [CALLOUT]
 id: kernel-stabilization
 label: Lemma
-title: Stabilization of the ascending kernel chain
+title: The chain of kernels stops growing
 tone: key
 
 Let \(S = T - \lambda I\) on an \(n\)-dimensional vector space \(V\).
@@ -37,7 +37,7 @@ Let \(S = T - \lambda I\) on an \(n\)-dimensional vector space \(V\).
 \[
 \{\mathbf{0}\} \subseteq \ker(S) \subseteq \ker(S^2) \subseteq \ker(S^3) \subseteq \dots
 \]
-(2) Freeze property: if \(\ker(S^m) = \ker(S^{m+1})\) for some integer \(m \ge 0\), then \(\ker(S^m) = \ker(S^{m+j})\) for every \(j \ge 1\).
+(2) If \(\ker(S^m) = \ker(S^{m+1})\) for some integer \(m \ge 0\), then \(\ker(S^m) = \ker(S^{m+j})\) for every \(j \ge 1\).
 (3) Finite stabilization: there exists a unique smallest integer \(r \le n\) (the stabilization index) such that
 \[
 \{\mathbf{0}\} \subsetneq \ker(S) \subsetneq \ker(S^2) \subsetneq \dots \subsetneq \ker(S^r) = \ker(S^{r+1}) = \dots = K_\lambda.
@@ -45,25 +45,25 @@ Let \(S = T - \lambda I\) on an \(n\)-dimensional vector space \(V\).
 (4) In particular, \(K_\lambda = \ker((T - \lambda I)^r) = \ker((T - \lambda I)^n)\) is a \(T\)-invariant subspace of \(V\), and the restriction \(N_\lambda = (T - \lambda I)|_{K_\lambda}\) is nilpotent (with \(N_\lambda^r = 0\)).
 [/CALLOUT]
 
-Let us verify the key steps of [REF: kernel-stabilization | the stabilization lemma]:
-- Inclusion (1): if \(S^k \mathbf{v} = \mathbf{0}\), then \(S^{k+1}\mathbf{v} = S(S^k\mathbf{v}) = S(\mathbf{0}) = \mathbf{0}\), so \(\ker(S^k) \subseteq \ker(S^{k+1})\).
-- [REF: kernel-stabilization.2 | Freeze property (2)]: suppose \(\ker(S^m) = \ker(S^{m+1})\), and let \(\mathbf{v} \in \ker(S^{m+2})\). Then \(S^{m+1}(S\mathbf{v}) = S^{m+2}\mathbf{v} = \mathbf{0}\), so \(S\mathbf{v} \in \ker(S^{m+1}) = \ker(S^m)\). That means \(S^{m+1}\mathbf{v} = S^m(S\mathbf{v}) = \mathbf{0}\), hence \(\mathbf{v} \in \ker(S^{m+1}) = \ker(S^m)\). Therefore \(\ker(S^{m+2}) = \ker(S^m)\), and induction on \(j\) freezes the chain forever.
-- Bound \(r \le n\) (3): every strict inclusion \(\ker(S^{k-1}) \subsetneq \ker(S^k)\) increases the dimension by at least \(1\). Because \(\dim(\ker(S^k)) \le \dim(V) = n\), strict growth can occur at most \(n\) times, so stabilization must happen by index \(r \le n\).
-- Subspace, \(T\)-invariance, and nilpotency (4): because \(K_\lambda\) equals the single kernel \(\ker(S^r)\), it is a subspace of \(V\). Because \(T\) commutes with \(S^r = (T - \lambda I)^r\), any \(\mathbf{v} \in K_\lambda\) satisfies \(S^r(T\mathbf{v}) = T(S^r\mathbf{v}) = \mathbf{0}\), so \(T\mathbf{v} \in K_\lambda\). Finally, by definition every \(\mathbf{v} \in K_\lambda\) satisfies \((T - \lambda I)^r\mathbf{v} = \mathbf{0}\), so \(N_\lambda = (T - \lambda I)|_{K_\lambda}\) satisfies \(N_\lambda^r = 0\) (and \(N_\lambda^{r-1} \neq 0\) since \(\ker(S^{r-1}) \subsetneq \ker(S^r)\)).
+Here is why [REF: kernel-stabilization | each part] holds:
+- Part (1): if \(S^k \mathbf{v} = \mathbf{0}\), then \(S^{k+1}\mathbf{v} = S(\mathbf{0}) = \mathbf{0}\).
+- [REF: kernel-stabilization.2 | Part (2)]: let \(\ker(S^m) = \ker(S^{m+1})\) and \(S^{m+2}\mathbf{v} = \mathbf{0}\). Then \(S\mathbf{v}\) is in \(\ker(S^{m+1})\), which equals \(\ker(S^m)\), so \(S^{m+1}\mathbf{v} = S^m(S\mathbf{v}) = \mathbf{0}\). So \(\mathbf{v}\) was already in \(\ker(S^{m+1}) = \ker(S^m)\). The next kernel is not larger, and by induction neither are the ones after it.
+- Part (3): each time the kernel grows, its dimension increases by at least \(1\). It cannot exceed \(n\), so this happens at most \(n\) times, and \(r \le n\).
+- Part (4): \(K_\lambda\) is the single kernel \(\ker(S^r)\), so it is a subspace. \(T\) commutes with \(S^r\), so if \(S^r\mathbf{v} = \mathbf{0}\), then \(S^r(T\mathbf{v}) = T(S^r\mathbf{v}) = \mathbf{0}\), and \(K_\lambda\) is \(T\)-invariant. On \(K_\lambda\), \(S^r\) is zero by definition. \(S^{r-1}\) is not, because \(\ker(S^{r-1})\) is smaller.
 
-Compute this chain concretely for
+Let us find the chain for
 \[
 A = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 1 & 4 \end{bmatrix},
 \]
-whose eigenvalues are \(\lambda_1 = 1\) (\(m_a = 2\)) and \(\lambda_2 = 4\) (\(m_a = 1\)). Set \(S = A - I_3\):
+with eigenvalues \(1\) (where \(m_a = 2\)) and \(4\) (where \(m_a = 1\)). For \(\lambda = 1\), let \(S = A - I_3\):
 \[
 S = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 0 \\ 0 & 1 & 3 \end{bmatrix}, \qquad S^2 = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 3 & 9 \end{bmatrix}, \qquad S^3 = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 9 & 27 \end{bmatrix} = 3S^2.
 \]
-Read off the kernels:
+The kernels are:
 - \(\ker(S) = \operatorname{span}\{\mathbf{e}_1\}\) (dimension \(1\)).
 - \(\ker(S^2) = \{(x_1, x_2, x_3)^T : 3x_2 + 9x_3 = 0\} = \operatorname{span}\{\mathbf{e}_1,\; (0, -3, 1)^T\}\) (dimension \(2\)).
-- Since \(S^3 = 3S^2\), \(\ker(S^3) = \ker(S^2)\), so the chain stabilizes at \(r = 2\).
-Notice that \(\mathbf{v} = (0, -3, 1)^T\) satisfies \(S\mathbf{v} = (-3, 0, 0)^T \neq \mathbf{0}\) and \(S^2\mathbf{v} = \mathbf{0}\), making \(\mathbf{v}\) a generalized eigenvector for \(\lambda = 1\) of rank \(2\). And notice that \(\dim(K_1) = 2 = m_a(1)\), whereas \(\dim(E_1) = 1 < m_a(1)\).
+- \(S^3 = 3S^2\), so \(\ker(S^3) = \ker(S^2)\) and the chain stops at \(r = 2\).
+The vector \(\mathbf{v} = (0, -3, 1)^T\) has \(S\mathbf{v} = (-3, 0, 0)^T \neq \mathbf{0}\) and \(S^2\mathbf{v} = \mathbf{0}\), so it is a generalized eigenvector of rank \(2\). Compare the dimensions: \(\dim(E_1) = 1\) is less than \(m_a(1) = 2\), but \(\dim(K_1) = 2\) is equal to it.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -78,11 +78,14 @@ What is the stabilization index \(r\) of the ascending kernel chain \(\ker((A - 
 (C) \(r = 3\) and \(\mathbf{v}\) has rank \(3\)
 (D) \(r = 3\) and \(\mathbf{v}\) has rank \(2\)
 (E) \(r = 2\) and \(\mathbf{v}\) is not a generalized eigenvector for \(\lambda = 2\)
+[WHY]
+Let \(S = A - 2I\). Its columns give \(S\mathbf{e}_1 = \mathbf{0}\), \(S\mathbf{e}_2 = \mathbf{e}_3\) and \(S\mathbf{e}_3 = \mathbf{e}_1\). So \(\mathbf{e}_2 \to \mathbf{e}_3 \to \mathbf{e}_1 \to \mathbf{0}\): three steps. \(S^2\mathbf{e}_2 = \mathbf{e}_1 \neq \mathbf{0}\) and \(S^3 = 0\), so \(\mathbf{v}\) has rank \(3\) and \(r = 3\). Giving \(\mathbf{v}\) rank \(2\) counts the arrows between nonzero vectors and forgets the last one, to \(\mathbf{0}\).
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: The Primary Decomposition Theorem via Bézout's identity ===
+=== SECTION 2: The Primary Decomposition Theorem ===
 
-For diagonalizable operators, Lagrange interpolation polynomials built projections \(L_i(T)\) that decomposed \(V\) into the direct sum of ordinary eigenspaces \(E_{\lambda_1} \oplus \dots \oplus E_{\lambda_s}\). What replaces Lagrange interpolation when the minimal polynomial \(m_T(x)\) has repeated linear factors \((x - \lambda_i)^{r_i}\)? The polynomial tool that plays the exact same role is Bézout's identity for relatively prime polynomials in \(F[x]\).
+For a diagonalizable operator, we used the Lagrange polynomials \(L_i(T)\) to split every vector into eigenvectors. That needed \(m_T(x)\) to have no repeated factors. When it does have them, a similar idea still works. In place of Lagrange polynomials we use Bézout's identity: if some polynomials have no common factor, a combination of them, with polynomial coefficients, is equal to \(1\).
 
 [CALLOUT]
 id: primary-decomp
@@ -107,36 +110,36 @@ E_1 + E_2 + \dots + E_s = I, \qquad E_i^2 = E_i, \qquad E_i E_j = 0 \quad (i \ne
 (3) For every \(i = 1, \dots, s\), the stabilization index of the kernel chain \(\ker((T - \lambda_i I)^k)\) is exactly \(r_i\) (the multiplicity of \(\lambda_i\) in \(m_T(x)\)).
 [/CALLOUT]
 
-Let us construct the projections \(E_i\) and prove [REF: primary-decomp | the Primary Decomposition Theorem] step by step. (If \(s = 1\), then \(m_T(x) = (x - \lambda_1)^{r_1}\) gives \(V = \ker((T - \lambda_1 I)^{r_1}) = K_{\lambda_1}\) immediately, so assume \(s \ge 2\).)
+We build the projections and prove [REF: primary-decomp | the theorem] along the way. If \(s = 1\), then \(m_T(T) = 0\) says that \(V = \ker((T - \lambda_1 I)^{r_1})\), and there is nothing to split. So let \(s \ge 2\).
 
-1. Form the complementary polynomial products: for each \(i = 1, \dots, s\), omit the \(i\)-th primary factor from \(m_T(x)\):
+1. For each \(i\), take \(m_T(x)\) without the factor of \(\lambda_i\):
 \[
 q_i(x) = \frac{m_T(x)}{(x - \lambda_i)^{r_i}} = \prod_{j \neq i} (x - \lambda_j)^{r_j}.
 \]
-2. Verify coprimality: the polynomials \(q_1(x), \dots, q_s(x)\) have \(\gcd(q_1, \dots, q_s) = 1\). Why? Any common irreducible factor would divide \(q_1 \mid m_T\), so it would have to be \((x - \lambda_k)\) for some \(k \in \{1, \dots, s\}\); yet by construction \((x - \lambda_k)\) does not divide \(q_k(x)\).
-3. Apply Bézout's identity in \(F[x]\): because \(\gcd(q_1, \dots, q_s) = 1\), there exist polynomials \(a_1(x), \dots, a_s(x) \in F[x]\) such that
+2. The polynomials \(q_1(x), \dots, q_s(x)\) have no common factor. It would have to be some \(x - \lambda_k\), and that one is missing from \(q_k(x)\).
+3. By Bézout's identity, there are polynomials \(a_1(x), \dots, a_s(x) \in F[x]\) with
 \[
 a_1(x)\,q_1(x) + a_2(x)\,q_2(x) + \dots + a_s(x)\,q_s(x) = 1.
 \]
-Define \(h_i(x) = a_i(x)\,q_i(x)\) and set \(E_i = h_i(T)\) for \(i = 1, \dots, s\).
-4. Evaluate at \(T\) to obtain the sum and projection identities:
-   - Evaluating the Bézout identity at \(T\) gives \(E_1 + E_2 + \dots + E_s = I\), so every \(\mathbf{v} \in V\) decomposes as \(\mathbf{v} = E_1\mathbf{v} + \dots + E_s\mathbf{v}\).
-   - For each \(i\), \((x - \lambda_i)^{r_i} h_i(x) = a_i(x) m_T(x)\), so \((T - \lambda_i I)^{r_i}(E_i\mathbf{v}) = a_i(T) m_T(T)\mathbf{v} = \mathbf{0}\). Thus \(E_i\mathbf{v} \in W_i := \ker((T - \lambda_i I)^{r_i})\) for every \(\mathbf{v} \in V\), proving \(V = W_1 + \dots + W_s\).
-   - For \(i \neq j\), \(q_i(x) q_j(x)\) contains all factors \((x - \lambda_k)^{r_k}\) of \(m_T(x)\) (every factor except \((x - \lambda_i)^{r_i}\) sits in \(q_i\), and \((x - \lambda_i)^{r_i}\) sits in \(q_j\)). Hence \(m_T(x) \mid h_i(x) h_j(x)\), giving \(E_i E_j = 0\). Multiplying \(E_1 + \dots + E_s = I\) by \(E_i\) then yields \(E_i^2 = E_i\).
-5. Verify the direct sum: suppose \(\mathbf{w}_1 + \dots + \mathbf{w}_s = \mathbf{0}\) with \(\mathbf{w}_j \in W_j = \ker((T - \lambda_j I)^{r_j})\). For any \(j \neq i\), \((x - \lambda_j)^{r_j}\) divides \(q_i(x)\) and hence divides \(h_i(x)\), so \(E_i \mathbf{w}_j = \mathbf{0}\). Meanwhile, on \(W_i\), \(\mathbf{w}_i = (E_1 + \dots + E_s)\mathbf{w}_i = E_i\mathbf{w}_i\). Applying \(E_i\) to \(\mathbf{w}_1 + \dots + \mathbf{w}_s = \mathbf{0}\) therefore leaves \(\mathbf{w}_i = \mathbf{0}\) for every \(i\). Thus \(V = W_1 \oplus \dots \oplus W_s\) and \(\operatorname{im}(E_i) = W_i\).
-6. Identify \(W_i = K_{\lambda_i}\) and prove exact stabilization at \(r_i\):
-   - First, why can no vector outside \(W_i\) lie in \(\ker((T - \lambda_i I)^k)\) for larger \(k\)? Take any \(j \neq i\). Because \((x - \lambda_i)\) and \((x - \lambda_j)^{r_j}\) are coprime, Bézout's identity gives \(u(x)(x - \lambda_i) + w(x)(x - \lambda_j)^{r_j} = 1\). Evaluating on \(W_j = \ker((T - \lambda_j I)^{r_j})\) kills the second term and leaves \(u(T)(T - \lambda_i I)|_{W_j} = I|_{W_j}\), proving that \((T - \lambda_i I)\) is invertible on every \(W_j\) with \(j \neq i\). Hence if \(\mathbf{v} = \mathbf{w}_1 + \dots + \mathbf{w}_s \in \ker((T - \lambda_i I)^k)\), applying \((T - \lambda_i I)^k\) componentwise forces \((T - \lambda_i I)^k \mathbf{w}_j = \mathbf{0} \implies \mathbf{w}_j = \mathbf{0}\) for all \(j \neq i\), so \(\mathbf{v} = \mathbf{w}_i \in W_i\). Thus \(K_{\lambda_i} = W_i = \ker((T - \lambda_i I)^{r_i})\).
-   - Second, why is the stabilization index equal to \(r_i\) rather than strictly smaller? If \(\ker((T - \lambda_i I)^{r_i - 1}) = K_{\lambda_i}\), then \((T - \lambda_i I)^{r_i - 1} q_i(T)\) would annihilate \(K_{\lambda_i}\) (via the first factor) and annihilate every \(K_{\lambda_j}\) for \(j \neq i\) (via \(q_i(T)\)), so it would annihilate all of \(V\)—contradicting the minimality of \(\deg m_T\).
+Let \(h_i(x) = a_i(x)\,q_i(x)\) and \(E_i = h_i(T)\).
+4. Now put \(T\) in these identities:
+- The identity itself gives \(E_1 + E_2 + \dots + E_s = I\), so every vector is \(\mathbf{v} = E_1\mathbf{v} + \dots + E_s\mathbf{v}\).
+- Since \((x - \lambda_i)^{r_i} h_i(x) = a_i(x) m_T(x)\), we get \((T - \lambda_i I)^{r_i}(E_i\mathbf{v}) = \mathbf{0}\). So \(E_i\mathbf{v}\) lies in \(W_i = \ker((T - \lambda_i I)^{r_i})\), and \(V = W_1 + \dots + W_s\).
+- For \(i \neq j\), the product \(q_i(x) q_j(x)\) contains every factor of \(m_T(x)\): the only one missing from \(q_i\) is in \(q_j\). So \(E_i E_j = 0\). Multiplying \(E_1 + \dots + E_s = I\) by \(E_i\) then gives \(E_i^2 = E_i\).
+5. The sum is direct. Suppose \(\mathbf{w}_1 + \dots + \mathbf{w}_s = \mathbf{0}\) with \(\mathbf{w}_j \in W_j\). For \(j \neq i\), \((x - \lambda_j)^{r_j}\) divides \(h_i(x)\), so \(E_i \mathbf{w}_j = \mathbf{0}\). Then \(\mathbf{w}_i = (E_1 + \dots + E_s)\mathbf{w}_i = E_i\mathbf{w}_i\). Applying \(E_i\) to the sum leaves \(\mathbf{w}_i = \mathbf{0}\). So \(V = W_1 \oplus \dots \oplus W_s\) and \(\operatorname{im}(E_i) = W_i\).
+6. It remains to see that \(W_i = K_{\lambda_i}\) and that the chain of kernels stops exactly at \(r_i\):
+- Higher powers add nothing. For \(j \neq i\), the polynomials \(x - \lambda_i\) and \((x - \lambda_j)^{r_j}\) have no common factor, so \(u(x)(x - \lambda_i) + w(x)(x - \lambda_j)^{r_j} = 1\) for some \(u\) and \(w\). On \(W_j\) the second term is zero, so \(u(T)\) undoes \(T - \lambda_i I\) there, and \(T - \lambda_i I\) is invertible on \(W_j\). Now let \((T - \lambda_i I)^k\mathbf{v} = \mathbf{0}\) with \(\mathbf{v} = \mathbf{w}_1 + \dots + \mathbf{w}_s\). Each part must go to \(\mathbf{0}\) separately, so \(\mathbf{w}_j = \mathbf{0}\) for \(j \neq i\), and \(\mathbf{v} = \mathbf{w}_i \in W_i\).
+- A smaller power is not enough. If \(\ker((T - \lambda_i I)^{r_i - 1})\) were already all of \(K_{\lambda_i}\), then \((T - \lambda_i I)^{r_i - 1} q_i(T)\) would be zero on every \(K_{\lambda_j}\), and so on \(V\). Its degree is less than that of \(m_T\), which is impossible.
 
-Watch how concretely Bézout's identity produces the projections \(E_i\) for \(m_T(x) = (x - 1)^2(x - 3)\). Here \(q_1(x) = x - 3\) and \(q_2(x) = (x - 1)^2\). Rewrite \(x - 3 = (x - 1) - 2\), and multiply by \((x - 1) + 2 = x + 1\):
+Let us find the projections for \(m_T(x) = (x - 1)^2(x - 3)\). Here \(q_1(x) = x - 3\) and \(q_2(x) = (x - 1)^2\). To combine them into a constant, write \(x - 3 = (x - 1) - 2\) and multiply by \((x - 1) + 2 = x + 1\):
 \[
 (x + 1)(x - 3) = \bigl((x - 1) + 2\bigr)\bigl((x - 1) - 2\bigr) = (x - 1)^2 - 4.
 \]
-Rearranging and dividing by \(4\) gives the exact Bézout identity
+So the difference of \((x - 1)^2\) and \((x + 1)(x - 3)\) is \(4\). Dividing by \(4\),
 \[
 \frac{1}{4}(x - 1)^2 - \frac{1}{4}(x + 1)(x - 3) = 1.
 \]
-Thus \(E_1 = -\frac{1}{4}(T + I)(T - 3I)\) projects every vector onto \(K_1 = \ker((T - I)^2)\) along \(K_3\), while \(E_2 = \frac{1}{4}(T - I)^2\) projects every vector onto \(K_3 = \ker(T - 3I)\) along \(K_1\).
+The term with \(q_1\) gives \(E_1 = -\frac{1}{4}(T + I)(T - 3I)\), the projection onto \(K_1 = \ker((T - I)^2)\) along \(K_3\). The term with \(q_2\) gives \(E_2 = \frac{1}{4}(T - I)^2\), the projection onto \(K_3 = \ker(T - 3I)\) along \(K_1\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -147,6 +150,9 @@ Suppose \(T : V \to V\) has minimal polynomial \(m_T(x) = (x - 2)^2(x + 1)\). Wh
 (C) \(-\frac{1}{9}(T - 5I)(T + I)\)
 (D) \(\frac{1}{9}(T + I)^2\)
 (E) \(\frac{1}{3}(T - 2I)^2\)
+[WHY]
+The projection must be zero on \(K_2\) and the identity on \(K_{-1}\). The operator \((T - 2I)^2\) is zero on \(K_2\). On \(K_{-1}\) we have \(T = -I\), so it is \((-3)^2 = 9\) there, and we divide by \(9\). Dividing by \(3\) forgets the square. The expression \(-\frac{1}{9}(T - 5I)(T + I)\) is the other projection, onto \(K_2\). Together the two add up to \(I\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -158,11 +164,14 @@ Suppose \(T : \mathbb{C}^6 \to \mathbb{C}^6\) has characteristic polynomial \(p_
 (C) \(\ker((T - I)^2) = \mathbb{C}^6\).
 (D) \(\ker(T - I) \subsetneq \ker((T - I)^2) = \ker((T - I)^3) = \dots = K_1\).
 (E) \(K_1\) cannot be determined without knowing whether \(T\) is invertible.
+[WHY]
+By [REF: primary-decomp.3 | the last part of the theorem], the chain for \(\lambda = 1\) stops exactly at the exponent of \(x - 1\) in \(m_T\), which is \(2\). So the kernel grows from the first power to the second and then stays equal to \(K_1\), of dimension \(4\). A chain that grows up to the fourth power uses the exponent in \(p_T\). That exponent gives the dimension of \(K_1\), not the number of steps.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Dimension of \(K_{\lambda_i}\) and reduction to nilpotent blocks ===
 
-We now know that \(V = K_{\lambda_1} \oplus \dots \oplus K_{\lambda_s}\) whenever \(p_T(x)\) splits over \(F\). How large is each generalized eigenspace \(K_{\lambda_i}\)? Unlike ordinary eigenspaces \(E_{\lambda_i}\) (whose dimension \(m_g(\lambda_i)\) can fall strictly short of \(m_a(\lambda_i)\)), generalized eigenspaces always hit the exact algebraic multiplicity.
+How large is each \(K_{\lambda_i}\)? In the example above its dimension was the algebraic multiplicity. That is always so.
 
 [CALLOUT]
 id: dim-gen-eig
@@ -183,38 +192,38 @@ Let \(T : V \to V\) have characteristic polynomial \(p_T(x) = \prod_{i=1}^s (x -
 where \(d_i = m_a(\lambda_i)\) and each \(N_i = [(T - \lambda_i I)|_{K_{\lambda_i}}]_{\mathcal{B}_i}\) is a \(d_i \times d_i\) nilpotent matrix with \(N_i^{r_i} = 0\) and \(N_i^{r_i - 1} \neq 0\).
 [/CALLOUT]
 
-Proof of [REF: dim-gen-eig.1 | \(\dim(K_{\lambda_i}) = m_a(\lambda_i)\)]: Because \(V = K_{\lambda_1} \oplus \dots \oplus K_{\lambda_s}\) is a direct sum of \(T\)-invariant subspaces, the block-diagonal characteristic polynomial formula gives
+To prove [REF: dim-gen-eig.1 | part (1)], note that \(V\) is a direct sum of the invariant subspaces \(K_{\lambda_i}\), so the characteristic polynomial is a product:
 \[
 p_T(x) = p_{T|_{K_{\lambda_1}}}(x)\,p_{T|_{K_{\lambda_2}}}(x)\cdots p_{T|_{K_{\lambda_s}}}(x).
 \]
-On each \(K_{\lambda_i}\), the operator \(T|_{K_{\lambda_i}}\) satisfies \((T|_{K_{\lambda_i}} - \lambda_i I)^{r_i} = 0\), so its minimal polynomial divides \((x - \lambda_i)^{r_i}\). Since the characteristic and minimal polynomials of \(T|_{K_{\lambda_i}}\) share the exact same roots, the only root of \(p_{T|_{K_{\lambda_i}}}(x)\) is \(\lambda_i\). Because \(p_{T|_{K_{\lambda_i}}}(x)\) is monic of degree \(d_i = \dim(K_{\lambda_i})\), it must equal
+On \(K_{\lambda_i}\) we have \((T - \lambda_i I)^{r_i} = 0\), so the minimal polynomial there divides \((x - \lambda_i)^{r_i}\), and \(\lambda_i\) is the only eigenvalue. The characteristic polynomial there is monic of degree \(d_i = \dim(K_{\lambda_i})\), so it is
 \[
 p_{T|_{K_{\lambda_i}}}(x) = (x - \lambda_i)^{d_i}.
 \]
-Substituting this into the product yields
+Substituting,
 \[
 \prod_{i=1}^s (x - \lambda_i)^{m_a(\lambda_i)} = p_T(x) = \prod_{i=1}^s (x - \lambda_i)^{d_i}.
 \]
-By unique factorization in \(F[x]\), the exponents match: \(\dim(K_{\lambda_i}) = d_i = m_a(\lambda_i)\) for every \(i = 1, \dots, s\).
+The two factorizations must agree, so \(d_i = m_a(\lambda_i)\) for every \(i\).
 
-[REF: dim-gen-eig.2 | The primary block form] is the central structural breakthrough toward Jordan canonical form: it completely decouples distinct eigenvalues and reduces understanding any operator whose characteristic polynomial splits to understanding a nilpotent operator \(N_i = (T - \lambda_i I)|_{K_{\lambda_i}}\) on each primary block.
+[REF: dim-gen-eig.2 | The block form] separates the eigenvalues from each other. On each block, \(T\) is \(\lambda_i I\) plus a nilpotent operator. So to understand \(T\) we only need to understand nilpotent operators, which is the subject of the next lesson.
 
-Let us perform a complete primary decomposition on
+Here is a complete example:
 \[
 A = \begin{bmatrix} 2 & 1 & 0 & 0 \\ 0 & 2 & 1 & 0 \\ 0 & 0 & 2 & 1 \\ 0 & 0 & 0 & 3 \end{bmatrix}.
 \]
-Because \(A\) is upper triangular, \(p_A(x) = (x - 2)^3(x - 3)\), so \(\dim(K_2) = 3\) and \(\dim(K_3) = 1\).
-- Compute \(K_2\): form \(S = A - 2I_4\) and its powers until the nullity reaches \(m_a(2) = 3\):
+The matrix is upper triangular, so \(p_A(x) = (x - 2)^3(x - 3)\). We expect \(\dim(K_2) = 3\) and \(\dim(K_3) = 1\).
+- For \(K_2\), take powers of \(S = A - 2I_4\) until the nullity is \(3\):
 \[
 S = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad S^2 = \begin{bmatrix} 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}, \qquad S^3 = \begin{bmatrix} 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}.
 \]
-  The nullities grow as \(1 \to 2 \to 3 = m_a(2)\), stabilizing at \(r_1 = 3\) with \(K_2 = \ker(S^3) = \operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}\).
-- Compute \(K_3\): since \(m_a(3) = 1\), \(K_3 = E_3 = \ker(A - 3I_4)\). Solving
+The nullities are \(1\), \(2\) and \(3\), so \(r_1 = 3\) and \(K_2 = \ker(S^3) = \operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3\}\).
+- For \(K_3\), the multiplicity is \(1\), so \(K_3\) is just the eigenspace. Solving
 \[
 (A - 3I_4)\mathbf{x} = \begin{bmatrix} -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}\mathbf{x} = \mathbf{0}
 \]
   gives \(x_1 = x_2 = x_3 = x_4\), so \(K_3 = \operatorname{span}\{(1, 1, 1, 1)^T\}\).
-- Assemble the primary basis \(P = \begin{bmatrix} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}\): the coupling entry \(1\) in the \((3, 4)\)-position disappears completely, yielding the block-diagonal primary form
+- Put both bases in the columns of \(P = \begin{bmatrix} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 1 & 1 \\ 0 & 0 & 0 & 1 \end{bmatrix}\). The entry \(1\) of \(A\) in position \((3, 4)\), which joined the two eigenvalues, is now gone:
 \[
 P^{-1} A P = \begin{bmatrix} 2 & 1 & 0 & 0 \\ 0 & 2 & 1 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \end{bmatrix} = (2I_3 + N_1) \oplus [3],
 \]
@@ -242,6 +251,9 @@ Which pair gives a basis of \(K_3\) and a basis of \(K_5\)?
 (C) \(K_3 = \operatorname{span}\{\mathbf{e}_1,\; \mathbf{e}_2\}\) and \(K_5 = \operatorname{span}\{\mathbf{e}_3\}\)
 (D) \(K_3 = \operatorname{span}\{\mathbf{e}_1,\; (0, 2, 1)^T\}\) and \(K_5 = \operatorname{span}\{(1, 2, 2)^T\}\)
 (E) \(K_3 = \operatorname{span}\{\mathbf{e}_1,\; \mathbf{e}_3\}\) and \(K_5 = \operatorname{span}\{(2, 1, 1)^T\}\)
+[WHY]
+By [REF: dim-gen-eig.1 | the dimension rule], \(\dim(K_3) = 2\) and \(\dim(K_5) = 1\). Since \((A - 3I)\mathbf{e}_2 = \mathbf{e}_1\) and \((A - 3I)\mathbf{e}_1 = \mathbf{0}\), \(K_3 = \operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2\}\). For \(5\), \((A - 5I)\mathbf{x} = \mathbf{0}\) gives \(x_2 = x_3\) and \(x_2 = 2x_1\), so \((1, 2, 2)^T\). Taking \(\mathbf{e}_3\) for \(K_5\) looks natural beside \(\mathbf{e}_1\) and \(\mathbf{e}_2\), but \(A\mathbf{e}_3 = (0, 2, 5)^T\), which is not a multiple of \(\mathbf{e}_3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -253,6 +265,9 @@ Suppose \(T : V \to V\) splits over \(F\) with primary decomposition \(V = K_{\l
 (C) Both \(S|_{K_{\lambda_1}}\) and \(S|_{K_{\lambda_2}}\) are invertible.
 (D) \(S|_{K_{\lambda_1}}\) is diagonalizable, and \(S|_{K_{\lambda_2}}\) is singular.
 (E) \(S|_{K_{\lambda_1}}\) is nilpotent, and \(S|_{K_{\lambda_2}}\) is invertible.
+[WHY]
+On \(K_{\lambda_1}\) some power of \(S\) is zero, so \(S\) is nilpotent there. On \(K_{\lambda_2}\) the only eigenvalue of \(S\) is \(\lambda_2 - \lambda_1 \neq 0\), so \(S\) is invertible. Calling it multiplication by \(\lambda_2 - \lambda_1\) goes too far. That is true on the eigenspace, but \(K_{\lambda_2}\) may be larger, and there \(S = (\lambda_2 - \lambda_1)I + N_2\) with \(N_2\) nilpotent.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -268,6 +283,9 @@ so \(\mathbb{R}^3 = K_1 \oplus K_4\). Writing \(\mathbf{v} = (2, 5, 6)^T = \math
 (C) \((0, -1, 0)^T\)
 (D) \((1, 2, 0)^T\)
 (E) \((-2, -1, 0)^T\)
+[WHY]
+First, \(K_1 = \operatorname{span}\{\mathbf{e}_1, \mathbf{e}_2\}\). For \(4\), \((B - 4I)\mathbf{x} = \mathbf{0}\) gives \(x_2 = x_3\) and \(x_2 = 3x_1\), so \(K_4 = \operatorname{span}\{(1, 3, 3)^T\}\). The third entry of \(\mathbf{v}\) can only come from \(\mathbf{v}_4\), so \(\mathbf{v}_4 = 2(1, 3, 3)^T = (2, 6, 6)^T\). Then \(\mathbf{v}_1 = \mathbf{v} - \mathbf{v}_4 = (0, -1, 0)^T\). The answer \((2, 5, 0)^T\) just deletes the third entry, as if \(K_4\) were the third axis.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -283,6 +301,9 @@ What is the minimal polynomial \(m_T(x)\)?
 (C) \((x - 1)^4(x + 2)^3\)
 (D) \((x - 1)^2(x + 2)^3\)
 (E) Cannot be determined without computing \(\dim \ker((T - I)^3)\).
+[WHY]
+The chain for each eigenvalue stops when the kernel reaches [REF: dim-gen-eig.1 | the algebraic multiplicity]. For \(1\) that is \(4\), reached at the second power. For \(-2\) it is \(3\), also reached at the second power. [REF: primary-decomp.3 | These are the exponents] in \(m_T\), so \(m_T(x) = (x - 1)^2(x + 2)^2\). Third powers are not needed, because a kernel cannot grow past its multiplicity. The exponents \(4\) and \(3\) belong to \(p_T\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -298,4 +319,7 @@ Which statement is always true?
 (C) \(D\) is invertible and \(N = 0\) whenever \(p_T(x)\) splits over \(F\).
 (D) \(D\) is diagonalizable and \(N\) is nilpotent, but \(D\) and \(N\) cannot in general be expressed as polynomials in \(T\).
 (E) \(N\) is diagonalizable while \(D\) is nilpotent.
+[WHY]
+On each \(K_{\lambda_i}\), \(D\) is multiplication by \(\lambda_i\), so \(D\) is diagonalizable. There \(N = T - \lambda_i I\), whose power \(r_i\) is zero, so \(N\) is nilpotent. Each \(E_i\) is a polynomial in \(T\), so \(D\) and \(N = T - D\) are too, and polynomials in \(T\) always commute. This does not require \(T\) to be diagonalizable. If it is, the only thing that changes is that \(N = 0\).
+[/WHY]
 [/BONUS]

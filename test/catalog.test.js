@@ -426,3 +426,33 @@ test('PUCP lessons keep the calm voice: no shouting, one Spanish register and on
   }
   assert.deepEqual(found, []);
 });
+
+test('every PUCP question explains its answer, in English and in Spanish', () => {
+  const curated = fs.readFileSync(path.join(ROOT, 'js', 'collection', 'curated.js'), 'utf8');
+  const ids = [...new Set(curated.match(/'math_\w+'/g).map(id => id.slice(1, -1)))];
+  const found = [];
+  let questions = 0;
+  for (const id of ids) {
+    const dir = path.join(ROOT, 'catalog', id, 'lessons');
+    for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.txt'))) {
+      const answers = {};
+      for (const loc of ['', 'es']) {
+        const text = fs.readFileSync(path.join(dir, loc, name), 'utf8').replace(/\r\n/g, '\n');
+        answers[loc] = [];
+        for (const [block, label] of text.matchAll(/^\[((?:QUESTION|BONUS) \d+)\]\n[\s\S]*?^\[\/(?:QUESTION|BONUS)\]/gm)) {
+          questions++;
+          answers[loc].push(label + ' ' + (block.match(/^\[ANSWER: (\w)\]/m) || [])[1]);
+          const why = (block.match(/\[WHY\]([\s\S]*?)\[\/WHY\]/) || ['', ''])[1];
+          if (why.trim().split(/\s+/).length < 15) found.push(`${id}/${loc}/${name}: ${label} has no real explanation`);
+          // Options are shuffled on screen, so a letter points at the wrong one.
+          if (/\b(?:[Oo]ption|[Cc]hoice|[Oo]pción|[Aa]lternativa) \(?[A-E]\b/.test(why)) found.push(`${id}/${loc}/${name}: ${label} names an option by its letter`);
+        }
+        // A question mark alone after a displayed formula drops to its own line.
+        if (/^\\\]\?/m.test(text)) found.push(`${id}/${loc}/${name}: "?" stranded after a formula`);
+      }
+      if (answers[''].join() !== answers.es.join()) found.push(`${id}/${name}: answers differ between languages`);
+    }
+  }
+  assert.ok(questions > 1000, `only ${questions} questions were read`);
+  assert.deepEqual(found, []);
+});

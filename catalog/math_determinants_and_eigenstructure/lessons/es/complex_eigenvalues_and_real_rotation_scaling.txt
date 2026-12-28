@@ -1,12 +1,12 @@
 === SECTION 1: Pares complejos conjugados de matrices reales ===
 
-En la lección anterior vimos que una matriz real \(A \in M_n(\mathbb{R})\) puede no ser diagonalizable sobre \(\mathbb{R}\) únicamente porque su polinomio característico \(p_A(\lambda)\) tiene raíces complejas no reales, aun cuando \(A\) se diagonaliza sin dificultad sobre \(\mathbb{C}\). En lugar de abandonar las coordenadas reales cada vez que aparecen valores propios complejos, podemos extraer una forma canónica completamente real directamente a partir de los pares propios complejos, una forma que revela con exactitud la geometría de rotación y escalamiento oculta dentro de \(A\).
+Una matriz real \(A \in M_n(\mathbb{R})\) puede tener valores propios que no son reales. Entonces no puede diagonalizarse sobre \(\mathbb{R}\). Podríamos trabajar sobre \(\mathbb{C}\), pero la matriz actúa sobre vectores reales, y nos gustaría ver qué les hace. Los vectores propios complejos contienen esa información. En esta lección los usamos para construir una matriz real que muestra una rotación y un escalamiento.
 
-El puente comienza con la conjugación compleja. Para cualquier vector \(\mathbf{v} = (v_1, \dots, v_n)^T \in \mathbb{C}^n\) o matriz \(M = [m_{ij}]\), denota por \(\overline{\mathbf{v}}\) y \(\overline{M}\) la conjugación compleja entrada a entrada. Como la conjugación respeta la suma y la multiplicación (\(\overline{z + w} = \overline{z} + \overline{w}\) y \(\overline{zw} = \overline{z}\,\overline{w}\)), se distribuye sobre los productos matriz-vector: \(\overline{M\mathbf{v}} = \overline{M}\,\overline{\mathbf{v}}\). Supón ahora que \(A \in M_n(\mathbb{R})\) es una matriz real, de modo que \(\overline{A} = A\). Tomar el conjugado complejo de la ecuación de valor propio \(A\mathbf{v} = \lambda \mathbf{v}\) produce
+Empieza con la conjugación. Para un vector \(\mathbf{v} \in \mathbb{C}^n\) o una matriz \(M\), escribe \(\overline{\mathbf{v}}\) y \(\overline{M}\) para el resultado de conjugar cada entrada. La conjugación respeta sumas y productos de números, así que \(\overline{M\mathbf{v}} = \overline{M}\,\overline{\mathbf{v}}\). Si \(A\) es real, entonces \(\overline{A} = A\), y conjugar \(A\mathbf{v} = \lambda \mathbf{v}\) da
 \[
 A\overline{\mathbf{v}} = \overline{A}\,\overline{\mathbf{v}} = \overline{A\mathbf{v}} = \overline{\lambda \mathbf{v}} = \overline{\lambda}\,\overline{\mathbf{v}}.
 \]
-Más aún, \(\mathbf{v} \neq \mathbf{0}\) si y solo si \(\overline{\mathbf{v}} \neq \mathbf{0}\), y conjugar una base linealmente independiente \(\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) de \(E_\lambda\) produce una base linealmente independiente \(\{\overline{\mathbf{v}}_1, \dots, \overline{\mathbf{v}}_k\}\) de \(E_{\overline{\lambda}}\) (ya que \(\sum c_j \overline{\mathbf{v}}_j = \mathbf{0} \iff \sum \overline{c_j}\mathbf{v}_j = \mathbf{0} \iff\) todo \(c_j = 0\)). De manera similar, como \(p_A(\lambda)\) tiene coeficientes reales, \(p_A(\overline{\lambda}) = \overline{p_A(\lambda)}\) y toda derivada satisface \(p_A^{(m)}(\overline{\lambda}) = \overline{p_A^{(m)}(\lambda)}\), lo que obliga a que \(\lambda\) y \(\overline{\lambda}\) tengan exactamente la misma multiplicidad como raíces.
+Así que \(\overline{\mathbf{v}}\) es un vector propio de \(\overline{\lambda}\). Los dos valores propios tienen además las mismas multiplicidades. Conjugar una base de \(E_\lambda\) da una base de \(E_{\overline{\lambda}}\), así que los espacios propios tienen la misma dimensión. Y \(p_A\) tiene coeficientes reales, así que conjugar sus factores no lo cambia: \((x - \lambda)^m\) lo divide exactamente cuando \((x - \overline{\lambda})^m\) lo divide.
 
 [CALLOUT]
 id: conjugate-pairs
@@ -20,7 +20,7 @@ Sea \(A \in M_n(\mathbb{R})\) una matriz real.
 (2) Los valores propios no reales aparecen en pares complejos conjugados \(\lambda = a \pm bi\) (\(a, b \in \mathbb{R}\), \(b \neq 0\)) con multiplicidades algebraicas y geométricas idénticas: \(m_a(\overline{\lambda}) = m_a(\lambda)\) y \(m_g(\overline{\lambda}) = m_g(\lambda)\).
 [/CALLOUT]
 
-Nota una agradable consecuencia inmediata de [REF: conjugate-pairs.2 | la simetría por pares conjugados]: siempre que \(n\) es impar, una matriz real \(n \times n\) debe tener al menos un valor propio real (porque las raíces no reales se emparejan de dos en dos, dejando un número impar de raíces reales), y basta resolver un solo vector propio en cada par conjugado: conjugarlo entrega el segundo vector propio gratis.
+Dos consecuencias de [REF: conjugate-pairs.2 | estos pares] son útiles. Si \(n\) es impar, una matriz real \(n \times n\) tiene al menos un valor propio real, porque los no reales vienen de dos en dos. Y solo necesitas resolver para un vector propio de cada par: conjúgalo para obtener el otro.
 
 [QUESTION 1]
 [ANSWER: B]
@@ -31,43 +31,46 @@ Supón que \(A \in M_4(\mathbb{R})\) tiene un valor propio complejo \(\lambda_1 
 (C) \(\lambda_2 = 2 + 3i\), \(\mathbf{v}_2 = (1, -i, 1 + i, 0)^T\); \(\operatorname{tr}(A) = 9\), \(\det(A) = 65\)
 (D) \(\lambda_2 = -2 + 3i\), \(\mathbf{v}_2 = (1, -i, 1 + i, 0)^T\); \(\operatorname{tr}(A) = 10\), \(\det(A) = -325\)
 (E) \(\lambda_2 = 2 + 3i\), \(\mathbf{v}_2 = (1, -i, 1 + i, 0)^T\); \(\operatorname{tr}(A) = 14\), \(\det(A) = -125\)
+[WHY]
+Como \(A\) es real, conjuga todo el par: \(\lambda_2 = 2 + 3i\) y \(\mathbf{v}_2 = (1, -i, 1 + i, 0)^T\). Se conjuga cada entrada, así que \(i\) pasa a ser \(-i\) también en la segunda posición. Los cuatro valores propios son \(2 \pm 3i, 5, 5\). Su suma es \(14\) y su producto es \((4 + 9) \cdot 25 = 325\). Los valores \(9\) y \(65\) cuentan el valor propio \(5\) solo una vez.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: El bloque canónico real \(2 \times 2\) de rotación-escalamiento ===
 
-Supón que \(A \in M_n(\mathbb{R})\) tiene un valor propio no real \(\lambda = a + bi\) (\(a, b \in \mathbb{R}\), \(b \neq 0\)) con vector propio complejo \(\mathbf{v} \in \mathbb{C}^n \setminus \{\mathbf{0}\}\). Separa \(\mathbf{v}\) en sus partes vectoriales real e imaginaria:
+Supón que \(A \in M_n(\mathbb{R})\) tiene un valor propio no real \(\lambda = a + bi\), con \(b \neq 0\), y vector propio \(\mathbf{v} \in \mathbb{C}^n\). Separa \(\mathbf{v}\) en sus partes real e imaginaria:
 \[
 \mathbf{v} = \mathbf{u} + i\mathbf{w}, \qquad \mathbf{u} = \operatorname{Re}(\mathbf{v}) \in \mathbb{R}^n, \quad \mathbf{w} = \operatorname{Im}(\mathbf{v}) \in \mathbb{R}^n.
 \]
-Surgen de inmediato dos preguntas: primero, ¿son \(\mathbf{u}\) y \(\mathbf{w}\) linealmente independientes sobre \(\mathbb{R}\)? Segundo, ¿cómo actúa \(A\) sobre el plano real \(W = \operatorname{span}_{\mathbb{R}}\{\mathbf{u}, \mathbf{w}\}\)?
+Ahora \(\mathbf{u}\) y \(\mathbf{w}\) son vectores reales. ¿Generan un plano? ¿Y qué le hace \(A\) a ese plano?
 
-Verifica primero la independencia lineal sobre \(\mathbb{R}\). Como \(b \neq 0\), tenemos \(\lambda \neq \overline{\lambda}\), así que por [REF: conjugate-pairs.1 | la simetría conjugada] y el teorema de independencia para valores propios distintos, \(\{\mathbf{v}, \overline{\mathbf{v}}\}\) es linealmente independiente sobre \(\mathbb{C}\). Supón que \(c_1 \mathbf{u} + c_2 \mathbf{w} = \mathbf{0}\) para escalares reales \(c_1, c_2 \in \mathbb{R}\). Sustituir \(\mathbf{u} = \frac{1}{2}(\mathbf{v} + \overline{\mathbf{v}})\) y \(\mathbf{w} = \frac{1}{2i}(\mathbf{v} - \overline{\mathbf{v}})\) da
+Primero, son independientes. Como \(b \neq 0\), los valores propios \(\lambda\) y \(\overline{\lambda}\) son distintos, así que sus vectores propios \(\mathbf{v}\) y \(\overline{\mathbf{v}}\) son independientes sobre \(\mathbb{C}\). Supón que \(c_1 \mathbf{u} + c_2 \mathbf{w} = \mathbf{0}\) con \(c_1, c_2\) reales. Sustituir \(\mathbf{u} = \frac{1}{2}(\mathbf{v} + \overline{\mathbf{v}})\) y \(\mathbf{w} = \frac{1}{2i}(\mathbf{v} - \overline{\mathbf{v}})\) da
 \[
 \frac{c_1 - i c_2}{2}\,\mathbf{v} + \frac{c_1 + i c_2}{2}\,\overline{\mathbf{v}} = \mathbf{0}.
 \]
-La independencia lineal de \(\{\mathbf{v}, \overline{\mathbf{v}}\}\) sobre \(\mathbb{C}\) obliga a que \(c_1 - i c_2 = 0\), y como \(c_1, c_2 \in \mathbb{R}\), tanto \(c_1 = 0\) como \(c_2 = 0\). Así, \(\{\mathbf{u}, \mathbf{w}\}\) es siempre linealmente independiente sobre \(\mathbb{R}\) y genera un subespacio real \(2\)-dimensional \(W \subseteq \mathbb{R}^n\).
+Así que \(c_1 - i c_2 = 0\). Ambos números son reales, así que \(c_1 = c_2 = 0\). Los vectores \(\mathbf{u}\) y \(\mathbf{w}\) generan un plano real \(W \subseteq \mathbb{R}^n\).
 
-Segundo, calcula \(A\mathbf{u}\) y \(A\mathbf{w}\) desarrollando \(A(\mathbf{u} + i\mathbf{w}) = (a + bi)(\mathbf{u} + i\mathbf{w})\):
+Segundo, desarrolla ambos lados de \(A(\mathbf{u} + i\mathbf{w}) = (a + bi)(\mathbf{u} + i\mathbf{w})\):
 \[
 A\mathbf{u} + i(A\mathbf{w}) = (a\mathbf{u} - b\mathbf{w}) + i(b\mathbf{u} + a\mathbf{w}).
 \]
-Como \(A\), \(\mathbf{u}\), \(\mathbf{w}\), \(a\) y \(b\) son todos reales, igualamos por separado las partes reales e imaginarias:
+Todo excepto \(i\) es real, así que las partes reales son iguales y las imaginarias también:
 \[
 A\mathbf{u} = a\mathbf{u} - b\mathbf{w}, \qquad A\mathbf{w} = b\mathbf{u} + a\mathbf{w}.
 \]
-Observa lo que esto afirma. Tanto \(A\mathbf{u}\) como \(A\mathbf{w}\) permanecen dentro de \(W = \operatorname{span}_{\mathbb{R}}\{\mathbf{u}, \mathbf{w}\}\), de modo que \(W\) es un subespacio real \(A\)-invariante de dimensión \(2\). Además, escribir las coordenadas de \(A\mathbf{u}\) y \(A\mathbf{w}\) como columnas da la matriz de \(A|_W\) en la base ordenada \((\mathbf{u}, \mathbf{w})\):
+Ambos resultados son combinaciones de \(\mathbf{u}\) y \(\mathbf{w}\), así que \(A\) lleva el plano \(W\) a sí mismo. Escribir en columnas las coordenadas de \(A\mathbf{u}\) y \(A\mathbf{w}\) da la matriz de \(A\) en \(W\) en la base ordenada \((\mathbf{u}, \mathbf{w})\):
 \[
 [A|_W]_{(\mathbf{u}, \mathbf{w})} = \begin{bmatrix} a & b \\ -b & a \end{bmatrix}.
 \]
-Ahora convierte el número complejo \(\lambda = a + bi\) a forma polar: sea \(r = |\lambda| = \sqrt{a^2 + b^2} > 0\), y sea \(\theta\) un ángulo con \(a = r\cos\theta\) y \(b = r\sin\theta\). Factorizar \(r\) fuera de la matriz arroja
+¿Qué hace esta matriz? Escribe \(\lambda = a + bi\) en forma polar, con \(r = \sqrt{a^2 + b^2} > 0\), \(a = r\cos\theta\) y \(b = r\sin\theta\). Al sacar \(r\),
 \[
 \begin{bmatrix} a & b \\ -b & a \end{bmatrix} = r\begin{bmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}.
 \]
-Observa con cuidado los signos de las entradas fuera de la diagonal: dado que \(\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}\) es la rotación antihoraria de ángulo \(\theta\), la matriz \(\begin{bmatrix} \cos\theta & \sin\theta \\ -\sin\theta & \cos\theta \end{bmatrix}\) es la rotación horaria de ángulo \(\theta\) (es decir, antihoraria de ángulo \(-\theta\)). ¿Qué ocurre si en cambio ordenamos la base como \((\mathbf{w}, \mathbf{u})\) —o, de manera equivalente, partimos del valor propio conjugado \(\overline{\lambda} = a - bi\) con el vector propio \(\mathbf{u} - i\mathbf{w}\)? Entonces \(A\mathbf{w} = a\mathbf{w} + b\mathbf{u}\) y \(A\mathbf{u} = -b\mathbf{w} + a\mathbf{u}\), así que
+La rotación antihoraria de ángulo \(\theta\) es \(\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}\). Aquí los signos están al revés, así que en estas coordenadas tenemos una rotación horaria de ángulo \(\theta\) y un escalamiento por \(r\). Si cambiamos el orden de la base a \((\mathbf{w}, \mathbf{u})\), entonces \(A\mathbf{w} = a\mathbf{w} + b\mathbf{u}\) es la primera columna y \(A\mathbf{u} = -b\mathbf{w} + a\mathbf{u}\) la segunda:
 \[
 [A|_W]_{(\mathbf{w}, \mathbf{u})} = \begin{bmatrix} a & -b \\ b & a \end{bmatrix} = r\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix},
 \]
-que es la rotación antihoraria de ángulo \(\theta\) escalada por \(r\).
+que es la rotación antihoraria de ángulo \(\theta\), escalada por \(r\).
 
 [CALLOUT]
 id: real-canonical-block
@@ -88,13 +91,13 @@ C' = \begin{bmatrix} a & -b \\ b & a \end{bmatrix} = r\begin{bmatrix} \cos\theta
 \]
 [/CALLOUT]
 
-Nunca adivines los signos de las entradas fuera de la diagonal. Comprueba siempre una columna directamente: calcula \(A\mathbf{u}\) y exprésalo como combinación lineal de \(\mathbf{u}\) y \(\mathbf{w}\), lo cual fija el signo de inmediato.
+Es fácil confundir los dos signos. Para estar seguro, calcula \(A\mathbf{u}\) y escríbelo en términos de \(\mathbf{u}\) y \(\mathbf{w}\). Eso da la primera columna.
 
-Ejecutemos un ejemplo \(2 \times 2\) completo: \(A = \begin{bmatrix} 0 & -5 \\ 1 & 2 \end{bmatrix}\).
-- Polinomio característico: \(p_A(\lambda) = \lambda^2 - 2\lambda + 5 = (\lambda - 1)^2 + 4\), de modo que \(\lambda = 1 \pm 2i\).
+Toma \(A = \begin{bmatrix} 0 & -5 \\ 1 & 2 \end{bmatrix}\) como ejemplo.
+- El polinomio característico es \(p_A(\lambda) = \lambda^2 - 2\lambda + 5 = (\lambda - 1)^2 + 4\), así que \(\lambda = 1 \pm 2i\).
 - Toma \(\lambda = 1 + 2i\): \(A - (1 + 2i)I = \begin{bmatrix} -1 - 2i & -5 \\ 1 & 1 - 2i \end{bmatrix}\). De la fila \(2\), \(v_1 + (1 - 2i)v_2 = 0\), así que elegir \(v_2 = 1\) da \(\mathbf{v} = \begin{bmatrix} -1 + 2i \\ 1 \end{bmatrix} = \begin{bmatrix} -1 \\ 1 \end{bmatrix} + i\begin{bmatrix} 2 \\ 0 \end{bmatrix}\).
 - Aquí \(\mathbf{u} = (-1, 1)^T\) y \(\mathbf{w} = (2, 0)^T\). Poner \(P = \begin{bmatrix} \mathbf{u} & \mathbf{w} \end{bmatrix} = \begin{bmatrix} -1 & 2 \\ 1 & 0 \end{bmatrix}\) da \(C = \begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix}\).
-- Comprobación: \(A P = \begin{bmatrix} -5 & 0 \\ 1 & 2 \end{bmatrix}\) y \(P C = \begin{bmatrix} -1 & 2 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix} = \begin{bmatrix} -5 & 0 \\ 1 & 2 \end{bmatrix}\). Coincidencia exacta. Aquí \(r = \sqrt{1^2 + 2^2} = \sqrt{5}\), así que en el sistema de coordenadas \((\mathbf{u}, \mathbf{w})\), \(A\) escala por \(\sqrt{5}\) y rota en sentido horario un ángulo \(\theta = \arctan(2)\).
+- Comprobación: \(A P = \begin{bmatrix} -5 & 0 \\ 1 & 2 \end{bmatrix}\) y \(P C = \begin{bmatrix} -1 & 2 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix} = \begin{bmatrix} -5 & 0 \\ 1 & 2 \end{bmatrix}\). Coinciden. Aquí \(r = \sqrt{1^2 + 2^2} = \sqrt{5}\), así que en coordenadas \((\mathbf{u}, \mathbf{w})\) la matriz \(A\) escala por \(\sqrt{5}\) y rota en sentido horario un ángulo \(\theta = \arctan(2)\).
 
 [QUESTION 2]
 [ANSWER: C]
@@ -109,6 +112,9 @@ que tiene valor propio complejo \(\lambda = 2 + i\) con vector propio \(\mathbf{
 (C) \(P = \begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\), \(C = \begin{bmatrix} 2 & 1 \\ -1 & 2 \end{bmatrix}\)
 (D) \(P = \begin{bmatrix} -1 & 1 \\ 1 & 1 \end{bmatrix}\), \(C = \begin{bmatrix} 2 & 1 \\ -1 & 2 \end{bmatrix}\)
 (E) \(P = \begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\), \(C = \begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix}\)
+[WHY]
+Las partes de \(\mathbf{v} = (-1 + i, 1)^T\) son \(\mathbf{u} = (-1, 1)^T\) y \(\mathbf{w} = (1, 0)^T\), que son las columnas de \(P\). Ahora calcula \(A\mathbf{u} = (-3, 2)^T = 2\mathbf{u} - \mathbf{w}\). Así que la primera columna de \(C\) es \((2, -1)^T\), y \(C = \begin{bmatrix} 2 & 1 \\ -1 & 2 \end{bmatrix}\). La matriz con \(1\) y \(-1\) intercambiados corresponde al orden \((\mathbf{w}, \mathbf{u})\), pero aquí \(\mathbf{u}\) va primero.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -120,27 +126,30 @@ Supón que \(A \in M_2(\mathbb{R})\) tiene valor propio \(\lambda = 3 + 4i\) con
 (C) Ambas son iguales a \(\begin{bmatrix} 3 & 4 \\ -4 & 3 \end{bmatrix}\), \(r = 5\)
 (D) \(P_1^{-1} A P_1 = \begin{bmatrix} 3 & 4 \\ -4 & 3 \end{bmatrix}\), \(P_2^{-1} A P_2 = \begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}\), \(r = 25\)
 (E) \(P_1^{-1} A P_1 = \begin{bmatrix} 4 & 3 \\ -3 & 4 \end{bmatrix}\), \(P_2^{-1} A P_2 = \begin{bmatrix} 4 & -3 \\ 3 & 4 \end{bmatrix}\), \(r = 5\)
+[WHY]
+Con \(a = 3\) y \(b = 4\), \(A\mathbf{u} = 3\mathbf{u} - 4\mathbf{w}\) y \(A\mathbf{w} = 4\mathbf{u} + 3\mathbf{w}\). En el orden \((\mathbf{u}, \mathbf{w})\) las columnas son \((3, -4)^T\) y \((4, 3)^T\). En [REF: real-canonical-block.3 | el orden inverso] los signos fuera de la diagonal cambian de lugar. El factor es \(r = \sqrt{9 + 16} = 5\). El valor \(25\) es \(r^2\), que es el determinante y no el factor de escala.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Forma diagonal por bloques reales y dinámica espiral ===
 
-Extiende ahora [REF: real-canonical-block | la construcción del bloque \(2 \times 2\)] a cualquier matriz real \(A \in M_n(\mathbb{R})\) que sea diagonalizable sobre \(\mathbb{C}\). Supón que \(A\) tiene valores propios reales (contados con multiplicidad) \(\mu_1, \dots, \mu_p\) con vectores propios reales \(\mathbf{x}_1, \dots, \mathbf{x}_p \in \mathbb{R}^n\), y \(q\) pares conjugados de valores propios no reales \(a_j \pm b_j i\) (\(b_j \neq 0\), \(p + 2q = n\)) con vectores propios complejos \(\mathbf{v}_j = \mathbf{u}_j + i\mathbf{w}_j\) y \(\overline{\mathbf{v}}_j = \mathbf{u}_j - i\mathbf{w}_j\). Como los \(n\) vectores complejos \(\{\mathbf{x}_1, \dots, \mathbf{x}_p, \mathbf{v}_1, \overline{\mathbf{v}}_1, \dots, \mathbf{v}_q, \overline{\mathbf{v}}_q\}\) forman una base de \(\mathbb{C}^n\) y cada par real \(\{\mathbf{u}_j, \mathbf{w}_j\}\) genera exactamente el mismo subespacio complejo que \(\{\mathbf{v}_j, \overline{\mathbf{v}}_j\}\), los \(n\) vectores reales
+Sea ahora \(A \in M_n(\mathbb{R})\) diagonalizable sobre \(\mathbb{C}\). Digamos que tiene valores propios reales \(\mu_1, \dots, \mu_p\), con vectores propios reales \(\mathbf{x}_1, \dots, \mathbf{x}_p\), y \(q\) pares conjugados \(a_j \pm b_j i\), con vectores propios \(\mathbf{u}_j \pm i\mathbf{w}_j\), donde \(p + 2q = n\). Juntos forman una base de \(\mathbb{C}^n\). Cada par \(\mathbf{u}_j, \mathbf{w}_j\) genera el mismo espacio complejo que \(\mathbf{v}_j, \overline{\mathbf{v}}_j\), así que podemos reemplazar un par por el otro. Los \(n\) vectores reales
 \[
 \mathcal{B} = \{\mathbf{x}_1, \dots, \mathbf{x}_p,\; \mathbf{u}_1, \mathbf{w}_1, \dots, \mathbf{u}_q, \mathbf{w}_q\}
 \]
-forman una base de \(\mathbb{R}^n\). Construir la matriz real invertible \(P = \begin{bmatrix} \mathbf{x}_1 & \cdots & \mathbf{x}_p & \mathbf{u}_1 & \mathbf{w}_1 & \cdots & \mathbf{u}_q & \mathbf{w}_q \end{bmatrix}\) transforma \(A\) en forma diagonal por bloques reales \(A = P C P^{-1}\), donde
+forman una base de \(\mathbb{R}^n\). Ponlos en las columnas de una matriz real \(P\). Usando [REF: real-canonical-block | el bloque \(2 \times 2\)] para cada par, obtenemos \(A = P C P^{-1}\), donde
 \[
 C = \begin{bmatrix} \mu_1 & & & & \\ & \ddots & & & \\ & & \mu_p & & \\ & & & C_1 & \\ & & & & \ddots & \\ & & & & & C_q \end{bmatrix}, \qquad C_j = \begin{bmatrix} a_j & b_j \\ -b_j & a_j \end{bmatrix} = r_j \begin{bmatrix} \cos\theta_j & \sin\theta_j \\ -\sin\theta_j & \cos\theta_j \end{bmatrix}.
 \]
 
-Observa lo que esto predice de inmediato para sistemas dinámicos discretos \(\mathbf{x}_{k+1} = A \mathbf{x}_k\) en \(\mathbb{R}^n\). Dentro de cada plano invariante \(2\)-dimensional \(W_j = \operatorname{span}_{\mathbb{R}}\{\mathbf{u}_j, \mathbf{w}_j\}\), elevar un bloque de rotación-escalamiento a la \(k\)-ésima potencia simplemente multiplica el factor de escala \(k\) veces y suma el ángulo \(k\) veces:
+¿Qué dice esto sobre un sistema \(\mathbf{x}_{k+1} = A \mathbf{x}_k\)? Repetir una rotación \(k\) veces multiplica el ángulo por \(k\), y repetir un escalamiento eleva el factor a la potencia \(k\). Así que en cada plano \(W_j = \operatorname{span}_{\mathbb{R}}\{\mathbf{u}_j, \mathbf{w}_j\}\),
 \[
 C_j^k = r_j^k \begin{bmatrix} \cos(k\theta_j) & \sin(k\theta_j) \\ -\sin(k\theta_j) & \cos(k\theta_j) \end{bmatrix}.
 \]
-En la base \((\mathbf{u}_j, \mathbf{w}_j)\), los iterados yacen sobre una espiral logarítmica (en las coordenadas estándar originales, una espiral elíptica inclinada/estirada obtenida al aplicar \(P\)):
-- Si \(r_j = |\lambda_j| < 1\), la trayectoria gira en espiral hacia adentro tendiendo a \(\mathbf{0}\).
-- Si \(r_j = |\lambda_j| = 1\), la trayectoria orbita a lo largo de un círculo cerrado (o elipse en coordenadas estándar), sin crecer ni decaer.
-- Si \(r_j = |\lambda_j| > 1\), la trayectoria gira en espiral hacia afuera hacia el infinito.
+En coordenadas \((\mathbf{u}_j, \mathbf{w}_j)\) los puntos giran alrededor del origen por una espiral. En las coordenadas originales la espiral se ve inclinada y estirada, porque \(P\) cambia su forma. Su comportamiento depende de \(r_j\):
+- Si \(r_j = |\lambda_j| < 1\), los puntos giran en espiral hacia \(\mathbf{0}\).
+- Si \(r_j = |\lambda_j| = 1\), se quedan en una circunferencia, que es una elipse en las coordenadas originales.
+- Si \(r_j = |\lambda_j| > 1\), giran en espiral hacia afuera sin límite.
 
 Arrastra el deslizador \(r\) en la gráfica siguiente a través de \(r < 1\), \(r = 1\) y \(r > 1\) para observar cómo el módulo \(r = |\lambda|\) rige por completo el destino cualitativo de los iterados discretos \(\mathbf{x}_0, \mathbf{x}_1, \mathbf{x}_2, \mathbf{x}_3, \mathbf{x}_4\) bajo un bloque de rotación-escalamiento con ángulo de rotación \(0.7\text{ rad}\) por paso.
 
@@ -170,6 +179,9 @@ Sea \(A \in M_3(\mathbb{R})\) con valores propios \(\lambda_1 = \dfrac{1}{2}\) y
 (C) \(\mathbf{x}_k\) converge a un único punto fijo no nulo sobre la recta propia \(E_{1/2}\).
 (D) La componente a lo largo de \(E_{1/2}\) decae a \(0\), mientras que \(\mathbf{x}_k\) se aproxima a una órbita rotatoria acotada sobre una elipse dentro del plano \(W\).
 (E) \(\mathbf{x}_k\) oscila entre dos puntos opuestos \(\pm \mathbf{x}_0\) sin rotar.
+[WHY]
+Mira los valores absolutos. Para \(\frac{1}{2}\) la componente se reduce hasta \(0\). Para \(\frac{3}{5} \pm \frac{4}{5}i\), \(r = \sqrt{\frac{9}{25} + \frac{16}{25}} = 1\), así que la componente en \(W\) sigue girando sin crecer ni encogerse. En las coordenadas originales su trayectoria es una elipse. Una espiral hacia \(\mathbf{0}\) necesitaría \(r < 1\) en ambas partes. El valor propio real no decide nada a largo plazo, porque su parte desaparece.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -181,6 +193,9 @@ Una matriz real \(A \in M_3(\mathbb{R})\) tiene valores propios \(2\), \(1 + i\)
 (C) \(A\) es semejante sobre \(\mathbb{R}\) a \(\operatorname{diag}(2, 1, 1)\).
 (D) \(A\) no tiene ningún subespacio invariante real \(1\)-dimensional.
 (E) \(A\) es diagonalizable sobre \(\mathbb{C}\), no es diagonalizable sobre \(\mathbb{R}\), y es semejante sobre \(\mathbb{R}\) a \(\begin{bmatrix} 2 & 0 & 0 \\ 0 & 1 & 1 \\ 0 & -1 & 1 \end{bmatrix}\).
+[WHY]
+Tres valores propios distintos hacen a \(A\) diagonalizable sobre \(\mathbb{C}\). Dos de ellos no son reales, así que no es diagonalizable sobre \(\mathbb{R}\). Sobre \(\mathbb{R}\) el par \(1 \pm i\) da [REF: real-canonical-block.2 | el bloque] con \(a = b = 1\). Tener tres valores propios distintos garantiza la diagonalizabilidad solo sobre un cuerpo que contenga a los tres. Y \(A\) sí tiene una recta invariante: la generada por el vector propio de \(2\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -196,6 +211,9 @@ Usando su forma polar de rotación-escalamiento, calcula \(A^{12}\).
 (C) \(4096\,I_2\)
 (D) \(2048\begin{bmatrix} 1 & -\sqrt{3} \\ \sqrt{3} & 1 \end{bmatrix}\)
 (E) \(I_2\)
+[WHY]
+La primera columna es \((1, \sqrt{3})^T\), con longitud \(2\) y dirección \(60^\circ\). Así que \(A\) rota \(60^\circ\) y escala por \(2\). Doce veces da una rotación de \(720^\circ\), dos vueltas completas, y un factor \(2^{12} = 4096\). Así que \(A^{12} = 4096\,I_2\). Un signo menos necesitaría un número impar de medias vueltas, y aquí hay cuatro. El valor \(64\) es \(2^6\), de solo seis pasos.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -207,6 +225,9 @@ Supón que \(A \in M_2(\mathbb{R})\) tiene \(\operatorname{tr}(A) = 0\) y \(\det
 (C) \(3\,I_2\)
 (D) \(-3\,I_2\)
 (E) No puede determinarse sin conocer las entradas de \(A\)
+[WHY]
+El polinomio característico es \(\lambda^2 + 9\), así que \(\lambda = \pm 3i\). En la forma real, \(a = 0\) y \(b = 3\), y \(\begin{bmatrix} 0 & 3 \\ -3 & 0 \end{bmatrix}^2 = -9I_2\). Al volver, \(A^2 = P(-9I_2)P^{-1} = -9I_2\) para cualquier \(P\). Es un cuarto de vuelta hecho dos veces, es decir, media vuelta, junto con \(3^2 = 9\). La respuesta \(9I_2\) olvida la media vuelta, que invierte todo vector.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -218,4 +239,7 @@ Supón que \(A \in M_n(\mathbb{R})\) tiene un vector propio complejo \(\mathbf{v
 (C) Cuando \(b = 0\), deja de cumplirse \(A\mathbf{u} = a\mathbf{u} - b\mathbf{w}\).
 (D) Cuando \(b = 0\), \(\operatorname{span}_{\mathbb{R}}\{\mathbf{u}, \mathbf{w}\}\) deja de ser \(A\)-invariante.
 (E) En realidad \(b \neq 0\) no es necesario: \(\{\mathbf{u}, \mathbf{w}\}\) es linealmente independiente para todo vector propio complejo \(\mathbf{v} \neq \mathbf{0}\).
+[WHY]
+La demostración usó que \(\mathbf{v}\) y \(\overline{\mathbf{v}}\) son vectores propios de valores propios distintos. Si \(b = 0\), entonces \(\lambda = \overline{\lambda}\) y ese argumento se pierde. Un vector propio real tiene \(\mathbf{w} = \mathbf{0}\), y \(\{\mathbf{u}, \mathbf{0}\}\) es dependiente. La fórmula \(A\mathbf{u} = a\mathbf{u} - b\mathbf{w}\) y la invariancia del espacio generado siguen valiendo cuando \(b = 0\), así que no son la razón. Lo único que falla es la independencia.
+[/WHY]
 [/BONUS]
