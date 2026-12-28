@@ -9,7 +9,7 @@ Mathematics is built from claims that can be judged true or false, yet not every
 
 Only the first item has a definite truth value (it is true). The second looks like an equation, but until someone assigns a specific value to the variable \(x\), it is neither true nor false: it becomes true for \(x = 7\) and \(x = -7\), and false for \(x = 0\). The third is merely a numerical expression—it evaluates to a number rather than to true or false. The fourth is an instruction, not a claim about what holds.
 
-To reason reliably, we first draw a clean line between sentences that carry a truth value and everything else. Throughout this lesson we work informally with the familiar number systems: the natural numbers \(\mathbb{N} = \{1, 2, 3, \dots\}\), the integers \(\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}\), the rational numbers \(\mathbb{Q}\), and the real numbers \(\mathbb{R}\).
+To reason reliably, we first separate the sentences that carry a truth value from everything else. Throughout this lesson we work informally with the familiar number systems: the natural numbers \(\mathbb{N} = \{1, 2, 3, \dots\}\), the integers \(\mathbb{Z} = \{\dots, -2, -1, 0, 1, 2, \dots\}\), the rational numbers \(\mathbb{Q}\), and the real numbers \(\mathbb{R}\).
 
 [CALLOUT]
 id: def-statement
@@ -56,6 +56,9 @@ Which of the following is a mathematical statement (proposition)?
 (C) Find all integers \(k\) such that \(k^2 < 20\).
 (D) The equation \(x^2 + 4 = 0\) has a real solution.
 (E) Is \(2^{31} - 1\) a prime number?
+[WHY]
+A statement must be true or false as it stands. "The equation \(x^2 + 4 = 0\) has a real solution" qualifies: it is false, because \(x^2 + 4 \ge 4\) for every real \(x\), and a false claim is still a statement. The equation \(3x + 2 = 11\) looks similar, but its truth depends on which \(x\) you put in. The rest are an expression, a command and a question, and none of them claims anything.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Negation, conjunction, and inclusive disjunction ===
@@ -103,7 +106,7 @@ Just as arithmetic expressions like \(2 + 3 \cdot 4\) rely on parentheses and pr
 \[
 (\neg P) \wedge Q \qquad \text{and} \qquad \neg(P \wedge Q).
 \]
-When \(P\) is \(F\) and \(Q\) is \(F\), \((\neg P) \wedge Q\) evaluates to \(T \wedge F = F\), whereas \(\neg(P \wedge Q)\) evaluates to \(\neg(F \wedge F) = \neg F = T\). They are completely different statements.
+When \(P\) is \(F\) and \(Q\) is \(F\), \((\neg P) \wedge Q\) evaluates to \(T \wedge F = F\), whereas \(\neg(P \wedge Q)\) evaluates to \(\neg(F \wedge F) = \neg F = T\). One row where they differ is enough to show that the two formulas say different things.
 
 Even worse, mixing \(\wedge\) and \(\vee\) without parentheses creates genuine ambiguity. Look at
 \[
@@ -130,6 +133,9 @@ Suppose \(P\) is false, \(Q\) is true, and \(R\) is false. What are the truth va
 (C) \(F\), \(T\)
 (D) \(F\), \(F\)
 (E) The first is ambiguous without extra parentheses, and the second is \(F\).
+[WHY]
+Work outward from the parentheses. In the first statement, \(\neg P\) is true and \(Q \vee R\) is true because \(Q\) is, so the conjunction is \(T\). In the second, \(P \wedge Q\) is false, so \(\neg(P \wedge Q)\) is true, but it is joined by \(\wedge\) to \(R\), which is false, so the whole is \(F\). The first formula is not ambiguous, since [REF: rule-precedence.1 | negation binds tightest].
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Truth tables and logical equivalence ===
@@ -179,7 +185,7 @@ Every single one of the \(8\) rows matches: columns 5 and 8 both read \(T, T, T,
 \[
 P \vee (Q \wedge R) \equiv (P \vee Q) \wedge (P \vee R).
 \]
-Notice something striking here: in ordinary arithmetic, multiplication distributes over addition (\(a \cdot (b + c) = a \cdot b + a \cdot c\)), whereas addition does not distribute over multiplication (\(a + (b \cdot c) \ne (a + b) \cdot (a + c)\) in general). In propositional logic, however, \(\vee\) distributes over \(\wedge\), and \(\wedge\) also distributes over \(\vee\).
+Ordinary arithmetic behaves differently: multiplication distributes over addition (\(a \cdot (b + c) = a \cdot b + a \cdot c\)), but addition does not distribute over multiplication (\(a + (b \cdot c) \ne (a + b) \cdot (a + c)\) in general). In propositional logic the distribution works both ways, \(\vee\) over \(\wedge\) and \(\wedge\) over \(\vee\).
 
 [QUESTION 3]
 [ANSWER: C]
@@ -190,11 +196,14 @@ Which of the following pairs of propositional formulas are NOT logically equival
 (C) \(\neg(P \wedge Q)\) and \(\neg P \wedge \neg Q\)
 (D) \((P \wedge Q) \vee (P \wedge \neg Q)\) and \(P\)
 (E) \(\neg(P \vee \neg Q)\) and \(\neg P \wedge Q\)
+[WHY]
+Test the row \(P = T\), \(Q = F\). Then \(\neg(P \wedge Q) = \neg F = T\), but \(\neg P \wedge \neg Q = F \wedge T = F\). One row of disagreement is enough to break an equivalence. "Not both" allows one of the two to be true, while "neither" does not. In each of the other pairs, all four rows agree.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: De Morgan's laws and the algebra of basic connectives ===
 
-Checking an \(8\)-row or \(16\)-row truth table every time we want to negate or rewrite a mathematical sentence would quickly become tedious. Fortunately, a small set of fundamental equivalences—all verified once and for all by truth tables—lets us transform and negate compound statements.
+Building an \(8\)-row or \(16\)-row truth table every time we want to negate or rewrite a sentence would be slow. A small set of equivalences, each checked once by a truth table, lets us do the same work by rewriting.
 
 The two most frequently used negation rules govern how \(\neg\) moves inside a conjunction or a disjunction. Suppose a candidate must meet two requirements to pass a qualification: "\(x > 0\) and \(x\) is an integer." How does someone fail to meet that combined requirement? They do not have to fail both requirements; failing even one of them is enough. Thus the negation of "\(P\) and \(Q\)" is "(not \(P\)) or (not \(Q\))."
 
@@ -236,7 +245,7 @@ First, consider a fixed real number \(x\) and the statement "\(2 < x \le 7\)." W
 \[
 \neg\bigl((2 < x) \wedge (x \le 7)\bigr) \equiv \neg(2 < x) \vee \neg(x \le 7) \equiv (x \le 2) \vee (x > 7).
 \]
-Notice two details beginners frequently miss: first, the connective changes from "and" to "or" (no real number can simultaneously satisfy \(x \le 2\) and \(x > 7\)); second, the strictness of each inequality flips (\(\neg(2 < x)\) is \(x \le 2\), not \(x < 2\), because \(x = 2\) also fails \(2 < x\)).
+Two details are easy to miss. The connective changes from "and" to "or", since no real number satisfies both \(x \le 2\) and \(x > 7\). And the strictness of each inequality flips: \(\neg(2 < x)\) is \(x \le 2\), not \(x < 2\), because \(x = 2\) also fails \(2 < x\).
 
 Second, suppose we want to negate the nested statement
 \[
@@ -251,7 +260,7 @@ and push all negations inward until they sit directly on single variables. Apply
 &\equiv \neg P \wedge (Q \vee \neg R).
 \end{aligned}
 \]
-We obtained the clean positive form \(\neg P \wedge (Q \vee \neg R)\) in three algebraic steps without ever constructing an \(8\)-row truth table.
+The result \(\neg P \wedge (Q \vee \neg R)\) has negations only on single variables, and it took three steps instead of an \(8\)-row truth table.
 
 [CALLOUT]
 id: caution-demorgan-english
@@ -271,6 +280,9 @@ Let \(a\) and \(b\) be fixed real numbers, and consider the statement: "\(a \ge 
 (C) \(a \le 0\) or \(3 < b < 8\)
 (D) \(a < 0\) or (\(b \ge 3\) or \(b \le 8\))
 (E) \(a \ge 0\) and \(3 \le b \le 8\)
+[WHY]
+The statement is \((a \ge 0) \wedge (b < 3 \vee b > 8)\). By [REF: laws-propositional.6 | De Morgan's laws], negating it turns the outer "and" into "or" and the inner "or" into "and": \(a < 0\), or both \(b \ge 3\) and \(b \le 8\). Keeping the outer "and" is the usual slip. It would demand that both parts fail, when one failure is enough.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -282,6 +294,9 @@ Suppose \(P\) is true, \(Q\) is false, \(R\) is true, and \(S\) is false. Which 
 (C) \(\neg(Q \vee S) \wedge (P \vee R)\)
 (D) \((P \vee S) \wedge \neg(Q \wedge R)\)
 (E) \(\neg(P \vee Q) \vee (R \wedge S)\)
+[WHY]
+In \(\neg(P \vee Q) \vee (R \wedge S)\), the first part is \(\neg(T \vee F) = F\) and the second is \(T \wedge F = F\). A disjunction with both parts false is false. In every other option, enough of the pieces come out true. For instance, \(\neg(P \wedge Q) \wedge (R \vee S)\) is \(\neg F \wedge T = T\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -293,6 +308,9 @@ A student claims that \(\neg\bigl((P \wedge Q) \vee (\neg P \wedge R)\bigr)\) is
 (C) It is true; applying De Morgan's laws twice and double negation transforms the first formula into the second.
 (D) It is false; \(\neg(\neg P \wedge R)\) simplifies to \(P \wedge \neg R\), not \(P \vee \neg R\).
 (E) It is true only when \(P\) and \(Q\) have opposite truth values.
+[WHY]
+By [REF: laws-propositional.6 | De Morgan], negating the outer disjunction gives \(\neg(P \wedge Q) \wedge \neg(\neg P \wedge R)\). Using it again inside each factor gives \((\neg P \vee \neg Q) \wedge (\neg\neg P \vee \neg R)\), and \(\neg\neg P\) is \(P\). That is the student's formula. The tempting objection keeps \(\wedge\) in the second factor, but negating a conjunction always produces \(\vee\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -304,4 +322,7 @@ Consider the formula \(A = (P \vee Q) \wedge (P \vee \neg Q) \wedge (\neg P \vee
 (C) \(3\) rows; equivalent to \(P \vee Q\)
 (D) \(1\) row; equivalent to \(P \wedge Q\)
 (E) \(0\) rows; always false
+[WHY]
+Each factor is false in exactly one row: \(P \vee Q\) when both are false, \(P \vee \neg Q\) when only \(Q\) is true, and \(\neg P \vee Q\) when only \(P\) is true. The three factors rule out three different rows, which leaves only \(P = T\), \(Q = T\). The formula true in that row alone is \(P \wedge Q\). Stopping after two factors would leave two rows and suggest \(P\).
+[/WHY]
 [/BONUS]

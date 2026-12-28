@@ -31,7 +31,7 @@ Let \(P(x)\) be a predicate with domain of discourse \(D\).
 
 Once a variable \(x\) is introduced by \(\forall x \in D\) or \(\exists x \in D\), it is bound (no longer free): the quantified expression \(\forall x \in D,\, P(x)\) is now a complete proposition with a fixed truth value \(T\) or \(F\). Notice also that the letter \(x\) is a dummy variable: \(\forall x \in \mathbb{R},\, x^2 \ge 0\) and \(\forall t \in \mathbb{R},\, t^2 \ge 0\) state the exact same mathematical fact.
 
-Crucially, the truth value of a quantified statement can flip completely when you change the domain \(D\). Never judge a quantified statement without checking its domain first.
+The truth value of a quantified statement can change when you change the domain \(D\), so check the domain before judging the statement.
 
 [TABLE]
 Quantified statement | Domain \(D = \mathbb{N}\) | Domain \(D = \mathbb{Z}\) | Domain \(D = \mathbb{Q}\) | Domain \(D = \mathbb{R}\)
@@ -55,6 +55,9 @@ For which domain \(D\) is \(S_1\) TRUE and \(S_2\) FALSE?
 (C) \(D = \mathbb{Q}\)
 (D) \(D = \mathbb{R}\)
 (E) No such domain among \(\mathbb{N}, \mathbb{Z}, \mathbb{Q}, \mathbb{R}\) exists.
+[WHY]
+On \(\mathbb{N}\), every \(x \ge 1\) satisfies \(x^3 \ge x\), so \(S_1\) is true, and \(x^2 + x\) is always positive, so \(S_2\) is false. In the other three domains, \(x = 0\) solves \(x^2 + x = 0\), which already makes \(S_2\) true. \(S_1\) fails there too: at \(x = -2\) it claims \(-8 \ge -2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Restricted quantification and the pairing convention ===
@@ -63,7 +66,7 @@ In practice, we rarely assert a property for every single number in \(\mathbb{R}
 - "Every prime number greater than \(2\) is odd."
 - "Some even integer is a perfect square."
 
-How do we symbolize these two sentences over a domain \(D\) (say \(D = \mathbb{Z}\)) using predicates \(P(x)\) ("\(x\) is a prime greater than \(2\)" or "\(x\) is even") and \(Q(x)\) ("\(x\) is odd" or "\(x\) is a perfect square")? Here lies one of the most important structural rules in logic: universal quantifiers pair with \(\Rightarrow\), whereas existential quantifiers pair with \(\wedge\).
+How do we symbolize these two sentences over a domain \(D\) (say \(D = \mathbb{Z}\)) using predicates \(P(x)\) ("\(x\) is a prime greater than \(2\)" or "\(x\) is even") and \(Q(x)\) ("\(x\) is odd" or "\(x\) is a perfect square")? The rule is that universal quantifiers pair with \(\Rightarrow\), whereas existential quantifiers pair with \(\wedge\). We state it first and then see what goes wrong when the two connectives are swapped.
 
 [CALLOUT]
 id: rule-pairing
@@ -89,7 +92,7 @@ Mistake 1: Writing \(\forall x \in \mathbb{Z},\, (P(x) \wedge Q(x))\) for "every
 What does \(\forall x \in \mathbb{Z},\, (P(x) \wedge Q(x))\) actually say? It says that every integer \(x\) is both even and divisible by \(2\)—which is blatantly false at \(x = 3\). Using \(\wedge\) under \(\forall\) forces the filter condition \(P(x)\) onto every element of the entire domain. By contrast, \(\forall x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) tests only the elements where \(P(x)\) holds: whenever \(x\) is odd, \(P(x)\) is false, so \(P(x) \Rightarrow Q(x)\) is vacuously true and does not disrupt the claim.
 
 Mistake 2: Writing \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) for "some prime integer is greater than \(100\) and divisible by \(4\)" (where \(P(x)\) is "\(x\) is prime" and \(Q(x)\) is "\(x > 100\) and \(x\) is divisible by \(4\)").
-Clearly no prime integer is divisible by \(4\), so the intended English claim is false. Yet what is the truth value of \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\)? Pick \(x = 6\). Since \(6\) is not prime, \(P(6)\) is false, which makes the material conditional \(P(6) \Rightarrow Q(6)\) vacuously true. Therefore \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) evaluates to true—simply because there is at least one non-prime integer in \(\mathbb{Z}\).
+No prime integer is divisible by \(4\), so the intended English claim is false. Yet what is the truth value of \(\exists x \in \mathbb{Z}, (P(x) \Rightarrow Q(x))\)? Pick \(x = 6\). Since \(6\) is not prime, \(P(6)\) is false, which makes the conditional \(P(6) \Rightarrow Q(6)\) vacuously true. So the formula is true, only because \(\mathbb{Z}\) contains an integer that is not prime. It says nothing about primes greater than \(100\).
 
 [CALLOUT]
 id: caution-vacuous-universal
@@ -113,6 +116,9 @@ Let \(P(n)\) be "\(n\) is a multiple of \(6\)" and \(Q(n)\) be "\(n\) is odd," w
 (C) (i) is \(T\); (ii) is \(T\)
 (D) (i) is \(T\); (ii) is \(F\)
 (E) Neither has a definite truth value because \(n\) is a free variable.
+[WHY]
+Formula (i) asks for an odd multiple of \(6\). Every multiple of \(6\) is even, so there is none, and (i) is false. Formula (ii) only needs one \(n\) that makes the conditional true, and \(n = 1\) does: it is not a multiple of \(6\), so \(P(1)\) is false and the conditional holds vacuously. That is why [REF: rule-pairing | \(\exists\) goes with \(\wedge\)] and not with \(\Rightarrow\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -124,6 +130,9 @@ Let the domain of discourse be \(\mathbb{R}\), and let \(R(x)\) mean "\(x\) is r
 (C) \(\forall x \in \mathbb{R},\, \bigl(R(x^2) \wedge \neg R(x)\bigr)\)
 (D) \(\exists x \in \mathbb{R},\, \bigl(R(x^2) \wedge \neg R(x)\bigr)\)
 (E) \(\exists x \in \mathbb{R},\, \bigl(\neg R(x^2) \wedge R(x)\bigr)\)
+[WHY]
+Start from the claim being denied: every real number whose square is rational is rational, or \(\forall x\,(R(x^2) \Rightarrow R(x))\). [REF: laws-quantifier-negation.3 | Its negation] says some \(x\) has a rational square but is not rational, and \(x = \sqrt{2}\) is one. Writing \(\Rightarrow\) after \(\exists\) is much weaker, since any \(x\) with an irrational square would satisfy it. The versions with \(\forall\) say far more than "not every".
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Negating single-quantified statements ===
@@ -166,7 +175,7 @@ Notice how [REF: laws-quantifier-negation.3 | the negation of a universal condit
 \]
 Notice also what does not change during negation: the domain \(D\) stays fixed. When you negate \(\forall x \in \mathbb{N},\, x > 5\), you get \(\exists x \in \mathbb{N},\, x \le 5\)—never \(\exists x \notin \mathbb{N},\, x \le 5\).
 
-Let us practice writing clean, positive negations (pushing \(\neg\) all the way inside so no "it is not the case that" remains) on three mathematical claims.
+Let us negate three mathematical claims, pushing \(\neg\) all the way inside so that no "it is not the case that" remains.
 
 Example 1. Negate: "For every real number \(x\), if \(x > 1\), then \(x^2 > x\)."
 In symbols: \(\forall x \in \mathbb{R},\, (x > 1 \Rightarrow x^2 > x)\).
@@ -201,6 +210,9 @@ Consider the statement: "For every real number \(x\), if \(x^2 > 9\), then \(x >
 (C) There exists a real number \(x\) such that \(x^2 > 9\) and \(-3 \le x \le 3\).
 (D) There exists a real number \(x\) such that if \(x^2 > 9\), then \(-3 \le x \le 3\).
 (E) There exists a real number \(x\) such that \(x^2 > 9\) and (\(x \le 3\) or \(x \ge -3\)).
+[WHY]
+[REF: laws-quantifier-negation.3 | The negation] of "for every \(x\), if \(A\) then \(B\)" is "there is an \(x\) with \(A\) and not \(B\)". Here \(A\) is \(x^2 > 9\) and stays. Negating "\(x > 3\) or \(x < -3\)" gives \(x \le 3\) and \(x \ge -3\), that is, \(-3 \le x \le 3\). Leaving "or" between those two inequalities would be satisfied by every real number.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -212,6 +224,9 @@ Which of the following quantified statements is TRUE?
 (C) \(\forall x \in \mathbb{R},\, \bigl(x^2 = 4 \Rightarrow x = 2\bigr)\)
 (D) \(\exists x \in \mathbb{R},\, \bigl(x^2 + 2x + 5 = 0\bigr)\)
 (E) \(\forall x \in \mathbb{Z},\, \bigl((x > 2 \wedge x < 3) \Rightarrow x^2 = 100\bigr)\)
+[WHY]
+No integer lies strictly between \(2\) and \(3\), so the hypothesis is false for every integer and the conditional is [REF: caution-vacuous-universal | vacuously true], whatever the conclusion says. Each other statement fails on a check: \(x = \frac{1}{2}\) has \(x^2 < 1\), no integer lies between \(0\) and \(1\), \(x = -2\) also has square \(4\), and \(x^2 + 2x + 5 = (x + 1)^2 + 4\) is never \(0\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -231,6 +246,9 @@ Which of the following is true?
 (C) \(B \Rightarrow A\) always holds, but \(A \Rightarrow B\) can fail.
 (D) Neither \(A \Rightarrow B\) nor \(B \Rightarrow A\) always holds.
 (E) \(A\) and \(B\) are always opposite in truth value.
+[WHY]
+If \(P\) holds everywhere, or \(Q\) holds everywhere, then at each \(x\) at least one of them holds, so \(A \Rightarrow B\). The converse fails because \(B\) lets the choice change with \(x\). Every integer is even or odd, yet it is not true that all integers are even, nor that all are odd. Statement \(A\) needs one predicate to cover the whole domain on its own.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -242,4 +260,7 @@ Consider the statement: "There is an integer \(n\) such that \(n\) is prime and 
 (C) There is a prime integer \(n\) that is not divisible by \(3\) and satisfies \(n \le 10\).
 (D) Every integer \(n\) is composite, not divisible by \(3\), and satisfies \(n \le 10\).
 (E) Every non-prime integer \(n\) is not divisible by \(3\) and satisfies \(n \le 10\).
+[WHY]
+[REF: laws-quantifier-negation.4 | Negating the existential] gives a statement about every prime: it fails "divisible by \(3\) or \(n > 10\)". By De Morgan, that means it is not divisible by \(3\) and \(n \le 10\). Using "or" between those two conditions is the usual slip. The negation is itself false, since the prime \(3\) breaks it, but a negation doesn't have to be true.
+[/WHY]
 [/BONUS]

@@ -17,7 +17,7 @@ To prove a conclusion \(Q\) from hypothesis \(P\) by cases:
 (3) Conclude that \(Q\) holds in all cases.
 [/CALLOUT]
 
-Notice what [REF: template-cases.1 | step (1)] emphasizes: cases do not need to be disjoint (though disjoint cases are clean), but they must be exhaustive.
+As [REF: template-cases.1 | step (1)] says, the cases may overlap, but together they must cover everything.
 
 In integer arithmetic, our primary tool for generating guaranteed exhaustive case splits is the division algorithm on \(\mathbb{Z}\), which we explicitly accept as a supplied fact here (without proving it).
 
@@ -81,7 +81,7 @@ Proof: Let \(n \in \mathbb{Z}\) be arbitrary. By [REF: fact-division-algorithm |
 In all four exhaustive cases, \(n^2\) has the form \(4m\) or \(4m + 1\) for some \(m \in \mathbb{Z}\).
 [/CALLOUT]
 
-(Notice a nice economy in [REF: proof-square-mod4 | that proof]: we could even have split by \(d = 2\) instead of \(d = 4\). If \(n = 2k\), \(n^2 = 4k^2\); if \(n = 2k + 1\), \(n^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1\). Choosing the coarsest split that still resolves the algebra keeps proofs short and clean.)
+We could also have proved [REF: proof-square-mod4 | this theorem] by splitting with \(d = 2\) instead of \(d = 4\). If \(n = 2k\), then \(n^2 = 4k^2\); if \(n = 2k + 1\), then \(n^2 = 4k^2 + 4k + 1 = 4(k^2 + k) + 1\). When a coarser split still settles the algebra, it gives a shorter proof.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -92,6 +92,9 @@ To prove that for every integer \(n \in \mathbb{Z}\), \(3 \mid (n^3 - n)\), we a
 (C) \(n^3 - n = 3(9q^3 + 18q^2 + 11q + 2)\)
 (D) \(n^3 - n = 3(9q^3 + 12q^2 + 11q + 2)\)
 (E) \(n^3 - n = 3(9q^3 + 18q^2 + 11q + 1)\)
+[WHY]
+With \(n = 3q + 2\), \(n^3 = 27q^3 + 54q^2 + 36q + 8\). Subtracting \(n = 3q + 2\) leaves \(27q^3 + 54q^2 + 33q + 6\), which is \(3(9q^3 + 18q^2 + 11q + 2)\). The option with \(12q\) and a leftover \(+2\) comes from adding back only part of \(n\). A check with \(q = 0\) helps: \(n = 2\) gives \(8 - 2 = 6 = 3 \cdot 2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Sign regimes, absolute values, and boundary audits ===
@@ -121,7 +124,7 @@ point: -2, 3 | label: \((-2, 3)\)
 point: 1, 3 | label: \((1, 3)\)
 [/GRAPH]
 
-Watching those three pieces immediately proves that \(|x + 2| + |x - 1| \ge 3\) for every \(x \in \mathbb{R}\)—in Case 1 (\(x < -2\)), \(-2x - 1 > 3\); in Case 2 (\(-2 \le x < 1\)), \(f(x) = 3 \ge 3\); in Case 3 (\(x \ge 1\)), \(2x + 1 \ge 3\).
+The three pieces prove that \(|x + 2| + |x - 1| \ge 3\) for every \(x \in \mathbb{R}\): in Case 1 (\(x < -2\)), \(-2x - 1 > 3\); in Case 2 (\(-2 \le x < 1\)), \(f(x) = 3\); in Case 3 (\(x \ge 1\)), \(2x + 1 \ge 3\).
 
 Before finalizing any case split on \(\mathbb{R}\), perform a boundary audit. The most common error in real-number case proofs is forgetting boundary points—especially \(0\).
 
@@ -134,7 +137,7 @@ tone: caution
 Splitting \(x \in \mathbb{R}\) into "\(x > 0\)" and "\(x < 0\)" leaves \(x = 0\) uncovered. That omission is not a tiny technicality—many claims (like \(x^2 > 0\) or \(x/x = 1\)) succeed for \(x > 0\) and \(x < 0\) yet fail at \(x = 0\). Always verify that every boundary point (such as \(x = 0\), \(x = a\), or \(x = y\)) belongs to at least one case—for instance using the trichotomy \(x < 0\), \(x = 0\), \(x > 0\), or the two-case split \(x \ge 0\) and \(x < 0\).
 [/CALLOUT]
 
-Let us now prove one of the most important inequalities in all of mathematics—the triangle inequality—by splitting into exhaustive sign regimes. First note two immediate properties from the definition of \(|t|\): for every \(t \in \mathbb{R}\), we have \(|-t| = |t|\) and \(-|t| \le t \le |t|\).
+Let us now prove the triangle inequality by splitting into exhaustive sign regimes. First note two properties that follow from the definition of \(|t|\): for every \(t \in \mathbb{R}\), we have \(|-t| = |t|\) and \(-|t| \le t \le |t|\).
 
 Now let \(x, y \in \mathbb{R}\) be arbitrary, and consider the four exhaustive sign cases for \((x, y)\):
 - Case 1 (\(x \ge 0\) and \(y \ge 0\)): Then \(x + y \ge 0\), so \(|x + y| = x + y = |x| + |y|\).
@@ -161,15 +164,18 @@ Which set of pairs \((x, y) \in \mathbb{R}^2\) has been omitted from this case s
 (C) All pairs \((x, y)\) where \(x + y = 0\)
 (D) All pairs \((x, y)\) where \(x = y\)
 (E) No pairs are omitted; the three cases are exhaustive.
+[WHY]
+The three cases cover both positive, both negative, and opposite signs. Each of them needs both numbers to be nonzero. So every pair with \(x = 0\) or \(y = 0\) is left out, for example \((0, 5)\) as well as \((0, 0)\). This is what [REF: caution-boundary-audit | checking the boundary] is for. Pairs such as \((2, -2)\) are covered by \(xy < 0\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Disciplined symmetry and "without loss of generality" (WLOG) ===
 
-Look back at our four-case proof of the triangle inequality in Section 2. Notice something repetitive:
+Look back at our four-case proof of the triangle inequality in Section 2. Some of the work was done twice:
 - Case 2 (\(x < 0, y < 0\)) was essentially Case 1 (\(x \ge 0, y \ge 0\)) with both signs flipped.
 - Case 4 (\(x < 0, y \ge 0\)) was literally Case 3 (\(x \ge 0, y < 0\)) with the roles of \(x\) and \(y\) swapped.
 
-When two or more cases are identical up to a relabeling or symmetry transformation, mathematicians avoid copy-pasting the same algebra by writing "without loss of generality" (abbreviated WLOG). Used rigorously, WLOG makes proofs dramatically cleaner; used sloppily, it silently deletes half the theorem.
+When two or more cases are the same up to a relabeling or symmetry, mathematicians avoid repeating the algebra by writing "without loss of generality" (abbreviated WLOG). The phrase is a claim that the omitted cases really do reduce to the one you prove, and that claim needs a reason.
 
 [CALLOUT]
 id: rule-wlog
@@ -183,7 +189,7 @@ A WLOG reduction from a broader set of cases to a single representative case is 
 (2) Maps every omitted case into the representative case you actually prove.
 [/CALLOUT]
 
-Let us redo the triangle inequality proof using [REF: rule-wlog | disciplined WLOG] to see how sharp it becomes.
+Let us redo the triangle inequality proof using [REF: rule-wlog | disciplined WLOG].
 
 [CALLOUT]
 id: proof-triangle-wlog
@@ -227,6 +233,9 @@ In which of the following theorems is the proposed "without loss of generality" 
 (C) Theorem: "For all \(x, y \in \mathbb{R}\), if \(x < y\), then \(x^3 < y^3\)." Proposed step: "WLOG assume \(0 \le x < y\)."
 (D) Theorem: "For all \(a, b \in \mathbb{R}\), if \(a \ne b\), then \(\frac{a + b}{2}\) lies strictly between \(a\) and \(b\)." Proposed step: "By swapping \(a\) and \(b\) if necessary, WLOG assume \(a < b\)."
 (E) Theorem: "For all \(x \in \mathbb{R}\), \(|x - 3| \ge 0\)." Proposed step: "By replacing \(x\) with \(-x\), WLOG assume \(x \ge 0\)."
+[WHY]
+Swapping \(a\) and \(b\) leaves "\(a \ne b\)" unchanged, and also "the average lies strictly between them", so [REF: rule-wlog | both conditions for WLOG] hold. In the others the symmetry breaks. Swapping turns \(a^2 - b > b^2 - a\) into its reverse, and \(x + 3y = 10\) into another equation. Replacing \(x\) by \(-x\) turns \(|x - 3|\) into \(|x + 3|\). And \(0 \le x < y\) simply drops the negative numbers.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -238,6 +247,9 @@ Consider the claim: "For all real numbers \(x\) and \(y\), \(\max(x, y) = \frac{
 (C) Split into \(x > y\) and \(x < y\); check both formulas directly and conclude for all \(x, y \in \mathbb{R}\).
 (D) Assume WLOG that \(x > 0\) and \(y = 0\), and verify \(\max(x, 0) = \frac{x + |x|}{2} = x\).
 (E) Split into \(x + y \ge 0\) and \(x + y < 0\), since \(x + y\) appears in the numerator.
+[WHY]
+Both sides stay the same when \(x\) and \(y\) trade places, since \(|x - y| = |y - x|\). So we may assume \(x \ge y\), and then the right side is \(\frac{x + y + x - y}{2} = x\), the maximum. Splitting into \(x > y\) and \(x < y\) is nearly right, but it omits \(x = y\). Negating both numbers is not a symmetry here, because it turns a maximum into minus a minimum.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -249,6 +261,9 @@ Suppose \(n \in \mathbb{Z}\) is not divisible by \(3\). Using [REF: fact-divisio
 (C) \(2\) in all cases
 (D) \(1\) if \(n > 0\), and \(2\) if \(n < 0\)
 (E) \(1\) in all cases
+[WHY]
+The two cases are \(n = 3q + 1\), with \(n^2 = 3(3q^2 + 2q) + 1\), and \(n = 3q + 2\), with \(n^2 = 9q^2 + 12q + 4 = 3(3q^2 + 4q + 1) + 1\). Both leave remainder \(1\). In the second case it is tempting to square the remainder and stop at \(4\), but \(4\) contains another \(3\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -260,6 +275,9 @@ To prove that for every \(x \in \mathbb{R}\), \(|x - 3| + |x + 1| \ge 4\), a stu
 (C) \(4\)
 (D) \(2\)
 (E) \(2x + 4\)
+[WHY]
+On \(-1 \le x < 3\), \(x - 3\) is negative and \(x + 1\) is not. So the sum is \((3 - x) + (x + 1) = 4\), with no \(x\) left. Geometrically, a point between \(-1\) and \(3\) has distances to the two ends that add up to the length of the interval. Dropping both bars without changing any sign gives \(2x - 2\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -271,4 +289,7 @@ Consider the claim: "For any three integers \(a, b, c \in \mathbb{Z}\), at least
 (C) No, because permuting \(a, b, c\) can change the sign of \((a - b)(b - c)(c - a)\), which destroys symmetry.
 (D) Yes, only if we also assume WLOG that \(a \ge b \ge c\).
 (E) No, because \((a - b)(b - c)(c - a)\) is odd whenever \(a, b, c\) are all odd.
+[WHY]
+Three integers share only two parities, so two of them match. Relabeling the letters changes the product by at most a sign, and a sign does not affect evenness. So we may call the matching pair \(a\) and \(b\), and \(a - b\) is even. The objection about the sign confuses the product with the claim: only "is even" has to stay the same.
+[/WHY]
 [/BONUS]

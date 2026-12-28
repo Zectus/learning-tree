@@ -1,6 +1,6 @@
 === SECTION 1: Formas normales disyuntiva y conjuntiva a partir de tablas de verdad ===
 
-Supón que alguien te entrega una tabla de verdad arbitraria sobre \(n\) variables proposicionales —digamos, una columna de \(V\) y \(F\) que especifica una función booleana deseada— y te pregunta: ¿podemos escribir siempre una fórmula proposicional que produzca esa tabla de verdad exacta, y podemos llevar toda fórmula a una forma estándar limpia? Responder esa pregunta conduce a las formas normales y a la teoría de la completitud funcional.
+Supón que alguien te entrega una tabla de verdad sobre \(n\) variables proposicionales, con la columna de \(V\) y \(F\) que quiera, y te pide una fórmula que la produzca. ¿Siempre puedes encontrar una? ¿Y puede reescribirse toda fórmula en una misma forma estándar, de modo que dos fórmulas sean fáciles de comparar? Ambas respuestas son sí, y la misma construcción da las dos.
 
 Comenzamos construyendo formas estándar a partir de las piezas más simples posibles.
 
@@ -19,7 +19,7 @@ Sean \(P_1, P_2, \dots, P_n\) variables proposicionales (átomos).
 
 Nota que los casos degenerados de un solo término cuentan como FND y FNC a la vez: un único literal como \(\neg P\) es una disyunción de \(1\) cláusula formada por una conjunción de \(1\) literal, y una única conjunción \(P \wedge \neg Q\) está en FND (una cláusula) y también en FNC (dos cláusulas de \(1\) literal). Lo que está prohibido tanto en FND como en FNC es cualquier \(\neg\) situado fuera de paréntesis (como \(\neg(P \wedge Q)\)) y cualquier \(\Rightarrow\) o \(\Leftrightarrow\).
 
-Sorprendentemente, toda tabla de verdad sobre \(P_1, \dots, P_n\) que tenga al menos una fila \(V\) produce una FND de inmediato, y toda tabla de verdad con al menos una fila \(F\) produce una FNC de inmediato. Veamos cómo en una tabla de verdad concreta de \(3\) variables para una función booleana objetivo \(F(P, Q, R)\).
+Toda tabla de verdad sobre \(P_1, \dots, P_n\) con al menos una fila \(V\) da una FND, y toda tabla de verdad con al menos una fila \(F\) da una FNC. Veamos cómo en una tabla de verdad de \(3\) variables para una función booleana objetivo \(F(P, Q, R)\).
 
 [TABLE]
 Fila | \(P\) | \(Q\) | \(R\) | \(F(P, Q, R)\) | Mintérmino (para filas \(V\)) | Maxtérmino (para filas \(F\))
@@ -54,6 +54,9 @@ Una función booleana \(G(P, Q)\) se evalúa como \(V\) únicamente en las filas
 (C) \((\neg P \vee \neg Q) \wedge (P \vee Q)\)
 (D) \((P \vee \neg Q) \wedge (\neg P \vee Q)\)
 (E) \((\neg P \wedge \neg Q) \vee (P \wedge Q)\)
+[WHY]
+Una FNC necesita una cláusula por cada fila \(F\), y cada cláusula debe ser falsa justo ahí. En la fila \(V, V\), la cláusula falsa es \(\neg P \vee \neg Q\). En la fila \(F, F\), es \(P \vee Q\). Al unirlas con \(\wedge\) se obtiene la respuesta. La fórmula \((P \wedge \neg Q) \vee (\neg P \wedge Q)\) también representa a \(G\), pero es la FND leída en las filas \(V\). En cambio, \((P \vee \neg Q) \wedge (\neg P \vee Q)\) es verdadera en las filas equivocadas.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Conversión algebraica a FND y FNC ===
@@ -91,7 +94,7 @@ Los pasos (1) y (2) son compartidos por ambos objetivos:
 &\equiv (P \wedge \neg Q) \vee (R \wedge \neg P).
 \end{aligned}
 \]
-Detente e inspecciona el resultado \((P \wedge \neg Q) \vee (R \wedge \neg P)\): ya está en FND. Ni siquiera hace falta [REF: proc-normal-conversion.3 | el paso (3)] de distribución para la FND.
+El resultado \((P \wedge \neg Q) \vee (R \wedge \neg P)\) ya está en FND, así que para la FND podemos detenernos aquí sin la distribución [REF: proc-normal-conversion.3 | del paso (3)].
 
 Ahora continúe desde \((P \wedge \neg Q) \vee (R \wedge \neg P)\) para obtener una FNC distribuyendo \(\vee\) sobre \(\wedge\):
 \[
@@ -116,11 +119,14 @@ Nota una ventaja elegante de la FNC: una fórmula en FNC es una tautología si y
 (C) \((\neg P \vee Q) \wedge \neg R\)
 (D) \((P \vee Q \vee \neg R) \wedge (\neg P \vee \neg Q \vee \neg R)\)
 (E) \((\neg P \vee \neg R) \wedge (Q \vee \neg R)\)
+[WHY]
+Elimina la flecha y lleva la negación hacia adentro: \(\neg((\neg P \vee Q) \wedge R) \equiv (P \wedge \neg Q) \vee \neg R\). Esta fórmula es equivalente, pero es una FND. Para llegar a una FNC, distribuye \(\neg R\) sobre la conjunción, lo que da \((P \vee \neg R) \wedge (\neg Q \vee \neg R)\). La pregunta pide la forma además del significado.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Completitud funcional ===
 
-La Sección 1 reveló algo notable: toda tabla de verdad sobre cualquier número finito de variables puede escribirse usando únicamente los tres conectivos \(\{\neg, \wedge, \vee\}\). ¿Podríamos arreglarnos con aún menos conectivos —digamos solo dos, o incluso un único conectivo?
+La Sección 1 mostró que toda tabla de verdad sobre cualquier número finito de variables puede escribirse usando solo los tres conectivos \(\{\neg, \wedge, \vee\}\). ¿Podríamos arreglárnoslas con menos, digamos dos, o incluso uno?
 
 [CALLOUT]
 id: def-functional-completeness
@@ -135,9 +141,9 @@ Por la construcción de la FND de la Sección 1, el conjunto \(\{\neg, \wedge, \
 - Si una tabla de verdad sobre \(P_1, \dots, P_n\) tiene al menos una fila \(V\), la disyunción de sus mintérminos la representa usando únicamente \(\neg, \wedge, \vee\).
 - Si una tabla de verdad tiene todas sus filas \(F\), la fórmula \(P_1 \wedge \neg P_1\) la representa usando únicamente \(\neg\) y \(\wedge\).
 
-Esto nos da una estrategia rápida de arranque para demostrar que cualquier otro conjunto \(\mathcal{S}\) es funcionalmente completo: no tenemos que construir cada tabla de verdad desde cero. Basta con mostrar que todo conectivo de un conjunto que ya se sabe funcionalmente completo (como \(\{\neg, \wedge, \vee\}\)) puede expresarse usando conectivos de \(\mathcal{S}\). Una vez que puedas expresar \(\neg\), \(\wedge\) y \(\vee\) usando \(\mathcal{S}\), sustituir esas expresiones en cualquier FND representa toda tabla de verdad usando únicamente \(\mathcal{S}\).
+Esto da un camino más corto para demostrar que otro conjunto \(\mathcal{S}\) es funcionalmente completo. No tenemos que construir de nuevo todas las tablas de verdad. Basta expresar cada conectivo de un conjunto que ya sabemos completo, como \(\{\neg, \wedge, \vee\}\), usando conectivos de \(\mathcal{S}\). Al sustituir esas expresiones en cualquier FND se representa toda tabla de verdad usando solo \(\mathcal{S}\).
 
-Recorramos esta cadena de arranque paso a paso:
+Hagámoslo para tres conjuntos más pequeños:
 
 1. \(\{\neg, \wedge\}\) es funcionalmente completo. Ya disponemos de \(\neg\) y \(\wedge\), así que solo necesitamos expresar \(\vee\). Por la ley de De Morgan y la doble negación,
 \[
@@ -203,6 +209,9 @@ Usando únicamente el conectivo NAND \(\uparrow\) (donde \(A \uparrow B \equiv \
 (C) \(P \uparrow (Q \uparrow Q)\)
 (D) \((P \uparrow P) \uparrow (Q \uparrow Q)\)
 (E) \(\bigl((P \uparrow P) \uparrow (Q \uparrow Q)\bigr) \uparrow \bigl((P \uparrow P) \uparrow (Q \uparrow Q)\bigr)\)
+[WHY]
+Por De Morgan, \(P \vee Q \equiv \neg(\neg P \wedge \neg Q)\), que es el NAND de \(\neg P\) y \(\neg Q\). Cada negación es \(X \uparrow X\), así que la fórmula es \((P \uparrow P) \uparrow (Q \uparrow Q)\). Aplicar \(\uparrow\) a dos copias de \(P \uparrow Q\) da en cambio \(P \wedge Q\), y duplicar una vez más la fórmula correcta la niega.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Demostración de incompletitud mediante invariantes ===
@@ -243,6 +252,9 @@ Un invariante análogo funciona en la fila todo-\(F\): diremos que un conectivo 
 (C) \(\{\wedge, \vee, \Rightarrow, \Leftrightarrow\}\)
 (D) \(\{\wedge, \vee, \mathbf{V}, \mathbf{F}\}\)
 (E) \(\{\neg, \mathbf{V}, \mathbf{F}\}\)
+[WHY]
+Con \(\mathbf{F}\) disponible, \(P \Rightarrow \mathbf{F}\) es \(\neg P\), y \(\neg P \Rightarrow Q\) es \(P \vee Q\). Eso da \(\{\neg, \vee\}\), que [REF: thm-complete-sets | ya es completo]. Cambiar \(\mathbf{F}\) por \(\mathbf{V}\) lo estropea: entonces todo [REF: thm-truth-preserving | preserva la verdad] y \(\neg P\) queda fuera de alcance. El conjunto \(\{\wedge, \vee, \mathbf{V}, \mathbf{F}\}\) falla porque pasar una entrada de \(F\) a \(V\) nunca puede pasar la salida de \(V\) a \(F\), como exige \(\neg P\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -258,6 +270,9 @@ se evalúe como VERDADERO?
 (C) \(4\)
 (D) \(5\)
 (E) \(6\)
+[WHY]
+Una cláusula es falsa solo cuando lo son todos sus literales. La primera falla solo en \(P = F\), \(Q = V\), \(R = F\), y la segunda solo en \(P = V\), \(Q = F\), \(R = V\). Son dos filas distintas, así que \(8 - 2 = 6\) filas hacen verdadera la fórmula completa. Contar las filas falsas de una FNC es más rápido que revisar las ocho.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -269,6 +284,9 @@ Usando únicamente el conectivo NOR \(\downarrow\) (donde \(A \downarrow B \equi
 (C) \((P \downarrow Q) \downarrow (P \downarrow Q)\)
 (D) \(P \downarrow (Q \downarrow Q)\)
 (E) \((P \downarrow P) \downarrow (Q \downarrow Q)\)
+[WHY]
+Escribe \(P \Rightarrow Q\) como \(\neg P \vee Q\). Aquí \(\neg P\) es \(P \downarrow P\), y el NOR de \(\neg P\) y \(Q\) da \(\neg(\neg P \vee Q)\). Una negación más, hecha aplicando \(\downarrow\) a dos copias, da la respuesta. La fórmula más corta \((P \downarrow P) \downarrow Q\) se detiene un paso antes, así que es la negación de lo que buscas.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -280,4 +298,7 @@ Denota por \(\oplus\) la disyunción exclusiva ("\(P\) o \(Q\), pero no ambos"),
 (C) No, porque toda fórmula construida con \(\{\oplus, \mathbf{V}\}\) sobre dos variables \(P, Q\) se evalúa como \(V\) en un número par de filas de la tabla de verdad de \(4\) filas (concretamente \(0\), \(2\) o \(4\) filas), por lo que no puede representar \(P \wedge Q\) (que es \(V\) en \(1\) fila).
 (D) No, porque \(\{\oplus, \mathbf{V}\}\) preserva la verdad.
 (E) No, porque \(\{\oplus, \mathbf{V}\}\) no puede representar \(\neg P\).
+[WHY]
+La fórmula \(P \oplus \mathbf{V}\) sí da \(\neg P\), así que la negación está disponible. Lo que falta es \(\wedge\). Las variables y \(\mathbf{V}\) tienen cada una un número par de \(V\) entre las cuatro filas (\(2\) o \(4\)). Las filas donde \(A \oplus B\) es verdadero son (filas de \(A\)) + (filas de \(B\)) − dos veces la coincidencia, que de nuevo es par. Como \(P \wedge Q\) tiene una sola fila \(V\), nunca puede aparecer.
+[/WHY]
 [/BONUS]

@@ -30,7 +30,7 @@ mientras que la recíproca \(\bigl(\forall x \in D_1\,\exists y \in D_2,\, P(x, 
 
 ¿Por qué se cumple siempre la implicación unidireccional de [REF: thm-quantifier-order.2 | la parte (2)]? Supón que \(\exists y \in D_2\,\forall x \in D_1,\, P(x, y)\) es verdadero. Entonces hay un único "campeón universal" \(y_0 \in D_2\) tal que \(P(x, y_0)\) se cumple para todo \(x \in D_1\). Ahora comprueba \(\forall x \in D_1\,\exists y \in D_2,\, P(x, y)\): dado cualquier \(x \in D_1\), simplemente elegimos \(y = y_0\), y \(P(x, y_0)\) se cumple. Tener un único \(y_0\) que funciona para todo \(x\) ciertamente implica que cada \(x\) tiene algún \(y\) que le funciona.
 
-Para ver por qué la recíproca falla de forma espectacular, compara dos enunciados sobre el dominio \(\mathbb{Z}\) donde \(P(x, y)\) es "\(y > x\)":
+Para ver por qué falla el recíproco, compara dos enunciados en el dominio \(\mathbb{Z}\) con \(P(x, y)\) dado por "\(y > x\)":
 - \(\forall x \in \mathbb{Z}\,\exists y \in \mathbb{Z},\, y > x\): "Todo entero tiene un entero mayor." Verdadero. Dado cualquier entero \(x\), podemos elegir \(y = x + 1\), que depende de \(x\) y satisface \(x + 1 > x\).
 - \(\exists y \in \mathbb{Z}\,\forall x \in \mathbb{Z},\, y > x\): "Existe un entero mayor que todo entero." Falso. Toma cualquier entero candidato \(y_0\); entonces elegir \(x = y_0\) (o \(x = y_0 + 1\)) viola \(y_0 > x\). Ningún \(y_0\) único puede superar a todos los \(x\) a la vez.
 
@@ -68,6 +68,9 @@ Sobre el dominio \(\mathbb{N} = \{1, 2, 3, \dots\}\), considera los dos enunciad
 (C) \(S_1\) es \(F\), \(S_2\) es \(V\)
 (D) \(S_1\) es \(F\), \(S_2\) es \(F\)
 (E) \(S_1\) y \(S_2\) deben tener el mismo valor de verdad porque ambos involucran un \(\forall\) y un \(\exists\).
+[WHY]
+\(S_1\) pide un número menor o igual que todos los naturales, y \(m = 1\) sirve. \(S_2\) pide que todo \(n\) tenga un natural menor, y falla en \(n = 1\). Los enunciados se parecen, pero en el primero el número se elige antes de ver \(n\), y el segundo usa \(<\) en lugar de \(\le\). Tener un \(\forall\) y un \(\exists\) no dice nada sobre compartir valor de verdad.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -83,6 +86,9 @@ En el juego Demostrador–Retador para este enunciado, ¿de qué variables puede
 (C) Solo de \(c\).
 (D) Solo de \(a\).
 (E) De \(a\) y \(c\) siempre que \(c > a\).
+[WHY]
+Los jugadores mueven de izquierda a derecha, y cada uno ve solo lo elegido antes. Cuando el Demostrador elige \(b\), \(a\) ya está sobre la mesa y \(c\) todavía no. Así que \(b\) puede ser una fórmula en \(a\), pero tiene que servir para todo \(c\) que venga después. Dejar que \(b\) dependa de \(c\) demostraría otro enunciado, con \(\exists b\) después de \(\forall c\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Negación de cuantificadores anidados ===
@@ -108,7 +114,7 @@ Ten cuidado con los cuantificadores restringidos en el prefijo. Supón que un en
 - \(\neg\bigl(\forall \varepsilon > 0,\, \Phi(\varepsilon)\bigr) \equiv \neg\bigl(\forall \varepsilon \in \mathbb{R},\, (\varepsilon > 0 \Rightarrow \Phi(\varepsilon))\bigr) \equiv \exists \varepsilon \in \mathbb{R},\, (\varepsilon > 0 \wedge \neg \Phi(\varepsilon)) \equiv \exists \varepsilon > 0,\, \neg \Phi(\varepsilon)\).
 - \(\neg\bigl(\exists \delta > 0,\, \Phi(\delta)\bigr) \equiv \neg\bigl(\exists \delta \in \mathbb{R},\, (\delta > 0 \wedge \Phi(\delta))\bigr) \equiv \forall \delta \in \mathbb{R},\, (\delta > 0 \Rightarrow \neg \Phi(\delta)) \equiv \forall \delta > 0,\, \neg \Phi(\delta)\).
 
-Mira qué limpio es eso: la restricción "\(\varepsilon > 0\)" o "\(\delta > 0\)" actúa exactamente igual que un dominio —no cambia a "\(\varepsilon \le 0\)" ni a "\(\delta \le 0\)"—. Solo cambia el cuantificador (\(\forall \leftrightarrow \exists\)) y \(\neg\) pasa más allá hacia \(\Phi\).
+La restricción "\(\varepsilon > 0\)" o "\(\delta > 0\)" actúa igual que un dominio: no cambia a "\(\varepsilon \le 0\)" ni a "\(\delta \le 0\)". Solo cambia el cuantificador (\(\forall \leftrightarrow \exists\)), y \(\neg\) pasa a su derecha hasta \(\Phi\).
 
 Apliquemos [REF: proc-nested-negation | la negación paso a paso] a dos enunciados matemáticos realistas inspirados en la sintaxis del análisis real (aquí los tratamos puramente como estructuras lógicas sin necesitar nada de cálculo).
 
@@ -131,7 +137,7 @@ Ejemplo 2 (Una condición \(\varepsilon\)–\(\delta\)). Considera el enunciado 
 \[
 \forall \varepsilon > 0\,\exists \delta > 0\,\forall x \in \mathbb{R},\, \bigl(0 < |x - a| < \delta \implies |f(x) - L| < \varepsilon\bigr).
 \]
-Niégalo línea por línea sin apresurarse:
+Niégalo cuantificador por cuantificador:
 \[
 \begin{aligned}
 &\neg\Bigl(\forall \varepsilon > 0\,\exists \delta > 0\,\forall x \in \mathbb{R},\, \bigl(0 < |x - a| < \delta \implies |f(x) - L| < \varepsilon\bigr)\Bigr) \\
@@ -139,7 +145,7 @@ Niégalo línea por línea sin apresurarse:
 &\equiv \exists \varepsilon > 0\,\forall \delta > 0\,\exists x \in \mathbb{R},\, \bigl(0 < |x - a| < \delta \;\wedge\; |f(x) - L| \ge \varepsilon\bigr).
 \end{aligned}
 \]
-Comprueba los tres rasgos críticos de esa última línea:
+Tres cosas ocurrieron en el camino hasta esa última línea:
 1. Cada cuantificador cambió (\(\forall \to \exists\), \(\exists \to \forall\), \(\forall \to \exists\)), mientras que las restricciones \(\varepsilon > 0\), \(\delta > 0\) y \(x \in \mathbb{R}\) permanecieron sin cambios.
 2. El condicional interior \(A \Rightarrow B\) se convirtió en la conjunción \(A \wedge \neg B\), no en otro condicional.
 3. La desigualdad estricta \(|f(x) - L| < \varepsilon\) se negó a \(|f(x) - L| \ge \varepsilon\) (incluyendo la igualdad).
@@ -157,6 +163,9 @@ Sea \((x_n)\) una sucesión de números reales y sea \(L \in \mathbb{R}\). Consi
 (C) \(\exists \varepsilon > 0\,\forall N \in \mathbb{N}\,\exists n \in \mathbb{N},\, \bigl(n \ge N \wedge |x_n - L| \ge \varepsilon\bigr)\)
 (D) \(\exists \varepsilon > 0\,\forall N \in \mathbb{N}\,\exists n \in \mathbb{N},\, \bigl(n < N \wedge |x_n - L| \ge \varepsilon\bigr)\)
 (E) \(\forall \varepsilon > 0\,\exists N \in \mathbb{N}\,\forall n \in \mathbb{N},\, \bigl(n \ge N \wedge |x_n - L| \ge \varepsilon\bigr)\)
+[WHY]
+Cambia cada cuantificador y conserva su restricción: \(\exists \varepsilon > 0\), \(\forall N\), \(\exists n\). Luego [REF: proc-nested-negation.3 | niega el condicional]: \(n \ge N\) se queda y \(|x_n - L| < \varepsilon\) pasa a ser \(\ge \varepsilon\), unidos por "y". El error tentador es conservar una flecha dentro, y otro es convertir \(\varepsilon > 0\) en \(\varepsilon \le 0\). La restricción indica de qué \(\varepsilon\) se habla, así que no se niega.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: El cuantificador de unicidad \(\exists!\) ===
@@ -194,7 +203,7 @@ Observa con cuidado [REF: def-uniqueness.2 | la cláusula de unicidad] por sí s
 \[
 \neg\bigl(\exists! x \in D,\, P(x)\bigr) \;\equiv\; \bigl(\forall x \in D,\, \neg P(x)\bigr) \;\vee\; \bigl(\exists x \in D\,\exists y \in D,\, P(x) \wedge P(y) \wedge x \ne y\bigr).
 \]
-Nota qué natural es eso: hay dos maneras completamente distintas de que falle "exactamente uno": o bien hay cero soluciones (como en \(\exists! x \in \mathbb{R},\, x^2 = -1\)), o bien hay dos o más soluciones distintas (como en \(\exists! x \in \mathbb{R},\, x^2 = 9\)).
+Así que "exactamente uno" puede fallar de dos maneras: no hay soluciones (como en \(\exists! x \in \mathbb{R}, x^2 = -1\)), o hay dos o más soluciones distintas (como en \(\exists! x \in \mathbb{R}, x^2 = 9\)).
 
 Por último, observa cómo interactúa \(\exists!\) con otros cuantificadores:
 - \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, x + y = 0\) es verdadero: para cada real \(x\), hay un único \(y\) (a saber, \(y = -x\)) que resuelve \(x + y = 0\).
@@ -209,6 +218,9 @@ Por último, observa cómo interactúa \(\exists!\) con otros cuantificadores:
 (C) \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, x^2 = y^2\)
 (D) \(\forall x \in \mathbb{Z}\,\exists! y \in \mathbb{Z},\, x \cdot y = 1\)
 (E) \(\forall x \in \mathbb{R}\,\exists! y \in \mathbb{R},\, y^3 = x\)
+[WHY]
+Todo número real \(x\) tiene exactamente una raíz cúbica real, así que \(y^3 = x\) siempre tiene una solución. Las demás fallan al contar. La ecuación \(x^2 = 4\) tiene dos soluciones, y \(x^2 = 2\) no tiene ninguna en \(\mathbb{Q}\). Para \(x = 3\), tanto \(y = 3\) como \(y = -3\) cumplen \(x^2 = y^2\), y \(2y = 1\) no tiene solución entera.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -224,6 +236,9 @@ S: \forall x \in \mathbb{R}\,\forall y \in \mathbb{R},\, \bigl(x < y \implies \e
 (C) \(\exists x \in \mathbb{R}\,\exists y \in \mathbb{R},\, \bigl(x < y \wedge \forall z \in \mathbb{Q},\, (z \le x \wedge z \ge y)\bigr)\)
 (D) \(\exists x \in \mathbb{R}\,\exists y \in \mathbb{R},\, \bigl(x < y \implies \forall z \in \mathbb{Q},\, (z \le x \vee z \ge y)\bigr)\)
 (E) \(\forall x \in \mathbb{R}\,\forall y \in \mathbb{R},\, \bigl(x < y \wedge \forall z \in \mathbb{Q},\, (z \le x \vee z \ge y)\bigr)\)
+[WHY]
+Los dos \(\forall\) pasan a \(\exists\). El condicional pasa a ser "\(x < y\) y no (lo demás)", y el \(\exists z\) interior pasa a \(\forall z\). Para cada \(z\) negamos "\(x < z\) y \(z < y\)", que por De Morgan es "\(z \le x\) o \(z \ge y\)". Escribir "y" ahí pediría que \(z\) estuviera a la vez por debajo de \(x\) y por encima de \(y\), lo cual es imposible cuando \(x < y\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -240,6 +255,9 @@ Sea \(P(x, y)\) el predicado "\(x + y\) es un entero par" sobre el dominio \(D =
 (C) (ii), (iii) y (iv)
 (D) Solo (ii) y (iv)
 (E) Los cuatro son verdaderos.
+[WHY]
+La suma \(x + y\) es par justo cuando \(x\) e \(y\) tienen la misma paridad. Todo \(x\) tiene una pareja así (toma \(y = x\)), por lo que (ii) es verdadero, y (iv) se deduce de él. El enunciado (i) falla en \(x = 1\), \(y = 0\). El enunciado (iii) quiere un solo \(x\) que combine con todo \(y\), pero ningún entero tiene la misma paridad que \(0\) y que \(1\) a la vez.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -255,4 +273,7 @@ sea VERDADERA, mientras que \(\exists! x \in D,\, P(x)\) es FALSO. ¿Qué puedes
 (C) Hay exactamente \(1\) elemento que satisface \(P(x)\).
 (D) O bien \(0\) o bien al menos \(2\) elementos satisfacen \(P(x)\), y ambos casos son posibles.
 (E) Esta combinación es lógicamente imposible.
+[WHY]
+[REF: def-uniqueness.2 | La cláusula de unicidad] significa que a lo sumo un elemento cumple \(P\). Si hubiera exactamente uno, \(\exists!\) sería verdadero, y nos dicen que es falso. Entonces no hay ninguno. La duda habitual es que \(U\) parece prometer una solución, pero sin soluciones su hipótesis nunca se cumple, así que vale por vacuidad.
+[/WHY]
 [/BONUS]

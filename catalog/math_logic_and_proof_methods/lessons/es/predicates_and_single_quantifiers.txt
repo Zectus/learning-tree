@@ -31,7 +31,7 @@ Sea \(P(x)\) un predicado con dominio de discurso \(D\).
 
 Una vez que una variable \(x\) es introducida por \(\forall x \in D\) o \(\exists x \in D\), queda ligada (ya no es libre): la expresión cuantificada \(\forall x \in D,\, P(x)\) es ahora una proposición completa con un valor de verdad fijo \(V\) o \(F\). Observa también que la letra \(x\) es una variable muda: \(\forall x \in \mathbb{R},\, x^2 \ge 0\) y \(\forall t \in \mathbb{R},\, t^2 \ge 0\) afirman exactamente el mismo hecho matemático.
 
-De manera crucial, el valor de verdad de un enunciado cuantificado puede invertirse por completo al cambiar el dominio \(D\). Nunca juzgues un enunciado cuantificado sin comprobar primero su dominio.
+El valor de verdad de un enunciado cuantificado puede cambiar al cambiar el dominio \(D\), así que comprueba el dominio antes de juzgar el enunciado.
 
 [TABLE]
 Enunciado cuantificado | Dominio \(D = \mathbb{N}\) | Dominio \(D = \mathbb{Z}\) | Dominio \(D = \mathbb{Q}\) | Dominio \(D = \mathbb{R}\)
@@ -55,6 +55,9 @@ Considera los dos enunciados
 (C) \(D = \mathbb{Q}\)
 (D) \(D = \mathbb{R}\)
 (E) No existe tal dominio entre \(\mathbb{N}, \mathbb{Z}, \mathbb{Q}, \mathbb{R}\).
+[WHY]
+En \(\mathbb{N}\), todo \(x \ge 1\) cumple \(x^3 \ge x\), así que \(S_1\) es verdadero, y \(x^2 + x\) siempre es positivo, así que \(S_2\) es falso. En los otros tres dominios, \(x = 0\) resuelve \(x^2 + x = 0\), lo que ya hace verdadero a \(S_2\). Allí también falla \(S_1\): en \(x = -2\) afirma que \(-8 \ge -2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Cuantificación restringida y la convención de emparejamiento ===
@@ -63,7 +66,7 @@ En la práctica, rara vez afirmamos una propiedad para todos y cada uno de los n
 - "Todo número primo mayor que \(2\) es impar."
 - "Algún entero par es un cuadrado perfecto."
 
-¿Cómo simbolizamos estas dos oraciones sobre un dominio \(D\) (digamos \(D = \mathbb{Z}\)) usando predicados \(P(x)\) ("\(x\) es un primo mayor que \(2\)" o "\(x\) es par") y \(Q(x)\) ("\(x\) es impar" o "\(x\) es un cuadrado perfecto")? Aquí reside una de las reglas estructurales más importantes de la lógica: los cuantificadores universales se emparejan con \(\Rightarrow\), mientras que los cuantificadores existenciales se emparejan con \(\wedge\).
+¿Cómo simbolizamos estas dos oraciones sobre un dominio \(D\) (digamos \(D = \mathbb{Z}\)) usando los predicados \(P(x)\) ("\(x\) es un primo mayor que \(2\)" o "\(x\) es par") y \(Q(x)\) ("\(x\) es impar" o "\(x\) es un cuadrado perfecto")? La regla es que los cuantificadores universales se emparejan con \(\Rightarrow\), mientras que los existenciales se emparejan con \(\wedge\). Primero la enunciamos y luego vemos qué falla cuando se intercambian los dos conectivos.
 
 [CALLOUT]
 id: rule-pairing
@@ -89,7 +92,7 @@ Error 1: Escribir \(\forall x \in \mathbb{Z},\, (P(x) \wedge Q(x))\) para "todo 
 ¿Qué dice realmente \(\forall x \in \mathbb{Z},\, (P(x) \wedge Q(x))\)? Dice que todo entero \(x\) es a la vez par y divisible entre \(2\), lo cual es flagrantemente falso en \(x = 3\). Usar \(\wedge\) bajo \(\forall\) impone la condición de filtro \(P(x)\) a todos los elementos del dominio entero. En cambio, \(\forall x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) evalúa únicamente los elementos donde se cumple \(P(x)\): siempre que \(x\) es impar, \(P(x)\) es falso, de modo que \(P(x) \Rightarrow Q(x)\) es verdadero por vacuidad y no perturba la afirmación.
 
 Error 2: Escribir \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) para "algún entero primo es mayor que \(100\) y divisible entre \(4\)" (donde \(P(x)\) es "\(x\) es primo" y \(Q(x)\) es "\(x > 100\) y \(x\) es divisible entre \(4\)").
-Claramente ningún entero primo es divisible entre \(4\), así que la afirmación pretendida en español es falsa. Sin embargo, ¿cuál es el valor de verdad de \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\)? Elige \(x = 6\). Como \(6\) no es primo, \(P(6)\) es falso, lo que hace que el condicional material \(P(6) \Rightarrow Q(6)\) sea verdadero por vacuidad. Por lo tanto, \(\exists x \in \mathbb{Z},\, (P(x) \Rightarrow Q(x))\) se evalúa como verdadero, simplemente porque hay al menos un entero no primo en \(\mathbb{Z}\).
+Ningún primo entero es divisible entre \(4\), así que la afirmación que se quería expresar es falsa. Pero ¿cuál es el valor de verdad de \(\exists x \in \mathbb{Z}, (P(x) \Rightarrow Q(x))\)? Elige \(x = 6\). Como \(6\) no es primo, \(P(6)\) es falso, lo que hace que el condicional \(P(6) \Rightarrow Q(6)\) sea verdadero por vacuidad. Así que la fórmula es verdadera solo porque \(\mathbb{Z}\) contiene un entero que no es primo. No dice nada sobre primos mayores que \(100\).
 
 [CALLOUT]
 id: caution-vacuous-universal
@@ -113,6 +116,9 @@ Sea \(P(n)\) "\(n\) es múltiplo de \(6\)" y \(Q(n)\) "\(n\) es impar", con domi
 (C) (i) es \(V\); (ii) es \(V\)
 (D) (i) es \(V\); (ii) es \(F\)
 (E) Ninguna tiene un valor de verdad definido porque \(n\) es una variable libre.
+[WHY]
+La fórmula (i) pide un múltiplo impar de \(6\). Todo múltiplo de \(6\) es par, así que no hay ninguno y (i) es falsa. La fórmula (ii) solo necesita un \(n\) que haga verdadero el condicional, y \(n = 1\) lo hace: no es múltiplo de \(6\), así que \(P(1)\) es falso y el condicional se cumple por vacuidad. Por eso [REF: rule-pairing | \(\exists\) va con \(\wedge\)] y no con \(\Rightarrow\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -124,6 +130,9 @@ Sea el dominio de discurso \(\mathbb{R}\), y signifique \(R(x)\) "\(x\) es racio
 (C) \(\forall x \in \mathbb{R},\, \bigl(R(x^2) \wedge \neg R(x)\bigr)\)
 (D) \(\exists x \in \mathbb{R},\, \bigl(R(x^2) \wedge \neg R(x)\bigr)\)
 (E) \(\exists x \in \mathbb{R},\, \bigl(\neg R(x^2) \wedge R(x)\bigr)\)
+[WHY]
+Parte de la afirmación que se niega: todo número real cuyo cuadrado es racional es racional, es decir, \(\forall x\,(R(x^2) \Rightarrow R(x))\). [REF: laws-quantifier-negation.3 | Su negación] dice que algún \(x\) tiene cuadrado racional pero no es racional, y \(x = \sqrt{2}\) es uno. Escribir \(\Rightarrow\) después de \(\exists\) es mucho más débil, pues lo cumpliría cualquier \(x\) con cuadrado irracional. Las versiones con \(\forall\) dicen mucho más que "no todo".
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Negación de enunciados con un solo cuantificador ===
@@ -166,7 +175,7 @@ Observa cómo [REF: laws-quantifier-negation.3 | la negación de un condicional 
 \]
 Observa también qué no cambia durante la negación: el dominio \(D\) permanece fijo. Cuando niegas \(\forall x \in \mathbb{N},\, x > 5\), obtiene \(\exists x \in \mathbb{N},\, x \le 5\) —nunca \(\exists x \notin \mathbb{N},\, x \le 5\)—.
 
-Practiquemos cómo escribir negaciones positivas limpias (empujando \(\neg\) hasta el fondo para que no quede ningún "no es cierto que") en tres afirmaciones matemáticas.
+Neguemos tres afirmaciones matemáticas, llevando \(\neg\) hasta el interior para que no quede ningún "no es cierto que".
 
 Ejemplo 1. Niega: "Para todo número real \(x\), si \(x > 1\), entonces \(x^2 > x\)".
 En símbolos: \(\forall x \in \mathbb{R},\, (x > 1 \Rightarrow x^2 > x)\).
@@ -201,6 +210,9 @@ Considera el enunciado: "Para todo número real \(x\), si \(x^2 > 9\), entonces 
 (C) Existe un número real \(x\) tal que \(x^2 > 9\) y \(-3 \le x \le 3\).
 (D) Existe un número real \(x\) tal que si \(x^2 > 9\), entonces \(-3 \le x \le 3\).
 (E) Existe un número real \(x\) tal que \(x^2 > 9\) y (\(x \le 3\) o \(x \ge -3\)).
+[WHY]
+[REF: laws-quantifier-negation.3 | La negación] de "para todo \(x\), si \(A\) entonces \(B\)" es "existe un \(x\) con \(A\) y no \(B\)". Aquí \(A\) es \(x^2 > 9\) y se queda. Negar "\(x > 3\) o \(x < -3\)" da \(x \le 3\) y \(x \ge -3\), es decir, \(-3 \le x \le 3\). Si dejáramos "o" entre esas dos desigualdades, todo número real las cumpliría.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -212,6 +224,9 @@ Considera el enunciado: "Para todo número real \(x\), si \(x^2 > 9\), entonces 
 (C) \(\forall x \in \mathbb{R},\, \bigl(x^2 = 4 \Rightarrow x = 2\bigr)\)
 (D) \(\exists x \in \mathbb{R},\, \bigl(x^2 + 2x + 5 = 0\bigr)\)
 (E) \(\forall x \in \mathbb{Z},\, \bigl((x > 2 \wedge x < 3) \Rightarrow x^2 = 100\bigr)\)
+[WHY]
+Ningún entero está estrictamente entre \(2\) y \(3\), así que la hipótesis es falsa para todo entero y el condicional es [REF: caution-vacuous-universal | verdadero por vacuidad], diga lo que diga la conclusión. Los demás enunciados fallan al comprobarlos: \(x = \frac{1}{2}\) tiene \(x^2 < 1\), no hay enteros entre \(0\) y \(1\), \(x = -2\) también tiene cuadrado \(4\), y \(x^2 + 2x + 5 = (x + 1)^2 + 4\) nunca es \(0\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -231,6 +246,9 @@ B: \forall x \in D,\, \bigl(P(x) \vee Q(x)\bigr).
 (C) \(B \Rightarrow A\) siempre se cumple, pero \(A \Rightarrow B\) puede fallar.
 (D) Ni \(A \Rightarrow B\) ni \(B \Rightarrow A\) se cumplen siempre.
 (E) \(A\) y \(B\) tienen siempre valores de verdad opuestos.
+[WHY]
+Si \(P\) se cumple en todas partes, o \(Q\) se cumple en todas partes, entonces en cada \(x\) se cumple al menos uno, así que \(A \Rightarrow B\). El recíproco falla porque \(B\) permite que la elección cambie con \(x\). Todo entero es par o impar, pero no es cierto que todos sean pares ni que todos sean impares. El enunciado \(A\) necesita que un solo predicado cubra todo el dominio.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -242,4 +260,7 @@ Considera el enunciado: "Hay un entero \(n\) tal que \(n\) es primo y o bien \(n
 (C) Hay un entero primo \(n\) que no es divisible entre \(3\) y satisface \(n \le 10\).
 (D) Todo entero \(n\) es compuesto, no es divisible entre \(3\) y satisface \(n \le 10\).
 (E) Todo entero no primo \(n\) no es divisible entre \(3\) y satisface \(n \le 10\).
+[WHY]
+[REF: laws-quantifier-negation.4 | Negar el existencial] da un enunciado sobre todo primo: no cumple "divisible entre \(3\) o \(n > 10\)". Por De Morgan, eso significa que no es divisible entre \(3\) y que \(n \le 10\). El error habitual es poner "o" entre esas dos condiciones. La negación es a su vez falsa, porque el primo \(3\) la incumple, pero una negación no tiene por qué ser verdadera.
+[/WHY]
 [/BONUS]
