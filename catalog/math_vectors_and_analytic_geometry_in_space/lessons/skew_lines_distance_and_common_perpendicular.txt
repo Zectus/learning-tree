@@ -1,22 +1,22 @@
-=== SECTION 1: Embedding skew lines in parallel planes ===
+=== SECTION 1: Skew lines in parallel planes ===
 
-Two skew lines \(L_1\) and \(L_2\) in \(\mathbb{R}^3\) are neither parallel nor intersecting—they pass by each other at different depths, like two non-parallel airplane flight corridors at different altitudes. How can we find the exact minimum clearance \(d(L_1, L_2)\) between them?
+Two skew lines \(L_1\) and \(L_2\) are not parallel and do not meet, like the paths of two airplanes flying at different altitudes. We want the shortest distance \(d(L_1, L_2)\) between them.
 
-Write the two lines in vector form:
+Write the lines as
 \[
 L_1:\; \mathbf{r}_1(t) = \mathbf{p}_1 + t\mathbf{d}_1, \qquad L_2:\; \mathbf{r}_2(s) = \mathbf{p}_2 + s\mathbf{d}_2,
 \]
-where \(P_1\) (position \(\mathbf{p}_1\)) lies on \(L_1\), \(P_2\) (position \(\mathbf{p}_2\)) lies on \(L_2\), and the direction vectors are non-parallel, so their cross product
+The directions are not parallel, so
 \[
 \mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2 \ne \mathbf{0}.
 \]
-Here is the decisive geometric insight: because \(\mathbf{n}\) is perpendicular to both \(\mathbf{d}_1\) and \(\mathbf{d}_2\), there exists a unique plane \(\Pi_1\) passing through \(P_1\) with normal \(\mathbf{n}\) (which contains all of \(L_1\)), and a unique parallel plane \(\Pi_2\) passing through \(P_2\) with the exact same normal \(\mathbf{n}\) (which contains all of \(L_2\)). Every point of \(L_1\) sits inside \(\Pi_1\), and every point of \(L_2\) sits inside \(\Pi_2\), so the shortest distance between \(L_1\) and \(L_2\) cannot be smaller than the perpendicular separation \(d(\Pi_1, \Pi_2)\) between the two parallel planes—and as we will confirm in Section 2, there is a unique pair of points \(Q_1 \in L_1\) and \(Q_2 \in L_2\) whose connecting segment runs strictly along \(\mathbf{n}\), achieving that exact minimum.
+The vector \(\mathbf{n}\) is perpendicular to both directions. So the plane \(\Pi_1\) through \(P_1\) with normal \(\mathbf{n}\) contains \(L_1\), and the plane \(\Pi_2\) through \(P_2\) with the same normal contains \(L_2\). These two planes are parallel. No point of \(L_1\) can be closer to a point of \(L_2\) than the planes are to each other. In Section 2 we will find a point on each line whose distance is exactly that, so the distance between the lines is the distance between the planes.
 
-Therefore, \(d(L_1, L_2)\) equals the distance from \(P_2 \in \Pi_2\) to \(\Pi_1\), which is the magnitude of the scalar projection of the bridge vector \(\overrightarrow{P_1 P_2} = \mathbf{p}_2 - \mathbf{p}_1\) onto the common normal \(\mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2\):
+That distance is the length of the projection of \(\overrightarrow{P_1 P_2} = \mathbf{p}_2 - \mathbf{p}_1\) onto the common normal:
 \[
 d(L_1, L_2) = \left|\operatorname{comp}_{\mathbf{n}} \overrightarrow{P_1 P_2}\right| = \frac{\left|\overrightarrow{P_1 P_2} \cdot (\mathbf{d}_1 \times \mathbf{d}_2)\right|}{\|\mathbf{d}_1 \times \mathbf{d}_2\|}.
 \]
-Notice the second geometric interpretation hiding in this fraction: the numerator \(\left|\overrightarrow{P_1 P_2} \cdot (\mathbf{d}_1 \times \mathbf{d}_2)\right|\) is the volume of the parallelepiped spanned by \(\overrightarrow{P_1 P_2}\), \(\mathbf{d}_1\), and \(\mathbf{d}_2\), while the denominator \(\|\mathbf{d}_1 \times \mathbf{d}_2\|\) is the area of its base spanned by \(\mathbf{d}_1\) and \(\mathbf{d}_2\). Dividing volume by base area recovers the perpendicular height between the two parallel planes.
+The fraction can also be read as volume over base area. The numerator is the volume of the parallelepiped with edges \(\overrightarrow{P_1 P_2}\), \(\mathbf{d}_1\), and \(\mathbf{d}_2\), and the denominator is the area of the face with sides \(\mathbf{d}_1\) and \(\mathbf{d}_2\). The quotient is the height, which is the distance between the planes.
 
 [CALLOUT]
 id: skew-dist
@@ -33,7 +33,7 @@ d(L_1, L_2) = \frac{\left|\overrightarrow{P_1 P_2} \cdot (\mathbf{d}_1 \times \m
 (2) Coplanarity and intersection check: \(d(L_1, L_2) = 0\) if and only if \(\overrightarrow{P_1 P_2} \cdot (\mathbf{d}_1 \times \mathbf{d}_2) = 0\), which occurs precisely when \(L_1\) and \(L_2\) lie in a common plane and intersect at a point.
 [/CALLOUT]
 
-Look at the side-view diagram below, viewed edge-on along the two parallel planes \(\Pi_1\) and \(\Pi_2\). Drag the slider \(a\) to shift the arbitrary base point \(P_2\) along \(\Pi_2\): although the slanted bridge \(\overrightarrow{P_1 P_2}\) grows longer or shorter, its component along \(\mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2\) remains locked at the true separation \(d(L_1, L_2)\).
+The diagram shows the two planes from the side. Drag the slider \(a\) to move the base point \(P_2\) along \(\Pi_2\). The vector \(\overrightarrow{P_1 P_2}\) changes, but its component along \(\mathbf{n}\) does not.
 
 [GRAPH]
 type: parametric2d
@@ -57,22 +57,22 @@ slider: a | range: -3, 4 | init: 2.5 | step: 0.25
 [CALLOUT]
 id: skew-parallel-warn
 label: Common pitfall
-title: Never apply the skew-line formula to parallel lines
+title: The formula does not work for parallel lines
 tone: caution
 
-If \(L_1\) and \(L_2\) are parallel, then \(\mathbf{d}_1 \times \mathbf{d}_2 = \mathbf{0}\), so [REF: skew-dist.1 | the skew-line distance formula] collapses to \(\frac{0}{0}\)—even when the lines are far apart. Always verify \(\mathbf{d}_1 \times \mathbf{d}_2 \ne \mathbf{0}\) first. When \(\mathbf{d}_1 \times \mathbf{d}_2 = \mathbf{0}\), compute the distance between the parallel lines as the point-to-line distance from any point \(P_2 \in L_2\) to \(L_1\):
+If \(L_1\) and \(L_2\) are parallel, \(\mathbf{d}_1 \times \mathbf{d}_2 = \mathbf{0}\) and [REF: skew-dist.1 | the skew-line formula] becomes \(\frac{0}{0}\), whatever the distance is. So check first that \(\mathbf{d}_1 \times \mathbf{d}_2 \ne \mathbf{0}\). For parallel lines, use the distance from any point \(P_2\) of \(L_2\) to the line \(L_1\):
 \[
 d(L_1, L_2) = \frac{\left\|\overrightarrow{P_1 P_2} \times \mathbf{d}_1\right\|}{\|\mathbf{d}_1\|}.
 \]
 [/CALLOUT]
 
-Let us run a concrete example: compute the shortest distance between \(L_1: \mathbf{r}_1(t) = \langle 0, 1, 2 \rangle + t\langle 1, 2, -1 \rangle\) and \(L_2: \mathbf{r}_2(s) = \langle 2, 0, 1 \rangle + s\langle 2, 1, 1 \rangle\).
+For example, take \(L_1: \mathbf{r}_1(t) = \langle 0, 1, 2 \rangle + t\langle 1, 2, -1 \rangle\) and \(L_2: \mathbf{r}_2(s) = \langle 2, 0, 1 \rangle + s\langle 2, 1, 1 \rangle\).
 - First compute the common normal:
 \[
 \mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2 = \langle 2(1) - (-1)(1),\; (-1)(2) - 1(1),\; 1(1) - 2(2) \rangle = \langle 3, -3, -3 \rangle.
 \]
-Its length is \(\|\mathbf{n}\| = \sqrt{9 + 9 + 9} = 3\sqrt{3}\). (Notice we may factor out \(3\) and work with \(\mathbf{n}' = \langle 1, -1, -1 \rangle\) of length \(\sqrt{3}\) in both numerator and denominator, since any positive scalar multiple cancels in \(\frac{|\overrightarrow{P_1 P_2} \cdot \mathbf{n}|}{\|\mathbf{n}\|}\).)
-- Form the bridge vector \(\overrightarrow{P_1 P_2} = \langle 2 - 0,\; 0 - 1,\; 1 - 2 \rangle = \langle 2, -1, -1 \rangle\).
+We can use \(\langle 1, -1, -1 \rangle\), of length \(\sqrt{3}\), instead of \(\mathbf{n}\), because a common factor cancels in \(\frac{|\overrightarrow{P_1 P_2} \cdot \mathbf{n}|}{\|\mathbf{n}\|}\).
+- The vector from \(P_1\) to \(P_2\) is \(\overrightarrow{P_1 P_2} = \langle 2 - 0,\; 0 - 1,\; 1 - 2 \rangle = \langle 2, -1, -1 \rangle\).
 - Dot with \(\langle 1, -1, -1 \rangle\): \(2(1) + (-1)(-1) + (-1)(-1) = 4\).
 - Thus \(d(L_1, L_2) = \frac{|4|}{\sqrt{3}} = \frac{4\sqrt{3}}{3}\).
 
@@ -88,6 +88,9 @@ L_1:\; \mathbf{r}_1(t) = \langle 1, 0, 2 \rangle + t\langle 1, -1, 1 \rangle \qq
 (C) \(\frac{\sqrt{2}}{2}\)
 (D) \(\frac{1}{3\sqrt{2}}\)
 (E) \(0\)
+[WHY]
+The common normal is \(\langle 1, -1, 1 \rangle \times \langle 2, 1, -1 \rangle = \langle 0, 3, 3 \rangle\), or \(\langle 0, 1, 1 \rangle\), of length \(\sqrt{2}\). With \(\overrightarrow{P_1 P_2} = \langle -1, 2, -1 \rangle\), the dot product is \(2 - 1 = 1\), so the distance is \(\frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}\). The value \(3\) is the numerator with \(\langle 0, 3, 3 \rangle\), before dividing by \(3\sqrt{2}\). The value \(\frac{1}{3\sqrt{2}}\) simplifies the normal above but not below.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -99,15 +102,18 @@ Suppose two lines \(L_1: \mathbf{r}_1(t) = \mathbf{p}_1 + t\mathbf{d}_1\) and \(
 (C) They are coincident lines, so \(d(L_1, L_2) = 0\)
 (D) They are parallel and distinct lines, and \(d(L_1, L_2) = \frac{\|\overrightarrow{P_1 P_2} \times \mathbf{d}_1\|}{\|\mathbf{d}_1\|}\)
 (E) They are parallel and distinct lines, and \(d(L_1, L_2) = \|\overrightarrow{P_1 P_2}\|\)
+[WHY]
+The condition \(\mathbf{d}_1 \times \mathbf{d}_2 = \mathbf{0}\) says that the directions are parallel. The condition \(\overrightarrow{P_1 P_2} \times \mathbf{d}_1 \ne \mathbf{0}\) says that \(P_2\) is not on \(L_1\), so the lines are different. As [REF: skew-parallel-warn | the callout] explains, the skew-line formula gives \(\frac{0}{0}\) here, and we need the distance from a point to a line. The length \(\|\overrightarrow{P_1 P_2}\|\) is that distance only if \(\overrightarrow{P_1 P_2}\) is perpendicular to the lines.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Finding the closest points and the common perpendicular ===
+=== SECTION 2: The closest points and the common perpendicular ===
 
-Knowing that two skew pipes clear each other by \(2\) meters is useful, yet engineers often need more: where on \(L_1\) and where on \(L_2\) does that closest approach occur, and what line segment connects them?
+The distance between two pipes tells whether they fit. To join them with the shortest possible piece, we also need to know where it goes: a point on \(L_1\), a point on \(L_2\), and the segment between them.
 
-Look straight down along the common normal \(\mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2\) onto the plane \(\Pi_1\). Because \(\mathbf{d}_1\) and \(\mathbf{d}_2\) are non-parallel, the shadow of \(L_2\) in \(\Pi_1\) is not parallel to \(L_1\), so the two shadows cross at one unique point. Directly above that crossing sits \(Q_2 = \mathbf{r}_2(s^*) \in L_2\), and directly below it sits \(Q_1 = \mathbf{r}_1(t^*) \in L_1\). The segment \(Q_1 Q_2\) is the unique common perpendicular of \(L_1\) and \(L_2\): it meets \(L_1\) at a right angle and meets \(L_2\) at a right angle.
+Look along the common normal \(\mathbf{n} = \mathbf{d}_1 \times \mathbf{d}_2\). From there the two lines look like two lines of one plane that are not parallel, so they cross at one point. That crossing is really two points, one behind the other: \(Q_1 = \mathbf{r}_1(t^*)\) on \(L_1\) and \(Q_2 = \mathbf{r}_2(s^*)\) on \(L_2\). The segment \(Q_1 Q_2\) has the direction of \(\mathbf{n}\), so it is perpendicular to both lines. It is their common perpendicular.
 
-Drag the slider \(u\) in the top-down projection below (looking along \(\mathbf{n}\)) to slide a point along \(L_1\): its horizontal gap to \(L_2\) closes to zero at the unique crossing where \(Q_1\) sits directly beneath \(Q_2\).
+Drag the slider \(u\) to move a point along \(L_1\) in this view along \(\mathbf{n}\). Its gap to \(L_2\) closes at the crossing, where \(Q_1\) is directly below \(Q_2\).
 
 [GRAPH]
 type: parametric2d
@@ -125,26 +131,26 @@ point: u, 0.5*u + 0.5 | label: \(\mathbf{r}_1(u)\)
 slider: u | range: -1, 3 | init: 0 | step: 0.2
 [/GRAPH]
 
-How do we solve algebraically for the exact parameters \((t^*, s^*)\) of \(Q_1\) and \(Q_2\)? Form the general connecting vector from \(L_1\) to \(L_2\):
+To find \(t^*\) and \(s^*\), write the vector from a point of \(L_1\) to a point of \(L_2\):
 \[
 \mathbf{w}(t, s) = \mathbf{r}_2(s) - \mathbf{r}_1(t) = \overrightarrow{P_1 P_2} + s\mathbf{d}_2 - t\mathbf{d}_1.
 \]
-The vector \(\mathbf{w}(t^*, s^*)\) is perpendicular to both \(L_1\) and \(L_2\) if and only if its dot product with each direction vector vanishes simultaneously:
+It must be perpendicular to both lines, so both dot products are \(0\):
 \[
 \mathbf{w}(t, s) \cdot \mathbf{d}_1 = 0, \qquad \mathbf{w}(t, s) \cdot \mathbf{d}_2 = 0.
 \]
-Expanding these two dot products yields a \(2 \times 2\) linear system in the two scalar unknowns \(t\) and \(s\):
+These are two linear equations in \(t\) and \(s\):
 \[
 (\mathbf{d}_1 \cdot \mathbf{d}_1)\,t - (\mathbf{d}_1 \cdot \mathbf{d}_2)\,s = \overrightarrow{P_1 P_2} \cdot \mathbf{d}_1,
 \]
 \[
 (\mathbf{d}_1 \cdot \mathbf{d}_2)\,t - (\mathbf{d}_2 \cdot \mathbf{d}_2)\,s = \overrightarrow{P_1 P_2} \cdot \mathbf{d}_2.
 \]
-Why is this \(2 \times 2\) system guaranteed to have a unique solution whenever \(L_1\) and \(L_2\) are non-parallel? Compute its coefficient determinant:
+The system has exactly one solution when its determinant is not \(0\). The determinant is
 \[
 -(\mathbf{d}_1 \cdot \mathbf{d}_1)(\mathbf{d}_2 \cdot \mathbf{d}_2) + (\mathbf{d}_1 \cdot \mathbf{d}_2)^2 = -\bigl(\|\mathbf{d}_1\|^2 \|\mathbf{d}_2\|^2 - (\mathbf{d}_1 \cdot \mathbf{d}_2)^2\bigr) = -\|\mathbf{d}_1 \times \mathbf{d}_2\|^2,
 \]
-where the last equality is Lagrange's identity. Because \(\mathbf{d}_1 \times \mathbf{d}_2 \ne \mathbf{0}\), this determinant is strictly nonzero, proving that the closest points \(Q_1\) and \(Q_2\) exist and are unique.
+where the last step is Lagrange's identity. The lines are not parallel, so \(\mathbf{d}_1 \times \mathbf{d}_2 \ne \mathbf{0}\) and the determinant is not \(0\). So \(Q_1\) and \(Q_2\) exist, and there is only one of each.
 
 [CALLOUT]
 id: common-perp
@@ -164,7 +170,7 @@ for the unique parameter pair \((t^*, s^*)\).
 (4) Built-in verification: check that \(\overrightarrow{Q_1 Q_2}\) is a scalar multiple of \(\mathbf{d}_1 \times \mathbf{d}_2\) and that \(\|\overrightarrow{Q_1 Q_2}\|\) matches [REF: skew-dist.1 | the triple-product distance formula].
 [/CALLOUT]
 
-Let us apply [REF: common-perp | the common-perpendicular method] to \(L_1: \mathbf{r}_1(t) = \langle 1, 0, -1 \rangle + t\langle 1, 1, 0 \rangle\) and \(L_2: \mathbf{r}_2(s) = \langle 0, 2, 1 \rangle + s\langle 0, 1, 2 \rangle\).
+Use [REF: common-perp | these steps] with \(L_1: \mathbf{r}_1(t) = \langle 1, 0, -1 \rangle + t\langle 1, 1, 0 \rangle\) and \(L_2: \mathbf{r}_2(s) = \langle 0, 2, 1 \rangle + s\langle 0, 1, 2 \rangle\).
 - First write the connecting vector:
 \[
 \mathbf{w}(t, s) = \mathbf{r}_2(s) - \mathbf{r}_1(t) = \langle -1 - t,\; 2 + s - t,\; 2 + 2s \rangle.
@@ -184,7 +190,7 @@ Let us apply [REF: common-perp | the common-perpendicular method] to \(L_1: \mat
 \[
 Q_1 = \mathbf{r}_1\!\left(-\frac{1}{9}\right) = \left(\frac{8}{9},\; -\frac{1}{9},\; -1\right), \qquad Q_2 = \mathbf{r}_2\!\left(-\frac{11}{9}\right) = \left(0,\; \frac{7}{9},\; -\frac{13}{9}\right).
 \]
-- Independent verification: \(\overrightarrow{Q_1 Q_2} = \left\langle -\frac{8}{9},\; \frac{8}{9},\; -\frac{4}{9} \right\rangle = -\frac{4}{9}\langle 2, -2, 1 \rangle\). Notice \(\mathbf{d}_1 \times \mathbf{d}_2 = \langle 2, -2, 1 \rangle\) has length \(3\), so \(\|\overrightarrow{Q_1 Q_2}\| = \frac{4}{9}\cdot 3 = \frac{4}{3}\). Checking via [REF: skew-dist.1 | the triple-product formula] gives \(\overrightarrow{P_1 P_2} = \langle -1, 2, 2 \rangle\), \(\overrightarrow{P_1 P_2} \cdot \langle 2, -2, 1 \rangle = -2 - 4 + 2 = -4\), and \(d = \frac{|-4|}{3} = \frac{4}{3}\)—an exact match.
+- Check: \(\overrightarrow{Q_1 Q_2} = \langle -\frac{8}{9}, \frac{8}{9}, -\frac{4}{9} \rangle = -\frac{4}{9}\langle 2, -2, 1 \rangle\), a multiple of \(\mathbf{d}_1 \times \mathbf{d}_2 = \langle 2, -2, 1 \rangle\). Its length is \(\frac{4}{9} \cdot 3 = \frac{4}{3}\). [REF: skew-dist.1 | The distance formula] agrees: \(\overrightarrow{P_1 P_2} = \langle -1, 2, 2 \rangle\) and \(\frac{|-2 - 4 + 2|}{3} = \frac{4}{3}\).
 
 [QUESTION 3]
 [ANSWER: B]
@@ -195,6 +201,9 @@ Consider the skew lines \(L_1: \mathbf{r}_1(t) = \langle 1, 0, 0 \rangle + t\lan
 (C) \(Q_1(2, 1, 0)\) and \(Q_2(1, 0, 3)\)
 (D) \(Q_1(0, -1, 0)\) and \(Q_2(1, 2, 5)\)
 (E) \(Q_1(1, 0, 0)\) and \(Q_2(1, -2, 1)\)
+[WHY]
+The connecting vector is \(\mathbf{w} = \langle -t, 1 + s - t, 4 + s \rangle\). The conditions \(\mathbf{w} \cdot \mathbf{d}_1 = 1 + s - 2t = 0\) and \(\mathbf{w} \cdot \mathbf{d}_2 = 5 + 2s - t = 0\) give \(t = -1\) and \(s = -3\), so \(Q_1 = (0, -1, 0)\) and \(Q_2 = (1, -2, 1)\). Then \(\overrightarrow{Q_1 Q_2} = \langle 1, -1, 1 \rangle\), which is \(\mathbf{d}_1 \times \mathbf{d}_2\). The points \((1, 0, 0)\) and \((1, 1, 4)\) are only the base points in the equations.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -210,6 +219,9 @@ equal to \(\sqrt{3}\)?
 (C) \(k = 2\) or \(k = -2\)
 (D) \(k = 4\) or \(k = -2\)
 (E) \(k = -1\) only
+[WHY]
+Here \(\mathbf{d}_1 \times \mathbf{d}_2 = \langle 1, -1, 1 \rangle\) and \(\overrightarrow{P_1 P_2} = \langle 1, 0, k \rangle\), so the distance is \(\frac{|1 + k|}{\sqrt{3}}\). It equals \(\sqrt{3}\) when \(|1 + k| = 3\), that is, \(k = 2\) or \(k = -4\). Keeping only \(k = 2\) forgets that \(L_2\) can pass on either side of \(L_1\). The pair \(\pm 2\) is not symmetric about \(-1\), the value of \(k\) at which the lines meet.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -221,6 +233,9 @@ Find a parametric equation for the common perpendicular segment (for \(0 \le u \
 (C) \(\mathbf{r}(u) = \langle 2, 2, 2 \rangle + u\langle -2, 2, 2 \rangle\)
 (D) \(\mathbf{r}(u) = \langle 1, 2, 1 \rangle + u\langle -2, 2, 2 \rangle\)
 (E) \(\mathbf{r}(u) = \langle -1, 2, 5 \rangle + u\langle 2, -2, -2 \rangle\)
+[WHY]
+The connecting vector is \(\mathbf{w} = \langle -1 - t, s, 5 - s - t \rangle\). The conditions \(4 - s - 2t = 0\) and \(2s + t - 5 = 0\) give \(t = 1\) and \(s = 2\), so \(Q_1 = (1, 2, 1)\), \(Q_2 = (-1, 4, 3)\), and \(\overrightarrow{Q_1 Q_2} = \langle -2, 2, 2 \rangle\). With the vector \(\langle -1, 1, 1 \rangle\) the direction is right, but \(u = 1\) stops halfway. The vector \(\langle -1, 0, 5 \rangle\) joins the base points and is not perpendicular to \(L_1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -232,4 +247,7 @@ A unit cube in \(\mathbb{R}^3\) has opposite corners at \(O(0, 0, 0)\) and \(C(1
 (C) \(\frac{\sqrt{6}}{6}\)
 (D) \(\frac{\sqrt{2}}{2}\)
 (E) \(\frac{\sqrt{6}}{3}\)
+[WHY]
+The directions are \(\langle 1, 1, 1 \rangle\) and \(\langle -1, 1, 0 \rangle\), with cross product \(\langle -1, -1, 2 \rangle\) of length \(\sqrt{6}\). With \(\overrightarrow{OA} = \langle 1, 0, 1 \rangle\), the numerator is \(|-1 + 2| = 1\), so the distance is \(\frac{1}{\sqrt{6}} = \frac{\sqrt{6}}{6}\). The value \(\frac{1}{2}\) is the vertical distance from the center of the cube to the top face. That segment is perpendicular to \(AB\) but not to \(OC\), so it is not the shortest.
+[/WHY]
 [/BONUS]

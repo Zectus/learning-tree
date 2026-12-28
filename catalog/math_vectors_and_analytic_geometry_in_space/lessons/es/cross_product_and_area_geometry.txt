@@ -1,8 +1,8 @@
 === SECTION 1: Construcción de un vector perpendicular a dos direcciones ===
 
-Dados dos vectores no paralelos \(\mathbf{u}\) y \(\mathbf{v}\) en \(\mathbb{R}^3\), estos generan un plano que pasa por el origen. En geometría tridimensional y en física aparece una y otra vez la misma tarea: hallar un vector no nulo que sea simultáneamente ortogonal tanto a \(\mathbf{u}\) como a \(\mathbf{v}\) y cuya longitud codifique el área del paralelogramo que generan. El producto escalar devuelve un escalar, de modo que no puede producir un nuevo vector. Necesitamos un producto genuinamente tridimensional con valor vectorial: el producto vectorial \(\mathbf{u} \times \mathbf{v}\) (también llamado producto cruz).
+Dos vectores no paralelos \(\mathbf{u}\) y \(\mathbf{v}\) generan un plano por el origen. A menudo necesitamos un vector perpendicular a ese plano, es decir, ortogonal tanto a \(\mathbf{u}\) como a \(\mathbf{v}\). El producto escalar no puede darlo, porque su resultado es un número. El producto vectorial \(\mathbf{u} \times \mathbf{v}\) es un vector con esa dirección, y su longitud es el área del paralelogramo de lados \(\mathbf{u}\) y \(\mathbf{v}\).
 
-Para escribir su fórmula sin memorizar seis términos dispersos, introducimos dos notaciones algebraicas abreviadas llamadas determinantes \(2 \times 2\) y \(3 \times 3\) (no hace falta teoría matricial previa: trátalos puramente como reglas de desarrollo):
+Su fórmula es más fácil de recordar con determinantes. Aquí solo los necesitamos como una forma de escribir un cálculo. Para un arreglo de \(2 \times 2\),
 \[
 \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc,
 \]
@@ -10,7 +10,7 @@ y para un arreglo \(3 \times 3\) desarrollado por su primera fila,
 \[
 \begin{vmatrix} r_1 & r_2 & r_3 \\ u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \end{vmatrix} = r_1 \begin{vmatrix} u_2 & u_3 \\ v_2 & v_3 \end{vmatrix} - r_2 \begin{vmatrix} u_1 & u_3 \\ v_1 & v_3 \end{vmatrix} + r_3 \begin{vmatrix} u_1 & u_2 \\ v_1 & v_2 \end{vmatrix}.
 \]
-Observa los signos alternados \(+\), \(-\), \(+\) a lo largo de la fila superior: cada entrada multiplica al determinante \(2 \times 2\) formado al tachar su propia fila y columna, con un signo menos delante del término central.
+Cada elemento de la fila superior multiplica el determinante de \(2 \times 2\) que queda al tachar su fila y su columna. Los signos alternan \(+\), \(-\), \(+\), así que el término central se resta.
 
 [CALLOUT]
 id: cross-def
@@ -28,17 +28,17 @@ En forma de componentes, al distribuir el signo menos de la posición central se
 \]
 [/CALLOUT]
 
-¿Por qué esta combinación exacta garantiza la ortogonalidad respecto de \(\mathbf{u}\) y de \(\mathbf{v}\)? Compruébalo directamente con el producto escalar:
+Para ver que este vector es ortogonal a \(\mathbf{u}\), toma el producto escalar:
 \[
 \mathbf{u} \cdot (\mathbf{u} \times \mathbf{v}) = u_1(u_2 v_3 - u_3 v_2) + u_2(u_3 v_1 - u_1 v_3) + u_3(u_1 v_2 - u_2 v_1).
 \]
-Desarrolla los seis productos: \(u_1 u_2 v_3 - u_1 u_3 v_2 + u_2 u_3 v_1 - u_1 u_2 v_3 + u_1 u_3 v_2 - u_2 u_3 v_1 = 0\): cada término se cancela por parejas. Una cancelación por parejas idéntica verifica \(\mathbf{v} \cdot (\mathbf{u} \times \mathbf{v}) = 0\). Esto también te brinda una comprobación automática sin esfuerzo tras cada cálculo de producto vectorial: haz el producto escalar de tu resultado con \(\mathbf{u}\) y con \(\mathbf{v}\). Si alguno de los dos es no nulo, cometió un error aritmético o de signo (casi siempre olvidar el signo menos delante del término en \(\mathbf{j}\)).
+Los seis productos son \(u_1 u_2 v_3 - u_1 u_3 v_2 + u_2 u_3 v_1 - u_1 u_2 v_3 + u_1 u_3 v_2 - u_2 u_3 v_1\), y se cancelan por pares. Lo mismo ocurre con \(\mathbf{v}\). Esto da una comprobación para cada producto vectorial que calcules: sus productos escalares con \(\mathbf{u}\) y con \(\mathbf{v}\) deben ser ambos \(0\). Si alguno no lo es, revisa primero el signo menos del término en \(\mathbf{j}\).
 
-Desarrolla un ejemplo: sean \(\mathbf{a} = \langle 1, 3, -2 \rangle\) y \(\mathbf{b} = \langle 2, -1, 4 \rangle\). Al aplicar [REF: cross-def | el desarrollo por cofactores]:
+Por ejemplo, sean \(\mathbf{a} = \langle 1, 3, -2 \rangle\) y \(\mathbf{b} = \langle 2, -1, 4 \rangle\). Por [REF: cross-def | la definición]:
 \[
 \mathbf{a} \times \mathbf{b} = \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 1 & 3 & -2 \\ 2 & -1 & 4 \end{vmatrix} = \bigl(3(4) - (-2)(-1)\bigr)\mathbf{i} - \bigl(1(4) - (-2)(2)\bigr)\mathbf{j} + \bigl(1(-1) - 3(2)\bigr)\mathbf{k} = 10\mathbf{i} - 8\mathbf{j} - 7\mathbf{k}.
 \]
-Comprobación rápida de ortogonalidad: \(\mathbf{a} \cdot \langle 10, -8, -7 \rangle = 10 - 24 + 14 = 0\) y \(\mathbf{b} \cdot \langle 10, -8, -7 \rangle = 20 + 8 - 28 = 0\). Ambos se anulan, confirmando nuestro cálculo.
+Comprobación: \(\mathbf{a} \cdot \langle 10, -8, -7 \rangle = 10 - 24 + 14 = 0\) y \(\mathbf{b} \cdot \langle 10, -8, -7 \rangle = 20 + 8 - 28 = 0\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -49,11 +49,14 @@ Sean \(\mathbf{u} = \langle 2, -1, 3 \rangle\) y \(\mathbf{v} = \langle 1, 4, -2
 (C) \(\langle -10, 7, 9 \rangle\)
 (D) \(\langle -10, 7, 7 \rangle\)
 (E) \(6\)
+[WHY]
+Desarrolla: \(\mathbf{u} \times \mathbf{v} = (2 - 12)\mathbf{i} - (-4 - 3)\mathbf{j} + (8 + 1)\mathbf{k} = \langle -10, 7, 9 \rangle\). Comprueba con el producto escalar: \(\mathbf{u} \cdot \langle -10, 7, 9 \rangle = -20 - 7 + 27 = 0\). El vector \(\langle -10, -7, 9 \rangle\) olvida el signo menos del término central, y su producto escalar con \(\mathbf{u}\) es \(14\), no \(0\). Un solo número no puede ser la respuesta, porque un producto vectorial es un vector.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Leyes algebraicas, productos cíclicos de la base y fallo de la asociatividad ===
+=== SECTION 2: Las leyes del producto vectorial ===
 
-A diferencia de la multiplicación de números reales y del producto escalar, el producto vectorial no es conmutativo y no es asociativo. Comprender sus reglas algebraicas exactas evita errores graves de signo y de agrupación.
+Dos leyes conocidas fallan con el producto vectorial: importa el orden de los factores y también cómo se agrupan. Las demás funcionan como cabe esperar.
 
 [CALLOUT]
 id: cross-laws
@@ -76,17 +79,17 @@ Para todos los vectores \(\mathbf{u}, \mathbf{v}, \mathbf{w} \in \mathbb{R}^3\) 
 e invertir cualquier pareja cambia el signo del resultado (\(\mathbf{j} \times \mathbf{i} = -\mathbf{k}\), \(\mathbf{k} \times \mathbf{j} = -\mathbf{i}\), \(\mathbf{i} \times \mathbf{k} = -\mathbf{j}\)).
 [/CALLOUT]
 
-¿Por qué se cumple [REF: cross-laws.1 | la anticonmutatividad]? Intercambiar \(\mathbf{u}\) y \(\mathbf{v}\) en [REF: cross-def | la fórmula por componentes] permuta los dos productos dentro de cada diferencia \(2 \times 2\), convirtiendo \(u_2 v_3 - u_3 v_2\) en \(v_2 u_3 - v_3 u_2 = -(u_2 v_3 - u_3 v_2)\) en las tres posiciones. Tomar \(\mathbf{v} = \mathbf{u}\) fuerza de inmediato \(\mathbf{u} \times \mathbf{u} = -(\mathbf{u} \times \mathbf{u})\), luego \(\mathbf{u} \times \mathbf{u} = \mathbf{0}\).
+[REF: cross-laws.1 | Cambiar el orden] intercambia los dos productos en cada diferencia de [REF: cross-def | la fórmula]. Por ejemplo, \(u_2 v_3 - u_3 v_2\) pasa a ser \(v_2 u_3 - v_3 u_2\), que es su opuesto. Así que todas las componentes cambian de signo. Con \(\mathbf{v} = \mathbf{u}\) esto dice que \(\mathbf{u} \times \mathbf{u} = -(\mathbf{u} \times \mathbf{u})\), y el único vector igual a su opuesto es \(\mathbf{0}\).
 
-De manera crucial, el producto vectorial no es asociativo: en general, \((\mathbf{u} \times \mathbf{v}) \times \mathbf{w} \ne \mathbf{u} \times (\mathbf{v} \times \mathbf{w})\). Pruébalo con los vectores de la base canónica \(\mathbf{i}\), \(\mathbf{i}\) y \(\mathbf{j}\):
+La agrupación también importa: en general, \((\mathbf{u} \times \mathbf{v}) \times \mathbf{w} \ne \mathbf{u} \times (\mathbf{v} \times \mathbf{w})\). Con \(\mathbf{i}\), \(\mathbf{i}\) y \(\mathbf{j}\), una agrupación da
 \[
 (\mathbf{i} \times \mathbf{i}) \times \mathbf{j} = \mathbf{0} \times \mathbf{j} = \mathbf{0},
 \]
-mientras que reagrupar los paréntesis produce
+y la otra da
 \[
 \mathbf{i} \times (\mathbf{i} \times \mathbf{j}) = \mathbf{i} \times \mathbf{k} = -\mathbf{j} \ne \mathbf{0}.
 \]
-Como la agrupación altera el resultado, una cadena sin paréntesis como \(\mathbf{u} \times \mathbf{v} \times \mathbf{w}\) es ambigua y jamás debe escribirse.
+Así que \(\mathbf{u} \times \mathbf{v} \times \mathbf{w}\) sin paréntesis no tiene un significado definido. Escríbelos siempre.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -97,24 +100,27 @@ Usando las leyes algebraicas del producto vectorial, simplifica \((\mathbf{u} + 
 (C) \(7(\mathbf{u} \times \mathbf{v})\)
 (D) \(3\|\mathbf{u}\|^2 - 7(\mathbf{u} \times \mathbf{v}) - 2\|\mathbf{v}\|^2\)
 (E) \(\mathbf{0}\)
+[WHY]
+Desarrolla conservando el orden de los factores: \(3(\mathbf{u} \times \mathbf{u}) - \mathbf{u} \times \mathbf{v} + 6(\mathbf{v} \times \mathbf{u}) - 2(\mathbf{v} \times \mathbf{v})\). El primer término y el último son \(\mathbf{0}\), y \(\mathbf{v} \times \mathbf{u} = -(\mathbf{u} \times \mathbf{v})\), así que el resultado es \(-\mathbf{u} \times \mathbf{v} - 6(\mathbf{u} \times \mathbf{v}) = -7(\mathbf{u} \times \mathbf{v})\). Tratar \(\mathbf{v} \times \mathbf{u}\) como \(\mathbf{u} \times \mathbf{v}\) da \(5(\mathbf{u} \times \mathbf{v})\). Los términos con \(\|\mathbf{u}\|^2\) son propios del producto escalar.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Identidad de Lagrange, magnitud y orientación dextrógira ===
+=== SECTION 3: Longitud y dirección del producto vectorial ===
 
-Ya sabemos que \(\mathbf{u} \times \mathbf{v}\) es ortogonal tanto a \(\mathbf{u}\) como a \(\mathbf{v}\). Quedan dos preguntas geométricas: ¿qué longitud tiene \(\mathbf{u} \times \mathbf{v}\) y en cuál de los dos sentidos perpendiculares opuestos apunta?
+Sabemos que \(\mathbf{u} \times \mathbf{v}\) es ortogonal a \(\mathbf{u}\) y \(\mathbf{v}\). Quedan dos preguntas: cuál es su longitud y cuál de las dos direcciones perpendiculares toma.
 
-Para hallar su longitud, desarrolla \(\|\mathbf{u} \times \mathbf{v}\|^2\) directamente por componentes y compáralo con \(\|\mathbf{u}\|^2 \|\mathbf{v}\|^2 - (\mathbf{u} \cdot \mathbf{v})^2\):
+Para la longitud, escribe \(\|\mathbf{u} \times \mathbf{v}\|^2\) en componentes y desarrolla:
 \[
 \|\mathbf{u} \times \mathbf{v}\|^2 = (u_2 v_3 - u_3 v_2)^2 + (u_3 v_1 - u_1 v_3)^2 + (u_1 v_2 - u_2 v_1)^2
 \]
 \[
 = u_2^2 v_3^2 + u_3^2 v_2^2 + u_3^2 v_1^2 + u_1^2 v_3^2 + u_1^2 v_2^2 + u_2^2 v_1^2 - 2(u_2 u_3 v_2 v_3 + u_1 u_3 v_1 v_3 + u_1 u_2 v_1 v_2).
 \]
-Entretanto,
+Compáralo con
 \[
 \|\mathbf{u}\|^2 \|\mathbf{v}\|^2 - (\mathbf{u} \cdot \mathbf{v})^2 = (u_1^2 + u_2^2 + u_3^2)(v_1^2 + v_2^2 + v_3^2) - (u_1 v_1 + u_2 v_2 + u_3 v_3)^2.
 \]
-Al desarrollar ambos productos se cancelan los términos diagonales \(u_1^2 v_1^2 + u_2^2 v_2^2 + u_3^2 v_3^2\) y quedan exactamente los mismos seis términos cruzados al cuadrado menos los mismos tres dobles productos cruzados. Así queda demostrada la identidad de Lagrange:
+Al desarrollar, los términos \(u_1^2 v_1^2\), \(u_2^2 v_2^2\) y \(u_3^2 v_3^2\) se cancelan, y lo que queda es la expresión anterior, término a término. Esta es la identidad de Lagrange:
 \[
 \|\mathbf{u} \times \mathbf{v}\|^2 = \|\mathbf{u}\|^2 \|\mathbf{v}\|^2 - (\mathbf{u} \cdot \mathbf{v})^2.
 \]
@@ -122,7 +128,7 @@ Ahora sustituye la fórmula geométrica del producto escalar \(\mathbf{u} \cdot 
 \[
 \|\mathbf{u} \times \mathbf{v}\|^2 = \|\mathbf{u}\|^2 \|\mathbf{v}\|^2 (1 - \cos^2\theta) = \|\mathbf{u}\|^2 \|\mathbf{v}\|^2 \sin^2\theta.
 \]
-Como \(0 \le \theta \le \pi\) implica \(\sin\theta \ge 0\), al extraer la raíz cuadrada no negativa resulta la fórmula geométrica de la magnitud.
+Para \(0 \le \theta \le \pi\) el seno no es negativo, así que la raíz cuadrada es \(\|\mathbf{u}\|\|\mathbf{v}\|\sin\theta\).
 
 [CALLOUT]
 id: cross-geom
@@ -137,9 +143,9 @@ Sean \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^3\) vectores no nulos con ángulo \
 (3) Criterio de paralelismo: \(\mathbf{u} \times \mathbf{v} = \mathbf{0}\) si y solo si \(\mathbf{u}\) y \(\mathbf{v}\) son paralelos (es decir, \(\theta = 0\) o \(\theta = \pi\), o uno de los vectores es \(\mathbf{0}\)).
 [/CALLOUT]
 
-Advierte cómo [REF: cross-geom.3 | el criterio de paralelismo] complementa la prueba de ortogonalidad del producto escalar: \(\mathbf{u} \cdot \mathbf{v} = 0\) detecta vectores perpendiculares (\(\cos\theta = 0\)), mientras que \(\mathbf{u} \times \mathbf{v} = \mathbf{0}\) detecta vectores paralelos (\(\sin\theta = 0\)). Nota también por qué la regla de la mano derecha concuerda con [REF: cross-laws.4 | nuestros productos cíclicos de la base]: curvar los dedos derechos de \(\mathbf{i}\) a \(\mathbf{j}\) hace que el pulgar apunte a lo largo de \(+\mathbf{k}\), coincidiendo con \(\mathbf{i} \times \mathbf{j} = \mathbf{k}\).
+Los dos productos dan dos pruebas. El producto escalar es \(0\) cuando los vectores son perpendiculares, y por [REF: cross-geom.3 | el criterio de paralelismo] el producto vectorial es \(\mathbf{0}\) cuando son paralelos. La regla de la mano derecha concuerda con [REF: cross-laws.4 | los productos de los vectores de la base]: si los dedos se curvan de \(\mathbf{i}\) a \(\mathbf{j}\), el pulgar apunta a lo largo de \(\mathbf{k}\), y \(\mathbf{i} \times \mathbf{j} = \mathbf{k}\).
 
-=== SECTION 4: Áreas espaciales, direcciones perpendiculares y torque ===
+=== SECTION 4: Áreas, direcciones perpendiculares y torque ===
 
 Coloca dos vectores no paralelos \(\mathbf{u}\) y \(\mathbf{v}\) cola con cola en \(\mathbb{R}^3\). Generan un paralelogramo cuya base tiene longitud \(\|\mathbf{u}\|\) y cuya altura perpendicular es \(h = \|\mathbf{v}\|\sin\theta\). Multiplicar la base por la altura da
 \[
@@ -150,7 +156,7 @@ Dividir el paralelogramo a lo largo de una diagonal produce dos triángulos cong
 \text{Área}(\triangle PQR) = \frac{1}{2}\|\overrightarrow{PQ} \times \overrightarrow{PR}\|.
 \]
 
-Arrastra el deslizador del ángulo \(a\) (en radianes) siguiente para observar el paralelogramo generado por \(\mathbf{u} = \langle 3, 0 \rangle\) y \(\mathbf{v} = \langle 2\cos a, 2\sin a \rangle\). Su área \(\|\mathbf{u} \times \mathbf{v}\| = 6\sin a\) alcanza su máximo cuando los lados son perpendiculares (\(a = \pi/2\)) y colapsa a \(0\) cuando el paralelogramo se aplasta sobre el eje \(x\) (\(a \to 0\) o \(a \to \pi\)).
+Arrastra el deslizador \(a\), en radianes, para cambiar el ángulo del paralelogramo de lados \(\mathbf{u} = \langle 3, 0 \rangle\) y \(\mathbf{v} = \langle 2\cos a, 2\sin a \rangle\). El área es \(6\sin a\): es máxima cuando los lados son perpendiculares y se acerca a \(0\) cuando se vuelven paralelos.
 
 [GRAPH]
 type: parametric2d
@@ -171,17 +177,17 @@ point: 2*cos(a), 2*sin(a) | label: \(\mathbf{v}\)
 slider: a | range: 0.15, 2.95 | init: 1.0 | step: 0.1
 [/GRAPH]
 
-Dos aplicaciones cotidianas adicionales se deducen directamente de [REF: cross-geom | el teorema geométrico]:
-1. Normales unitarios a un par de direcciones: dados dos vectores no paralelos \(\mathbf{a}\) y \(\mathbf{b}\), todo vector ortogonal a ambos es un múltiplo escalar de \(\mathbf{a} \times \mathbf{b}\). Normalizar produce exactamente dos vectores unitarios perpendiculares tanto a \(\mathbf{a}\) como a \(\mathbf{b}\):
+Dos usos más de [REF: cross-geom | la descripción geométrica]:
+1. Vectores normales unitarios. Si \(\mathbf{a}\) y \(\mathbf{b}\) no son paralelos, todo vector ortogonal a ambos es un múltiplo de \(\mathbf{a} \times \mathbf{b}\). Exactamente dos de esos múltiplos tienen longitud \(1\):
 \[
 \pm \frac{\mathbf{a} \times \mathbf{b}}{\|\mathbf{a} \times \mathbf{b}\|}.
 \]
-Nunca olvides el signo \(\pm\) cuando un problema pida «todos los vectores unitarios ortogonales tanto a \(\mathbf{a}\) como a \(\mathbf{b}\)».
-2. Momento de fuerza (torque) físico: cuando se aplica una fuerza \(\mathbf{F}\) en un punto con vector de posición \(\mathbf{r}\) respecto de un pivote \(O\), su efecto de giro (torque) alrededor de \(O\) es el vector
+Cuando un problema pide todos los vectores unitarios ortogonales a \(\mathbf{a}\) y \(\mathbf{b}\), la respuesta necesita ambos signos.
+2. Torque. Si una fuerza \(\mathbf{F}\) actúa en un punto con vector de posición \(\mathbf{r}\) respecto de un pivote \(O\), su efecto de giro alrededor de \(O\) es el vector
 \[
 \boldsymbol{\tau} = \mathbf{r} \times \mathbf{F}.
 \]
-Su magnitud \(\|\boldsymbol{\tau}\| = \|\mathbf{r}\|\,\|\mathbf{F}\|\sin\theta\) mide el brazo de palanca multiplicado por la componente perpendicular de la fuerza \(F_\perp = \|\mathbf{F}\|\sin\theta\) (tirar directamente a lo largo de la llave da \(\theta = 0\) y torque nulo), y su dirección apunta a lo largo del eje de rotación dado por la regla de la mano derecha. Recuerda que el orden importa: \(\mathbf{r} \times \mathbf{F}\), no \(\mathbf{F} \times \mathbf{r}\).
+Su magnitud, \(\|\mathbf{r}\|\|\mathbf{F}\|\sin\theta\), es la distancia al pivote por la parte de la fuerza perpendicular a \(\mathbf{r}\). Tirar a lo largo de la llave da \(\theta = 0\) y ningún torque. Su dirección es el eje de giro, según la regla de la mano derecha, así que el orden \(\mathbf{r} \times \mathbf{F}\) importa.
 
 [QUESTION 3]
 [ANSWER: B]
@@ -192,6 +198,9 @@ Su magnitud \(\|\boldsymbol{\tau}\| = \|\mathbf{r}\|\,\|\mathbf{F}\|\sin\theta\)
 (C) \(\frac{5}{2}\)
 (D) \(\frac{\sqrt{35}}{2}\)
 (E) \(\sqrt{21}\)
+[WHY]
+Desde \(P\), \(\overrightarrow{PQ} = \langle 2, 1, -1 \rangle\) y \(\overrightarrow{PR} = \langle 1, 3, 2 \rangle\), y su producto vectorial es \(\langle 5, -5, 5 \rangle\), de longitud \(5\sqrt{3}\). El triángulo es la mitad del paralelogramo, así que su área es \(\frac{5\sqrt{3}}{2}\). El valor \(5\sqrt{3}\) es el área del paralelogramo entero.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -203,6 +212,9 @@ Halla todos los vectores unitarios en \(\mathbb{R}^3\) que son ortogonales tanto
 (C) \(\pm\left\langle \frac{1}{\sqrt{3}},\; \frac{1}{\sqrt{3}},\; -\frac{1}{\sqrt{3}} \right\rangle\)
 (D) \(\pm\langle 4, -4, -4 \rangle\)
 (E) \(\pm\left\langle \frac{1}{3},\; -\frac{1}{3},\; -\frac{1}{3} \right\rangle\)
+[WHY]
+Calcula \(\mathbf{a} \times \mathbf{b} = \langle 4 - 0, -(2 + 2), 0 - 4 \rangle = \langle 4, -4, -4 \rangle\), de longitud \(4\sqrt{3}\). Dividir entre la longitud deja \(\langle \frac{1}{\sqrt{3}}, -\frac{1}{\sqrt{3}}, -\frac{1}{\sqrt{3}} \rangle\), y su opuesto también es ortogonal a ambos vectores, así que la respuesta necesita \(\pm\). Los vectores \(\pm\langle 4, -4, -4 \rangle\) son ortogonales pero no unitarios.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -214,6 +226,9 @@ Supón que \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^3\) satisfacen \(\|\mathbf{u}
 (C) \(16\)
 (D) \(\sqrt{208}\)
 (E) \(20\)
+[WHY]
+La identidad de Lagrange da \(\|\mathbf{u} \times \mathbf{v}\|^2 = 25 \cdot 16 - (-12)^2 = 400 - 144 = 256\), así que la longitud es \(16\). El valor \(20\) es \(\|\mathbf{u}\|\|\mathbf{v}\|\), lo que exigiría \(\sin\theta = 1\), es decir, un producto escalar de \(0\). El valor \(8\) es \(20 - 12\): la identidad resta cuadrados, no los números mismos.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -225,6 +240,9 @@ Una llave inglesa yace a lo largo del semieje \(x\) positivo desde un perno en e
 (C) \(\langle 4, 8, -6 \rangle\)
 (D) \(\langle 0, 6, 8 \rangle\)
 (E) \(\langle 0, 6, -8 \rangle\)
+[WHY]
+Con \(\mathbf{r} = \langle 0.4, 0, 0 \rangle\), \(\mathbf{r} \times \mathbf{F} = \langle 0, -(0.4)(-15), (0.4)(20) \rangle = \langle 0, 6, 8 \rangle\). La componente \(x\) de la fuerza no interviene, porque tira a lo largo de la llave. El vector \(\langle 0, -6, -8 \rangle\) es \(\mathbf{F} \times \mathbf{r}\), el orden equivocado. El vector \(\langle 0, -6, 8 \rangle\) olvida el signo menos del término en \(\mathbf{j}\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -236,4 +254,7 @@ Evalúa \((\mathbf{i} \times \mathbf{j}) \times \mathbf{j}\) e \(\mathbf{i} \tim
 (C) \(\mathbf{0}\) y \(-\mathbf{i}\)
 (D) \(-\mathbf{i}\) y \(-\mathbf{i}\)
 (E) \(\mathbf{k}\) y \(\mathbf{0}\)
+[WHY]
+En la primera, \(\mathbf{i} \times \mathbf{j} = \mathbf{k}\), y luego \(\mathbf{k} \times \mathbf{j} = -\mathbf{i}\), porque \(\mathbf{j} \times \mathbf{k} = \mathbf{i}\) y el orden está invertido. En la segunda, \(\mathbf{j} \times \mathbf{j} = \mathbf{0}\), así que el resultado es \(\mathbf{0}\). Las dos agrupaciones difieren, de modo que el producto vectorial no es asociativo. Responder \(+\mathbf{i}\) usa \(\mathbf{j} \times \mathbf{k}\) en vez de \(\mathbf{k} \times \mathbf{j}\).
+[/WHY]
 [/BONUS]
