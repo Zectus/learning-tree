@@ -1,6 +1,6 @@
 === SECTION 1: Las reglas de la suma y del producto en el conteo ===
 
-Todo problema de conteo finito pide la cardinalidad \(|A|\) de cierto conjunto finito \(A\) de configuraciones. Enumerar cada elemento uno por uno fracasa en cuanto \(|A|\) alcanza unas cuantas decenas; en su lugar, descomponemos \(A\) en piezas más simples cuyos tamaños se combinan aritméticamente. Dos reglas fundamentales gobiernan las dos formas básicas de combinar elecciones: alternativas mutuamente excluyentes («o esto o aquello») y etapas secuenciales («primero esto, luego aquello»).
+Un problema de conteo finito pregunta por el tamaño \(|A|\) de un conjunto finito \(A\). Enumerar los elementos deja de ser práctico cuando hay unas pocas decenas, así que partimos \(A\) en trozos más sencillos cuyos tamaños se puedan sumar o multiplicar. Dos reglas cubren las dos situaciones básicas: alternativas («o esto o aquello») y etapas («primero esto, luego aquello»).
 
 [CALLOUT]
 id: sum-product-rules
@@ -19,11 +19,11 @@ tone: key
 Más en general, si un conjunto finito de resultados puede construirse de manera única mediante una secuencia de \(m\) etapas tal que la etapa \(i\) ofrece siempre exactamente \(n_i\) opciones —sin importar qué elecciones se hicieron en las etapas \(1, \dots, i - 1\)—, entonces el número total de resultados es \(n_1 n_2 \cdots n_m\).
 [/CALLOUT]
 
-Presta mucha atención a las dos condiciones clave ocultas dentro de [REF: sum-product-rules | estas reglas]:
+Cada una de [REF: sum-product-rules | estas reglas] tiene una condición que hay que comprobar antes de usarla:
 - En [REF: sum-product-rules.1 | la Regla de la Suma], los conjuntos deben ser disjuntos dos a dos. Supón que cuentas los enteros en \(\{1, 2, \dots, 30\}\) divisibles por \(2\) o por \(3\). Hay \(15\) múltiplos de \(2\) y \(10\) múltiplos de \(3\), pero la respuesta no es \(15 + 10 = 25\): los cinco múltiplos de \(6\) (\(6, 12, 18, 24, 30\)) están en ambos conjuntos y se contaron dos veces. Cuando los conjuntos se traslapen, particiona primero en subcasos genuinamente disjuntos (aquí: múltiplos de \(2\) da \(15\), más múltiplos impares de \(3\), es decir \(3, 9, 15, 21, 27\), dando \(15 + 5 = 20\)) o espera a la maquinaria general de inclusión-exclusión desarrollada más adelante en esta secuencia.
 - En [REF: sum-product-rules.2 | la Regla del Producto], el número de opciones en la etapa \(i\) debe ser independiente de las elecciones anteriores. El conjunto concreto de opciones disponibles en la etapa \(i\) puede cambiar (por ejemplo, elegir sin reemplazo deja distintos elementos restantes), siempre que el conteo \(n_i\) de opciones disponibles sea el mismo en toda rama.
 
-Observa qué sucede cuando falla esa condición de invarianza.
+El siguiente ejemplo muestra qué hacer cuando falla esa segunda condición.
 
 Ejemplo resuelto: ¿Cuántos enteros positivos de \(3\) dígitos (de \(100\) a \(999\)) son pares y tienen sus tres dígitos distintos?
 
@@ -37,10 +37,10 @@ El remedio es combinar [REF: sum-product-rules.1 | la Regla de la Suma] con [REF
 - Caso 2 (dígito de las centenas par): \(4\) opciones para las centenas (\(2, 4, 6, 8\)), luego \(4\) opciones para las unidades (los cuatro dígitos pares restantes), luego \(8\) opciones para las decenas. Conteo: \(4 \cdot 4 \cdot 8 = 128\).
 Como ambos casos son disjuntos y cubren todo entero válido, la Regla de la Suma da \(200 + 128 = 328\).
 
-Como verificación de cordura, divide según el dígito de las unidades en su lugar:
+Para comprobar el resultado, divide ahora según el dígito de las unidades:
 - Caso A (el dígito de las unidades es \(0\)): \(1\) opción para unidades, \(9\) opciones para centenas (\(1\)–\(9\)), \(8\) opciones para decenas \(\implies 1 \cdot 9 \cdot 8 = 72\).
 - Caso B (dígito de las unidades en \(\{2, 4, 6, 8\}\)): \(4\) opciones para unidades, \(8\) opciones para centenas (\(1\)–\(9\) salvo el dígito de las unidades), \(8\) opciones para decenas (\(0\)–\(9\) salvo los dos dígitos ya usados) \(\implies 4 \cdot 8 \cdot 8 = 256\).
-Total: \(72 + 256 = 328\), confirmando la respuesta de forma independiente.
+Total: \(72 + 256 = 328\), la misma respuesta.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -51,11 +51,14 @@ Total: \(72 + 256 = 328\), confirmando la respuesta de forma independiente.
 (C) \(136\)
 (D) \(144\)
 (E) \(162\)
+[WHY]
+El dígito de las unidades es \(0\) o \(5\), y los casos son distintos. Con \(0\): \(9\) opciones para las centenas y \(8\) para las decenas, \(72\). Con \(5\): las centenas no pueden ser \(0\) ni \(5\), así que hay \(8\) opciones, y luego \(8\) para las decenas, \(64\). El total es \(136\). Tratar igual ambos casos da \(144\), porque olvida que al usar el \(5\) en las unidades desaparece una opción para las centenas.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: La Regla del Complemento y la Regla de la División ===
 
-Muchos problemas de conteo son incómodos de contar directamente porque sus condiciones se dividen en posibilidades solapadas («contiene al menos una vocal») o porque un procedimiento secuencial natural genera múltiples veces cada configuración objetivo. Otras dos reglas fundamentales resuelven exactamente estas situaciones.
+Algunos conjuntos son incómodos de contar directamente, porque la condición se divide en posibilidades que se superponen («contiene al menos una vocal») o porque el procedimiento natural produce cada objeto varias veces. Otras dos reglas resuelven estas situaciones.
 
 [CALLOUT]
 id: comp-div-rules
@@ -75,14 +78,14 @@ tone: key
 
 Considera [REF: comp-div-rules.1 | la Regla del Complemento] en una restricción de «al menos uno»: ¿cuántas cadenas de \(4\) letras sobre el alfabeto \(\{A, B, C, D, E\}\) contienen al menos una vocal (\(A\) o \(E\))?
 
-Observa primero el error más frecuente de principiantes: el sobreconteo oculto. Alguien podría decir: «Elige una de las \(4\) posiciones para poner una vocal (\(4\) maneras), elige una vocal para esa posición (\(2\) maneras) y llena las \(3\) posiciones restantes con cualquiera de las \(5\) letras (\(5^3 = 125\) maneras), dando \(4 \cdot 2 \cdot 125 = 1000\)». Esa respuesta es imposible: el universo entero de cadenas de \(4\) letras sobre un alfabeto de \(5\) letras tiene tamaño solo \(5^4 = 625\). ¿Por qué se pasó la fórmula? Porque una cadena como \(AABE\) tiene tres vocales, así que se generó tres veces distintas: una con la posición \(1\) designada como «la casilla vocal elegida», otra con la posición \(2\) y otra con la posición \(4\).
+Primero, un intento que cuenta de más: «Elige una de las \(4\) posiciones para una vocal (\(4\) formas), elige una vocal para esa posición (\(2\) formas) y llena las \(3\) posiciones restantes con cualquiera de las \(5\) letras (\(5^3 = 125\) formas), lo que da \(4 \cdot 2 \cdot 125 = 1000\)». No puede ser correcto, porque hay solo \(5^4 = 625\) cadenas en total. La razón es que una cadena como \(AABE\) tiene tres vocales, así que se produjo tres veces: una con la posición \(1\) como vocal elegida, otra con la posición \(2\) y otra con la posición \(4\).
 
-Usar [REF: comp-div-rules.1 | la Regla del Complemento] vuelve el problema inmediato. El universo \(U\) de todas las cadenas de \(4\) letras tiene tamaño \(|U| = 5^4 = 625\). El complemento \(U \setminus A\) consta de cadenas sin vocales —construidas estrictamente con \(\{B, C, D\}\)—, así que \(|U \setminus A| = 3^4 = 81\). Por tanto,
+Con la [REF: comp-div-rules.1 | Regla del Complemento] contamos lo contrario. El conjunto \(U\) de todas las cadenas de \(4\) letras tiene tamaño \(|U| = 5^4 = 625\). Las cadenas sin vocales usan solo \(\{B, C, D\}\), así que \(|U \setminus A| = 3^4 = 81\). Por tanto
 \[
 |A| = 625 - 81 = 544.
 \]
 
-Considera ahora [REF: comp-div-rules.2 | la Regla de la División]. Su poder proviene de permitirte contar de una manera sobreespecificada cómoda (por ejemplo, con un orden artificial) y luego dividir por el factor exacto de simetría \(k\) —siempre que \(k\) sea estrictamente constante en toda configuración objetivo.
+La [REF: comp-div-rules.2 | Regla de la División] nos permite contar de una manera cómoda que produce repeticiones, por ejemplo con un orden artificial, y luego dividir entre el número de repeticiones \(k\). Esto funciona solo si \(k\) es el mismo para todos los objetos.
 
 Ejemplo resuelto 1 (Apretones de manos): En una reunión de \(n\) personas, cada par de personas distintas se da la mano una vez. ¿Cuántos apretones de manos ocurren?
 Forma un par ordenado \((u, v)\) de personas distintas: \(n\) opciones para \(u\) y \(n - 1\) opciones para \(v\), dando \(|X| = n(n - 1)\) pares ordenados. Cada apretón no ordenado \(\{u, v\}\) corresponde exactamente a \(k = 2\) pares ordenados, \((u, v)\) y \((v, u)\). Por [REF: comp-div-rules.2 | la Regla de la División], hay \(\frac{n(n - 1)}{2}\) apretones de manos.
@@ -103,6 +106,9 @@ Cada emparejamiento proviene de exactamente \(k = 2 \cdot 2 \cdot 2 = 8\) listad
 (C) \(1080\)
 (D) \(1260\)
 (E) \(1290\)
+[WHY]
+«Al menos uno repetido» es lo contrario de «todos distintos». Hay \(6^4 = 1296\) códigos, y \(6 \cdot 5 \cdot 4 \cdot 3 = 360\) tienen todos los dígitos distintos, así que \(1296 - 360 = 936\). El número \(360\) por sí solo responde a la pregunta contraria. Contar las repeticiones directamente es arriesgado, porque el dígito repetido puede aparecer dos, tres o cuatro veces, y también puede haber dos pares.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -114,11 +120,14 @@ Supón que queremos contar cadenas de \(4\) letras sobre \(\{R, B\}\) salvo inve
 (C) La Regla de la División falla porque las cadenas de longitud \(4\) tienen \(2\) palíndromos; dividir da \(2 + (14 / 2) = 9\) patrones.
 (D) La Regla de la División exige una multiplicidad constante \(k\), pero los \(4\) palíndromos (\(RRRR, RBBR, BRRB, BBBB\)) son iguales a sus propias reversas (\(k = 1\)) mientras que los \(12\) no palíndromos se emparejan (\(k = 2\)); separar casos da \(4 + (12 / 2) = 10\) patrones.
 (E) La Regla de la División falla porque \(4\) es par, y el verdadero número de patrones es \(12\).
+[WHY]
+Dividir entre \(2\) exige que cada patrón provenga de exactamente dos cadenas. Un palíndromo es su propia inversa, así que proviene de una sola. Para longitud \(4\), las dos primeras letras determinan el palíndromo, lo que da \(2^2 = 4\), no \(2\). Las otras \(12\) cadenas se emparejan en \(6\) patrones, y \(4 + 6 = 10\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Conteo por biyección, subconjuntos y funciones ===
 
-A menudo, la manera más aguda de determinar \(|A|\) no es contar \(A\) directamente, sino construir un diccionario exacto uno a uno entre \(A\) y otro conjunto finito \(B\) cuyo tamaño ya conoces.
+A veces la forma más fácil de hallar \(|A|\) no es contar \(A\), sino emparejar sus elementos uno a uno con los de otro conjunto \(B\) cuyo tamaño ya conocemos.
 
 Recuerda que una función \(f : A \to B\) es una biyección (correspondencia uno a uno) si es tanto inyectiva (entradas distintas en \(A\) producen salidas distintas en \(B\)) como sobreyectiva (todo elemento de \(B\) es la salida \(f(a)\) para algún \(a \in A\)). Equivalentemente, \(f\) posee una función inversa \(f^{-1} : B \to A\) que revierte la codificación.
 
@@ -134,7 +143,7 @@ Si existe una biyección \(f : A \to B\) entre dos conjuntos finitos \(A\) y \(B
 \]
 [/CALLOUT]
 
-Dos fórmulas fundamentales de la matemática discreta salen directamente de [REF: bijection-rule | la Regla de la Biyección] combinada con [REF: sum-product-rules.2 | la Regla del Producto].
+La [REF: bijection-rule | Regla de la Biyección] y la [REF: sum-product-rules.2 | Regla del Producto] juntas dan dos fórmulas que se usan constantemente.
 
 1. Contar subconjuntos de un conjunto de \(n\) elementos: Sea \(S = \{s_1, s_2, \dots, s_n\}\) un conjunto finito de tamaño \(n \ge 0\), y denota por \(\mathcal{P}(S)\) el conjunto de todos los subconjuntos de \(S\) (incluidos \(\emptyset\) y el propio \(S\)). Define una aplicación \(f\) de \(\mathcal{P}(S)\) al conjunto \(\{0, 1\}^n\) de cadenas binarias de longitud \(n\), \((b_1, b_2, \dots, b_n)\), poniendo
 \[
@@ -152,7 +161,7 @@ n^m = |B|^{|A|}
 \]
 funciones de un dominio \(A\) de \(m\) elementos a un codominio \(B\) de \(n\) elementos.
 
-Cuídate del desliz entre base y exponente: los principiantes intercambian habitualmente \(n^m\) y \(m^n\). Haz siempre una pequeña comprobación de cordura: si \(|A| = 1\) y \(|B| = 3\), ¿cuántas funciones envían un elemento a un conjunto de \(3\) elementos? Claramente \(3\) (elegir cuál de las \(3\) salidas alcanza esa única entrada), concordando con \(|B|^{|A|} = 3^1 = 3\) en lugar de \(1^3 = 1\). Cada uno de los \(m\) elementos del dominio elige independientemente entre los \(n\) elementos del codominio, dando \(n \cdot n \cdots n = n^m\).
+Es fácil intercambiar \(n^m\) y \(m^n\). Un caso pequeño lo resuelve: si \(|A| = 1\) y \(|B| = 3\), hay \(3\) funciones, una por cada salida posible de la única entrada. Eso coincide con \(|B|^{|A|} = 3^1 = 3\), no con \(1^3 = 1\). Cada una de las \(m\) entradas elige de forma independiente entre \(n\) salidas, lo que da \(n \cdot n \cdots n = n^m\).
 
 [TABLE]
 Regla de conteo | Fórmula central | Cuándo aplica | Error principal a evitar
@@ -172,6 +181,9 @@ Sean \(A = \{1, 2, 3, 4, 5\}\) y \(B = \{x, y, z\}\). ¿Cuántas funciones \(f :
 (C) \(144\)
 (D) \(162\)
 (E) \(243\)
+[WHY]
+Elige las salidas entrada por entrada: \(f(1)\) tiene \(3\) opciones, \(f(2)\) tiene \(2\) porque debe ser distinta, \(f(3)\) y \(f(4)\) tienen \(3\) cada una, y \(f(5)\) tiene \(2\). El producto es \(3 \cdot 2 \cdot 3 \cdot 3 \cdot 2 = 108\). El valor \(162\) usa solo la primera restricción, y \(243 = 3^5\) no usa ninguna. Las salidas se pueden repetir salvo en el par \(1, 2\), así que nada más se reduce.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -187,6 +199,9 @@ Usando esta aplicación junto con las reglas de esta lección, ¿cuánto vale \(
 (C) \(|\mathcal{E}| = 2^{n-1}\), porque \(\phi\) es su propia inversa y por tanto una biyección entre \(\mathcal{E}\) y \(\mathcal{O}\), de modo que \(|\mathcal{E}| = |\mathcal{O}|\) y la Regla de la Suma sobre la partición disjunta \(\mathcal{P}(S) = \mathcal{E} \cup \mathcal{O}\) da \(2|\mathcal{E}| = 2^n\).
 (D) \(|\mathcal{E}| = 2^{n-1}\) cuando \(n\) es par, y \(|\mathcal{E}| = 2^{n-1} + 1\) cuando \(n\) es impar.
 (E) \(|\mathcal{E}| = 2^{n-2}\), porque tanto el elemento \(1\) como el elemento \(n\) deben alternarse juntos.
+[WHY]
+Añadir o quitar el \(1\) cambia el tamaño en uno, así que convierte subconjuntos pares en impares, y repetirlo lo deshace. Entonces \(\phi\) es una biyección, \(|\mathcal{E}| = |\mathcal{O}|\), y cada uno es la mitad de \(2^n\). El conjunto vacío no es una excepción: va a \(\{1\}\). La paridad de \(n\) tampoco importa, porque la aplicación solo necesita un elemento que añadir o quitar.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -198,6 +213,9 @@ Sea \(S = \{1, 2, \dots, n\}\) con \(n \ge 1\). ¿Cuántos pares ordenados de su
 (C) \(2^{n+1} - 1\)
 (D) \(n^3\)
 (E) \(3^n\)
+[WHY]
+Decide para cada elemento de \(S\) dónde va. Con \(A \subseteq B\) hay tres posibilidades: en ambos, solo en \(B\) o en ninguno. Las elecciones son independientes, así que hay \(3 \cdot 3 \cdots 3 = 3^n\) pares. Sin la condición habría cuatro posibilidades por elemento, lo que da \(4^n = 2^{2n}\); la condición elimina «en \(A\) pero no en \(B\)».
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -209,4 +227,7 @@ El entero positivo \(720\) tiene factorización prima \(720 = 2^4 \cdot 3^2 \cdo
 (C) \(29\)
 (D) \(30\)
 (E) \(34\)
+[WHY]
+En total hay \(5 \cdot 3 \cdot 2 = 30\) divisores. Los que no son divisibles ni entre \(2\) ni entre \(3\) tienen \(a = b = 0\), lo que deja \(1\) y \(5\), así que \(30 - 2 = 28\). Restar solo \(1\) olvida el divisor \(5\). Sumar directamente los múltiplos de \(2\) y de \(3\), \(24 + 20\), supera el total porque los múltiplos de \(6\) se cuentan dos veces.
+[/WHY]
 [/BONUS]

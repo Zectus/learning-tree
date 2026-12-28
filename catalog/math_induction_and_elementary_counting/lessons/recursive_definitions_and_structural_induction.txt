@@ -1,12 +1,12 @@
 === SECTION 1: Recursive specifications of sequences and closed-form verification ===
 
-There are two fundamentally different ways to specify a sequence \((a_n)_{n \ge 0}\). A closed-form formula computes \(a_n\) directly from the index \(n\) in one shot, such as \(a_n = 2^n + 3^n\). A recursive definition, by contrast, specifies one or more initial (base) values together with a recurrence rule that builds each later term from earlier terms, such as
+There are two ways to specify a sequence \((a_n)_{n \ge 0}\). A closed-form formula computes \(a_n\) directly from the index \(n\), such as \(a_n = 2^n + 3^n\). A recursive definition gives one or more initial values together with a rule that builds each later term from earlier ones, such as
 \[
 a_0 = 2, \qquad a_1 = 5, \qquad a_n = 5a_{n-1} - 6a_{n-2} \quad (n \ge 2).
 \]
 Computing the first few terms from the recurrence gives \(a_2 = 5(5) - 6(2) = 13\), \(a_3 = 5(13) - 6(5) = 35\), and \(a_4 = 5(35) - 6(13) = 97\). Compare those with \(2^n + 3^n\): \(1 + 1 = 2\), \(2 + 3 = 5\), \(4 + 9 = 13\), \(8 + 27 = 35\), \(16 + 81 = 97\).
 
-We do not develop general algebraic solvers (such as characteristic equations or generating functions) in this lesson; instead, strong induction gives a clean, completely rigorous way to verify any supplied closed form or identity for a recursively defined sequence.
+The two agree so far. This lesson does not show how to find a closed form (there are methods for that, such as characteristic equations); it shows how to prove one, or any other identity for a recursive sequence, with strong induction.
 
 Let us verify \(a_n = 2^n + 3^n\) for all \(n \ge 0\). Because the recurrence for \(a_{k+1}\) uses both \(a_k\) and \(a_{k-1}\) (lag \(2\)), we check two base cases:
 - \(n = 0\): \(a_0 = 2 = 2^0 + 3^0\),
@@ -21,7 +21,7 @@ a_{k+1} = (5 \cdot 2 - 6)2^{k-1} + (5 \cdot 3 - 6)3^{k-1} = 4 \cdot 2^{k-1} + 9 
 \]
 By strong induction, \(a_n = 2^n + 3^n\) holds for all integers \(n \ge 0\).
 
-Notice why both base cases are indispensable. Any formula of the form \(c_1 2^n + c_2 3^n\) satisfies the recurrence \(a_{k+1} = 5a_k - 6a_{k-1}\) identically. Checking \(n = 0\) alone would not distinguish \(2^n + 3^n\) from \(2 \cdot 2^n + 0 \cdot 3^n\) (which also equals \(2\) at \(n = 0\), yet gives \(4 \ne 5\) at \(n = 1\)). Both base cases are needed to lock in the unique sequence.
+Both base cases are needed. Every formula of the form \(c_1 2^n + c_2 3^n\) satisfies the recurrence \(a_{k+1} = 5a_k - 6a_{k-1}\), so the inductive step alone cannot tell them apart. Checking only \(n = 0\) would not separate \(2^n + 3^n\) from \(2 \cdot 2^n + 0 \cdot 3^n\), which also equals \(2\) at \(n = 0\) but gives \(4 \ne 5\) at \(n = 1\).
 
 Strong induction also verifies identities linking two recursively defined sequences. Recall the Fibonacci sequence \(F_0 = 0\), \(F_1 = 1\), \(F_n = F_{n-1} + F_{n-2}\) (\(n \ge 2\)), and define the companion Lucas sequence by the exact same recurrence with different seeds:
 \[
@@ -47,11 +47,14 @@ A sequence \((b_n)_{n \ge 0}\) is defined recursively by \(b_0 = 3\), \(b_1 = 4\
 (C) \(b_n = 3 \cdot 2^n\)
 (D) \(b_n = 3 + n\)
 (E) \(b_n = 4 \cdot 2^n - 1\)
+[WHY]
+Check the start and the rule. At \(n = 0\), \(2 + 1 = 3\); at \(n = 1\), \(2 + 2 = 4\). For the rule, \(3(2 + 2^{n-1}) - 2(2 + 2^{n-2}) = 2 + (6 - 2)2^{n-2} = 2 + 2^n\). The formula \(3 + n\) matches both initial values, which makes it tempting, but the recurrence gives \(b_2 = 3 \cdot 4 - 2 \cdot 3 = 6\), not \(5\). And \(1 + 2^{n+1}\) gives \(5\) at \(n = 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Recursively defined discrete sets ===
 
-Recursion is not limited to numerical sequences; it builds entire collections of discrete objects—lattice points, strings, trees, and formal expressions—from a few starting seeds and explicit assembly rules.
+Recursion is not limited to sequences of numbers. It can also build collections of objects, such as lattice points, strings, trees, and formal expressions, from a few starting objects and some construction rules.
 
 [CALLOUT]
 id: recursive-set-def
@@ -68,7 +71,7 @@ A recursive (or inductive) definition of a set \(S\) consists of three clauses:
 
 Why does [REF: recursive-set-def.3 | the extremal clause] matter? Suppose we state only that \((0, 0) \in S\) and that if \((x, y) \in S\) then \((x + 2, y + 3) \in S\). Without the extremal clause, the entire integer grid \(\mathbb{Z}^2\) satisfies both rules—so we could never prove that \((1, 0) \notin S\). The extremal clause guarantees that \(S\) is the smallest set containing the seeds and closed under the constructors: every element of \(S\) has a finite construction history starting from the seeds.
 
-Here are four core families of recursively defined sets.
+Here are four examples.
 
 1. A subset \(S \subseteq \mathbb{Z}^2\):
    - Basis: \((0, 0) \in S\).
@@ -106,11 +109,14 @@ Which of the following points definitely CANNOT belong to \(S\)?
 (C) \((5, 4)\)
 (D) \((3, 5)\)
 (E) \((6, 6)\)
+[WHY]
+Look for a quantity the rules barely change. For \(2x + y\), the first constructor adds \(7\) and the second adds \(0\), so \(2x + y\) always leaves remainder \(4\) modulo \(7\), as at the start. The point \((5, 4)\) gives \(14\), remainder \(0\), so it is impossible. The others can all be built; for example, \((1, 2) \to (4, 3) \to (3, 5)\), and one more step of the first kind gives \((6, 6)\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Structural induction and its soundness ===
 
-To prove that a property \(P(x)\) holds for every element \(x\) of a recursively defined set \(S\), we do not have to force an artificial integer index onto \(S\) every time. Instead, we induct directly on the construction rules of \(S\).
+To prove that a property \(P(x)\) holds for every element \(x\) of a recursively defined set \(S\), we do not need to number the elements. We can do the induction directly on the construction rules.
 
 [CALLOUT]
 id: structural-induction
@@ -126,7 +132,7 @@ Let \(S\) be a recursively defined set satisfying [REF: recursive-set-def | the 
 Then \(P(x)\) holds for every \(x \in S\).
 [/CALLOUT]
 
-Why is [REF: structural-induction | structural induction] guaranteed to be sound? Because it reduces directly to strong induction on the natural numbers.
+[REF: structural-induction | Structural induction] is not a new axiom: it reduces to strong induction on the natural numbers.
 
 [CALLOUT]
 id: structural-soundness
@@ -145,7 +151,7 @@ By [REF: recursive-set-def.3 | the extremal clause], every \(x \in S\) has a fin
 By strong induction, \(R(n)\) holds for all \(n \in \mathbb{N}\), so \(P(x)\) holds for every \(x \in S\).
 [/CALLOUT]
 
-Let us apply [REF: structural-induction | structural induction] to two fundamental discrete invariants.
+We now use [REF: structural-induction | structural induction] on two of the sets above.
 
 Worked Proof 1 (Full binary trees): Define the leaf count \(L(T)\) and internal-node count \(I(T)\) recursively on \(\mathcal{T}\):
 - Basis: \(L(\bullet) = 1\) and \(I(\bullet) = 0\).
@@ -180,7 +186,7 @@ For (b), any prefix \(p\) of \(uv\) is either a prefix of \(u\) (handled by (b) 
 \]
 By [REF: structural-induction | structural induction], every string in \(B\) satisfies both (a) and (b).
 
-Watch what happened in Constructor 2: proving property (b) for \(uq\) actually used property (a) for \(u\). That is why proving (a) and (b) together in one combined invariant works so well.
+In Constructor 2, proving property (b) for \(uq\) used property (a) for \(u\). That is why (a) and (b) are proved together: neither step would go through with (b) alone.
 
 [QUESTION 3]
 [ANSWER: D]
@@ -191,11 +197,14 @@ Define the height \(h(T)\) of a full binary tree \(T \in \mathcal{T}\) recursive
 (C) \(L(T) = L(T_1) + L(T_2) + 1 \le 2^{h(T_1)} + 2^{h(T_2)} + 1 \le 2^{1 + \max(h(T_1), h(T_2))} = 2^{h(T)}\)
 (D) \(L(T) = L(T_1) + L(T_2) \le 2^{h(T_1)} + 2^{h(T_2)} \le 2^{\max(h(T_1), h(T_2))} + 2^{\max(h(T_1), h(T_2))} = 2^{1 + \max(h(T_1), h(T_2))} = 2^{h(T)}\)
 (E) \(L(T) = L(T_1) + L(T_2) \le 2^{\min(h(T_1), h(T_2))} + 2^{\min(h(T_1), h(T_2))} = 2^{h(T)}\)
+[WHY]
+Leaves add: \(L(T) = L(T_1) + L(T_2)\). Each \(2^{h(T_i)}\) is at most \(2^{\max(h(T_1), h(T_2))}\), and two equal powers add up to the next one, \(2 \cdot 2^m = 2^{m+1}\), which matches \(h(T) = 1 + \max\). The tempting shortcut \(2^a + 2^b = 2^{a+b}\) is false: \(2^1 + 2^2 = 6\), not \(8\). Adding \(1\) for the root counts internal nodes, not leaves.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Unambiguous recursive definitions and common pitfalls ===
 
-Defining a set recursively is forgiving—having two ways to build the same element does not harm membership. Defining a function recursively on a set, however, requires extra care: if an element \(w\) can be constructed in two different ways, a recursive function \(f(w)\) is well-defined only if both construction histories assign \(w\) the exact same value.
+When a set is defined recursively, it does not matter if an element can be built in two ways; it belongs to the set all the same. A function defined recursively on the set is more delicate: if an element \(w\) can be constructed in two ways, \(f(w)\) is well-defined only if both constructions give it the same value.
 
 [CALLOUT]
 id: recursion-pitfalls
@@ -240,6 +249,9 @@ Let \(L(T)\) be the number of leaves, \(I_2(T)\) the number of binary internal n
 (C) \(L(T) = 2I_2(T) + 3I_3(T) + 1\)
 (D) \(L(T) = I_2(T) + I_3(T) + 1\)
 (E) \(L(T) = I_2(T) + 2I_3(T)\)
+[WHY]
+Compare \(L - 1\) before and after. Joining two trees gives \(L - 1 = (L_1 - 1) + (L_2 - 1) + 1\), so a binary node contributes \(1\). Joining three gives \((L_1 - 1) + (L_2 - 1) + (L_3 - 1) + 2\), so a ternary node contributes \(2\). Test it on one ternary node with three leaves: \(3 = 0 + 2 + 1\). The coefficient \(3\) counts the children and forgets that the node takes the place of one leaf.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -255,6 +267,9 @@ What is the value of \(W(T)\) for an arbitrary full binary tree \(T \in \mathcal
 (C) \(W(T) = 1\) for every \(T \in \mathcal{T}\), because \(W(\bullet) = 2^0 = 1\) and attaching \(T_1, T_2\) under a new root increases every leaf's depth by \(1\), giving \(W\bigl(\operatorname{node}(T_1, T_2)\bigr) = \frac{1}{2}W(T_1) + \frac{1}{2}W(T_2) = 1\).
 (D) \(W(T) = L(T) - I(T) + 1 = 2\), because each constructor doubles the leaf weights.
 (E) \(W(T)\) depends on the shape of \(T\) and takes different values for balanced and skewed trees with the same number of leaves.
+[WHY]
+Placing \(T_1\) and \(T_2\) under a new root puts every leaf one level deeper, which halves each weight: \(W(T) = \frac{1}{2}W(T_1) + \frac{1}{2}W(T_2)\). If both are \(1\), so is the new sum, and a single leaf gives \(2^0 = 1\). It may seem that lopsided trees should differ, but check one with leaves at depths \(1, 2, 2\): \(\frac{1}{2} + \frac{1}{4} + \frac{1}{4} = 1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -271,6 +286,9 @@ For a string \(w \in M\), let \(z(w)\) be the number of \(0\)'s in \(w\) and \(o
 (C) \(o(w) \ge 2z(w)\) and \(z(w)\) is even
 (D) \(o(w) = 3z(w)\) and \(|w|\) is divisible by \(4\)
 (E) \(o(w) = 2z(w)\) and the length \(|w|\) is divisible by \(3\)
+[WHY]
+Each constructor, whatever the order of the symbols, adds one \(0\) and two \(1\)'s. Starting from the empty string, where both counts are \(0\), we keep \(o(w) = 2z(w)\), and so \(|w| = 3z(w)\) is divisible by \(3\). The claim that \(w\) cannot start with \(1\) fails, since \(101\) and \(110\) are in \(M\); and \(z(w)\) can be odd, as in \(011\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -282,4 +300,7 @@ Recall the Fibonacci numbers \(F_0 = 0, F_1 = 1, F_n = F_{n-1} + F_{n-2}\) and L
 (C) \(\sum_{j=1}^{k+1} F_{2j-1} = F_{2k+1} + F_{2k} = F_{2k+2} - 1\)
 (D) \(\sum_{j=1}^{k+1} F_{2j-1} = F_{2k} + F_{2k+2} = L_{2k+1}\)
 (E) Ordinary induction cannot prove this identity because it requires both \(F_{2k}\) and \(F_{2k-2}\) in the inductive step.
+[WHY]
+The new term for \(j = k + 1\) is \(F_{2(k+1)-1} = F_{2k+1}\). Added to the hypothesis \(F_{2k}\), the Fibonacci rule gives \(F_{2k} + F_{2k+1} = F_{2k+2}\), which is the target. Using \(F_{2k-1}\) repeats a term that is already in the sum. Strong induction is not needed: the recurrence is applied once, forward, and only the previous sum is used.
+[/WHY]
 [/BONUS]

@@ -1,6 +1,6 @@
 === SECTION 1: The Sum and Product Rules of Counting ===
 
-Every finite counting problem asks for the cardinality \(|A|\) of some finite set \(A\) of configurations. Listing every element one by one fails as soon as \(|A|\) reaches a few dozen; instead, we break \(A\) apart into simpler pieces whose sizes combine arithmetically. Two foundational rules govern the two basic ways of combining choices: mutually exclusive alternatives ("either this or that") and sequential stages ("first this, then that").
+A finite counting problem asks for the size \(|A|\) of a finite set \(A\). Listing the elements stops being practical once there are a few dozen, so we break \(A\) into simpler pieces whose sizes can be added or multiplied. Two rules cover the two basic situations: alternatives ("either this or that") and stages ("first this, then that").
 
 [CALLOUT]
 id: sum-product-rules
@@ -19,11 +19,11 @@ tone: key
 More generally, if a finite set of outcomes can be constructed uniquely by a sequence of \(m\) stages such that stage \(i\) always offers exactly \(n_i\) choices—regardless of which choices were made in stages \(1, \dots, i - 1\)—then the total number of outcomes is \(n_1 n_2 \cdots n_m\).
 [/CALLOUT]
 
-Pay close attention to the two bold conditions hidden inside [REF: sum-product-rules | these rules]:
+Each of [REF: sum-product-rules | these rules] has a condition that must be checked before using it:
 - In [REF: sum-product-rules.1 | the Sum Rule], the sets must be pairwise disjoint. Suppose you count integers in \(\{1, 2, \dots, 30\}\) divisible by \(2\) or \(3\). There are \(15\) multiples of \(2\) and \(10\) multiples of \(3\), yet the answer is not \(15 + 10 = 25\): the five multiples of \(6\) (\(6, 12, 18, 24, 30\)) lie in both sets and were counted twice. Whenever sets overlap, either partition into genuinely disjoint subcases first (here: multiples of \(2\) gives \(15\), plus odd multiples of \(3\), namely \(3, 9, 15, 21, 27\), giving \(15 + 5 = 20\)) or wait for the general inclusion-exclusion machinery developed later in this sequence.
 - In [REF: sum-product-rules.2 | the Product Rule], the number of choices at stage \(i\) must be independent of earlier choices. The actual set of available options at stage \(i\) is allowed to change (for example, choosing without replacement leaves different remaining elements), as long as the count \(n_i\) of available options is the same on every branch.
 
-Watch what happens when that invariance condition fails.
+The next example shows what to do when that second condition fails.
 
 Worked Example: How many \(3\)-digit positive integers (from \(100\) to \(999\)) are even and have all three digits distinct?
 
@@ -37,10 +37,10 @@ The remedy is to combine [REF: sum-product-rules.1 | the Sum Rule] with [REF: su
 - Case 2 (hundreds digit even): \(4\) choices for hundreds (\(2, 4, 6, 8\)), then \(4\) choices for units (the remaining four even digits), then \(8\) choices for tens. Count: \(4 \cdot 4 \cdot 8 = 128\).
 Because the two cases are disjoint and cover every valid integer, the Sum Rule yields \(200 + 128 = 328\).
 
-As a sanity check, split by the units digit instead:
+To check the result, split by the units digit instead:
 - Case A (units digit is \(0\)): \(1\) choice for units, \(9\) choices for hundreds (\(1\)–\(9\)), \(8\) choices for tens \(\implies 1 \cdot 9 \cdot 8 = 72\).
 - Case B (units digit in \(\{2, 4, 6, 8\}\)): \(4\) choices for units, \(8\) choices for hundreds (\(1\)–\(9\) except the units digit), \(8\) choices for tens (\(0\)–\(9\) except the two digits already used) \(\implies 4 \cdot 8 \cdot 8 = 256\).
-Total: \(72 + 256 = 328\), confirming the answer independently.
+Total: \(72 + 256 = 328\), the same answer.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -51,11 +51,14 @@ How many \(3\)-digit positive integers (from \(100\) to \(999\)) are divisible b
 (C) \(136\)
 (D) \(144\)
 (E) \(162\)
+[WHY]
+The units digit is \(0\) or \(5\), and the cases differ. With \(0\): \(9\) choices for hundreds and \(8\) for tens, \(72\). With \(5\): the hundreds digit cannot be \(0\) or \(5\), so \(8\) choices, then \(8\) for tens, \(64\). The total is \(136\). Treating both cases alike gives \(144\), because it forgets that when \(5\) is used in the units, one choice for the hundreds disappears.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The Complement Rule and the Division Rule ===
 
-Many counting problems are awkward to count directly because their conditions split into overlapping possibilities ("contains at least one vowel") or because a natural sequential procedure generates each target configuration multiple times. Two more foundational rules handle these exact situations.
+Some sets are awkward to count directly, because the condition splits into overlapping possibilities ("contains at least one vowel") or because the natural procedure produces each object several times. Two more rules handle these situations.
 
 [CALLOUT]
 id: comp-div-rules
@@ -75,14 +78,14 @@ tone: key
 
 Consider [REF: comp-div-rules.1 | the Complement Rule] on an "at least one" constraint: how many \(4\)-letter strings over the alphabet \(\{A, B, C, D, E\}\) contain at least one vowel (\(A\) or \(E\))?
 
-First watch the most common beginner error—hidden overcounting. Someone might say: "Pick one of the \(4\) positions to hold a vowel (\(4\) ways), pick a vowel for that position (\(2\) ways), and fill the remaining \(3\) positions with any of the \(5\) letters (\(5^3 = 125\) ways), giving \(4 \cdot 2 \cdot 125 = 1000\)." That answer is impossible: the entire universe of \(4\)-letter strings over a \(5\)-letter alphabet has size only \(5^4 = 625\). Why did the formula overshoot? Because a string like \(AABE\) has three vowels, so it was generated three separate times—once with position \(1\) designated as "the chosen vowel slot," once with position \(2\), and once with position \(4\).
+First, an attempt that overcounts: "Pick one of the \(4\) positions to hold a vowel (\(4\) ways), pick a vowel for that position (\(2\) ways), and fill the remaining \(3\) positions with any of the \(5\) letters (\(5^3 = 125\) ways), giving \(4 \cdot 2 \cdot 125 = 1000\)." This cannot be right, because there are only \(5^4 = 625\) strings in total. The reason is that a string like \(AABE\) has three vowels, so it was produced three times: once with position \(1\) as the chosen vowel, once with position \(2\), and once with position \(4\).
 
-Using [REF: comp-div-rules.1 | the Complement Rule] makes the problem easy. The universe \(U\) of all \(4\)-letter strings has size \(|U| = 5^4 = 625\). The complement \(U \setminus A\) consists of strings with no vowels—built strictly from \(\{B, C, D\}\)—so \(|U \setminus A| = 3^4 = 81\). Therefore
+With [REF: comp-div-rules.1 | the Complement Rule] we count the opposite. The set \(U\) of all \(4\)-letter strings has size \(|U| = 5^4 = 625\). The strings with no vowels use only \(\{B, C, D\}\), so \(|U \setminus A| = 3^4 = 81\). Therefore
 \[
 |A| = 625 - 81 = 544.
 \]
 
-Now consider [REF: comp-div-rules.2 | the Division Rule]. Its power comes from letting you count in a convenient over-specified way (say, with an artificial ordering) and then divide away the exact symmetry factor \(k\)—provided \(k\) is strictly constant across every target configuration.
+[REF: comp-div-rules.2 | The Division Rule] lets us count in a convenient way that produces repetitions, for example with an artificial ordering, and then divide by the number of repetitions \(k\). This works only if \(k\) is the same for every object.
 
 Worked Example 1 (Handshakes): At a meeting of \(n\) people, every pair of distinct people shakes hands once. How many handshakes occur?
 Form an ordered pair \((u, v)\) of distinct people: \(n\) choices for \(u\) and \(n - 1\) choices for \(v\), giving \(|X| = n(n - 1)\) ordered pairs. Each unordered handshake \(\{u, v\}\) corresponds to exactly \(k = 2\) ordered pairs, \((u, v)\) and \((v, u)\). By [REF: comp-div-rules.2 | the Division Rule], there are \(\frac{n(n - 1)}{2}\) handshakes.
@@ -103,6 +106,9 @@ How many \(4\)-digit codes formed from the digits \(\{1, 2, 3, 4, 5, 6\}\) conta
 (C) \(1080\)
 (D) \(1260\)
 (E) \(1290\)
+[WHY]
+"At least one repeated" is the opposite of "all different". There are \(6^4 = 1296\) codes, and \(6 \cdot 5 \cdot 4 \cdot 3 = 360\) have all digits different, so \(1296 - 360 = 936\). The number \(360\) alone answers the opposite question. Counting repeats directly is risky, because the repeated digit can appear two, three, or four times, and there can also be two pairs.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -114,11 +120,14 @@ Suppose we want to count \(4\)-letter strings over \(\{R, B\}\) up to reversal�
 (C) The Division Rule fails because strings of length \(4\) have \(2\) palindromes; splitting gives \(2 + (14 / 2) = 9\) patterns.
 (D) The Division Rule requires a constant multiplicity \(k\), but the \(4\) palindromes (\(RRRR, RBBR, BRRB, BBBB\)) are their own reverses (\(k = 1\)) while the \(12\) non-palindromes pair up (\(k = 2\)); splitting gives \(4 + (12 / 2) = 10\) patterns.
 (E) The Division Rule fails because \(4\) is even, and the true number of patterns is \(12\).
+[WHY]
+Dividing by \(2\) requires every pattern to come from exactly two strings. A palindrome is its own reverse, so it comes from one. For length \(4\), the first two letters determine a palindrome, which gives \(2^2 = 4\) of them, not \(2\). The other \(12\) strings pair up into \(6\) patterns, and \(4 + 6 = 10\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Bijection counting, subsets, and functions ===
 
-Often the sharpest way to determine \(|A|\) is not to count \(A\) directly at all, but to build an exact one-to-one dictionary between \(A\) and another finite set \(B\) whose size you already know.
+Sometimes the easiest way to find \(|A|\) is not to count \(A\), but to match its elements one to one with those of another set \(B\) whose size we already know.
 
 Recall that a function \(f : A \to B\) is a bijection (one-to-one correspondence) if it is both injective (distinct inputs in \(A\) produce distinct outputs in \(B\)) and surjective (every element of \(B\) is the output \(f(a)\) for some \(a \in A\)). Equivalently, \(f\) has an inverse function \(f^{-1} : B \to A\) that reverses the encoding.
 
@@ -134,7 +143,7 @@ If there exists a bijection \(f : A \to B\) between two finite sets \(A\) and \(
 \]
 [/CALLOUT]
 
-Two fundamental formulas of discrete mathematics fall straight out of [REF: bijection-rule | the Bijection Rule] combined with [REF: sum-product-rules.2 | the Product Rule].
+[REF: bijection-rule | The Bijection Rule] and [REF: sum-product-rules.2 | the Product Rule] together give two formulas that are used constantly.
 
 1. Counting subsets of an \(n\)-element set: Let \(S = \{s_1, s_2, \dots, s_n\}\) be a finite set of size \(n \ge 0\), and let \(\mathcal{P}(S)\) denote the set of all subsets of \(S\) (including \(\emptyset\) and \(S\) itself). Define a map \(f\) from \(\mathcal{P}(S)\) to the set \(\{0, 1\}^n\) of length-\(n\) bitstrings \((b_1, b_2, \dots, b_n)\) by setting
 \[
@@ -152,7 +161,7 @@ n^m = |B|^{|A|}
 \]
 functions from an \(m\)-element domain \(A\) to an \(n\)-element codomain \(B\).
 
-Beware the base-versus-exponent slip: beginners routinely swap \(n^m\) and \(m^n\). Always test on a tiny sanity check: if \(|A| = 1\) and \(|B| = 3\), how many functions map one element to a \(3\)-element set? Clearly \(3\) (choose which of the \(3\) outputs that single input hits), matching \(|B|^{|A|} = 3^1 = 3\) rather than \(1^3 = 1\). Each of the \(m\) domain elements independently makes a choice from the \(n\) codomain elements, giving \(n \cdot n \cdots n = n^m\).
+It is easy to swap \(n^m\) and \(m^n\). A small case settles it: if \(|A| = 1\) and \(|B| = 3\), there are \(3\) functions, one for each possible output of the single input. That matches \(|B|^{|A|} = 3^1 = 3\), not \(1^3 = 1\). Each of the \(m\) inputs chooses independently among \(n\) outputs, giving \(n \cdot n \cdots n = n^m\).
 
 [TABLE]
 Counting rule | Core formula | When it applies | Primary pitfall to avoid
@@ -172,6 +181,9 @@ Let \(A = \{1, 2, 3, 4, 5\}\) and \(B = \{x, y, z\}\). How many functions \(f : 
 (C) \(144\)
 (D) \(162\)
 (E) \(243\)
+[WHY]
+Choose outputs input by input: \(f(1)\) has \(3\) options, \(f(2)\) has \(2\) because it must differ, \(f(3)\) and \(f(4)\) have \(3\) each, and \(f(5)\) has \(2\). The product is \(3 \cdot 2 \cdot 3 \cdot 3 \cdot 2 = 108\). The value \(162\) uses only the first restriction, and \(243 = 3^5\) uses neither. Outputs may repeat except for the pair \(1, 2\), so nothing else shrinks.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -187,6 +199,9 @@ Using this map together with the rules of this lesson, what is \(|\mathcal{E}|\)
 (C) \(|\mathcal{E}| = 2^{n-1}\), because \(\phi\) is its own inverse and therefore a bijection between \(\mathcal{E}\) and \(\mathcal{O}\), so \(|\mathcal{E}| = |\mathcal{O}|\) and the Sum Rule on the disjoint partition \(\mathcal{P}(S) = \mathcal{E} \cup \mathcal{O}\) gives \(2|\mathcal{E}| = 2^n\).
 (D) \(|\mathcal{E}| = 2^{n-1}\) when \(n\) is even, and \(|\mathcal{E}| = 2^{n-1} + 1\) when \(n\) is odd.
 (E) \(|\mathcal{E}| = 2^{n-2}\), because both element \(1\) and element \(n\) must be toggled together.
+[WHY]
+Toggling \(1\) changes the size by one, so it turns even subsets into odd ones, and toggling again undoes it. So \(\phi\) is a bijection, \(|\mathcal{E}| = |\mathcal{O}|\), and each is half of \(2^n\). The empty set is no exception: it goes to \(\{1\}\). The parity of \(n\) does not matter either, since the map needs only one element to toggle.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -198,6 +213,9 @@ Let \(S = \{1, 2, \dots, n\}\) with \(n \ge 1\). How many ordered pairs of subse
 (C) \(2^{n+1} - 1\)
 (D) \(n^3\)
 (E) \(3^n\)
+[WHY]
+Decide for each element of \(S\) where it goes. With \(A \subseteq B\) there are three possibilities: in both, in \(B\) only, or in neither. The choices are independent, so there are \(3 \cdot 3 \cdots 3 = 3^n\) pairs. Without the condition there would be four possibilities per element, giving \(4^n = 2^{2n}\); the condition removes "in \(A\) but not in \(B\)".
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -209,4 +227,7 @@ The positive integer \(720\) has prime factorization \(720 = 2^4 \cdot 3^2 \cdot
 (C) \(29\)
 (D) \(30\)
 (E) \(34\)
+[WHY]
+In all there are \(5 \cdot 3 \cdot 2 = 30\) divisors. Those divisible by neither \(2\) nor \(3\) have \(a = b = 0\), leaving \(1\) and \(5\), so \(30 - 2 = 28\). Subtracting only \(1\) forgets the divisor \(5\). Adding the multiples of \(2\) and of \(3\) directly, \(24 + 20\), exceeds the total because the multiples of \(6\) are counted twice.
+[/WHY]
 [/BONUS]

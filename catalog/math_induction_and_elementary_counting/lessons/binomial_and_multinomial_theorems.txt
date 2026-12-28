@@ -4,9 +4,9 @@ Expand the first few nonnegative integer powers of a sum \((x + y)\):
 \[
 (x + y)^0 = 1, \qquad (x + y)^1 = x + y, \qquad (x + y)^2 = x^2 + 2xy + y^2, \qquad (x + y)^3 = x^3 + 3x^2 y + 3x y^2 + y^3.
 \]
-The numerical coefficients—\(1\); \(1, 1\); \(1, 2, 1\); \(1, 3, 3, 1\)—are the rows of Pascal's triangle. That is not a coincidence; it is the reason the subset-counting numbers \(\binom{n}{k}\) are called binomial coefficients in the first place.
+The coefficients \(1\); \(1, 1\); \(1, 2, 1\); \(1, 3, 3, 1\) are the rows of Pascal's triangle. This is where the name "binomial coefficients" for the numbers \(\binom{n}{k}\) comes from.
 
-Before stating the general theorem, let us derive it from scratch in two completely independent ways: first by counting terms directly, and second by ordinary mathematical induction using Pascal's identity. Seeing both proofs reveals how algebraic multiplication and finite counting mirror each other.
+We derive the general formula in two independent ways: first by counting terms, and then by induction with Pascal's identity. The first shows why the formula is true; the second is good practice in handling sums.
 
 Combinatorial derivation: Write \((x + y)^n\) as the product of \(n\) identical factors:
 \[
@@ -26,7 +26,7 @@ For every nonnegative integer \(n\) and all real or complex numbers (or commutin
 \]
 [/CALLOUT]
 
-Now let us give a rigorous algebraic proof of [REF: binomial-theorem | the Binomial Theorem] by ordinary mathematical induction on \(n\), using Pascal's identity \(\binom{m}{k - 1} + \binom{m}{k} = \binom{m + 1}{k}\).
+The second proof of [REF: binomial-theorem | the Binomial Theorem] is by induction on \(n\), using Pascal's identity \(\binom{m}{k - 1} + \binom{m}{k} = \binom{m + 1}{k}\).
 
 [CALLOUT]
 id: binomial-induction-proof
@@ -72,6 +72,9 @@ What is the coefficient of \(a^4 b^3\) in the expansion of \((2a - b)^7\)?
 (C) \(-280\)
 (D) \(-35\)
 (E) \(560\)
+[WHY]
+With \(x = 2a\) and \(y = -b\), the term in \(a^4 b^3\) has \(k = 3\): \(\binom{7}{3}(2a)^4(-b)^3 = 35 \cdot 16 \cdot (-1) = -560\). The factor \(2\) is raised to the fourth power along with \(a\); leaving it out gives \(-35\). The sign is negative because \((-1)^3 = -1\), so \(560\) loses the sign of \(-b\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -87,6 +90,9 @@ Why is the substitution \(k = j + 1\) made in the second sum rather than simply 
 (C) Because the first sum omits the \(y^0\) term whereas the second sum includes it.
 (D) Because Pascal's identity applies only when the upper index is \(m + 1\).
 (E) Because at \(j = k\) the two sums multiply different monomials (\(x^{m + 1 - k} y^k\) versus \(x^{m - k} y^{k + 1}\)), whereas setting \(k = j + 1\) aligns matching powers \(x^{m + 1 - k} y^k\) so their coefficients combine into \(\binom{m}{k} + \binom{m}{k - 1}\).
+[WHY]
+Only like terms can be combined. For the same index, the first sum has \(x^{m+1-k}y^k\) and the second \(x^{m-k}y^{k+1}\), which are different monomials. Writing the second with \(k = j + 1\) gives both the monomial \(x^{m+1-k}y^k\), and the coefficients \(\binom{m}{k} + \binom{m}{k-1}\) are exactly those of Pascal's identity. Both sums originally run from \(0\) to \(m\), so the range is not the reason.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Extracting combinatorial identities from \((1 + x)^n\) ===
@@ -95,7 +101,7 @@ Setting \(x = 1\) and renaming \(y\) to \(x\) in [REF: binomial-theorem | the Bi
 \[
 (1 + x)^n = \sum_{k=0}^n \binom{n}{k} x^k.
 \]
-Because this identity holds for every number \(x\), plugging in clever values of \(x\) collapses entire sums of binomial coefficients in a single line.
+The identity holds for every number \(x\), so each value we substitute gives an identity between numbers.
 
 1. Set \(x = 1\):
 \[
@@ -107,7 +113,7 @@ Combinatorially, the right-hand side partitions all subsets of an \(n\)-element 
 \[
 0 = (1 - 1)^n = \sum_{k=0}^n (-1)^k \binom{n}{k} = \binom{n}{0} - \binom{n}{1} + \binom{n}{2} - \cdots + (-1)^n \binom{n}{n}.
 \]
-Why must we require \(n \ge 1\)? Because at \(n = 0\) the sum has only one term, \(\binom{0}{0} = 1 \neq 0\). Moving all negative (odd-\(k\)) terms to the other side yields a striking symmetry:
+The condition \(n \ge 1\) is needed: at \(n = 0\) the sum has only one term, \(\binom{0}{0} = 1 \neq 0\). Moving the negative terms (odd \(k\)) to the other side gives
 \[
 \sum_{k\text{ even}} \binom{n}{k} = \sum_{k\text{ odd}} \binom{n}{k} \qquad (n \ge 1).
 \]
@@ -119,11 +125,11 @@ Since the even-sized subsets and odd-sized subsets partition all \(2^n\) subsets
 \]
 Combinatorially, both sides count length-\(n\) strings over \(\{0, 1, 2\}\): choose the \(k\) positions that are not \(0\) in \(\binom{n}{k}\) ways, then fill each of those \(k\) positions with either \(1\) or \(2\) in \(2^k\) ways.
 
-4. Weighted sum \(\sum_{k=0}^n k \binom{n}{k}\): We do not even need calculus to evaluate this sum. Combine the committee-chair identity \(k \binom{n}{k} = n \binom{n - 1}{k - 1}\) (for \(k \ge 1\)) with the \(x = 1\) row sum:
+4. Weighted sum \(\sum_{k=0}^n k \binom{n}{k}\): here we combine the committee-chair identity \(k \binom{n}{k} = n \binom{n - 1}{k - 1}\) (for \(k \ge 1\)) with the row sum from \(x = 1\):
 \[
 \sum_{k=0}^n k \binom{n}{k} = \sum_{k=1}^n n \binom{n - 1}{k - 1} = n \sum_{j=0}^{n - 1} \binom{n - 1}{j} = n \, 2^{n - 1} \qquad (n \ge 1).
 \]
-Notice how cleanly the \(k = 0\) term drops out before shifting \(j = k - 1\).
+The \(k = 0\) term is zero, so it can be dropped before setting \(j = k - 1\).
 
 [CALLOUT]
 id: binomial-identities
@@ -137,7 +143,7 @@ tone: key
 (4) First-moment weighted sum (\(n \ge 1\)): \(\sum_{k=0}^n k \binom{n}{k} = n \, 2^{n - 1}\).
 [/CALLOUT]
 
-Keep [REF: binomial-identities.2 | the alternating row sum] firmly in mind: the fact that \(\sum_{k=0}^m (-1)^k \binom{m}{k}\) equals \(1\) when \(m = 0\) and \(0\) for every \(m \ge 1\) is the exact algebraic engine that proves the Principle of Inclusion–Exclusion in the next lesson.
+[REF: binomial-identities.2 | The alternating row sum] will be needed in the next lesson: the proof of the Principle of Inclusion–Exclusion rests on the fact that \(\sum_{k=0}^m (-1)^k \binom{m}{k}\) equals \(1\) when \(m = 0\) and \(0\) for every \(m \ge 1\).
 
 [QUESTION 3]
 [ANSWER: C]
@@ -151,11 +157,14 @@ For every positive integer \(n\), what is the exact value of the sum
 (C) \((-2)^n\)
 (D) \((-3)^n\)
 (E) \(4^n\)
+[WHY]
+Write \((-1)^k 3^k = (-3)^k\). Then the sum is \((1 + x)^n\) at \(x = -3\), that is, \((-2)^n\). Check \(n = 1\): \(1 - 3 = -2\). The answer \((-3)^n\) forgets the \(1\) in \(1 + x\), and \(4^n\) is the sum without the alternating sign.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The Multinomial Theorem ===
 
-What happens when we raise a sum of \(r\) terms—not just two—to the \(n\)-th power? Consider
+What happens when we raise a sum of \(r\) terms, not just two, to the \(n\)-th power? Consider
 \[
 (x_1 + x_2 + \cdots + x_r)^n = \underbrace{(x_1 + x_2 + \cdots + x_r)\cdots(x_1 + x_2 + \cdots + x_r)}_{n\text{ factors}}.
 \]
@@ -199,6 +208,9 @@ What is the coefficient of \(x^2 y^3 z\) in the expansion of \((x - 2y + 3z)^6\)
 (C) \(-720\)
 (D) \(-60\)
 (E) \(-24\)
+[WHY]
+The exponents \((2, 3, 1)\) give the coefficient \(\frac{6!}{2!\,3!\,1!} = 60\), and the numbers inside contribute \(1^2 \cdot (-2)^3 \cdot 3^1 = -24\). The product is \(-1440\). The answers \(-24\) and \(-60\) keep only part of this: the first has just the inner numbers and the second just the multinomial coefficient with a sign.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -213,6 +225,9 @@ For every integer \(n \ge 2\), what is the exact value of the alternating weight
 (C) \(n \, 2^{n - 1}\)
 (D) \(0\)
 (E) \((-1)^n 2^{n - 1}\)
+[WHY]
+Use \(k\binom{n}{k} = n\binom{n-1}{k-1}\). With \(j = k - 1\) the sum becomes \(-n\sum_{j=0}^{n-1}(-1)^j\binom{n-1}{j}\), and this alternating sum is \(0\) because \(n - 1 \ge 1\). The value \(-n\) would come from treating that sum as \(1\), which happens only when \(n = 1\); hence the condition \(n \ge 2\). Check \(n = 2\): \(-2 + 2 = 0\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -224,6 +239,9 @@ What is the coefficient of \(x^4\) in the expansion of \((1 + x + x^2)^5\)?
 (C) \(45\)
 (D) \(40\)
 (E) \(50\)
+[WHY]
+Let \(k_1\) factors give \(x\) and \(k_2\) give \(x^2\), with \(k_1 + 2k_2 = 4\). The options are \((4, 0)\) with \(\frac{5!}{1!\,4!} = 5\), \((2, 1)\) with \(\frac{5!}{2!\,2!\,1!} = 30\), and \((0, 2)\) with \(\frac{5!}{3!\,2!} = 10\). The total is \(45\). Leaving out one of the three cases gives \(40\), \(35\), or \(15\); \(30\) is the middle case alone.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -238,4 +256,7 @@ For every integer \(n \ge 1\), what is the exact closed-form value of
 (C) \(n^2 2^{n - 2}\)
 (D) \(n(n + 1) 2^{n - 1}\)
 (E) \(n(n + 1) 2^{n - 2}\)
+[WHY]
+Split \(k^2 = k(k - 1) + k\). Choosing two officers gives \(\sum k(k - 1)\binom{n}{k} = n(n - 1)2^{n-2}\), and the other part is \(n2^{n-1} = 2n \cdot 2^{n-2}\). Adding, \(n(n - 1 + 2)2^{n-2} = n(n + 1)2^{n-2}\). The option \(n(n - 1)2^{n-2}\) forgets the second part. Check \(n = 2\): \(2 + 4 = 6 = 2 \cdot 3 \cdot 1\).
+[/WHY]
 [/BONUS]

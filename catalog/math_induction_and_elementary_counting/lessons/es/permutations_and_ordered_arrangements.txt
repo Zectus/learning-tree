@@ -1,6 +1,6 @@
 === SECTION 1: Factoriales, \(k\)-permutaciones y funciones inyectivas ===
 
-Cuando el orden importa y los objetos no pueden repetirse —ordenar finalistas en un podio, asignar tareas distintas a trabajadores distintos o colocar libros en un estante—, la Regla del Producto produce un producto descendente recurrente. La notación factorial empaqueta ese producto de manera compacta.
+Cuando el orden importa y los objetos no se pueden repetir, como al clasificar finalistas, asignar tareas distintas a trabajadores distintos o colocar libros en fila, la Regla del Producto da un producto que baja de uno en uno. La notación factorial es una forma corta de escribirlo.
 
 Para todo entero positivo \(n\), define \(n\)-factorial mediante
 \[
@@ -8,11 +8,11 @@ n! = n(n - 1)(n - 2) \cdots 2 \cdot 1.
 \]
 Así, \(1! = 1\), \(2! = 2\), \(3! = 6\), \(4! = 24\), \(5! = 120\) y \(n! = n \cdot (n - 1)!\) para \(n \ge 2\). Por la Regla del Producto, \(n!\) cuenta los arreglos lineales (permutaciones) de \(n\) objetos distintos: \(n\) opciones para la posición \(1\), \(n - 1\) para la posición \(2\), y así sucesivamente hasta \(1\) opción para la posición \(n\).
 
-¿Qué debe valer \(0!\)? Combinatoriamente, ¿cuántas maneras hay de ordenar \(0\) objetos en fila? Exactamente \(1\) manera: el único arreglo vacío (no hacer nada). Algebraicamente, fijar
+¿Cuánto debe valer \(0!\)? Hay exactamente \(1\) forma de colocar \(0\) objetos en fila, la disposición vacía. Por eso definimos
 \[
 0! = 1
 \]
-también preserva la recurrencia \(n! = n \cdot (n - 1)!\) en \(n = 1\) (pues \(1! = 1 \cdot 0!\)) y hace que nuestra fórmula de \(k\)-permutaciones de abajo funcione con limpieza cuando \(k = 0\) o \(k = n\).
+Esta elección también mantiene la recurrencia \(n! = n \cdot (n - 1)!\) en \(n = 1\) (pues \(1! = 1 \cdot 0!\)) y hace que la fórmula de abajo funcione cuando \(k = 0\) o \(k = n\).
 
 Supón ahora que tenemos \(n\) objetos distintos y queremos formar una lista ordenada de longitud \(k\) sin repetición, donde \(0 \le k \le n\). Una selección ordenada así se llama una \(k\)-permutación de \(n\) objetos, y su conteo se denota \(P(n, k)\).
 
@@ -45,13 +45,16 @@ La deducción es directa a partir de la Regla del Producto: la posición \(1\) t
 (C) \(144\)
 (D) \(180\)
 (E) \(324\)
+[WHY]
+Elige primero las entradas restringidas: \(f(1)\) tiene \(3\) opciones pares y \(f(2)\) tiene \(3\) impares, que nunca pueden chocar. Después, a \(f(3)\) le quedan \(4\) valores y a \(f(4)\) le quedan \(3\). El producto es \(3 \cdot 3 \cdot 4 \cdot 3 = 108\). El valor \(324 = 3 \cdot 3 \cdot 6 \cdot 6\) permite que las dos últimas entradas repitan salidas, algo que una función inyectiva no puede hacer.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Permutaciones de multiconjuntos mediante la Regla de la División ===
 
 ¿Qué ocurre cuando algunos de los \(n\) objetos que ordenamos son indistinguibles? Considera contar los anagramas distintos de la palabra de \(6\) letras BANANA, que consta de \(1\) B, \(3\) A y \(2\) N. Si las \(6\) letras fueran todas distintas, habría \(6! = 720\) arreglos, pero intercambiar dos A produce exactamente la misma palabra.
 
-La Regla de la División resuelve esto de inmediato. Coloca temporalmente subíndices distintos a las letras idénticas: \(\text{B}, \text{A}_1, \text{A}_2, \text{A}_3, \text{N}_1, \text{N}_2\). Ahora los \(6\) símbolos son todos distintos, lo que da \(6! = 720\) arreglos etiquetados. Toma cualquier anagrama sin etiquetar —digamos \(\text{A N A B N A}\)— y pregúntate cuántos arreglos etiquetados se reducen a él al borrar las etiquetas:
+La Regla de la División resuelve esto. Por un momento, pon subíndices a las letras idénticas: \(B, A_1, A_2, A_3, N_1, N_2\). Ahora los \(6\) símbolos son distintos, lo que da \(6! = 720\) ordenaciones etiquetadas. Toma un anagrama sin etiquetar, por ejemplo \(A N A B N A\), y pregunta cuántas ordenaciones etiquetadas se convierten en él al borrar los subíndices:
 - Las tres casillas de A pueden recibir \(\text{A}_1, \text{A}_2, \text{A}_3\) de \(3! = 6\) maneras.
 - De forma independiente, las dos casillas de N pueden recibir \(\text{N}_1, \text{N}_2\) de \(2! = 2\) maneras.
 - La única casilla de B tiene \(1! = 1\) manera.
@@ -60,7 +63,7 @@ Por la Regla del Producto, cada anagrama sin etiquetar corresponde exactamente a
 \frac{6!}{1!\,3!\,2!} = \frac{720}{12} = 60 \text{ anagramas distintos de BANANA.}
 \]
 
-Exactamente la misma demostración por la Regla de la División se generaliza a cualquier número de tipos repetidos.
+El mismo argumento funciona para cualquier cantidad de tipos repetidos.
 
 [CALLOUT]
 id: multiset-perm
@@ -78,7 +81,7 @@ Por ejemplo, la palabra de \(11\) letras MISSISSIPPI tiene \(1\) M, \(4\) I, \(4
 \[
 \frac{11!}{1!\,4!\,4!\,2!} = \frac{39{,}916{,}800}{1 \cdot 24 \cdot 24 \cdot 2} = 34{,}650.
 \]
-Vigila una comprobación de cordura: los argumentos \(n_1, \dots, n_r\) del denominador deben sumar siempre \(n\) (incluidos los \(1!\) de elementos únicos, que valen \(1\) y no cambian la fracción).
+Una comprobación rápida al usar la fórmula: los números \(n_1, \dots, n_r\) del denominador deben sumar \(n\) (contando los objetos únicos como \(1!\), que no cambia la fracción).
 
 [QUESTION 2]
 [ANSWER: A]
@@ -89,6 +92,9 @@ Vigila una comprobación de cordura: los argumentos \(n_1, \dots, n_r\) del deno
 (C) \(24\)
 (D) \(32\)
 (E) \(60\)
+[WHY]
+PEPPER tiene \(3\) P, \(2\) E y \(1\) R, así que los dos extremos son ambos P o ambos E. Con P en los extremos, el centro ordena P, E, E, R: \(\frac{4!}{2!} = 12\). Con E en los extremos, ordena P, P, P, R: \(\frac{4!}{3!} = 4\). El total es \(16\). Contar \(4! = 24\) centros trata letras iguales como distintas, y \(60\) es el número de todas las ordenaciones, sin condición en los extremos.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Permutaciones circulares y simetría de reflexión ===
@@ -126,11 +132,14 @@ Seis personas distintas, incluidas Alicia y Beto, se sientan alrededor de una me
 (C) \(24\)
 (D) \(48\)
 (E) \(120\)
+[WHY]
+Fija el asiento de Alice para eliminar las rotaciones. Bob tiene entonces un solo lugar posible, el opuesto, y las otras cuatro personas ocupan los asientos restantes de \(4! = 24\) formas. Obtener \(48\) viene de un factor \(2\) de más por intercambiar a Alice y Bob, pero media vuelta de la mesa ya produce ese intercambio. El valor \(120 = 5!\) es el conteo sin la condición.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Restricciones de adyacencia — agrupamiento, huecos y complemento ===
 
-Los problemas reales de arreglos casi siempre imponen restricciones laterales: ciertos elementos deben quedar juntos, o ningún par de elementos de un grupo restringido puede quedar contiguo. Tres herramientas sistemáticas de modelación resuelven casi toda restricción de adyacencia sin sobreconteo.
+Los problemas de ordenación suelen venir con condiciones adicionales: algunos objetos deben ir juntos, o dos objetos de un grupo no pueden ser vecinos. Tres herramientas cubren la mayoría.
 
 [CALLOUT]
 id: adjacency-toolkit
@@ -143,7 +152,7 @@ tone: key
 (3) Conteo por complemento: Cuando un patrón prohibido es más simple que el patrón permitido (especialmente «no todos juntos» o «al menos dos adyacentes»), resta los arreglos prohibidos del total de arreglos.
 [/CALLOUT]
 
-Veamos las tres herramientas en acción sobre un estante con \(4\) libros distintos de Matemáticas y \(2\) libros distintos de Física (\(6\) libros en total).
+Usamos las tres en un estante con \(4\) libros distintos de Matemáticas y \(2\) libros distintos de Física (\(6\) libros en total).
 
 1. Los \(2\) libros de Física deben quedar adyacentes: Usa [REF: adjacency-toolkit.1 | el agrupamiento]. Pega los dos libros de Física en un único bloque \(P\). Ahora ordenamos \(5\) objetos (los \(4\) libros de Matemáticas más el bloque \(P\)) de \(5! = 120\) maneras, y ordenamos los dos libros de Física dentro de \(P\) de \(2! = 2\) maneras. Total: \(5! \cdot 2! = 240\).
 
@@ -151,9 +160,9 @@ Veamos las tres herramientas en acción sobre un estante con \(4\) libros distin
    - Por [REF: adjacency-toolkit.3 | conteo por complemento]: Arreglos totales menos arreglos adyacentes \(= 6! - 5! \cdot 2! = 720 - 240 = 480\).
    - Por [REF: adjacency-toolkit.2 | el método de los huecos]: Ordena primero los \(4\) libros de Matemáticas de \(4! = 24\) maneras, creando \(5\) huecos (\(\_ M \_ M \_ M \_ M \_\)). Coloca los \(2\) libros distintos de Física en \(2\) huecos distintos de \(P(5, 2) = 5 \cdot 4 = 20\) maneras. Total: \(24 \cdot 20 = 480\).
 
-Aumenta ahora el estante a \(4\) libros distintos de Matemáticas y \(3\) libros distintos de Física, y exige que ningún par de libros de Física quede adyacente. Aquí es donde los principiantes se queman al usar mal el conteo por complemento: calcular \(7! - 5! \cdot 3!\) solo resta los arreglos en los que los tres libros de Física forman un único bloque consecutivo. Falla por completo al no excluir arreglos donde dos libros de Física se tocan y el tercero queda aparte (como \(P_1 P_2 M_1 M_2 P_3 M_3 M_4\)).
+Ahora toma \(4\) libros distintos de Matemáticas y \(3\) libros distintos de Física, y pide que no haya dos libros de Física adyacentes. Aquí es fácil usar mal el complemento: \(7! - 5! \cdot 3!\) quita solo las ordenaciones en que los tres libros de Física forman un bloque. Todavía incluye aquellas en que dos se tocan y el tercero está en otro sitio (como \(P_1 P_2 M_1 M_2 P_3 M_3 M_4\)).
 
-[REF: adjacency-toolkit.2 | El método de los huecos], en cambio, maneja «ningún par adyacente» con limpieza para cualquier número \(k\) de elementos restringidos:
+El [REF: adjacency-toolkit.2 | método de los huecos] resuelve «no hay dos adyacentes» para cualquier número \(k\) de objetos restringidos:
 - Ordena primero los \(4\) libros de Matemáticas: \(4! = 24\) maneras, creando \(5\) huecos.
 - Coloca los \(3\) libros distintos de Física en \(3\) de los \(5\) huecos (a lo sumo uno por hueco): \(P(5, 3) = 5 \cdot 4 \cdot 3 = 60\) maneras.
 Total: \(24 \cdot 60 = 1440\) arreglos.
@@ -175,6 +184,9 @@ Seis personas distintas \(A, B, C, D, E, F\) se forman en línea recta de modo q
 (C) \(120\)
 (D) \(144\)
 (E) \(240\)
+[WHY]
+Agrupa \(A\) y \(B\) y usa huecos para mantener lejos a \(C\). Coloca \(D, E, F\) de \(3! = 6\) formas, lo que deja \(4\) huecos; pon el bloque y a \(C\) en dos huecos distintos, \(4 \cdot 3 = 12\) formas; y ordena el bloque de \(2\) formas: \(6 \cdot 12 \cdot 2 = 144\). El valor \(240 = 5! \cdot 2\) mantiene juntos a \(A\) y \(B\) pero olvida la condición sobre \(C\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -186,6 +198,9 @@ Seis cuentas de colores distintos (incluidas una cuenta roja y una cuenta azul) 
 (C) \(48\)
 (D) \(60\)
 (E) \(120\)
+[WHY]
+Une la roja y la azul en una sola cuenta: \(5\) objetos en un círculo dan \(4! = 24\) disposiciones, por \(2\) órdenes dentro del par, \(48\). Una pulsera también se puede voltear, y con cuentas distintas cada disposición es diferente de su reflejo, así que dividimos entre \(2\) y queda \(24\). Quedarse en \(48\) cuenta una mesa redonda, donde no se permite voltear.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -197,6 +212,9 @@ Cuatro matrimonios (\(8\) personas distintas) se sientan alrededor de una mesa r
 (C) \(96\)
 (D) \(384\)
 (E) \(768\)
+[WHY]
+Trata cada pareja como un bloque: \(4\) bloques en círculo dan \(3! = 6\) disposiciones, y cada pareja puede sentarse en \(2\) órdenes, \(2^4 = 16\). El total es \(6 \cdot 16 = 96\). Usar \(4! = 24\) para los bloques da \(384\), que cuenta cada rotación de la mesa como una disposición nueva.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -208,4 +226,7 @@ Cuatro matrimonios (\(8\) personas distintas) se sientan alrededor de una mesa r
 (C) \(24\)
 (D) \(36\)
 (E) \(72\)
+[WHY]
+Coloca primero las otras letras: B, N, N tienen \(\frac{3!}{2!} = 3\) ordenaciones y dejan \(4\) huecos. Las A son idénticas, así que elegir \(3\) de los \(4\) huecos da \(\binom{4}{3} = 4\), y \(3 \cdot 4 = 12\). Multiplicar por \(P(4, 3) = 24\) trataría las tres A como distintas y daría \(72\).
+[/WHY]
 [/BONUS]

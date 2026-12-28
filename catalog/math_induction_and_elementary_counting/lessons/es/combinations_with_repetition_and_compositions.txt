@@ -13,7 +13,7 @@ x_1 + x_2 + \cdots + x_n = k.
 
 ¿Por qué no podemos simplemente tomar el conteo ordenado con repetición \(n^k\) y dividir entre \(k!\)? Porque distintos multiconjuntos tienen distintos números de ordenaciones diferentes. Por ejemplo, elegir seis pasteles de manzana corresponde a una sola secuencia ordenada, mientras que elegir dos de manzana, dos de arándano, uno de cereza y uno de dátil corresponde a \(\frac{6!}{2!\,2!\,1!\,1!} = 180\) secuencias ordenadas. Como la multiplicidad varía de un multiconjunto a otro, la Regla de la División no puede aplicarse directamente.
 
-En su lugar, construimos una biyección explícita con un objeto que ya sabemos contar: cadenas binarias de longitud y peso fijos. Representa los \(k\) elementos elegidos como \(k\) estrellas idénticas (\(\star\)), y separa los \(n\) tipos en \(n\) casillas a lo largo de una línea usando \(n - 1\) barras verticales idénticas (\(\vert\)). Para nuestro ejemplo de la pastelería (\(n = 4\) variedades, \(k = 6\) pasteles), usamos \(6\) estrellas y \(4 - 1 = 3\) barras:
+En su lugar, emparejamos cada multiconjunto con un objeto que ya sabemos contar: una cadena con una longitud fija y una cantidad fija de cada símbolo. Dibuja los \(k\) objetos elegidos como \(k\) estrellas idénticas (\(\star\)) y separa los \(n\) tipos con \(n - 1\) barras idénticas (\(\vert\)). Para la pastelería (\(n = 4\) variedades, \(k = 6\) pasteles), usamos \(6\) estrellas y \(4 - 1 = 3\) barras:
 - \((2, 1, 3, 0)\) se codifica como \(\star\star \vert \star \vert \star\star\star \vert\) (una cuarta casilla vacía aparece después de la última barra).
 - \((0, 4, 0, 2)\) se codifica como \(\vert \star\star\star\star \vert \vert \star\star\) (barras iniciales o adyacentes registran casillas con \(0\) estrellas).
 - \((6, 0, 0, 0)\) se codifica como \(\star\star\star\star\star\star \vert \vert \vert\).
@@ -42,7 +42,7 @@ Al aplicar [REF: stars-and-bars | Estrellas y barras] a nuestro problema de la p
 \[
 \binom{6 + 4 - 1}{4 - 1} = \binom{9}{3} = \frac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = 84
 \]
-cajas distintas de pasteles. Observa el desliz más frecuente de principiantes: usar \(n\) barras en lugar de \(n - 1\). Recuerda que \(n - 1\) separadores ya dividen una línea en \(n\) regiones (igual que \(1\) corte parte un palo en \(2\) trozos).
+cajas distintas de pasteles. Un descuido frecuente es usar \(n\) barras en lugar de \(n - 1\). Recuerda que \(n - 1\) barras ya dividen una línea en \(n\) regiones, igual que \(1\) corte divide un palo en \(2\) trozos.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -53,13 +53,16 @@ Una pastelería ofrece \(5\) sabores de macarons, con suministro ilimitado de ca
 (C) \(495\)
 (D) \(792\)
 (E) \(1287\)
+[WHY]
+Solo importa la cantidad de cada sabor, así que es [REF: stars-and-bars | estrellas y barras] con \(k = 8\) estrellas y \(5 - 1 = 4\) barras: \(\binom{12}{4} = 495\). Usar \(5\) barras da \(\binom{13}{5} = 1287\), una barra de más, porque \(4\) separadores ya forman \(5\) regiones. El valor \(35 = \binom{7}{4}\) sería correcto si tuvieran que aparecer todos los sabores.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Composiciones positivas, cotas inferiores y sumas con desigualdad ===
 
 ¿Qué sucede si la pastelería exige incluir al menos un pastel de cada variedad? Eso convierte la condición \(x_i \ge 0\) en \(x_i \ge 1\). Una \(n\)-tupla ordenada de enteros positivos \((x_1, x_2, \dots, x_n)\) que satisface \(x_1 + x_2 + \cdots + x_n = k\) se denomina una composición fuerte (o simplemente una composición) de \(k\) en \(n\) partes. Claramente necesitamos \(k \ge n \ge 1\) para que exista alguna solución.
 
-Hay dos maneras esclarecedoras de contar composiciones fuertes, y ambas dan exactamente la misma fórmula:
+Las composiciones fuertes se pueden contar de dos maneras, y ambas dan la misma fórmula:
 
 1. Colocación directa en huecos: Dispón las \(k\) estrellas en fila, dejando \(k - 1\) huecos interiores entre estrellas consecutivas. Para garantizar que cada casilla contenga al menos una estrella, ninguna barra puede situarse en los extremos de la fila y ninguna pareja de barras puede situarse en el mismo hueco. Por consiguiente, una composición fuerte corresponde biyectivamente a elegir \(n - 1\) huecos distintos entre los \(k - 1\) huecos interiores disponibles, lo que da \(\binom{k - 1}{n - 1}\).
 
@@ -72,7 +75,7 @@ Por [REF: stars-and-bars | Estrellas y barras] con total \(k - n\) y \(n\) varia
 \binom{(k - n) + n - 1}{n - 1} = \binom{k - 1}{n - 1}.
 \]
 
-La belleza del método de desplazamiento de variables es que maneja cotas inferiores individuales arbitrarias \(x_i \ge a_i\) (para cualesquiera enteros dados \(a_1, \dots, a_n\), ya sean positivos, cero o incluso negativos). Pon \(y_i = x_i - a_i\). Entonces \(x_i \ge a_i\) equivale a \(y_i \ge 0\), y sustituir \(x_i = y_i + a_i\) convierte \(x_1 + \cdots + x_n = k\) en
+El desplazamiento de variables también sirve para cotas inferiores cualesquiera \(x_i \ge a_i\) (con enteros dados \(a_1, \dots, a_n\), positivos, nulos o negativos). Define \(y_i = x_i - a_i\). Entonces \(x_i \ge a_i\) equivale a \(y_i \ge 0\), y sustituir \(x_i = y_i + a_i\) convierte \(x_1 + \cdots + x_n = k\) en
 \[
 y_1 + y_2 + \cdots + y_n = k - (a_1 + a_2 + \cdots + a_n).
 \]
@@ -90,7 +93,7 @@ porque \(x_{n + 1}\) absorbe de manera única cualquier parte de \(k\) que quede
 \[
 \binom{k + (n + 1) - 1}{(n + 1) - 1} = \binom{k + n}{n} = \binom{k + n}{k}.
 \]
-Observa que sumar los conteos para \(j = 0, 1, \dots, k\) recupera la identidad del palo de hockey \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\) —la variable de holgura demuestra esa suma en una única biyección.
+Sumar uno a uno los conteos para \(j = 0, 1, \dots, k\) debe dar el mismo número, así que la variable de holgura también demuestra la identidad del palo de hockey \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\).
 
 [CALLOUT]
 id: constraint-transforms
@@ -103,7 +106,7 @@ tone: key
 (3) Sumas con desigualdad (\(x_1 + \cdots + x_n \le k\) con \(x_i \ge 0\)): añade una variable de holgura no negativa \(x_{n + 1} \ge 0\) para formar \(x_1 + \cdots + x_n + x_{n + 1} = k\), dando \(\binom{k + n}{n}\).
 [/CALLOUT]
 
-Ambas transformaciones se componen sin tropiezos. Por ejemplo, para contar soluciones enteras de \(x_1 + x_2 + x_3 \le 12\) con \(x_1 \ge 2\), \(x_2 \ge 0\) y \(x_3 \ge 3\), aplica primero [REF: constraint-transforms.2 | el desplazamiento de cotas inferiores] \(y_1 = x_1 - 2\), \(y_2 = x_2\), \(y_3 = x_3 - 3\). Esto reduce el problema a \(y_1 + y_2 + y_3 \le 12 - 2 - 3 = 7\) con \(y_1, y_2, y_3 \ge 0\). A continuación aplica [REF: constraint-transforms.3 | la variable de holgura] \(y_4 \ge 0\) para obtener \(y_1 + y_2 + y_3 + y_4 = 7\), que tiene \(\binom{7 + 4 - 1}{4 - 1} = \binom{10}{3} = 120\) soluciones.
+Las dos transformaciones se pueden combinar. Por ejemplo, para contar las soluciones enteras de \(x_1 + x_2 + x_3 \le 12\) con \(x_1 \ge 2\), \(x_2 \ge 0\) y \(x_3 \ge 3\), aplica primero el [REF: constraint-transforms.2 | desplazamiento de cotas inferiores] \(y_1 = x_1 - 2\), \(y_2 = x_2\), \(y_3 = x_3 - 3\). Queda \(y_1 + y_2 + y_3 \le 12 - 2 - 3 = 7\) con \(y_1, y_2, y_3 \ge 0\). Añade después la [REF: constraint-transforms.3 | variable de holgura] \(y_4 \ge 0\) para obtener \(y_1 + y_2 + y_3 + y_4 = 7\), que tiene \(\binom{7 + 4 - 1}{4 - 1} = \binom{10}{3} = 120\) soluciones.
 
 [CALLOUT]
 id: upper-bound-limit
@@ -129,6 +132,9 @@ con \(x_1 \ge 2\), \(x_2 \ge 1\), \(x_3 \ge 0\) y \(x_4 \ge 3\)?
 (C) \(56\)
 (D) \(715\)
 (E) \(816\)
+[WHY]
+Da primero a cada variable su mínimo: se usan \(2 + 1 + 0 + 3 = 6\) unidades y quedan \(9\) para repartir libremente entre \(4\) variables. Son \(\binom{9 + 3}{3} = \binom{12}{3} = 220\). Ignorar las cotas da \(\binom{18}{3} = 816\). El resultado \(84 = \binom{9}{3}\) usa \(9\) arriba y olvida las \(3\) barras.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -140,11 +146,14 @@ con \(x_1 \ge 2\), \(x_2 \ge 1\), \(x_3 \ge 0\) y \(x_4 \ge 3\)?
 (C) \(70\)
 (D) \(35\)
 (E) \(120\)
+[WHY]
+Quita los mínimos: \(7 - 1 - 2 = 4\), así que \(y_1 + y_2 + y_3 \le 4\). Lo que no se usa va a una cuarta variable, de holgura, y la suma pasa a ser exactamente \(4\) con \(4\) variables: \(\binom{4 + 3}{3} = 35\). Sin la variable de holgura se obtiene \(\binom{6}{2} = 15\), que cuenta solo las soluciones en que la suma es exactamente \(7\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Síntesis de los cuatro regímenes elementales de selección ===
 
-Con Estrellas y Barras en su lugar, hemos completado las cuatro fórmulas elementales de conteo para seleccionar \(k\) elementos entre \(n\) tipos distintos. Todo problema básico de selección está gobernado por dos preguntas binarias independientes:
+Estrellas y barras completa las cuatro fórmulas básicas para seleccionar \(k\) objetos entre \(n\) tipos distintos. Para saber cuál se aplica, hazte dos preguntas:
 1. ¿Importa el orden de selección?
 2. ¿Se permite la repetición de tipos?
 
@@ -156,7 +165,7 @@ No (no ordenado) | No (prohibida) | \(\binom{n}{k} = \frac{n!}{k!\,(n - k)!}\) |
 No (no ordenado) | Sí (permitida) | \(\binom{k + n - 1}{k} = \binom{k + n - 1}{n - 1}\) | \(k\)-multiconjuntos; composiciones débiles en \(n\) partes
 [/TABLE]
 
-Dos hábitos previenen casi todo error de modelación en estos cuatro regímenes:
+Dos comprobaciones evitan la mayoría de los errores:
 
 Primero, identifica cuál número es \(n\) (el número de tipos o casillas disponibles) y cuál número es \(k\) (el número de elementos seleccionados o estrellas distribuidas) antes de sustituir en cualquier fórmula. Observa que en las dos celdas donde se permite repetición, \(k\) puede superar a \(n\): puedes comprar sin problema \(k = 12\) pasteles de \(n = 4\) tipos (\(\binom{12 + 4 - 1}{3} = \binom{15}{3} = 455\)), o lanzar un dado de \(6\) caras \(10\) veces (\(6^{10}\) secuencias). Intercambiar \(n\) y \(k\) produce una respuesta completamente errónea (por ejemplo, \(\binom{15}{11} = \binom{15}{4} = 1365 \neq 455\)).
 
@@ -171,6 +180,9 @@ Un laboratorio debe recoger \(4\) lecturas de sensores de \(6\) tipos distintos 
 (C) \((4096, 84)\)
 (D) \((1296, 210)\)
 (E) \((360, 126)\)
+[WHY]
+El protocolo I es ordenado y con repetición: cada una de las \(4\) lecturas tiene \(6\) opciones, \(6^4 = 1296\). El protocolo II ignora el orden, así que cuenta multiconjuntos: \(\binom{4 + 6 - 1}{4} = \binom{9}{4} = 126\). El par \((360, 15)\) prohíbe la repetición en ambos. Y \(4^6 = 4096\) intercambia los papeles: las \(4\) lecturas eligen entre \(6\) tipos, no al revés.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -185,6 +197,9 @@ Un laboratorio debe recoger \(4\) lecturas de sensores de \(6\) tipos distintos 
 (C) \(1287\)
 (D) \(792\)
 (E) \(32768\)
+[WHY]
+Una vez que sabes qué valores aparecen y cuántas veces, hay una sola forma de escribirlos en orden no decreciente. Contamos, pues, multiconjuntos de tamaño \(5\) con \(8\) valores: \(\binom{5 + 8 - 1}{5} = \binom{12}{5} = 792\). El valor \(56 = \binom{8}{5}\) exigiría aumentos estrictos, sin repeticiones, y \(32768 = 8^5\) permite cualquier orden.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -196,6 +211,9 @@ Un laboratorio debe recoger \(4\) lecturas de sensores de \(6\) tipos distintos 
 (C) \(38\)
 (D) \(51\)
 (E) \(66\)
+[WHY]
+Hay \(\binom{12}{2} = 66\) soluciones sin la cota. Las malas tienen \(x_1 \ge 5\); quitar esas \(5\) unidades deja una suma de \(5\), con \(\binom{7}{2} = 21\) soluciones. Así \(66 - 21 = 45\). La negación de \(x_1 \le 4\) es \(x_1 \ge 5\); restar las soluciones con \(x_1 \ge 4\), que son \(28\), da \(38\) y elimina algunas válidas.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -207,4 +225,7 @@ Un laboratorio debe recoger \(4\) lecturas de sensores de \(6\) tipos distintos 
 (C) \(20\)
 (D) \(84\)
 (E) \(10\)
+[WHY]
+Cada monomio es una solución de \(e_1 + e_2 + e_3 + e_4 = 6\) con todo \(e_i \ge 1\), una [REF: constraint-transforms.1 | composición fuerte]: \(\binom{6 - 1}{4 - 1} = \binom{5}{3} = 10\). Dicho de otro modo, tras dar una unidad a cada variable quedan \(2\) unidades por repartir. El valor \(84 = \binom{9}{3}\) cuenta todos los monomios de grado \(6\), incluidos aquellos en que falta alguna variable.
+[/WHY]
 [/BONUS]

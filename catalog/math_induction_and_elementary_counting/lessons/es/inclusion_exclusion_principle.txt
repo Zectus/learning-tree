@@ -12,12 +12,12 @@ Añade ahora un tercer conjunto solapado \(A_3\). Si calculas
 \[
 \lvert A_1 \rvert + \lvert A_2 \rvert + \lvert A_3 \rvert - \lvert A_1 \cap A_2 \rvert - \lvert A_1 \cap A_3 \rvert - \lvert A_2 \cap A_3 \rvert,
 \]
-¿cuántas veces se cuenta un elemento en los tres conjuntos \(A_1 \cap A_2 \cap A_3\)? Se suma \(3\) veces en la suma de conjuntos individuales y se resta \(3\) veces en las intersecciones por pares, dando un conteo neto de \(3 - 3 = 0\). Corregimos en exceso y borramos por completo la intersección triple. Volver a sumar \(\lvert A_1 \cap A_2 \cap A_3 \rvert\) restaura su conteo a \(3 - 3 + 1 = 1\):
+¿cuántas veces se cuenta un elemento de \(A_1 \cap A_2 \cap A_3\)? Se suma \(3\) veces en los conjuntos individuales y se resta \(3\) veces en las intersecciones de dos, con un saldo de \(3 - 3 = 0\): la intersección triple ha desaparecido. Volver a sumar \(\lvert A_1 \cap A_2 \cap A_3 \rvert\) da \(3 - 3 + 1 = 1\), como debe ser:
 \[
 \lvert A_1 \cup A_2 \cup A_3 \rvert = \lvert A_1 \rvert + \lvert A_2 \rvert + \lvert A_3 \rvert - \lvert A_1 \cap A_2 \rvert - \lvert A_1 \cap A_3 \rvert - \lvert A_2 \cap A_3 \rvert + \lvert A_1 \cap A_2 \cap A_3 \rvert.
 \]
 
-Este patrón alternante —sumar conjuntos individuales, restar intersecciones por pares, sumar intersecciones triples, restar intersecciones cuádruples, y así sucesivamente— se generaliza a cualquier número finito \(n\) de conjuntos. Aún mejor, en muchos problemas de conteo tenemos un universo finito \(U\) y \(n\) propiedades «malas» (prohibidas) \(A_1, \dots, A_n \subseteq U\), y queremos contar los elementos de \(U\) que evitan todas las \(n\) propiedades:
+El patrón continúa para cualquier número finito \(n\) de conjuntos: suma los conjuntos individuales, resta las intersecciones de dos, suma las de tres, y así sucesivamente. A menudo queremos el conteo contrario. Tenemos un universo finito \(U\) y \(n\) propiedades prohibidas \(A_1, \dots, A_n \subseteq U\), y queremos los elementos que no tienen ninguna:
 \[
 \left\lvert \bigcap_{i=1}^n A_i^c \right\rvert = \lvert U \rvert - \left\lvert \bigcup_{i=1}^n A_i \right\rvert,
 \]
@@ -45,7 +45,7 @@ la suma de los tamaños de todas las \(\binom{n}{k}\) intersecciones de \(k\) co
 \]
 [/CALLOUT]
 
-Observa que [REF: pie-theorem.1 | la forma de la unión] y [REF: pie-theorem.2 | la forma del complemento] son algebraicamente equivalentes mediante la ley de De Morgan \(\bigcap_{i=1}^n A_i^c = U \setminus \bigcup_{i=1}^n A_i\) y la Regla del Complemento.
+La [REF: pie-theorem.1 | forma de la unión] y la [REF: pie-theorem.2 | forma del complemento] dicen lo mismo, porque \(\bigcap_{i=1}^n A_i^c = U \setminus \bigcup_{i=1}^n A_i\) por la ley de De Morgan.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -56,11 +56,14 @@ Entre \(120\) estudiantes, \(65\) estudian francés, \(50\) estudian alemán y \
 (C) \(23\)
 (D) \(113\)
 (E) \(0\)
+[WHY]
+Estudiantes de al menos un idioma: \(65 + 50 + 45 = 160\), menos los pares \(22 + 18 + 15 = 55\), más los \(8\) que estudian los tres, lo que da \(113\). Así, \(120 - 113 = 7\) no estudian ninguno. El número \(113\) responde a la pregunta contraria. Olvidar sumar de nuevo los \(8\) da \(105\) y luego \(15\): esos estudiantes se sumaron tres veces y se restaron tres veces.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Por qué los signos alternantes se cancelan exactamente ===
 
-¿Por qué la suma alternante \(\sum_{k=0}^n (-1)^k S_k\) siempre es igual al número exacto de elementos que evitan los \(n\) conjuntos, sin ningún sobreconteo ni subconteo oculto incluso para \(n = 10\) conjuntos solapados? La demostración es uno de los usos más limpios de la identidad de suma binomial alternante \(\sum_{k=0}^m (-1)^k \binom{m}{k} = 0\) (\(m \ge 1\)).
+¿Por qué la suma alternada \(\sum_{k=0}^n (-1)^k S_k\) da exactamente el número de elementos que no están en ninguno de los \(n\) conjuntos? La razón es la identidad binomial alternada \(\sum_{k=0}^m (-1)^k \binom{m}{k} = 0\) (\(m \ge 1\)).
 
 Rastrea la contribución neta de un único elemento arbitrario \(x \in U\) al lado derecho \(\sum_{k=0}^n (-1)^k S_k\). Supón que \(x\) pertenece a exactamente \(m\) de los conjuntos \(A_1, \dots, A_n\), donde \(0 \le m \le n\).
 
@@ -74,7 +77,7 @@ por el Teorema del Binomio aplicado a \((1 - 1)^m\) para \(m \ge 1\).
 
 Como todo elemento \(x \in U\) aporta \(1\) a ambos lados cuando \(m = 0\) y \(0\) a ambos lados cuando \(m \ge 1\), sumar sobre todo \(x \in U\) demuestra [REF: pie-theorem.2 | la forma del complemento del PIE], y restar de \(\lvert U \rvert\) demuestra de inmediato [REF: pie-theorem.1 | la forma de la unión].
 
-Observa que el PIE también puede demostrarse por inducción matemática ordinaria sobre \(n\): partiendo de la fórmula para \(n = 2\), \(\lvert B \cup A_{n + 1} \rvert = \lvert B \rvert + \lvert A_{n + 1} \rvert - \lvert B \cap A_{n + 1} \rvert\) con \(B = \bigcup_{i=1}^n A_i\), distribuye la intersección sobre la unión como \(B \cap A_{n + 1} = \bigcup_{i=1}^n (A_i \cap A_{n + 1})\) y aplica la hipótesis inductiva a ambas uniones de \(n\) conjuntos. La demostración por contribución de elementos de arriba es más corta y expone la cancelación binomial exacta que impulsa los signos alternantes.
+El PIE también se puede demostrar por inducción sobre \(n\): aplica la fórmula para dos conjuntos, \(\lvert B \cup A_{n + 1} \rvert = \lvert B \rvert + \lvert A_{n + 1} \rvert - \lvert B \cap A_{n + 1} \rvert\), con \(B = \bigcup_{i=1}^n A_i\), escribe \(B \cap A_{n + 1} = \bigcup_{i=1}^n (A_i \cap A_{n + 1})\) y usa la hipótesis inductiva en ambas uniones de \(n\) conjuntos. La demostración anterior es más corta y muestra dónde se cancelan los signos.
 
 [QUESTION 2]
 [ANSWER: D]
@@ -85,11 +88,14 @@ En la demostración por contribución de elementos de la forma del complemento \
 (C) \((0, -3, +3, -1, 0, 0)\)
 (D) \((+1, -3, +3, -1, 0, 0)\)
 (E) \((+1, -2, +1, 0, 0, 0)\)
+[WHY]
+El elemento está en \(m = 3\) conjuntos, así que aparece en \(\binom{3}{k}\) de las intersecciones de \(k\) conjuntos: \(1, 3, 3, 1, 0, 0\). Con los signos, \(+1, -3, +3, -1, 0, 0\), que suma \(0\), como debe ser para un elemento con alguna propiedad prohibida. Usar \(\binom{5}{k}\) cuenta intersecciones en las que intervienen \(A_3\) o \(A_5\), donde \(x\) no está.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Conteo por divisibilidad y la función φ de Euler ===
 
-Una de las aplicaciones más limpias de [REF: pie-theorem | PIE] es contar enteros en \(\{1, 2, \dots, N\}\) que evitan la divisibilidad por una lista dada de primos. El hecho clave es que, para cualquier entero positivo \(d\), el número de múltiplos de \(d\) en \(\{1, 2, \dots, N\}\) es \(\lfloor N / d \rfloor\). Además, un entero es divisible por varios primos distintos \(p_1, \dots, p_k\) simultáneamente si y solo si es divisible por su producto \(p_1 \cdots p_k\).
+El [REF: pie-theorem | PIE] es adecuado para contar los enteros de \(\{1, 2, \dots, N\}\) que no son divisibles por ningún primo de una lista dada. Hacen falta dos hechos. Para todo entero positivo \(d\), el número de múltiplos de \(d\) en \(\{1, 2, \dots, N\}\) es \(\lfloor N / d \rfloor\). Y un entero es divisible por varios primos distintos \(p_1, \dots, p_k\) exactamente cuando es divisible por su producto \(p_1 \cdots p_k\).
 
 Ejemplo resuelto: ¿Cuántos enteros en \(U = \{1, 2, \dots, 60\}\) son relativamente primos con \(60\) (es decir, no comparten ningún factor primo con \(60\))?
 
@@ -125,7 +131,7 @@ Para cualquier entero positivo \(n\), sea \(\varphi(n)\) el número de enteros e
 \]
 [/CALLOUT]
 
-Observa un detalle fronterizo crucial: [REF: euler-totient | la fórmula del producto] funciona automáticamente cuando el límite superior \(N\) es múltiplo de \(p_1 p_2 \cdots p_r\). Cuando \(N\) no es múltiplo de todos esos primos —por ejemplo, contar enteros en \(\{1, \dots, 100\}\) no divisibles por \(2\), \(3\) ni \(5\)—, debes usar valores con función piso \(\lfloor N / d \rfloor\) dentro del PIE en lugar de multiplicar \(N(1 - 1/2)(1 - 1/3)(1 - 1/5)\), lo que daría una fracción no entera (\(100 \cdot \frac{4}{15} = 26.\overline{6}\), mientras que el conteo exacto por PIE es \(100 - (50 + 33 + 20) + (16 + 10 + 6) - 3 = 26\)).
+La [REF: euler-totient | fórmula del producto] funciona porque \(n\) es múltiplo de todos sus factores primos, así que no hace falta redondear. Con otra cota superior puede fallar. Para contar los enteros de \(\{1, \dots, 100\}\) no divisibles por \(2\), \(3\) ni \(5\), el producto \(100(1 - 1/2)(1 - 1/3)(1 - 1/5) = 100 \cdot \frac{4}{15} = 26.\overline{6}\) ni siquiera es entero. Usa en el PIE los valores \(\lfloor N / d \rfloor\): \(100 - (50 + 33 + 20) + (16 + 10 + 6) - 3 = 26\).
 
 [QUESTION 3]
 [ANSWER: B]
@@ -136,11 +142,14 @@ Observa un detalle fronterizo crucial: [REF: euler-totient | la fórmula del pro
 (C) \(65\)
 (D) \(70\)
 (E) \(150\)
+[WHY]
+Múltiplos de uno: \(105 + 70 + 30 = 205\). De dos (\(6\), \(14\), \(21\)): \(35 + 15 + 10 = 60\). De los tres (\(42\)): \(5\). Así \(210 - 205 + 60 - 5 = 60\). Como \(42\) divide a \(210\), el producto \(210 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{6}{7} = 60\) coincide. La respuesta \(48\) es \(\varphi(210)\), que también excluye los múltiplos de \(5\); la pregunta no pide eso.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Evitar patrones prohibidos en cadenas y permutaciones ===
 
-El PIE es igualmente poderoso para contar cadenas binarias o permutaciones que evitan varios patrones prohibidos simultáneamente. El flujo de trabajo tiene tres pasos disciplinados:
+El PIE también cuenta cadenas de bits o permutaciones que evitan varios patrones prohibidos. Hay tres pasos:
 1. Elige un universo limpio \(U\) cuyo tamaño \(\lvert U \rvert\) ya conozcas.
 2. Define un conjunto de propiedad \(A_i\) para cada patrón prohibido.
 3. Calcula cuidadosamente cada tamaño de intersección \(\lvert A_{i_1} \cap \cdots \cap A_{i_k} \rvert\) —prestando mucha atención a si dos patrones prohibidos pueden solaparse o incluso contradecirse entre sí.
@@ -168,6 +177,9 @@ Cuando los patrones prohibidos sí comparten posiciones o letras, comprueba las 
 (C) \(426\)
 (D) \(432\)
 (E) \(438\)
+[WHY]
+Unir un bloque deja \(5\) objetos, \(5! = 120\) cada uno; unir dos deja \(4\) objetos, \(4! = 24\) cada uno; unir los tres deja \(3! = 6\). Así \(720 - 3 \cdot 120 + 3 \cdot 24 - 6 = 426\). Detenerse antes del último término da \(432\). Eso sería correcto solo si los tres bloques no pudieran darse juntos, pero \(AB\), \(CD\), \(EF\) son disjuntos, así que sí pueden.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -179,6 +191,9 @@ Cuando los patrones prohibidos sí comparten posiciones o letras, comprueba las 
 (C) \(54\)
 (D) \(60\)
 (E) \(72\)
+[WHY]
+\(180 = 2^2 \cdot 3^2 \cdot 5\), y solo cuentan los primos distintos: \(180 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 48\). Usar dos veces un factor porque su primo aparece al cuadrado daría un número demasiado pequeño. Olvidar el primo \(5\) da \(60\), y olvidar el primo \(3\) da \(72\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -190,6 +205,9 @@ Cuando los patrones prohibidos sí comparten posiciones o letras, comprueba las 
 (C) \(426\)
 (D) \(432\)
 (E) \(438\)
+[WHY]
+Cada bloque por separado da \(5! = 120\). Dos de ellos comparten una letra y se funden: \(AB\) con \(BC\) es \(ABC\), y del mismo modo \(BCA\) y \(CAB\), que dejan \(4\) objetos, \(4! = 24\). Los tres a la vez son imposibles en una fila, porque \(A\) tendría que ir antes y después de \(C\). Así \(720 - 360 + 72 - 0 = 432\). Restar \(6\) por el triple copia el caso de los bloques disjuntos.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -201,4 +219,7 @@ Cuando los patrones prohibidos sí comparten posiciones o letras, comprueba las 
 (C) \(64\)
 (D) \(71\)
 (E) \(74\)
+[WHY]
+Cuenta primero los enteros divisibles por \(2\), \(3\) o \(5\): \((50 + 33 + 20) - (16 + 10 + 6) + 3 = 74\). Todos los múltiplos de \(10\) están entre ellos, y son \(10\), así que al quitarlos quedan \(64\). Restar solo los múltiplos de \(30\) daría \(71\), pero «no divisible por \(10\)» excluye también \(10, 20, 40, \dots\) La respuesta \(26\) cuenta los que no son divisibles por ninguno de los tres.
+[/WHY]
 [/BONUS]

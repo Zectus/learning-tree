@@ -1,12 +1,12 @@
 === SECTION 1: Especificaciones recursivas de sucesiones y verificación de formas cerradas ===
 
-Existen dos maneras fundamentalmente distintas de especificar una sucesión \((a_n)_{n \ge 0}\). Una fórmula cerrada calcula \(a_n\) directamente a partir del índice \(n\) en un solo paso, como \(a_n = 2^n + 3^n\). Una definición recursiva, en cambio, especifica uno o más valores iniciales (base) junto con una regla de recurrencia que construye cada término posterior a partir de términos anteriores, como
+Hay dos maneras de especificar una sucesión \((a_n)_{n \ge 0}\). Una fórmula cerrada calcula \(a_n\) directamente a partir del índice \(n\), como \(a_n = 2^n + 3^n\). Una definición recursiva da uno o más valores iniciales junto con una regla que construye cada término posterior a partir de los anteriores, como
 \[
 a_0 = 2, \qquad a_1 = 5, \qquad a_n = 5a_{n-1} - 6a_{n-2} \quad (n \ge 2).
 \]
 Calcular los primeros términos a partir de la recurrencia da \(a_2 = 5(5) - 6(2) = 13\), \(a_3 = 5(13) - 6(5) = 35\) y \(a_4 = 5(35) - 6(13) = 97\). Compáralos con \(2^n + 3^n\): \(1 + 1 = 2\), \(2 + 3 = 5\), \(4 + 9 = 13\), \(8 + 27 = 35\), \(16 + 81 = 97\).
 
-En esta lección no desarrollamos métodos algebraicos generales de resolución (como ecuaciones características o funciones generatrices); en cambio, la inducción fuerte ofrece una manera limpia y completamente rigurosa de verificar cualquier forma cerrada o identidad dada para una sucesión definida recursivamente.
+Hasta aquí coinciden. Esta lección no muestra cómo encontrar una fórmula cerrada (para eso hay métodos, como las ecuaciones características); muestra cómo demostrarla, o cualquier otra identidad de una sucesión recursiva, con inducción fuerte.
 
 Verifiquemos \(a_n = 2^n + 3^n\) para todo \(n \ge 0\). Como la recurrencia para \(a_{k+1}\) usa tanto \(a_k\) como \(a_{k-1}\) (desfase \(2\)), verificamos dos casos base:
 - \(n = 0\): \(a_0 = 2 = 2^0 + 3^0\),
@@ -21,7 +21,7 @@ a_{k+1} = (5 \cdot 2 - 6)2^{k-1} + (5 \cdot 3 - 6)3^{k-1} = 4 \cdot 2^{k-1} + 9 
 \]
 Por inducción fuerte, \(a_n = 2^n + 3^n\) vale para todo entero \(n \ge 0\).
 
-Observa por qué ambos casos base son indispensables. Cualquier fórmula de la forma \(c_1 2^n + c_2 3^n\) satisface idénticamente la recurrencia \(a_{k+1} = 5a_k - 6a_{k-1}\). Verificar únicamente \(n = 0\) no distinguiría \(2^n + 3^n\) de \(2 \cdot 2^n + 0 \cdot 3^n\) (que también vale \(2\) en \(n = 0\), pero da \(4 \ne 5\) en \(n = 1\)). Se necesitan ambos casos base para fijar la sucesión única.
+Los dos casos base son necesarios. Toda fórmula de la forma \(c_1 2^n + c_2 3^n\) satisface la recurrencia \(a_{k+1} = 5a_k - 6a_{k-1}\), así que el paso inductivo por sí solo no puede distinguirlas. Comprobar solo \(n = 0\) no separaría \(2^n + 3^n\) de \(2 \cdot 2^n + 0 \cdot 3^n\), que también vale \(2\) en \(n = 0\) pero da \(4 \ne 5\) en \(n = 1\).
 
 La inducción fuerte también verifica identidades que vinculan dos sucesiones definidas recursivamente. Recuerda la sucesión de Fibonacci \(F_0 = 0\), \(F_1 = 1\), \(F_n = F_{n-1} + F_{n-2}\) (\(n \ge 2\)), y define la sucesión compañera de Lucas mediante exactamente la misma recurrencia con semillas distintas:
 \[
@@ -47,11 +47,14 @@ Una sucesión \((b_n)_{n \ge 0}\) se define recursivamente por \(b_0 = 3\), \(b_
 (C) \(b_n = 3 \cdot 2^n\)
 (D) \(b_n = 3 + n\)
 (E) \(b_n = 4 \cdot 2^n - 1\)
+[WHY]
+Comprueba el inicio y la regla. En \(n = 0\), \(2 + 1 = 3\); en \(n = 1\), \(2 + 2 = 4\). Para la regla, \(3(2 + 2^{n-1}) - 2(2 + 2^{n-2}) = 2 + (6 - 2)2^{n-2} = 2 + 2^n\). La fórmula \(3 + n\) coincide con ambos valores iniciales, y por eso tienta, pero la recurrencia da \(b_2 = 3 \cdot 4 - 2 \cdot 3 = 6\), no \(5\). Y \(1 + 2^{n+1}\) da \(5\) en \(n = 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Conjuntos discretos definidos recursivamente ===
 
-La recursión no se limita a sucesiones numéricas; construye colecciones enteras de objetos discretos —puntos reticulares, cadenas, árboles y expresiones formales— a partir de unas pocas semillas iniciales y reglas explícitas de ensamblaje.
+La recursión no se limita a sucesiones de números. También puede construir colecciones de objetos, como puntos de una cuadrícula, cadenas, árboles y expresiones formales, a partir de unos pocos objetos iniciales y algunas reglas de construcción.
 
 [CALLOUT]
 id: recursive-set-def
@@ -68,7 +71,7 @@ Una definición recursiva (o inductiva) de un conjunto \(S\) consta de tres clá
 
 ¿Por qué importa [REF: recursive-set-def.3 | la cláusula extremal]? Supón que solo enunciamos que \((0, 0) \in S\) y que si \((x, y) \in S\) entonces \((x + 2, y + 3) \in S\). Sin la cláusula extremal, toda la cuadrícula entera \(\mathbb{Z}^2\) satisface ambas reglas —de modo que nunca podríamos demostrar que \((1, 0) \notin S\). La cláusula extremal garantiza que \(S\) es el menor conjunto que contiene a las semillas y es cerrado bajo los constructores: todo elemento de \(S\) tiene una historia finita de construcción a partir de las semillas.
 
-He aquí cuatro familias fundamentales de conjuntos definidos recursivamente.
+Estos son cuatro ejemplos.
 
 1. Un subconjunto \(S \subseteq \mathbb{Z}^2\):
    - Base: \((0, 0) \in S\).
@@ -106,11 +109,14 @@ Sea \(S \subseteq \mathbb{Z}^2\) definido recursivamente por:
 (C) \((5, 4)\)
 (D) \((3, 5)\)
 (E) \((6, 6)\)
+[WHY]
+Busca una cantidad que las reglas apenas cambien. Para \(2x + y\), el primer constructor suma \(7\) y el segundo suma \(0\), así que \(2x + y\) siempre deja resto \(4\) módulo \(7\), como al principio. El punto \((5, 4)\) da \(14\), resto \(0\), así que es imposible. Los demás se pueden construir; por ejemplo, \((1, 2) \to (4, 3) \to (3, 5)\), y un paso más del primer tipo da \((6, 6)\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: La inducción estructural y su validez ===
 
-Para demostrar que una propiedad \(P(x)\) se cumple para todo elemento \(x\) de un conjunto definido recursivamente \(S\), no tenemos que forzar un índice entero artificial sobre \(S\) cada vez. En su lugar, hacemos inducción directamente sobre las reglas de construcción de \(S\).
+Para demostrar que una propiedad \(P(x)\) se cumple para todo elemento \(x\) de un conjunto \(S\) definido recursivamente, no hace falta numerar los elementos. Podemos hacer la inducción directamente sobre las reglas de construcción.
 
 [CALLOUT]
 id: structural-induction
@@ -126,7 +132,7 @@ Sea \(S\) un conjunto definido recursivamente que satisface [REF: recursive-set-
 Entonces \(P(x)\) se cumple para todo \(x \in S\).
 [/CALLOUT]
 
-¿Por qué está garantizada la validez de [REF: structural-induction | la inducción estructural]? Porque se reduce directamente a la inducción fuerte sobre los números naturales.
+La [REF: structural-induction | inducción estructural] no es un axioma nuevo: se reduce a la inducción fuerte sobre los números naturales.
 
 [CALLOUT]
 id: structural-soundness
@@ -145,7 +151,7 @@ Por [REF: recursive-set-def.3 | la cláusula extremal], todo \(x \in S\) tiene u
 Por inducción fuerte, \(R(n)\) vale para todo \(n \in \mathbb{N}\), de modo que \(P(x)\) se cumple para todo \(x \in S\).
 [/CALLOUT]
 
-Apliquemos [REF: structural-induction | la inducción estructural] a dos invariantes discretos fundamentales.
+Ahora usamos la [REF: structural-induction | inducción estructural] en dos de los conjuntos anteriores.
 
 Demostración resuelta 1 (Árboles binarios completos): Define recursivamente sobre \(\mathcal{T}\) el número de hojas \(L(T)\) y el número de nodos internos \(I(T)\):
 - Base: \(L(\bullet) = 1\) e \(I(\bullet) = 0\).
@@ -180,7 +186,7 @@ Para (b), cualquier prefijo \(p\) de \(uv\) es un prefijo de \(u\) (cubierto por
 \]
 Por [REF: structural-induction | inducción estructural], toda cadena en \(B\) satisface tanto (a) como (b).
 
-Observa lo ocurrido en el Constructor 2: demostrar la propiedad (b) para \(uq\) de hecho usó la propiedad (a) para \(u\). Por eso demostrar (a) y (b) juntas en un único invariante combinado funciona con tanta limpieza.
+En el constructor 2, demostrar la propiedad (b) para \(uq\) usó la propiedad (a) para \(u\). Por eso (a) y (b) se demuestran juntas: con (b) sola, ese paso no saldría.
 
 [QUESTION 3]
 [ANSWER: D]
@@ -191,11 +197,14 @@ Define recursivamente la altura \(h(T)\) de un árbol binario completo \(T \in \
 (C) \(L(T) = L(T_1) + L(T_2) + 1 \le 2^{h(T_1)} + 2^{h(T_2)} + 1 \le 2^{1 + \max(h(T_1), h(T_2))} = 2^{h(T)}\)
 (D) \(L(T) = L(T_1) + L(T_2) \le 2^{h(T_1)} + 2^{h(T_2)} \le 2^{\max(h(T_1), h(T_2))} + 2^{\max(h(T_1), h(T_2))} = 2^{1 + \max(h(T_1), h(T_2))} = 2^{h(T)}\)
 (E) \(L(T) = L(T_1) + L(T_2) \le 2^{\min(h(T_1), h(T_2))} + 2^{\min(h(T_1), h(T_2))} = 2^{h(T)}\)
+[WHY]
+Las hojas se suman: \(L(T) = L(T_1) + L(T_2)\). Cada \(2^{h(T_i)}\) es a lo sumo \(2^{\max(h(T_1), h(T_2))}\), y dos potencias iguales suman la siguiente, \(2 \cdot 2^m = 2^{m+1}\), que coincide con \(h(T) = 1 + \max\). El atajo tentador \(2^a + 2^b = 2^{a+b}\) es falso: \(2^1 + 2^2 = 6\), no \(8\). Sumar \(1\) por la raíz cuenta nodos internos, no hojas.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Definiciones recursivas sin ambigüedad y errores frecuentes ===
 
-Definir un conjunto recursivamente es indulgente: tener dos maneras de construir el mismo elemento no perjudica la pertenencia. En cambio, definir una función recursivamente sobre un conjunto exige mayor cuidado: si un elemento \(w\) puede construirse de dos maneras distintas, una función recursiva \(f(w)\) solo está bien definida si ambas historias de construcción asignan a \(w\) exactamente el mismo valor.
+Cuando un conjunto se define recursivamente, no importa que un elemento se pueda construir de dos maneras; pertenece al conjunto igualmente. Una función definida recursivamente sobre el conjunto es más delicada: si un elemento \(w\) se puede construir de dos maneras, \(f(w)\) está bien definida solo si ambas construcciones le dan el mismo valor.
 
 [CALLOUT]
 id: recursion-pitfalls
@@ -240,6 +249,9 @@ Sea \(L(T)\) el número de hojas, \(I_2(T)\) el número de nodos internos binari
 (C) \(L(T) = 2I_2(T) + 3I_3(T) + 1\)
 (D) \(L(T) = I_2(T) + I_3(T) + 1\)
 (E) \(L(T) = I_2(T) + 2I_3(T)\)
+[WHY]
+Compara \(L - 1\) antes y después. Unir dos árboles da \(L - 1 = (L_1 - 1) + (L_2 - 1) + 1\), así que un nodo binario aporta \(1\). Unir tres da \((L_1 - 1) + (L_2 - 1) + (L_3 - 1) + 2\), así que un nodo ternario aporta \(2\). Pruébalo con un nodo ternario con tres hojas: \(3 = 0 + 2 + 1\). El coeficiente \(3\) cuenta los hijos y olvida que el nodo ocupa el lugar de una hoja.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -255,6 +267,9 @@ W(T) = \sum_{v \text{ hoja de } T} 2^{-d_T(v)}.
 (C) \(W(T) = 1\) para todo \(T \in \mathcal{T}\), porque \(W(\bullet) = 2^0 = 1\) y adjuntar \(T_1, T_2\) bajo una nueva raíz aumenta en \(1\) la profundidad de cada hoja, dando \(W\bigl(\operatorname{node}(T_1, T_2)\bigr) = \frac{1}{2}W(T_1) + \frac{1}{2}W(T_2) = 1\).
 (D) \(W(T) = L(T) - I(T) + 1 = 2\), porque cada constructor duplica los pesos de las hojas.
 (E) \(W(T)\) depende de la forma de \(T\) y toma valores distintos para árboles balanceados y sesgados con el mismo número de hojas.
+[WHY]
+Colocar \(T_1\) y \(T_2\) bajo una raíz nueva baja cada hoja un nivel, lo que reduce a la mitad cada peso: \(W(T) = \frac{1}{2}W(T_1) + \frac{1}{2}W(T_2)\). Si ambos valen \(1\), la nueva suma también, y una sola hoja da \(2^0 = 1\). Puede parecer que los árboles desequilibrados deberían dar otra cosa, pero comprueba uno con hojas a profundidades \(1, 2, 2\): \(\frac{1}{2} + \frac{1}{4} + \frac{1}{4} = 1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -271,6 +286,9 @@ Para una cadena \(w \in M\), sea \(z(w)\) el número de \(0\) en \(w\) y \(o(w)\
 (C) \(o(w) \ge 2z(w)\) y \(z(w)\) es par
 (D) \(o(w) = 3z(w)\) y \(|w|\) es divisible por \(4\)
 (E) \(o(w) = 2z(w)\) y la longitud \(|w|\) es divisible por \(3\)
+[WHY]
+Cada constructor, sea cual sea el orden de los símbolos, añade un \(0\) y dos \(1\). Partiendo de la cadena vacía, donde ambos conteos son \(0\), se mantiene \(o(w) = 2z(w)\), y por tanto \(|w| = 3z(w)\) es divisible entre \(3\). Decir que \(w\) no puede empezar con \(1\) falla, porque \(101\) y \(110\) están en \(M\); y \(z(w)\) puede ser impar, como en \(011\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -282,4 +300,7 @@ Recuerda los números de Fibonacci \(F_0 = 0, F_1 = 1, F_n = F_{n-1} + F_{n-2}\)
 (C) \(\sum_{j=1}^{k+1} F_{2j-1} = F_{2k+1} + F_{2k} = F_{2k+2} - 1\)
 (D) \(\sum_{j=1}^{k+1} F_{2j-1} = F_{2k} + F_{2k+2} = L_{2k+1}\)
 (E) La inducción ordinaria no puede demostrar esta identidad porque requiere tanto \(F_{2k}\) como \(F_{2k-2}\) en el paso inductivo.
+[WHY]
+El término nuevo para \(j = k + 1\) es \(F_{2(k+1)-1} = F_{2k+1}\). Sumado a la hipótesis \(F_{2k}\), la regla de Fibonacci da \(F_{2k} + F_{2k+1} = F_{2k+2}\), que es el objetivo. Usar \(F_{2k-1}\) repite un término que ya está en la suma. No hace falta inducción fuerte: la recurrencia se aplica una vez, hacia delante, y solo se usa la suma anterior.
+[/WHY]
 [/BONUS]

@@ -1,6 +1,6 @@
-=== SECTION 1: Orden dentro del caos — los números de Ramsey y el problema de la fiesta ===
+=== SECTION 1: Los números de Ramsey y el problema de la fiesta ===
 
-El Principio del Palomar nos dice que amontonar suficientes objetos en muy pocas cajas fuerza un agrupamiento dentro de una sola caja. La teoría de Ramsey lleva ese mismo espíritu a las relaciones entre pares de objetos: si una red es lo bastante grande, sin importar cuán caóticamente colorees cada par de vértices de rojo o de azul, debe aparecer un agrupamiento monocromático garantizado.
+El Principio del Palomar dice que demasiados objetos en muy pocas casillas deben compartir una. La teoría de Ramsey plantea una pregunta similar sobre pares: si cada par de puntos de una red suficientemente grande se colorea de rojo o azul, ¿tiene que haber un grupo de puntos cuyos pares sean todos del mismo color? La respuesta es sí, se elijan como se elijan los colores.
 
 Para precisar esto, representa \(N\) puntos (vértices) con cada par no ordenado conectado por una arista —el grafo completo \(K_N\), que tiene \(\binom{N}{2}\) aristas— y colorea cada arista de rojo o de azul. Un subconjunto de \(s\) vértices se llama un \(s\)-clique rojo (o \(K_s\) monocromático rojo) si todas las \(\binom{s}{2}\) aristas que unen pares dentro de ese subconjunto son rojas; un \(t\)-clique azul se define de modo idéntico con aristas azules.
 
@@ -13,15 +13,15 @@ tone: key
 Para enteros \(s, t \ge 2\), el número de Ramsey \(R(s, t)\) es el menor entero positivo \(N\) tal que toda coloración rojo/azul de aristas de \(K_N\) contiene un \(s\)-clique rojo o un \(t\)-clique azul.
 [/CALLOUT]
 
-Detente a inspeccionar los cuantificadores dentro de [REF: ramsey-def | esta definición], porque demostrar una cota superior frente a una cota inferior exige movimientos lógicos opuestos:
+Por los cuantificadores de [REF: ramsey-def | esta definición], una cota superior y una inferior necesitan demostraciones de tipo opuesto:
 - Para demostrar \(R(s, t) \le N\), debes probar que toda coloración rojo/azul de \(K_N\) produce un \(s\)-clique rojo o un \(t\)-clique azul.
 - Para demostrar \(R(s, t) > N\) (equivalentemente \(R(s, t) \ge N + 1\)), basta con exhibir una coloración rojo/azul explícita de \(K_N\) que evite tanto un \(s\)-clique rojo como un \(t\)-clique azul.
 
-Comprueba de inmediato los valores frontera triviales y la simetría:
+La simetría y los casos más pequeños se obtienen directamente:
 1. Simetría: Intercambiar las palabras «rojo» y «azul» muestra que \(R(s, t) = R(t, s)\).
 2. \(R(s, 2) = s\) (y simétricamente \(R(2, t) = t\)): En \(K_s\), o bien al menos una arista es azul (que por sí sola es un \(2\)-clique azul), o ninguna arista es azul, en cuyo caso todas las \(\binom{s}{2}\) aristas son rojas (formando un \(s\)-clique rojo). Así, \(R(s, 2) \le s\). Recíprocamente, colorear de rojo todas las aristas de \(K_{s - 1}\) no crea ni un \(s\)-clique rojo (solo hay \(s - 1\) vértices) ni un \(2\)-clique azul, de modo que \(R(s, 2) > s - 1\). Por tanto, \(R(s, 2) = s\).
 
-Aborda ahora el primer número de Ramsey genuinamente no trivial —el clásico «problema de la fiesta»—: en una fiesta de \(6\) personas, donde cada par de personas son o bien amigos mutuos (arista roja) o desconocidos mutuos (arista azul), ¿debe haber siempre \(3\) amigos mutuos (un triángulo rojo, \(K_3\)) o \(3\) desconocidos mutuos (un triángulo azul)? Demostremos \(R(3, 3) = 6\) por completo.
+El primer caso que da trabajo es el «problema de la fiesta». En una fiesta de \(6\) personas, cada dos personas son amigas (arista roja) o desconocidas (arista azul). ¿Tiene que haber siempre \(3\) personas amigas entre sí (un triángulo rojo, \(K_3\)) o \(3\) desconocidas entre sí (un triángulo azul)? Demostramos que \(R(3, 3) = 6\).
 
 Cota superior (\(R(3, 3) \le 6\)): Toma cualquier coloración rojo/azul de aristas de \(K_6\) y fija un vértice \(v\). Hay \(5\) aristas incidentes a \(v\), cada una coloreada de rojo o de azul. Por el Principio del Palomar generalizado, un color aparece en al menos \(\lceil 5 / 2 \rceil = 3\) de estas aristas. Sin pérdida de generalidad (intercambiando colores si hace falta), supón que \(v\) tiene \(3\) aristas rojas que van a los vértices \(u_1, u_2, u_3\). Inspecciona ahora las \(3\) aristas entre \(\{u_1, u_2, u_3\}\):
 - Si al menos una arista entre \(u_1, u_2, u_3\) es roja —digamos que \(u_1 u_2\) es roja—, entonces \(\{v, u_1, u_2\}\) forma un triángulo rojo.
@@ -67,11 +67,14 @@ Para demostrar rigurosamente que \(R(s, t) > N\) para enteros específicos \(s, 
 (C) Exhibir una coloración rojo/azul de aristas de \(K_{N + 1}\) que contenga un \(s\)-clique rojo.
 (D) Mostrar que el número total de aristas \(\binom{N}{2}\) es estrictamente menor que \(\binom{s}{2} + \binom{t}{2}\).
 (E) Comprobar que cada vértice de \(K_N\) tiene menos de \(s + t\) aristas incidentes.
+[WHY]
+\(R(s, t) > N\) dice que \(N\) vértices no bastan, es decir, que alguna coloración de \(K_N\) evita ambos cliques. Una coloración así lo demuestra. Mostrar que toda coloración de \(K_N\) contiene un clique demuestra lo contrario, \(R(s, t) \le N\). Y una coloración que sí contiene un clique no demuestra nada, porque otras podrían evitarlo.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: La recurrencia de Erdős–Szekeres y el refinamiento de paridad par-par ===
 
-¿Cómo sabemos siquiera que \(R(s, t)\) es finito para \(s, t \ge 2\) arbitrarios? En 1935, Paul Erdős y George Szekeres generalizaron exactamente el truco de partición de vecindad que acabamos de usar para \(R(3, 3)\) en una desigualdad recursiva que garantiza que \(R(s, t)\) existe y lo acota por arriba.
+¿Cómo sabemos que \(R(s, t)\) es finito para todo \(s, t \ge 2\)? En 1935 Paul Erdős y George Szekeres generalizaron el argumento que acabamos de usar para \(R(3, 3)\), mirar los vecinos de un vértice, y obtuvieron una desigualdad que acota \(R(s, t)\) con números de Ramsey menores.
 
 Toma \(s, t \ge 3\), y supón que \(R(s - 1, t)\) y \(R(s, t - 1)\) ya se saben finitos. Fija
 \[
@@ -87,15 +90,15 @@ aristas incidentes, cada una coloreada de rojo o de azul. Por el Principio del P
 
 Así, toda coloración rojo/azul de \(K_N\) contiene un \(s\)-clique rojo o un \(t\)-clique azul, demostrando \(R(s, t) \le R(s - 1, t) + R(s, t - 1)\).
 
-¿Podemos rebajar \(1\) a esta cota? Prueba fijar \(N = R(s - 1, t) + R(s, t - 1) - 1\). Ahora cada vértice \(v\) tiene \(N - 1 = (R(s - 1, t) - 1) + (R(s, t - 1) - 1)\) aristas incidentes, de modo que el Principio del Palomar solo falla si cada vértice \(v\) en todo el grafo tiene exactamente \(R(s - 1, t) - 1\) aristas rojas y exactamente \(R(s, t - 1) - 1\) aristas azules.
+¿Se puede bajar la cota en \(1\)? Prueba con \(N = R(s - 1, t) + R(s, t - 1) - 1\). Ahora cada vértice \(v\) tiene \(N - 1 = (R(s - 1, t) - 1) + (R(s, t - 1) - 1)\) aristas incidentes, así que el argumento anterior falla solo si todo vértice tiene exactamente \(R(s - 1, t) - 1\) aristas rojas y exactamente \(R(s, t - 1) - 1\) azules.
 
-Observa ahora qué ocurre cuando tanto \(R(s - 1, t)\) como \(R(s, t - 1)\) son pares:
+Cuando \(R(s - 1, t)\) y \(R(s, t - 1)\) son ambos pares, eso es imposible:
 - Primero, \(N = R(s - 1, t) + R(s, t - 1) - 1\) es impar (par \(+\) par \(-\) \(1\)).
 - Segundo, el grado rojo requerido \(d = R(s - 1, t) - 1\) de cada vértice es también impar.
 - Por tanto, sumar los grados rojos a lo largo de todos los \(N\) vértices da \(N \cdot d\), que es \(\text{impar} \times \text{impar} = \text{impar}\).
 - Sin embargo, en cualquier grafo, toda arista roja tiene dos extremos, de modo que sumar los grados rojos sobre todos los vértices cuenta cada arista roja dos veces —lo que significa que la suma de grados rojos debe ser par.
 
-Contradicción. Por consiguiente, no puede existir ninguna coloración evasiva sobre \(N = R(s - 1, t) + R(s, t - 1) - 1\) vértices cuando ambos números de Ramsey previos son pares.
+Es una contradicción. Así, cuando los dos números de Ramsey anteriores son pares, ninguna coloración con \(N = R(s - 1, t) + R(s, t - 1) - 1\) vértices puede evitar los cliques.
 
 [CALLOUT]
 id: erdos-szekeres
@@ -115,7 +118,7 @@ R(s, t) \le R(s - 1, t) + R(s, t - 1) - 1.
 \]
 [/CALLOUT]
 
-Aplica [REF: erdos-szekeres.2 | la mejora par-par] de inmediato a \(R(3, 4)\): sabemos que \(R(2, 4) = 4\) (par) y \(R(3, 3) = 6\) (par). Como ambos términos son pares,
+Por ejemplo, aplica la [REF: erdos-szekeres.2 | mejora par-par] a \(R(3, 4)\): sabemos que \(R(2, 4) = 4\) y \(R(3, 3) = 6\), ambos pares, así que
 \[
 R(3, 4) \le 4 + 6 - 1 = 9.
 \]
@@ -130,6 +133,9 @@ Dados \(R(2, 5) = 5\) y \(R(3, 4) = 9\), ¿cuál es la cota superior más ajusta
 (C) \(12\), porque restar \(1\) por cada término impar da \(5 + 9 - 2 = 12\).
 (D) \(15\), por la cota superior binomial, que siempre es más ajustada que la recurrencia.
 (E) \(13\), porque \(13\) es impar así que no puede existir ningún grafo rojo \(4\)-regular de \(13\) vértices.
+[WHY]
+La recurrencia da \(R(3, 5) \le R(2, 5) + R(3, 4) = 5 + 9 = 14\). El \(-1\) adicional viene de una contradicción de paridad que necesita que ambos números sean pares; aquí ambos son impares, así que cada vértice tendría \(4\) aristas rojas, y \(13 \cdot 4\) es par, sin contradicción. La cota binomial es \(\binom{6}{2} = 15\), que es más débil, no más ajustada.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: La cota superior binomial por inducción y cotas inferiores constructivas ===
@@ -159,7 +165,7 @@ R(s, t) \le R(s - 1, t) + R(s, t - 1) \le \binom{s + t - 3}{s - 2} + \binom{s + 
 \]
 Por el Principio de Inducción Matemática, \(R(s, t) \le \binom{s + t - 2}{s - 1}\) para todo \(s, t \ge 2\).
 
-Para los números de Ramsey diagonales \(R(s, s)\), esto da \(R(s, s) \le \binom{2s - 2}{s - 1} < 2^{2s - 2} = 4^{s - 1}\) (puesto que todo coeficiente binomial de la fila \(2s - 2\) está acotado por la suma de fila \(2^{2s - 2}\) del Teorema del Binomio). Incluso para valores pequeños, calcular números de Ramsey exactos es famosamente difícil —\(R(3, 3) = 6\), \(R(3, 4) = 9\), \(R(4, 4) = 18\), mientras que de \(R(5, 5)\) aún solo se sabe que yace entre \(43\) y \(46\). Ajustar cotas inferiores para \(s\) grande requiere métodos probabilísticos estudiados en combinatoria avanzada, mientras que coloraciones explícitas por bloques o circulares ya proporcionan cotas inferiores elementales nítidas.
+Para los números de Ramsey diagonales esto da \(R(s, s) \le \binom{2s - 2}{s - 1} < 2^{2s - 2} = 4^{s - 1}\), porque un coeficiente binomial de la fila \(2s - 2\) es menor que la suma de toda la fila, \(2^{2s - 2}\). Los valores exactos son muy difíciles de hallar: se conocen \(R(3, 3) = 6\), \(R(3, 4) = 9\) y \(R(4, 4) = 18\), pero de \(R(5, 5)\) solo se sabe que está entre \(43\) y \(46\). Las buenas cotas inferiores para \(s\) grande usan probabilidad; las sencillas salen de coloraciones explícitas, como en la Pregunta 4.
 
 [QUESTION 3]
 [ANSWER: C]
@@ -170,6 +176,9 @@ Dado \(R(3, 4) = R(4, 3) = 9\), ¿qué cota superior sobre \(R(4, 4)\) se sigue 
 (C) \(18\) de la recurrencia; \(20\) de la cota binomial
 (D) \(17\) de la recurrencia; \(70\) de la cota binomial
 (E) \(18\) de la recurrencia; \(70\) de la cota binomial
+[WHY]
+La recurrencia da \(9 + 9 = 18\). Como \(9\) es impar, la mejora no se aplica, así que no se puede afirmar \(17\). La cota binomial es \(\binom{4 + 4 - 2}{4 - 1} = \binom{6}{3} = 20\); usar \(\binom{8}{4} = 70\) olvida el \(-2\) y el \(-1\). La recurrencia es mejor aquí porque parte de un valor exacto, y en efecto \(R(4, 4)\) es \(18\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -181,6 +190,9 @@ Para enteros \(s, t \ge 2\), toma \((s - 1)(t - 1)\) vértices y particiónalos 
 (C) \(R(s, t) \ge st + 1\)
 (D) \(R(s, t) \ge s + t - 1\)
 (E) \(R(s, t) \ge (s - 1)(t - 1) + 1\)
+[WHY]
+Un clique rojo se queda dentro de un bloque, así que tiene a lo sumo \(s - 1\) vértices. Un clique azul toma a lo sumo un vértice de cada bloque, así que a lo sumo \(t - 1\). Ambos cliques se evitan con \((s - 1)(t - 1)\) vértices, así que \(R(s, t)\) es estrictamente mayor: al menos \((s - 1)(t - 1) + 1\). Omitir el \(+1\) da una afirmación cierta pero más débil, y una coloración nunca puede demostrar una cota superior.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -192,6 +204,9 @@ Supón que cada arista de \(K_N\) se colorea con uno de tres colores —rojo, az
 (C) \(17\)
 (D) \(18\)
 (E) \(19\)
+[WHY]
+Queremos un color en al menos \(6\) aristas de \(v\), para que sus \(6\) vecinos o bien contengan una arista de ese color, que completa un triángulo con \(v\), o bien usen solo los otros dos colores, donde se aplica \(R(3, 3) = 6\). Con tres colores, tener \(6\) del mismo exige \(3 \cdot 5 + 1 = 16\) aristas, así que \(N - 1 = 16\) y \(N = 17\). La respuesta \(16\) es el número de aristas de \(v\) y olvida contar a \(v\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -203,6 +218,9 @@ Coloca \(8\) vértices etiquetados \(0, 1, 2, 3, 4, 5, 6, 7\) igualmente espacia
 (C) El mayor clique rojo tiene tamaño \(3\); el mayor clique azul tiene tamaño \(3\).
 (D) El mayor clique rojo tiene tamaño \(2\); el mayor clique azul tiene tamaño \(4\).
 (E) El mayor clique rojo tiene tamaño \(3\); el mayor clique azul tiene tamaño \(4\).
+[WHY]
+Rojo: desde \(0\), los vecinos rojos son \(1, 4, 7\), y las distancias entre ellos son \(3, 3, 2\), todas azules. No hay, pues, ningún triángulo rojo, y por simetría esto vale en todo vértice. Azul: \(\{0, 2, 5\}\) tiene distancias \(2, 3, 3\), un triángulo. Un \(4\)-clique azul necesitaría un triángulo azul entre los vecinos azules de \(0\), que son \(2, 3, 5, 6\), pero \(2, 3\) y \(5, 6\) son pares rojos, así que tres cualesquiera incluyen una arista roja. Esta coloración muestra que \(R(3, 4) > 8\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -214,4 +232,7 @@ Dados \(R(2, 6) = 6\) y \(R(3, 5) = 14\), ¿cuál es la cota superior más ajust
 (C) \(21\)
 (D) \(19\)
 (E) \(28\)
+[WHY]
+Los dos números anteriores, \(6\) y \(14\), son pares, así que se aplica la [REF: erdos-szekeres.2 | mejora por paridad]: \(6 + 14 - 1 = 19\). Quedarse en \(20\) da una cota cierta, pero no la más ajustada que ofrece el teorema. El valor \(18\) resulta ser el número de Ramsey exacto, pero este teorema no lo demuestra. La cota binomial es \(\binom{7}{2} = 21\).
+[/WHY]
 [/BONUS]

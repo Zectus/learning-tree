@@ -1,12 +1,12 @@
 === SECTION 1: Combinatorial decomposition — turning counting problems into recurrences ===
 
-When a counting problem grows with a size parameter \(n\), direct closed-form formulas are often hard to spot right away—yet the configurations of size \(n\) frequently break into smaller copies of the exact same problem. The strategy is combinatorial decomposition: partition the set \(S_n\) of all valid size-\(n\) configurations into pairwise disjoint cases according to one fixed boundary feature—such as the last symbol of a string, the rightmost tile of a board, or the block containing the largest element—and express each case in terms of earlier counts \(a_{n - 1}, a_{n - 2}, \dots\).
+When a counting problem depends on a size \(n\), a direct formula can be hard to see, but the configurations of size \(n\) often break into smaller copies of the same problem. So we divide the set \(S_n\) of valid configurations into disjoint cases according to one feature, such as the last symbol of a string, the rightmost tile of a board, or the block containing the largest element, and write each case in terms of earlier counts \(a_{n - 1}, a_{n - 2}, \dots\). This is called combinatorial decomposition.
 
-Every valid combinatorial recurrence needs two equally important parts:
+A recurrence has two parts, and both are needed:
 1. A recurrence relation expressing \(a_n\) in terms of earlier terms for all \(n \ge n_0\), justified by a disjoint partition of \(S_n\).
 2. Enough exact initial conditions (base values) to launch the recurrence uniquely—if the recurrence looks back \(r\) steps (using \(a_{n - 1}, \dots, a_{n - r}\)), you must determine \(r\) consecutive starting values directly by hand.
 
-Let us build three classical recurrences using this decomposition discipline.
+Three examples:
 
 Example 1 (Binary strings avoiding \(11\)): Let \(a_n\) be the number of length-\(n\) binary strings over \(\{0, 1\}\) that contain no two consecutive \(1\)'s.
 For \(n \ge 3\), partition every valid length-\(n\) string by its last bit:
@@ -31,7 +31,7 @@ e_n = 2 e_{n - 1} + (3^{n - 1} - e_{n - 1}) = e_{n - 1} + 3^{n - 1} \qquad (n \g
 \]
 with base value \(e_1 = 2\) (the strings \(1\) and \(2\) have zero \(0\)'s, which is even; or \(e_0 = 1\)).
 
-Notice also how strong compositions of a positive integer \(n\) into any number of positive parts yield a recurrence by tracking the last part \(k \in \{1, \dots, n\}\): either the composition is the single part \((n)\) itself (\(1\) way), or its last part is \(k \in \{1, \dots, n - 1\}\) preceded by a composition of \(n - k\) (\(c_{n - k}\) ways), giving \(c_n = 1 + \sum_{j=1}^{n - 1} c_j\) with \(c_1 = 1\). Equivalently, comparing \(c_n\) and \(c_{n - 1}\) shows \(c_n = 2 c_{n - 1}\) (for \(n \ge 2\)), immediately producing \(c_n = 2^{n - 1}\).
+Compositions of \(n\) into any number of positive parts give one more recurrence. Look at the last part: either the composition is the single part \((n)\) itself (\(1\) way), or its last part is \(k \in \{1, \dots, n - 1\}\) preceded by a composition of \(n - k\) (\(c_{n - k}\) ways). So \(c_n = 1 + \sum_{j=1}^{n - 1} c_j\) with \(c_1 = 1\). Comparing \(c_n\) with \(c_{n - 1}\) gives \(c_n = 2 c_{n - 1}\) for \(n \ge 2\), and therefore \(c_n = 2^{n - 1}\).
 
 [CALLOUT]
 id: decomp-checklist
@@ -55,6 +55,9 @@ Let \(b_n\) be the number of length-\(n\) strings over the alphabet \(\{0, 1, 2\
 (C) \(b_n = 2 b_{n - 1} + 2 b_{n - 2}\), with \(b_1 = 3\) and \(b_2 = 8\)
 (D) \(b_n = 3 b_{n - 1} - b_{n - 2}\), with \(b_1 = 3\) and \(b_2 = 8\)
 (E) \(b_n = b_{n - 1} + 2 b_{n - 2}\), with \(b_1 = 2\) and \(b_2 = 6\)
+[WHY]
+Look at the last symbol. If it is \(1\) or \(2\), anything valid can come before: \(2b_{n-1}\). If it is \(0\), the symbol before must be \(1\) or \(2\) (\(2\) options), and before that anything valid: \(2b_{n-2}\). There are \(3\) strings of length \(1\), and \(9 - 1 = 8\) of length \(2\), since only \(00\) is excluded. Writing just \(b_{n-2}\) copies the binary case, where only one symbol could precede.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -66,11 +69,14 @@ In how many ways can a \(2 \times 5\) strip be tiled using \(1 \times 2\) domino
 (C) \(19\)
 (D) \(21\)
 (E) \(43\)
+[WHY]
+The right end is covered by a vertical domino (leaving length \(n - 1\)), or by two horizontal dominoes or one square (leaving length \(n - 2\)). So \(t_n = t_{n-1} + 2t_{n-2}\) with \(t_1 = 1\), \(t_2 = 3\): the values are \(1, 3, 5, 11, 21\). With dominoes only, the answer is \(8\). Stopping at \(11\) or going on to \(43\) misplaces the index.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Two-variable and permutation recurrences — set partitions and derangements ===
 
-Combinatorial decomposition works just as well on two-parameter families and constrained permutations.
+The same idea works for counts with two parameters and for permutations with conditions.
 
 First, define a set partition of \(\{1, 2, \dots, m\}\) into \(n\) nonempty unlabeled blocks to be a collection of \(n\) pairwise disjoint nonempty subsets whose union is \(\{1, 2, \dots, m\}\), where neither the order of the blocks nor the order of elements inside a block matters. Let \(S(m, n)\) denote the number of such partitions (known as the Stirling numbers of the second kind). Clearly \(S(m, 1) = 1\) (all \(m\) elements in one block), \(S(m, m) = 1\) (each element in its own singleton block), and \(S(m, n) = 0\) whenever \(n > m\) or \(n \le 0\) (for \(m \ge 1\)).
 
@@ -82,7 +88,7 @@ Combining the two disjoint cases yields the triangular recurrence for set partit
 \[
 S(m, n) = S(m - 1, n - 1) + n\,S(m - 1, n) \qquad (1 \le n \le m).
 \]
-Notice how similar this looks to Pascal's identity \(\binom{m}{n} = \binom{m - 1}{n - 1} + \binom{m - 1}{n}\), except for the multiplier \(n\) on the second term. For small \(m\):
+This resembles Pascal's identity \(\binom{m}{n} = \binom{m - 1}{n - 1} + \binom{m - 1}{n}\), except for the factor \(n\) in the second term. For small \(m\):
 - Row \(m = 1\): \(S(1, 1) = 1\).
 - Row \(m = 2\): \(S(2, 1) = 1\), \(S(2, 2) = 1\).
 - Row \(m = 3\): \(S(3, 1) = 1\), \(S(3, 2) = S(2, 1) + 2\,S(2, 2) = 1 + 2(1) = 3\), \(S(3, 3) = 1\).
@@ -125,13 +131,16 @@ Using [REF: classic-recurrences.1 | the set-partition recurrence] \(S(m, n) = S(
 (C) \(25\)
 (D) \(31\)
 (E) \(41\)
+[WHY]
+Work up the rows: \(S(4, 2) = S(3, 1) + 2S(3, 2) = 1 + 6 = 7\) and \(S(4, 3) = S(3, 2) + 3S(3, 3) = 3 + 3 = 6\). Then \(S(5, 3) = 7 + 3 \cdot 6 = 25\). The multiplier is the number of blocks, \(n = 3\), because the element \(5\) may join any of the three. Using \(2\) there gives \(19\), and swapping the roles of the two values gives other wrong results.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Proving closed forms and identities by induction from recurrences ===
 
-Systematic methods for solving general recurrences from scratch (such as characteristic equations and generating functions) belong to a later discrete-mathematics module. Right now, however, you already possess a completely rigorous engine for verifying conjectured closed forms, bounds, and identities once a recurrence is established: ordinary and strong mathematical induction.
+There are general methods for solving recurrences, but they belong to a later course. If we already suspect a formula, a bound, or an identity, induction is enough to prove it from the recurrence.
 
-Let us work through three distinct inductive proofs driven directly by our recurrences.
+Three proofs of this kind:
 
 1. Closed form for even-\(0\) ternary strings: In Section 1 we found \(e_1 = 2\) and \(e_n = e_{n - 1} + 3^{n - 1}\) for \(n \ge 2\). Computing the first few values gives \(e_1 = 2\), \(e_2 = 5\), \(e_3 = 14\), \(e_4 = 41\), suggesting the closed form \(e_n = \frac{3^n + 1}{2}\).
 - Base case (\(n = 1\)): \(\frac{3^1 + 1}{2} = 2 = e_1\).
@@ -167,7 +176,7 @@ D_{k + 1} = k(D_k + D_{k - 1}) = k D_k + k D_{k - 1} = k D_k + \left(D_k - (-1)^
 \]
 By ordinary induction, \(D_n = n D_{n - 1} + (-1)^n\) for all \(n \ge 2\) (and also at \(n = 1\) when \(D_0 = 1\)).
 
-Notice a vital lesson when using induction on a two-step recurrence \(c_n = \alpha c_{n - 1} + \beta c_{n - 2}\): to prove a direct closed form for \(c_n\), you need strong induction with two base cases (\(n = 1\) and \(n = 2\)), because the inductive step for \(c_{k + 1}\) reaches back to both \(c_k\) and \(c_{k - 1}\). Checking only one base case leaves a gap—different closed forms can share the same first value yet diverge at the second.
+For a two-step recurrence \(c_n = \alpha c_{n - 1} + \beta c_{n - 2}\), proving a closed form for \(c_n\) needs strong induction with two base cases (\(n = 1\) and \(n = 2\)), because the step for \(c_{k + 1}\) uses both \(c_k\) and \(c_{k - 1}\). With only one base case there is a gap: two formulas can agree at the first value and differ at the second.
 
 [QUESTION 4]
 [ANSWER: B]
@@ -178,6 +187,9 @@ A sequence is defined recursively by \(u_0 = 1\) and \(u_n = 3 u_{n - 1} + 2\) f
 (C) \(u_n = 3^{n + 1} - 2\)
 (D) \(u_n = 2 \cdot 3^n + 1\)
 (E) \(u_n = 3^n + 2^{n + 1} - 2\)
+[WHY]
+At \(n = 0\), \(2 \cdot 1 - 1 = 1\). For the step, \(3(2 \cdot 3^k - 1) + 2 = 2 \cdot 3^{k+1} - 3 + 2 = 2 \cdot 3^{k+1} - 1\). Both parts are needed. The formulas \(3^{n+1} - 2\) and \(3^n + 2n\) also give \(1\) at \(n = 0\), but the sequence continues \(1, 5, 17\): the first gives \(7\) at \(n = 1\), and the second gives \(13\) at \(n = 2\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -189,6 +201,9 @@ A staircase has \(n\) steps, and at each move you may climb \(1\), \(2\), or \(3
 (C) \(44\)
 (D) \(48\)
 (E) \(81\)
+[WHY]
+The last move is \(1\), \(2\), or \(3\) steps, so \(s_n = s_{n-1} + s_{n-2} + s_{n-3}\). From \(1, 2, 4\) we get \(7, 13, 24, 44\), and the seventh value is \(44\). The answer \(24\) stops at \(n = 6\), and \(21\) comes from the Fibonacci rule, which allows only moves of \(1\) or \(2\) steps.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -200,6 +215,9 @@ How many ways are there to partition the \(5\)-element set \(\{1, 2, 3, 4, 5\}\)
 (C) \(51\)
 (D) \(41\)
 (E) \(52\)
+[WHY]
+Add the cases: \(S(5, 1) = 1\); \(S(5, 2) = S(4, 1) + 2S(4, 2) = 1 + 14 = 15\); \(S(5, 3) = 25\). The total is \(41\). "At most \(3\)" includes one and two blocks, so \(25\) alone is not enough, and \(40\) forgets the single block. The number \(52\) also includes the partitions into \(4\) and \(5\) blocks.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -211,4 +229,7 @@ Modify the derangement decomposition of Section 2 to count permutations \(\sigma
 (C) \(p_n = (n - 1)(p_{n - 1} + p_{n - 2})\)
 (D) \(p_n = n \, p_{n - 2}\)
 (E) \(p_n = \binom{n}{2} p_{n - 2}\)
+[WHY]
+Element \(1\) can be paired with any of the other \(n - 1\), and then the remaining \(n - 2\) elements are paired among themselves in \(p_{n-2}\) ways. This is only Case 1 of the derangement argument; Case 2, which gave \(D_{n-1}\), does not occur because \(\sigma(k)\) must return to \(1\). Choosing any pair first, \(\binom{n}{2}p_{n-2}\), counts each pairing once for every one of its pairs.
+[/WHY]
 [/BONUS]

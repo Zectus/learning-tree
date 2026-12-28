@@ -1,6 +1,6 @@
 === SECTION 1: Factorials, \(k\)-permutations, and injective functions ===
 
-When order matters and objects cannot be repeated—ranking finalists on a podium, assigning distinct tasks to distinct workers, or arranging books in a row—the Product Rule produces a recurring descending product. Factorial notation packages that product compactly.
+When order matters and objects cannot be repeated, as in ranking finalists, assigning different tasks to different workers, or arranging books in a row, the Product Rule gives a product that goes down by one at each step. Factorial notation is a short way to write it.
 
 For every positive integer \(n\), define \(n\)-factorial by
 \[
@@ -8,11 +8,11 @@ n! = n(n - 1)(n - 2) \cdots 2 \cdot 1.
 \]
 Thus \(1! = 1\), \(2! = 2\), \(3! = 6\), \(4! = 24\), \(5! = 120\), and \(n! = n \cdot (n - 1)!\) for \(n \ge 2\). By the Product Rule, \(n!\) counts the linear arrangements (permutations) of \(n\) distinct objects: \(n\) choices for position \(1\), \(n - 1\) for position \(2\), and so on down to \(1\) choice for position \(n\).
 
-What should \(0!\) be? Combinatorially, how many ways are there to arrange \(0\) objects in a row? Exactly \(1\) way: the single empty arrangement (doing nothing). Algebraically, setting
+What should \(0!\) be? There is exactly \(1\) way to arrange \(0\) objects in a row, the empty arrangement. So we set
 \[
 0! = 1
 \]
-also preserves the recurrence \(n! = n \cdot (n - 1)!\) at \(n = 1\) (since \(1! = 1 \cdot 0!\)) and makes our \(k\)-permutation formula below work when \(k = 0\) or \(k = n\).
+This choice also keeps the recurrence \(n! = n \cdot (n - 1)!\) true at \(n = 1\) (since \(1! = 1 \cdot 0!\)) and makes the formula below work when \(k = 0\) or \(k = n\).
 
 Now suppose we have \(n\) distinct objects and want to form an ordered list of length \(k\) without repetition, where \(0 \le k \le n\). Such an ordered selection is called a \(k\)-permutation of \(n\) objects, and its count is denoted \(P(n, k)\).
 
@@ -45,13 +45,16 @@ How many injective functions \(f : \{1, 2, 3, 4\} \to \{1, 2, 3, 4, 5, 6\}\) sat
 (C) \(144\)
 (D) \(180\)
 (E) \(324\)
+[WHY]
+Choose the restricted inputs first: \(f(1)\) has \(3\) even options and \(f(2)\) has \(3\) odd ones, and these can never collide. Then \(f(3)\) has \(4\) values left and \(f(4)\) has \(3\). The product is \(3 \cdot 3 \cdot 4 \cdot 3 = 108\). The value \(324 = 3 \cdot 3 \cdot 6 \cdot 6\) lets the last two inputs repeat outputs, which an injective function cannot do.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Multiset permutations via the Division Rule ===
 
 What happens when some of the \(n\) objects we are arranging are indistinguishable? Consider counting the distinct anagrams of the \(6\)-letter word BANANA, which consists of \(1\) B, \(3\) A's, and \(2\) N's. If all \(6\) letters were distinct, there would be \(6! = 720\) arrangements, yet swapping two A's produces the exact same word.
 
-The Division Rule resolves this immediately. Temporarily attach distinct subscripts to identical letters: \(\text{B}, \text{A}_1, \text{A}_2, \text{A}_3, \text{N}_1, \text{N}_2\). Now all \(6\) symbols are distinct, giving \(6! = 720\) labeled arrangements. Take any single unlabeled anagram—say \(\text{A N A B N A}\)—and ask how many labeled arrangements erase down to it:
+The Division Rule handles this. For a moment, attach subscripts to the identical letters: \(B, A_1, A_2, A_3, N_1, N_2\). Now all \(6\) symbols are distinct, giving \(6! = 720\) labeled arrangements. Take one unlabeled anagram, say \(A N A B N A\), and ask how many labeled arrangements become it when the subscripts are erased:
 - The three A slots can be assigned \(\text{A}_1, \text{A}_2, \text{A}_3\) in \(3! = 6\) ways.
 - Independently, the two N slots can be assigned \(\text{N}_1, \text{N}_2\) in \(2! = 2\) ways.
 - The single B slot has \(1! = 1\) way.
@@ -60,7 +63,7 @@ By the Product Rule, every unlabeled anagram corresponds to exactly \(k = 1! \cd
 \frac{6!}{1!\,3!\,2!} = \frac{720}{12} = 60 \text{ distinct anagrams of BANANA.}
 \]
 
-The exact same Division Rule proof generalizes to any number of repeated types.
+The same argument works for any numbers of repeated types.
 
 [CALLOUT]
 id: multiset-perm
@@ -78,7 +81,7 @@ For example, the \(11\)-letter word MISSISSIPPI has \(1\) M, \(4\) I's, \(4\) S'
 \[
 \frac{11!}{1!\,4!\,4!\,2!} = \frac{39{,}916{,}800}{1 \cdot 24 \cdot 24 \cdot 2} = 34{,}650.
 \]
-Watch for one sanity check: the denominators' arguments \(n_1, \dots, n_r\) must always sum to \(n\) (including any \(1!\)'s for singleton items, which equal \(1\) and do not change the fraction).
+A quick check when using the formula: the numbers \(n_1, \dots, n_r\) in the denominator must add up to \(n\) (counting single items as \(1!\), which does not change the fraction).
 
 [QUESTION 2]
 [ANSWER: A]
@@ -89,6 +92,9 @@ How many distinct \(6\)-letter arrangements of the letters of PEPPER begin and e
 (C) \(24\)
 (D) \(32\)
 (E) \(60\)
+[WHY]
+PEPPER has \(3\) P's, \(2\) E's, and \(1\) R, so the two ends are both P or both E. With P at the ends, the middle arranges P, E, E, R: \(\frac{4!}{2!} = 12\). With E at the ends, it arranges P, P, P, R: \(\frac{4!}{3!} = 4\). The total is \(16\). Counting \(4! = 24\) middles treats equal letters as different, and \(60\) is the number of all arrangements, with no condition on the ends.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Circular permutations and reflection symmetry ===
@@ -126,11 +132,14 @@ Six distinct people, including Alice and Bob, are seated at a round table with \
 (C) \(24\)
 (D) \(48\)
 (E) \(120\)
+[WHY]
+Fix Alice's seat to remove the rotations. Bob then has only one possible place, the opposite one, and the other four people fill the remaining seats in \(4! = 24\) ways. Getting \(48\) comes from an extra factor \(2\) for swapping Alice and Bob, but half a turn of the table already produces that swap. The value \(120 = 5!\) is the count without the condition.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Adjacency constraints — bundling, gaps, and complement ===
 
-Real arrangement problems almost always impose side constraints: certain items must sit together, or no two items from a restricted group may sit next to each other. Three systematic modeling tools handle nearly every adjacency constraint without overcounting.
+Arrangement problems often come with extra conditions: some items must sit together, or no two items of a group may be neighbors. Three tools cover most of them.
 
 [CALLOUT]
 id: adjacency-toolkit
@@ -143,7 +152,7 @@ tone: key
 (3) Complement counting: When a forbidden pattern is simpler than the allowed pattern (especially "not all together" or "at least two adjacent"), subtract the forbidden arrangements from the total arrangements.
 [/CALLOUT]
 
-Let us watch all three tools in action on a shelf holding \(4\) distinct Math books and \(2\) distinct Physics books (\(6\) books total).
+We use all three on a shelf holding \(4\) distinct Math books and \(2\) distinct Physics books (\(6\) books total).
 
 1. The \(2\) Physics books must be adjacent: Use [REF: adjacency-toolkit.1 | bundling]. Glue the two Physics books into one block \(P\). We now arrange \(5\) objects (the \(4\) Math books plus block \(P\)) in \(5! = 120\) ways, and order the two Physics books inside \(P\) in \(2! = 2\) ways. Total: \(5! \cdot 2! = 240\).
 
@@ -151,9 +160,9 @@ Let us watch all three tools in action on a shelf holding \(4\) distinct Math bo
    - By [REF: adjacency-toolkit.3 | complement counting]: Total arrangements minus adjacent arrangements \(= 6! - 5! \cdot 2! = 720 - 240 = 480\).
    - By [REF: adjacency-toolkit.2 | the gap method]: Arrange the \(4\) Math books first in \(4! = 24\) ways, creating \(5\) gaps (\(\_ M \_ M \_ M \_ M \_\)). Place the \(2\) distinct Physics books into \(2\) distinct gaps in \(P(5, 2) = 5 \cdot 4 = 20\) ways. Total: \(24 \cdot 20 = 480\).
 
-Now increase the shelf to \(4\) distinct Math books and \(3\) distinct Physics books, and require that no two Physics books be adjacent. Here is where beginners get burned by misusing complement counting: computing \(7! - 5! \cdot 3!\) only subtracts arrangements where all three Physics books form one consecutive block. It completely fails to exclude arrangements where two Physics books touch and the third sits elsewhere (such as \(P_1 P_2 M_1 M_2 P_3 M_3 M_4\)).
+Now take \(4\) distinct Math books and \(3\) distinct Physics books, and require that no two Physics books be adjacent. Here the complement is easy to misuse: \(7! - 5! \cdot 3!\) removes only the arrangements where all three Physics books form one block. It still includes those where two of them touch and the third is elsewhere (such as \(P_1 P_2 M_1 M_2 P_3 M_3 M_4\)).
 
-[REF: adjacency-toolkit.2 | The gap method], by contrast, handles "no two adjacent" for any number \(k\) of restricted items:
+[REF: adjacency-toolkit.2 | The gap method] handles "no two adjacent" for any number \(k\) of restricted items:
 - Arrange the \(4\) Math books first: \(4! = 24\) ways, creating \(5\) gaps.
 - Place the \(3\) distinct Physics books into \(3\) of the \(5\) gaps (at most one per gap): \(P(5, 3) = 5 \cdot 4 \cdot 3 = 60\) ways.
 Total: \(24 \cdot 60 = 1440\) arrangements.
@@ -175,6 +184,9 @@ Six distinct people \(A, B, C, D, E, F\) stand in a straight line so that \(A\) 
 (C) \(120\)
 (D) \(144\)
 (E) \(240\)
+[WHY]
+Bundle \(A\) and \(B\) and use gaps to keep \(C\) away. Line up \(D, E, F\) in \(3! = 6\) ways, which leaves \(4\) gaps; put the block and \(C\) in two different gaps, \(4 \cdot 3 = 12\) ways; and order the block in \(2\) ways: \(6 \cdot 12 \cdot 2 = 144\). The value \(240 = 5! \cdot 2\) keeps \(A\) and \(B\) together but forgets the condition on \(C\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -186,6 +198,9 @@ Six distinct colored beads (including one red bead and one blue bead) are strung
 (C) \(48\)
 (D) \(60\)
 (E) \(120\)
+[WHY]
+Glue red and blue into one bead: \(5\) objects on a circle give \(4! = 24\) arrangements, times \(2\) orders inside the pair, \(48\). A bracelet can also be flipped, and with distinct beads each arrangement differs from its mirror image, so we divide by \(2\) and get \(24\). Stopping at \(48\) counts a round table, where flipping is not allowed.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -197,6 +212,9 @@ Four married couples (\(8\) distinct people) sit around an unlabeled round table
 (C) \(96\)
 (D) \(384\)
 (E) \(768\)
+[WHY]
+Treat each couple as a block: \(4\) blocks around a circle give \(3! = 6\) arrangements, and each couple can sit in \(2\) orders, \(2^4 = 16\). The total is \(6 \cdot 16 = 96\). Using \(4! = 24\) for the blocks gives \(384\), which counts every rotation of the table as a new seating.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -208,4 +226,7 @@ How many distinct \(6\)-letter arrangements of the letters of BANANA have NO two
 (C) \(24\)
 (D) \(36\)
 (E) \(72\)
+[WHY]
+Place the other letters first: B, N, N have \(\frac{3!}{2!} = 3\) arrangements and leave \(4\) gaps. The A's are identical, so choosing \(3\) of the \(4\) gaps gives \(\binom{4}{3} = 4\), and \(3 \cdot 4 = 12\). Multiplying by \(P(4, 3) = 24\) instead would treat the three A's as different, giving \(72\).
+[/WHY]
 [/BONUS]

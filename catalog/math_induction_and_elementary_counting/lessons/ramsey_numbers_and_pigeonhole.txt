@@ -1,6 +1,6 @@
-=== SECTION 1: Order out of chaos — Ramsey numbers and the party problem ===
+=== SECTION 1: Ramsey numbers and the party problem ===
 
-The Pigeonhole Principle tells us that crowding enough objects into too few boxes forces a cluster inside a single box. Ramsey theory pushes that same spirit into relationships between pairs of objects: if a network is large enough, no matter how chaotically you color every pair of vertices either red or blue, a guaranteed monochromatic cluster must appear.
+The Pigeonhole Principle says that too many objects in too few boxes must share a box. Ramsey theory asks a similar question about pairs: if every pair of points in a large enough network is colored red or blue, must there be a group of points whose pairs all have the same color? The answer is yes, however the colors are chosen.
 
 To make this precise, represent \(N\) points (vertices) with every unordered pair connected by an edge—the complete graph \(K_N\), which has \(\binom{N}{2}\) edges—and color each edge either red or blue. A subset of \(s\) vertices is called a red \(s\)-clique (or monochromatic red \(K_s\)) if all \(\binom{s}{2}\) edges joining pairs inside that subset are red; a blue \(t\)-clique is defined identically with blue edges.
 
@@ -13,15 +13,15 @@ tone: key
 For integers \(s, t \ge 2\), the Ramsey number \(R(s, t)\) is the smallest positive integer \(N\) such that every red/blue edge-coloring of \(K_N\) contains either a red \(s\)-clique or a blue \(t\)-clique.
 [/CALLOUT]
 
-Pause and inspect the quantifiers inside [REF: ramsey-def | this definition], because proving an upper bound versus a lower bound requires opposite logical moves:
+Because of the quantifiers in [REF: ramsey-def | this definition], an upper bound and a lower bound need opposite kinds of proof:
 - To prove \(R(s, t) \le N\), you must show that every red/blue coloring of \(K_N\) produces a red \(s\)-clique or a blue \(t\)-clique.
 - To prove \(R(s, t) > N\) (equivalently \(R(s, t) \ge N + 1\)), it is enough to exhibit one explicit red/blue coloring of \(K_N\) that avoids both a red \(s\)-clique and a blue \(t\)-clique.
 
-Check the trivial boundary values and symmetry immediately:
+Symmetry and the smallest cases follow directly:
 1. Symmetry: Swapping the words "red" and "blue" shows \(R(s, t) = R(t, s)\).
 2. \(R(s, 2) = s\) (and symmetrically \(R(2, t) = t\)): On \(K_s\), either at least one edge is blue (which by itself is a blue \(2\)-clique), or no edge is blue, in which case all \(\binom{s}{2}\) edges are red (forming a red \(s\)-clique). Thus \(R(s, 2) \le s\). Conversely, coloring all edges of \(K_{s - 1}\) red creates neither a red \(s\)-clique (there are only \(s - 1\) vertices) nor a blue \(2\)-clique, so \(R(s, 2) > s - 1\). Hence \(R(s, 2) = s\).
 
-Now tackle the first genuinely nontrivial Ramsey number—the classic "party problem": at a party of \(6\) people, where every pair of people are either mutual friends (red edge) or mutual strangers (blue edge), must there always be either \(3\) mutual friends (a red triangle, \(K_3\)) or \(3\) mutual strangers (a blue triangle)? Let us prove \(R(3, 3) = 6\) in full.
+The first case that takes real work is the "party problem". At a party of \(6\) people, every two people are either friends (red edge) or strangers (blue edge). Must there always be \(3\) mutual friends (a red triangle, \(K_3\)) or \(3\) mutual strangers (a blue triangle)? We prove that \(R(3, 3) = 6\).
 
 Upper bound (\(R(3, 3) \le 6\)): Take any red/blue edge-coloring of \(K_6\), and fix one vertex \(v\). There are \(5\) edges incident to \(v\), each colored either red or blue. By the Generalized Pigeonhole Principle, one color appears on at least \(\lceil 5 / 2 \rceil = 3\) of these edges. Without loss of generality (by swapping colors if needed), suppose \(v\) has \(3\) red edges going to vertices \(u_1, u_2, u_3\). Now inspect the \(3\) edges among \(\{u_1, u_2, u_3\}\):
 - If at least one edge among \(u_1, u_2, u_3\) is red—say \(u_1 u_2\) is red—then \(\{v, u_1, u_2\}\) forms a red triangle.
@@ -67,11 +67,14 @@ To prove rigorously that \(R(s, t) > N\) for specific integers \(s, t, N\), whic
 (C) Exhibiting one red/blue edge-coloring of \(K_{N + 1}\) that contains a red \(s\)-clique.
 (D) Showing that the total number of edges \(\binom{N}{2}\) is strictly smaller than \(\binom{s}{2} + \binom{t}{2}\).
 (E) Checking that every vertex of \(K_N\) has fewer than \(s + t\) incident edges.
+[WHY]
+\(R(s, t) > N\) says that \(N\) vertices are not enough, that is, some coloring of \(K_N\) avoids both cliques. One such coloring proves it. Showing that every coloring of \(K_N\) contains a clique proves the opposite, \(R(s, t) \le N\). And a coloring that does contain a clique proves nothing, since others might avoid it.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The Erdős–Szekeres recurrence and the even-even parity refinement ===
 
-How do we even know that \(R(s, t)\) is finite for arbitrary \(s, t \ge 2\)? In 1935, Paul Erdős and George Szekeres generalized the exact neighborhood-splitting trick we just used for \(R(3, 3)\) into a recursive inequality that guarantees \(R(s, t)\) exists and bounds it from above.
+How do we know that \(R(s, t)\) is finite for all \(s, t \ge 2\)? In 1935 Paul Erdős and George Szekeres generalized the argument we just used for \(R(3, 3)\), looking at the neighbors of one vertex, and obtained an inequality that bounds \(R(s, t)\) by smaller Ramsey numbers.
 
 Take \(s, t \ge 3\), and suppose \(R(s - 1, t)\) and \(R(s, t - 1)\) are already known to be finite. Set
 \[
@@ -87,15 +90,15 @@ incident edges, each colored red or blue. By the Pigeonhole Principle, it is imp
 
 Thus every red/blue coloring of \(K_N\) contains a red \(s\)-clique or a blue \(t\)-clique, proving \(R(s, t) \le R(s - 1, t) + R(s, t - 1)\).
 
-Can we shave \(1\) off this bound? Try setting \(N = R(s - 1, t) + R(s, t - 1) - 1\). Now each vertex \(v\) has \(N - 1 = (R(s - 1, t) - 1) + (R(s, t - 1) - 1)\) incident edges, so the Pigeonhole Principle only fails if every single vertex \(v\) in the entire graph has exactly \(R(s - 1, t) - 1\) red edges and exactly \(R(s, t - 1) - 1\) blue edges.
+Can the bound be lowered by \(1\)? Try \(N = R(s - 1, t) + R(s, t - 1) - 1\). Now each vertex \(v\) has \(N - 1 = (R(s - 1, t) - 1) + (R(s, t - 1) - 1)\) incident edges, so the previous argument fails only if every vertex has exactly \(R(s - 1, t) - 1\) red edges and exactly \(R(s, t - 1) - 1\) blue edges.
 
-Now watch what happens when both \(R(s - 1, t)\) and \(R(s, t - 1)\) are even:
+When \(R(s - 1, t)\) and \(R(s, t - 1)\) are both even, that is impossible:
 - First, \(N = R(s - 1, t) + R(s, t - 1) - 1\) is odd (even \(+\) even \(-\) \(1\)).
 - Second, the required red degree \(d = R(s - 1, t) - 1\) of every vertex is also odd.
 - Therefore, summing the red degrees across all \(N\) vertices gives \(N \cdot d\), which is \(\text{odd} \times \text{odd} = \text{odd}\).
 - Yet in any graph, every red edge has two endpoints, so summing red degrees over all vertices counts every red edge twice—meaning the sum of red degrees must be even.
 
-Contradiction. Hence no avoiding coloring can exist on \(N = R(s - 1, t) + R(s, t - 1) - 1\) vertices when both previous Ramsey numbers are even.
+This is a contradiction. So when both previous Ramsey numbers are even, no coloring on \(N = R(s - 1, t) + R(s, t - 1) - 1\) vertices can avoid the cliques.
 
 [CALLOUT]
 id: erdos-szekeres
@@ -115,7 +118,7 @@ R(s, t) \le R(s - 1, t) + R(s, t - 1) - 1.
 \]
 [/CALLOUT]
 
-Apply [REF: erdos-szekeres.2 | the even-even improvement] immediately to \(R(3, 4)\): we know \(R(2, 4) = 4\) (even) and \(R(3, 3) = 6\) (even). Because both terms are even,
+For example, apply [REF: erdos-szekeres.2 | the even-even improvement] to \(R(3, 4)\): we know \(R(2, 4) = 4\) and \(R(3, 3) = 6\), both even, so
 \[
 R(3, 4) \le 4 + 6 - 1 = 9.
 \]
@@ -130,6 +133,9 @@ Given \(R(2, 5) = 5\) and \(R(3, 4) = 9\), what is the tightest upper bound on \
 (C) \(12\), because subtracting \(1\) for each odd term gives \(5 + 9 - 2 = 12\).
 (D) \(15\), from the binomial upper bound, which is always tighter than the recurrence.
 (E) \(13\), because \(13\) is odd so no \(4\)-regular red graph can exist on \(13\) vertices.
+[WHY]
+The recurrence gives \(R(3, 5) \le R(2, 5) + R(3, 4) = 5 + 9 = 14\). The extra \(-1\) comes from a parity contradiction that needs both numbers to be even; here both are odd, so each vertex would have \(4\) red edges, and \(13 \cdot 4\) is even, with no contradiction. The binomial bound is \(\binom{6}{2} = 15\), which is weaker, not tighter.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The binomial upper bound by induction and constructive lower bounds ===
@@ -159,7 +165,7 @@ R(s, t) \le R(s - 1, t) + R(s, t - 1) \le \binom{s + t - 3}{s - 2} + \binom{s + 
 \]
 By the Principle of Mathematical Induction, \(R(s, t) \le \binom{s + t - 2}{s - 1}\) for all \(s, t \ge 2\).
 
-For diagonal Ramsey numbers \(R(s, s)\), this gives \(R(s, s) \le \binom{2s - 2}{s - 1} < 2^{2s - 2} = 4^{s - 1}\) (since every binomial coefficient in row \(2s - 2\) is bounded by the row sum \(2^{2s - 2}\) from the Binomial Theorem). Even for small values, computing exact Ramsey numbers is famously difficult—\(R(3, 3) = 6\), \(R(3, 4) = 9\), \(R(4, 4) = 18\), while \(R(5, 5)\) is still only known to lie between \(43\) and \(46\). Tightening lower bounds for large \(s\) requires probabilistic methods studied in later combinatorics, whereas explicit block or circular colorings already give crisp elementary lower bounds.
+For diagonal Ramsey numbers this gives \(R(s, s) \le \binom{2s - 2}{s - 1} < 2^{2s - 2} = 4^{s - 1}\), since a binomial coefficient in row \(2s - 2\) is smaller than the whole row sum \(2^{2s - 2}\). Exact values are very hard to find: \(R(3, 3) = 6\), \(R(3, 4) = 9\), and \(R(4, 4) = 18\) are known, but \(R(5, 5)\) is only known to lie between \(43\) and \(46\). Good lower bounds for large \(s\) use probability; simple ones come from explicit colorings, as in Question 4.
 
 [QUESTION 3]
 [ANSWER: C]
@@ -170,6 +176,9 @@ Given \(R(3, 4) = R(4, 3) = 9\), what upper bound on \(R(4, 4)\) follows from [R
 (C) \(18\) from the recurrence; \(20\) from the binomial bound
 (D) \(17\) from the recurrence; \(70\) from the binomial bound
 (E) \(18\) from the recurrence; \(70\) from the binomial bound
+[WHY]
+The recurrence gives \(9 + 9 = 18\). Since \(9\) is odd, the improvement does not apply, so \(17\) cannot be claimed. The binomial bound is \(\binom{4 + 4 - 2}{4 - 1} = \binom{6}{3} = 20\); using \(\binom{8}{4} = 70\) forgets the \(-2\) and the \(-1\). The recurrence is better here because it starts from an exact value, and \(R(4, 4)\) is indeed \(18\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -181,6 +190,9 @@ For integers \(s, t \ge 2\), take \((s - 1)(t - 1)\) vertices and partition them
 (C) \(R(s, t) \ge st + 1\)
 (D) \(R(s, t) \ge s + t - 1\)
 (E) \(R(s, t) \ge (s - 1)(t - 1) + 1\)
+[WHY]
+A red clique stays inside one block, so it has at most \(s - 1\) vertices. A blue clique takes at most one vertex from each block, so at most \(t - 1\). Both cliques are avoided on \((s - 1)(t - 1)\) vertices, so \(R(s, t)\) is strictly larger: at least \((s - 1)(t - 1) + 1\). Leaving out the \(+1\) gives a true but weaker statement, and a coloring can never prove an upper bound.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -192,6 +204,9 @@ Suppose every edge of \(K_N\) is colored with one of three colors—red, blue, o
 (C) \(17\)
 (D) \(18\)
 (E) \(19\)
+[WHY]
+We want one color on at least \(6\) edges at \(v\), so that its \(6\) neighbors either contain an edge of that color, completing a triangle with \(v\), or use only the other two colors, where \(R(3, 3) = 6\) applies. With three colors, \(6\) of the same needs \(3 \cdot 5 + 1 = 16\) edges, so \(N - 1 = 16\) and \(N = 17\). The answer \(16\) is the number of edges at \(v\) and forgets to count \(v\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -203,6 +218,9 @@ Place \(8\) vertices labeled \(0, 1, 2, 3, 4, 5, 6, 7\) equally spaced around a 
 (C) Largest red clique has size \(3\); largest blue clique has size \(3\).
 (D) Largest red clique has size \(2\); largest blue clique has size \(4\).
 (E) Largest red clique has size \(3\); largest blue clique has size \(4\).
+[WHY]
+Red: from \(0\), the red neighbors are \(1, 4, 7\), and the distances between them are \(3, 3, 2\), all blue. So there is no red triangle, and by symmetry this holds at every vertex. Blue: \(\{0, 2, 5\}\) has distances \(2, 3, 3\), a triangle. A blue \(4\)-clique would need a blue triangle among the blue neighbors of \(0\), which are \(2, 3, 5, 6\), but \(2, 3\) and \(5, 6\) are red pairs, so any three of them include a red edge. This coloring shows \(R(3, 4) > 8\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -214,4 +232,7 @@ Given \(R(2, 6) = 6\) and \(R(3, 5) = 14\), what is the tightest upper bound on 
 (C) \(21\)
 (D) \(19\)
 (E) \(28\)
+[WHY]
+Both previous numbers, \(6\) and \(14\), are even, so [REF: erdos-szekeres.2 | the parity improvement] applies: \(6 + 14 - 1 = 19\). Stopping at \(20\) gives a true bound, but not the tightest that the theorem offers. The value \(18\) happens to be the exact Ramsey number, but this theorem does not prove it. The binomial bound is \(\binom{7}{2} = 21\).
+[/WHY]
 [/BONUS]

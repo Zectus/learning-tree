@@ -13,7 +13,7 @@ x_1 + x_2 + \cdots + x_n = k.
 
 Why can we not simply take the ordered-with-repetition count \(n^k\) and divide by \(k!\)? Because different multisets have different numbers of distinct orderings. For example, choosing six apple pastries corresponds to only \(1\) ordered sequence, whereas choosing two apple, two blueberry, one cherry, and one date corresponds to \(\frac{6!}{2!\,2!\,1!\,1!} = 180\) ordered sequences. Since the multiplicity varies from multiset to multiset, the Division Rule cannot be applied directly.
 
-Instead, we build an explicit bijection to an object we already know how to count: binary strings of fixed length and weight. Represent the \(k\) chosen items as \(k\) identical stars (\(\star\)), and separate the \(n\) types into \(n\) bins along a line using \(n - 1\) identical vertical bars (\(\vert\)). For our bakery example (\(n = 4\) varieties, \(k = 6\) pastries), we use \(6\) stars and \(4 - 1 = 3\) bars:
+Instead, we match each multiset with an object we already know how to count: a string with a fixed length and a fixed number of each symbol. Draw the \(k\) chosen items as \(k\) identical stars (\(\star\)), and separate the \(n\) types with \(n - 1\) identical bars (\(\vert\)). For the bakery (\(n = 4\) varieties, \(k = 6\) pastries), we use \(6\) stars and \(4 - 1 = 3\) bars:
 - \((2, 1, 3, 0)\) encodes as \(\star\star \vert \star \vert \star\star\star \vert\) (an empty fourth bin appears after the last bar).
 - \((0, 4, 0, 2)\) encodes as \(\vert \star\star\star\star \vert \vert \star\star\) (leading or adjacent bars record bins with \(0\) stars).
 - \((6, 0, 0, 0)\) encodes as \(\star\star\star\star\star\star \vert \vert \vert\).
@@ -42,7 +42,7 @@ Applying [REF: stars-and-bars | Stars and Bars] to our bakery problem (\(n = 4\)
 \[
 \binom{6 + 4 - 1}{4 - 1} = \binom{9}{3} = \frac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = 84
 \]
-distinct boxes of pastries. Notice the most frequent beginner slip: using \(n\) bars instead of \(n - 1\). Remember that \(n - 1\) dividers already slice a line into \(n\) regions (just as \(1\) cut splits a stick into \(2\) pieces).
+distinct boxes of pastries. A frequent slip is to use \(n\) bars instead of \(n - 1\). Remember that \(n - 1\) bars already divide a line into \(n\) regions, just as \(1\) cut divides a stick into \(2\) pieces.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -53,13 +53,16 @@ A bakery offers \(5\) flavors of macarons, with unlimited supply of each flavor.
 (C) \(495\)
 (D) \(792\)
 (E) \(1287\)
+[WHY]
+Only the number of each flavor matters, so this is [REF: stars-and-bars | Stars and Bars] with \(k = 8\) stars and \(5 - 1 = 4\) bars: \(\binom{12}{4} = 495\). Using \(5\) bars gives \(\binom{13}{5} = 1287\), one bar too many, since \(4\) dividers already make \(5\) regions. The value \(35 = \binom{7}{4}\) would be right if every flavor had to appear.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Positive compositions, lower bounds, and inequality sums ===
 
 What if the bakery requires you to include at least one pastry of every variety? That turns the condition \(x_i \ge 0\) into \(x_i \ge 1\). An ordered \(n\)-tuple of positive integers \((x_1, x_2, \dots, x_n)\) satisfying \(x_1 + x_2 + \cdots + x_n = k\) is called a strong composition (or simply a composition) of \(k\) into \(n\) parts. Clearly we need \(k \ge n \ge 1\) for any solution to exist.
 
-There are two illuminating ways to count strong compositions, and both give the exact same formula:
+Strong compositions can be counted in two ways, and both give the same formula:
 
 1. Direct gap placement: Lay out the \(k\) stars in a row, leaving \(k - 1\) interior gaps between consecutive stars. To guarantee that every bin contains at least one star, no bar may sit at either end of the row and no two bars may sit in the same gap. Hence a strong composition corresponds bijectively to choosing \(n - 1\) distinct gaps out of the \(k - 1\) available interior gaps, giving \(\binom{k - 1}{n - 1}\).
 
@@ -72,7 +75,7 @@ By [REF: stars-and-bars | Stars and Bars] with total \(k - n\) and \(n\) variabl
 \binom{(k - n) + n - 1}{n - 1} = \binom{k - 1}{n - 1}.
 \]
 
-The beauty of the variable-shift method is that it handles arbitrary individual lower bounds \(x_i \ge a_i\) (for any given integers \(a_1, \dots, a_n\), whether positive, zero, or even negative). Set \(y_i = x_i - a_i\). Then \(x_i \ge a_i\) is equivalent to \(y_i \ge 0\), and substituting \(x_i = y_i + a_i\) converts \(x_1 + \cdots + x_n = k\) into
+The variable shift also handles any lower bounds \(x_i \ge a_i\) (for given integers \(a_1, \dots, a_n\), whether positive, zero, or negative). Set \(y_i = x_i - a_i\). Then \(x_i \ge a_i\) is equivalent to \(y_i \ge 0\), and substituting \(x_i = y_i + a_i\) turns \(x_1 + \cdots + x_n = k\) into
 \[
 y_1 + y_2 + \cdots + y_n = k - (a_1 + a_2 + \cdots + a_n).
 \]
@@ -90,7 +93,7 @@ because \(x_{n + 1}\) uniquely absorbs whatever portion of \(k\) goes unused. We
 \[
 \binom{k + (n + 1) - 1}{(n + 1) - 1} = \binom{k + n}{n} = \binom{k + n}{k}.
 \]
-Notice that summing the counts for \(j = 0, 1, \dots, k\) recovers the Hockey-Stick Identity \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\)—the slack variable proves that sum in a single bijection.
+Adding the counts for \(j = 0, 1, \dots, k\) one by one must give the same number, so the slack variable also proves the Hockey-Stick Identity \(\sum_{j=0}^k \binom{j + n - 1}{n - 1} = \binom{k + n}{n}\).
 
 [CALLOUT]
 id: constraint-transforms
@@ -103,7 +106,7 @@ tone: key
 (3) Inequality sums (\(x_1 + \cdots + x_n \le k\) with \(x_i \ge 0\)): add a nonnegative slack variable \(x_{n + 1} \ge 0\) to form \(x_1 + \cdots + x_n + x_{n + 1} = k\), giving \(\binom{k + n}{n}\).
 [/CALLOUT]
 
-Both transformations compose smoothly. For example, to count integer solutions to \(x_1 + x_2 + x_3 \le 12\) with \(x_1 \ge 2\), \(x_2 \ge 0\), and \(x_3 \ge 3\), first apply [REF: constraint-transforms.2 | the lower-bound shift] \(y_1 = x_1 - 2\), \(y_2 = x_2\), \(y_3 = x_3 - 3\). This reduces the problem to \(y_1 + y_2 + y_3 \le 12 - 2 - 3 = 7\) with \(y_1, y_2, y_3 \ge 0\). Next apply [REF: constraint-transforms.3 | the slack variable] \(y_4 \ge 0\) to obtain \(y_1 + y_2 + y_3 + y_4 = 7\), which has \(\binom{7 + 4 - 1}{4 - 1} = \binom{10}{3} = 120\) solutions.
+The two transformations can be combined. For example, to count integer solutions to \(x_1 + x_2 + x_3 \le 12\) with \(x_1 \ge 2\), \(x_2 \ge 0\), and \(x_3 \ge 3\), first apply [REF: constraint-transforms.2 | the lower-bound shift] \(y_1 = x_1 - 2\), \(y_2 = x_2\), \(y_3 = x_3 - 3\). This gives \(y_1 + y_2 + y_3 \le 12 - 2 - 3 = 7\) with \(y_1, y_2, y_3 \ge 0\). Then add [REF: constraint-transforms.3 | the slack variable] \(y_4 \ge 0\) to obtain \(y_1 + y_2 + y_3 + y_4 = 7\), which has \(\binom{7 + 4 - 1}{4 - 1} = \binom{10}{3} = 120\) solutions.
 
 [CALLOUT]
 id: upper-bound-limit
@@ -129,6 +132,9 @@ with \(x_1 \ge 2\), \(x_2 \ge 1\), \(x_3 \ge 0\), and \(x_4 \ge 3\)?
 (C) \(56\)
 (D) \(715\)
 (E) \(816\)
+[WHY]
+Give each variable its minimum first: \(2 + 1 + 0 + 3 = 6\) units are used, and \(9\) remain to be shared freely among \(4\) variables. That is \(\binom{9 + 3}{3} = \binom{12}{3} = 220\). Ignoring the bounds gives \(\binom{18}{3} = 816\). The result \(84 = \binom{9}{3}\) uses \(9\) for the top and forgets the \(3\) bars.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -140,11 +146,14 @@ How many integer solutions \((x_1, x_2, x_3)\) satisfy the inequality \(x_1 + x_
 (C) \(70\)
 (D) \(35\)
 (E) \(120\)
+[WHY]
+Remove the minimums: \(7 - 1 - 2 = 4\), so \(y_1 + y_2 + y_3 \le 4\). Whatever is not used goes to a fourth, slack variable, and the sum becomes exactly \(4\) over \(4\) variables: \(\binom{4 + 3}{3} = 35\). Without the slack variable you get \(\binom{6}{2} = 15\), which counts only the solutions where the sum is exactly \(7\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Synthesizing the four elementary selection regimes ===
 
-With Stars and Bars in place, we have completed all four elementary counting formulas for selecting \(k\) items from \(n\) distinct types. Every basic selection problem is governed by two independent binary questions:
+Stars and Bars completes the four basic formulas for selecting \(k\) items from \(n\) distinct types. To know which one applies, ask two questions:
 1. Does the order of selection matter?
 2. Is repetition of types allowed?
 
@@ -156,7 +165,7 @@ No (unordered) | No (forbidden) | \(\binom{n}{k} = \frac{n!}{k!\,(n - k)!}\) | \
 No (unordered) | Yes (allowed) | \(\binom{k + n - 1}{k} = \binom{k + n - 1}{n - 1}\) | \(k\)-multisets; weak compositions into \(n\) parts
 [/TABLE]
 
-Two habits prevent almost every modeling mistake across these four regimes:
+Two checks prevent most mistakes:
 
 First, identify which number is \(n\) (the number of available types or bins) and which number is \(k\) (the number of items selected or stars distributed) before plugging into any formula. Notice that in the two repetition-allowed cells, \(k\) is allowed to exceed \(n\): you can easily buy \(k = 12\) pastries from \(n = 4\) types (\(\binom{12 + 4 - 1}{3} = \binom{15}{3} = 455\)), or roll a \(6\)-sided die \(10\) times (\(6^{10}\) sequences). Swapping \(n\) and \(k\) produces a completely wrong answer (for example, \(\binom{15}{11} = \binom{15}{4} = 1365 \neq 455\)).
 
@@ -171,6 +180,9 @@ A laboratory must gather \(4\) sensor readings from \(6\) distinct sensor types 
 (C) \((4096, 84)\)
 (D) \((1296, 210)\)
 (E) \((360, 126)\)
+[WHY]
+Protocol I is ordered with repetition: each of the \(4\) readings has \(6\) options, \(6^4 = 1296\). Protocol II ignores order, so it counts multisets: \(\binom{4 + 6 - 1}{4} = \binom{9}{4} = 126\). The pair \((360, 15)\) forbids repetition in both. And \(4^6 = 4096\) swaps the roles: the \(4\) readings choose among \(6\) types, not the reverse.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -185,6 +197,9 @@ How many nondecreasing integer sequences \((d_1, d_2, d_3, d_4, d_5)\) satisfy
 (C) \(1287\)
 (D) \(792\)
 (E) \(32768\)
+[WHY]
+Once you know which values appear and how many times, there is only one way to write them in nondecreasing order. So we count multisets of size \(5\) from \(8\) values: \(\binom{5 + 8 - 1}{5} = \binom{12}{5} = 792\). The value \(56 = \binom{8}{5}\) would require strict increases, with no repeats, and \(32768 = 8^5\) allows every order.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -196,6 +211,9 @@ How many nonnegative integer solutions \((x_1, x_2, x_3)\) satisfy \(x_1 + x_2 +
 (C) \(38\)
 (D) \(51\)
 (E) \(66\)
+[WHY]
+There are \(\binom{12}{2} = 66\) solutions without the bound. The bad ones have \(x_1 \ge 5\); taking out those \(5\) leaves a sum of \(5\), with \(\binom{7}{2} = 21\) solutions. So \(66 - 21 = 45\). The negation of \(x_1 \le 4\) is \(x_1 \ge 5\); subtracting the solutions with \(x_1 \ge 4\), which are \(28\), gives \(38\) and removes valid ones.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -207,4 +225,7 @@ How many distinct monomials of the form \(w^{e_1} x^{e_2} y^{e_3} z^{e_4}\) have
 (C) \(20\)
 (D) \(84\)
 (E) \(10\)
+[WHY]
+Each monomial is a solution of \(e_1 + e_2 + e_3 + e_4 = 6\) with every \(e_i \ge 1\), a [REF: constraint-transforms.1 | strong composition]: \(\binom{6 - 1}{4 - 1} = \binom{5}{3} = 10\). In other words, after giving each variable one unit, \(2\) units remain to be shared. The value \(84 = \binom{9}{3}\) counts all monomials of degree \(6\), including those where some variable is missing.
+[/WHY]
 [/BONUS]

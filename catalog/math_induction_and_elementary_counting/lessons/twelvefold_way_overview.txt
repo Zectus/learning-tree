@@ -1,8 +1,8 @@
 === SECTION 1: The Twelvefold Way — classifying distributions along three axes ===
 
-Across this entire module, we have encountered a dozen seemingly different counting problems: functions, injective maps, surjections, subsets, weak and strong compositions, set partitions, and Bell-type groupings. In the 1960s, mathematician Gian-Carlo Rota organized all of them into a single unified framework known as the Twelvefold Way.
+In this tree we have counted functions, injections, surjections, subsets, weak and strong compositions, and set partitions. In the 1960s Gian-Carlo Rota saw that all of these are cases of one question, and arranged them in a table called the Twelvefold Way.
 
-Think of placing \(m\) balls into \(n\) boxes—or equivalently, defining a function \(f : M \to N\) from a set \(M\) of \(m\) balls to a set \(N\) of \(n\) boxes, where \(f(b)\) records which box receives ball \(b\). Every basic distribution problem is uniquely pinned down by answering three independent structural questions:
+The question is how to place \(m\) balls into \(n\) boxes. Equivalently, it is about functions \(f : M \to N\) from a set \(M\) of \(m\) balls to a set \(N\) of \(n\) boxes, where \(f(b)\) says which box receives ball \(b\). Three independent questions identify each case:
 
 1. Are the \(m\) balls labeled (distinguishable, like \(m\) named tasks or distinct people) or unlabeled (indistinguishable, like identical coins or fungible server credits)?
 2. Are the \(n\) boxes labeled (distinguishable, like numbered rooms or named accounts) or unlabeled (indistinguishable, like identical unmarked pouches or unnamed teams)?
@@ -30,9 +30,9 @@ Unlabeled | Unlabeled | \(\sum_{k=1}^n p(m, k)\) | \(1\) if \(m \le n\), else \(
 [/TABLE]
 [/CALLOUT]
 
-Inspect the middle column ("At most \(1\) per box") when the boxes are unlabeled: whether the \(m\) balls are labeled or unlabeled, the answer collapses to simply \(1\) (when \(m \le n\)) or \(0\) (when \(m > n\)). Why? If \(m > n\), the Pigeonhole Principle makes it impossible to put at most one ball per box. If \(m \le n\), every valid placement puts each of the \(m\) balls alone inside its own unmarked box and leaves \(n - m\) identical empty boxes. Because the boxes carry no labels, permuting which unmarked box holds which ball produces the exact same configuration—there is only \(1\) way.
+In the middle column ("At most \(1\) per box"), when the boxes are unlabeled the answer is just \(1\) or \(0\), whether the balls are labeled or not. If \(m > n\), the Pigeonhole Principle makes the placement impossible. If \(m \le n\), every valid placement puts each ball alone in its own unmarked box and leaves \(n - m\) empty boxes. Since the boxes look alike, changing which box holds which ball gives the same configuration, so there is only \(1\) way.
 
-Also verify the two rows with labeled boxes:
+The two rows with labeled boxes repeat formulas we already know:
 - Row 1 (Labeled balls, Labeled boxes): every ball chooses a box independently (\(n^m\)); requiring distinct boxes gives \(k\)-permutations \(P(n, m)\); requiring every box to be hit gives surjections \(\operatorname{surj}(m, n) = n!\,S(m, n)\).
 - Row 2 (Unlabeled balls, Labeled boxes): only the occupancy counts \((x_1, \dots, x_n)\) with \(x_1 + \cdots + x_n = m\) matter. Arbitrary occupancy is Stars and Bars \(\binom{m + n - 1}{m}\); at most \(1\) per box chooses which \(m\) of the \(n\) labeled boxes get a ball (\(\binom{n}{m}\)); at least \(1\) per box is strong compositions \(\binom{m - 1}{n - 1}\).
 
@@ -45,6 +45,9 @@ A software team has \(5\) distinct bug tickets and \(3\) identical, interchangea
 (C) \(41\)
 (D) \(25\)
 (E) \(150\)
+[WHY]
+Tickets are different (labeled balls), queues are interchangeable (unlabeled boxes), and none may be empty: that cell is \(S(5, 3) = 25\). If the queues had names, there would be \(3! \cdot 25 = 150\) assignments. The value \(41 = 1 + 15 + 25\) allows empty queues, and \(6 = \binom{4}{2}\) treats the tickets as identical.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -56,11 +59,14 @@ In how many ways can \(4\) distinct museum paintings be placed into \(6\) identi
 (C) \(24\)
 (D) \(360\)
 (E) \(1296\)
+[WHY]
+With at most one painting per crate, the four paintings end up in four separate crates, and two stay empty. The crates look alike, so nothing distinguishes one such placement from another: there is \(1\) way. The number \(360 = P(6, 4)\) would be right for numbered crates, and \(15 = \binom{6}{4}\) would count which numbered crates are used.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Bell numbers and integer partitions — the unlabeled-box cells ===
 
-The bottom two rows of [REF: twelvefold-matrix | the Twelvefold Way]—where the boxes are unlabeled—introduce two rich combinatorial families that cannot be reduced to a single binomial coefficient or power.
+The bottom two rows of [REF: twelvefold-matrix | the Twelvefold Way], where the boxes are unlabeled, bring in two families of numbers that are not a single binomial coefficient or power.
 
 First, look at Row 3, arbitrary occupancy: placing \(m\) labeled balls into \(n\) unlabeled boxes with empty boxes allowed. Partition all placements by the exact number \(k\) of nonempty boxes actually used (\(1 \le k \le \min(m, n)\)). For each fixed \(k\), there are \(S(m, k)\) ways to split the \(m\) labeled balls into \(k\) nonempty unlabeled blocks, and the remaining \(n - k\) empty unlabeled boxes are indistinguishable. By the Sum Rule, the count is \(\sum_{k=1}^n S(m, k)\).
 
@@ -83,9 +89,9 @@ For example, let us find \(p(6, 3)\) by listing all nonincreasing triples of pos
 \[
 4 + 1 + 1, \qquad 3 + 2 + 1, \qquad 2 + 2 + 2.
 \]
-Hence \(p(6, 3) = 3\). Compare that against strong compositions of \(6\) into \(3\) labeled boxes: \(\binom{6 - 1}{3 - 1} = \binom{5}{2} = 10\), because \((4, 1, 1)\) has \(3\) orderings, \((3, 2, 1)\) has \(6\) orderings, and \((2, 2, 2)\) has \(1\) ordering (\(3 + 6 + 1 = 10\)). Look right there at why integer partitions have no elementary closed-form formula in terms of factorials or powers: different partitions have different numbers of repeated parts, so dividing compositions by \(n!\) fails—the symmetry multiplicity varies wildly from partition to partition.
+Hence \(p(6, 3) = 3\). Compare this with the compositions of \(6\) into \(3\) labeled boxes: \(\binom{6 - 1}{3 - 1} = \binom{5}{2} = 10\), because \((4, 1, 1)\) has \(3\) orderings, \((3, 2, 1)\) has \(6\), and \((2, 2, 2)\) has \(1\) (\(3 + 6 + 1 = 10\)). The number of orderings changes from one partition to another, so we cannot divide the compositions by \(n!\), and there is no simple formula for \(p(m, n)\).
 
-Instead, we compute \(p(m, n)\) using a combinatorial recurrence (and study them further via generating functions in later combinatorics). Classify every partition of \(m\) into \(n\) positive parts by its smallest part \(\lambda_n\):
+Instead, we compute \(p(m, n)\) with a recurrence. Classify every partition of \(m\) into \(n\) positive parts by its smallest part \(\lambda_n\):
 - Case 1 (\(\lambda_n = 1\)): at least one part equals \(1\). Deleting one part of size \(1\) leaves a partition of \(m - 1\) into \(n - 1\) positive parts (\(p(m - 1, n - 1)\) partitions).
 - Case 2 (\(\lambda_n \ge 2\)): every one of the \(n\) parts is at least \(2\). Subtracting \(1\) from every part reduces the total sum by \(n\) while keeping all \(n\) parts positive, creating a bijection with partitions of \(m - n\) into \(n\) positive parts (\(p(m - n, n)\) partitions).
 
@@ -123,23 +129,26 @@ In how many ways can \(8\) identical gold coins be divided into \(3\) identical 
 (C) \(21\)
 (D) \(45\)
 (E) \(966\)
+[WHY]
+Neither coins nor pouches can be told apart, so only the sizes matter, written from largest to smallest: \(6 + 1 + 1\), \(5 + 2 + 1\), \(4 + 3 + 1\), \(4 + 2 + 2\), \(3 + 3 + 2\). That is \(5\). The number \(21 = \binom{7}{2}\) would be for labeled pouches. Dividing it by \(3! = 6\) is not even an integer, because sizes such as \(6, 1, 1\) have fewer than \(6\) orderings.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Rapid model identification on disguised word problems ===
+=== SECTION 3: Identifying the model in word problems ===
 
-Real counting problems rarely announce "place \(m\) unlabeled balls into \(n\) labeled boxes." Instead, they talk about distributing grant money, assigning tasks to servers, rolling dice, or sorting cards. Before writing down any binomial coefficient or exponential, run a strict three-step diagnostic to identify the exact cell of [REF: twelvefold-matrix | the Twelvefold Way]:
+Real counting problems do not mention balls and boxes. They talk about money, tasks, dice, or cards. Before writing a formula, three questions identify the cell of [REF: twelvefold-matrix | the Twelvefold Way]:
 
 1. Identify what plays the role of balls (the items being assigned, i.e., the domain of \(f\)) and what plays the role of boxes (the destinations or categories, i.e., the codomain of \(f\)). A quick check: each ball goes to exactly one box, whereas a box may hold \(0\), \(1\), or many balls.
 2. Test distinguishability on both sides: ask "if I swap two balls inside different boxes, do I get a different outcome?" (Yes \(\implies\) labeled balls; No \(\implies\) unlabeled balls.) Then ask "if I swap the entire contents of two boxes, do I get a different outcome?" (Yes \(\implies\) labeled boxes; No \(\implies\) unlabeled boxes.)
 3. Read the occupancy rule: can a box be empty? Can a box hold more than one ball? (And watch for hybrid twists—such as a cap like "at most \(2\) balls in box 1"—which mean you start from the matching Twelvefold Way cell and then apply complement counting or PIE.)
 
-Watch how tiny wording changes flip the cell—and the numerical answer—completely for \(m = 4\) and \(n = 3\):
+Small changes of wording change the cell, and with it the answer. All four problems below have \(m = 4\) and \(n = 3\):
 - "Assign \(4\) distinct interns to \(3\) named departments, with every department getting at least one intern": labeled balls, labeled boxes, surjective \(\implies \operatorname{surj}(4, 3) = 36\).
 - "Split \(4\) distinct interns into \(3\) unnamed project squads, with every squad nonempty": labeled balls, unlabeled boxes, surjective \(\implies S(4, 3) = 6\).
 - "Allocate \(4\) identical $1,000 stipends among \(3\) named departments, with every department getting at least one": unlabeled balls, labeled boxes, surjective \(\implies \binom{4 - 1}{3 - 1} = 3\).
 - "Split \(4\) identical $1,000 stipends into \(3\) identical unmarked envelopes, with every envelope nonempty": unlabeled balls, unlabeled boxes, surjective \(\implies p(4, 3) = 1\) (only \(2 + 1 + 1\)).
 
-Four sentences sharing the exact same numbers \(4\) and \(3\) and the exact same "at least one" clause produce four completely different answers—\(36\), \(6\), \(3\), and \(1\)—solely because of the two distinguishability switches.
+The numbers and the "at least one" condition are the same in all four, but the answers are \(36\), \(6\), \(3\), and \(1\). Only the labels changed.
 
 [QUESTION 4]
 [ANSWER: C]
@@ -153,6 +162,9 @@ Which ordered pair gives the exact counts for Problem P and Problem Q?
 (C) \((120, 3)\)
 (D) \((120, 11)\)
 (E) \((16384, 3)\)
+[WHY]
+In P the accounts are distinct and may be empty: [REF: twelvefold-matrix | Stars and Bars] gives \(\binom{7 + 4 - 1}{7} = \binom{10}{3} = 120\). In Q nothing is labeled and every envelope is nonempty: \(4 + 1 + 1 + 1\), \(3 + 2 + 1 + 1\), \(2 + 2 + 2 + 1\), so \(p(7, 4) = 3\). The value \(20 = \binom{6}{3}\) would forbid empty accounts in P, and \(11\) allows empty envelopes in Q.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -164,6 +176,9 @@ Using [REF: bell-and-partitions.2 | the integer-partition recurrence] \(p(m, n) 
 (C) \(8\)
 (D) \(7\)
 (E) \(28\)
+[WHY]
+\(p(9, 3) = p(8, 2) + p(6, 3)\). The first is \(4\) (\(7 + 1\), \(6 + 2\), \(5 + 3\), \(4 + 4\)) and the second is \(3\), so the total is \(7\). The second term subtracts \(n = 3\) from \(m\), because every part loses \(1\); subtracting \(1\) instead leads to a different number. The value \(28 = \binom{8}{2}\) counts ordered sums.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -175,6 +190,9 @@ Using [REF: bell-and-partitions.1 | the Bell number recurrence] \(B_{m + 1} = \s
 (C) \(51\)
 (D) \(55\)
 (E) \(64\)
+[WHY]
+With \(m = 4\): \(\binom{4}{0}1 + \binom{4}{1}1 + \binom{4}{2}2 + \binom{4}{3}5 + \binom{4}{4}15 = 1 + 4 + 12 + 20 + 15 = 52\). Leaving out the last term gives \(37\), and leaving out the first gives \(51\). The first one matters: \(B_0 = 1\) stands for the case where all the elements share one block, with nobody outside.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -186,4 +204,7 @@ Four distinct books are placed onto \(3\) distinct shelves (top, middle, and bot
 (C) \(64\)
 (D) \(73\)
 (E) \(81\)
+[WHY]
+Start from the cell with labeled balls and boxes: \(3^4 = 81\) placements. Remove those with \(3\) or \(4\) books on top. With exactly \(3\): choose them in \(\binom{4}{3} = 4\) ways, and the other book goes to one of \(2\) shelves, \(8\). With all \(4\): \(1\). So \(81 - 9 = 72\). Forgetting the case of four books gives \(73\).
+[/WHY]
 [/BONUS]

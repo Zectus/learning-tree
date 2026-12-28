@@ -11,7 +11,7 @@ Check the boundary conventions: \(\binom{n}{0} = \frac{n!}{0!\,n!} = 1\) (there 
 \binom{n}{k} = 0 \qquad \text{for } k < 0 \text{ or } k > n.
 \]
 
-What makes \(\binom{n}{k}\) ubiquitous across mathematics is that three seemingly different finite objects are in explicit bijection with one another and therefore share the exact same count.
+The number \(\binom{n}{k}\) appears in many places because three different kinds of objects correspond to each other one to one, and so have the same count.
 
 [CALLOUT]
 id: binom-interpretations
@@ -65,11 +65,14 @@ How many northeast lattice paths from \((0, 0)\) to \((6, 4)\) (taking only unit
 (C) \(90\)
 (D) \(120\)
 (E) \(210\)
+[WHY]
+Split each path at \((2, 2)\). The first part has \(2\) East and \(2\) North steps: \(\binom{4}{2} = 6\). The second goes \(4\) East and \(2\) North: \(\binom{6}{2} = 15\). The parts are independent, so \(6 \cdot 15 = 90\). Adding them gives \(21\), but every first part can be followed by every second part. The number \(210\) counts all paths, whether or not they pass through the point.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Combinatorial proofs by double counting ===
 
-Many remarkable identities relate binomial coefficients to one another. You can sometimes verify an identity by grinding through factorials, yet algebraic manipulation often hides why the identity is true—and becomes hopelessly messy on sums. A combinatorial proof (or double-counting proof) reveals the structure directly.
+Binomial coefficients satisfy many identities. Some can be checked by working with factorials, but the algebra usually hides why the identity is true, and it becomes long for sums. A combinatorial proof, or proof by double counting, shows the reason: both sides count the same set.
 
 [CALLOUT]
 id: double-counting
@@ -85,7 +88,7 @@ To prove an identity \(L = R\) combinatorially:
 (4) Conclude \(L = R\), since both expressions equal \(|S|\).
 [/CALLOUT]
 
-Let us prove three core identities using [REF: double-counting | double counting].
+Three identities proved by [REF: double-counting | double counting]:
 
 1. Symmetry: \(\binom{n}{k} = \binom{n}{n - k}\) for \(0 \le k \le n\).
    Count the set \(S\) of \(k\)-element subsets of \(\{1, \dots, n\}\). Way 1: directly, \(|S| = \binom{n}{k}\). Way 2: specify each \(k\)-subset uniquely by choosing the \(n - k\) elements to leave out; there are \(\binom{n}{n - k}\) ways to choose the complement. Thus \(\binom{n}{k} = \binom{n}{n - k}\).
@@ -129,11 +132,14 @@ Consider the identity \(\binom{n}{r}\binom{r}{k} = \binom{n}{k}\binom{n - k}{r -
 (C) The set of functions from an \(r\)-element set to a \(k\)-element set whose image has size \(n\).
 (D) The set of pairs \((A, B)\) of subsets of \(\{1, \dots, n\}\) satisfying \(B \subseteq A\), \(|A| = r\), and \(|B| = k\) (for instance, choosing an \(r\)-person committee \(A\) and a \(k\)-person subcommittee \(B\) inside it).
 (E) The set of length-\(n\) bitstrings with either \(r\) ones or \(k\) ones.
+[WHY]
+The left side chooses a committee \(A\) of \(r\) people and then a subcommittee \(B\) of \(k\) inside it. The right side chooses \(B\) first, then the other \(r - k\) members of \(A\) from the \(n - k\) people left. Both describe pairs with \(B \subseteq A\). With disjoint sets the second factor would be \(\binom{n - r}{k}\), not \(\binom{r}{k}\): the upper number says where \(B\) is chosen from.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The Hockey-Stick and Vandermonde Identities ===
 
-Double counting truly shines on summation identities, where expanding factorials would be painful. Two classic summation identities belong in every combinatorial toolkit.
+Double counting is especially useful for sums, where expanding factorials would be long. These two identities are used often.
 
 [CALLOUT]
 id: hockey-vandermonde
@@ -155,13 +161,13 @@ Combinatorial proof of [REF: hockey-vandermonde.1 | the Hockey-Stick Identity]: 
 - Way 1: Directly, \(|S| = \binom{n + 1}{r + 1}\).
 - Way 2: Partition \(S\) into disjoint cases according to the largest element of the subset. Since a subset of size \(r + 1\) must have at least \(r\) smaller elements beneath its maximum, its largest element must be \(m + 1\) for some integer \(m\) with \(r \le m \le n\). Once the largest element \(m + 1\) is fixed, the remaining \(r\) elements are an arbitrary \(r\)-element subset of \(\{1, 2, \dots, m\}\), which can be chosen in \(\binom{m}{r}\) ways. Summing over all disjoint values \(m = r, r + 1, \dots, n\) yields \(|S| = \sum_{m=r}^n \binom{m}{r}\).
 
-Look back at Pascal's triangle in Section 2 to see the name's origin: summing down column \(r = 2\) from row \(2\) to row \(5\) gives \(\binom{2}{2} + \binom{3}{2} + \binom{4}{2} + \binom{5}{2} = 1 + 3 + 6 + 10 = 20 = \binom{6}{3}\), which bends one step to the right on row \(6\) like the blade of a hockey stick.
+The name comes from Pascal's triangle in Section 2: adding down column \(r = 2\) from row \(2\) to row \(5\) gives \(\binom{2}{2} + \binom{3}{2} + \binom{4}{2} + \binom{5}{2} = 1 + 3 + 6 + 10 = 20 = \binom{6}{3}\), which sits one step to the right on row \(6\), like the blade of a hockey stick.
 
 Combinatorial proof of [REF: hockey-vandermonde.2 | Vandermonde's Identity]: Suppose a club consists of \(m\) physicists and \(n\) chemists (\(m + n\) members total), and let \(S\) be the set of all \(r\)-person committees chosen from the club.
 - Way 1: Ignoring department labels, \(|S| = \binom{m + n}{r}\).
 - Way 2: Partition \(S\) by the exact number \(k\) of physicists on the committee, where \(k\) ranges from \(0\) to \(r\). For a fixed \(k\), choose \(k\) physicists from \(m\) in \(\binom{m}{k}\) ways and independently choose the remaining \(r - k\) chemists from \(n\) in \(\binom{n}{r - k}\) ways (our convention \(\binom{a}{b} = 0\) for \(b > a\) automatically drops impossible cases where \(k > m\) or \(r - k > n\)). By the Product and Sum Rules, \(|S| = \sum_{k=0}^r \binom{m}{k}\binom{n}{r - k}\).
 
-One famous corollary appears immediately by setting \(m = n = r\) in [REF: hockey-vandermonde.2 | Vandermonde's Identity] and applying symmetry \(\binom{n}{n - k} = \binom{n}{k}\):
+Setting \(m = n = r\) in [REF: hockey-vandermonde.2 | Vandermonde's Identity] and using symmetry \(\binom{n}{n - k} = \binom{n}{k}\) gives a useful special case:
 \[
 \sum_{k=0}^n \binom{n}{k}^2 = \sum_{k=0}^n \binom{n}{k}\binom{n}{n - k} = \binom{2n}{n}.
 \]
@@ -178,11 +184,14 @@ For any positive integer \(n\), what is the exact closed-form value of the sum
 (C) \(\binom{2n + 1}{n}\)
 (D) \(\binom{2n - 1}{n}\)
 (E) \(n \binom{2n}{n}\)
+[WHY]
+Write \(\binom{n}{k} = \binom{n}{n - k}\). Then the lower numbers add to \((n - k) + (k + 1) = n + 1\), always the same, and [REF: hockey-vandermonde.2 | Vandermonde] gives \(\binom{2n}{n + 1} = \binom{2n}{n - 1}\). The value \(\binom{2n}{n}\) belongs to the sum of squares, where the lower numbers add to \(n\). Check \(n = 2\): \(1 \cdot 2 + 2 \cdot 1 = 4 = \binom{4}{1}\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Diagnosing the "at least \(k\)" committee overcounting trap ===
 
-Just as "at least one" strings created a classic overcounting trap under the Product Rule, "at least one" and "at least \(k\)" subset selections create the single most common error with binomial coefficients.
+Conditions such as "at least one" or "at least \(k\)" invite the most common mistake with binomial coefficients: choosing the required members first and then anyone else.
 
 [CALLOUT]
 id: overcounting-trap
@@ -197,18 +206,18 @@ Broken attempt: "Pick \(1\) woman first to satisfy the requirement (\(\binom{6}{
 Why it fails: The total number of \(4\)-person committees from all \(11\) people is only \(\binom{11}{4} = 330\), so \(720\) is impossible. The broken product treats the first chosen woman as a labeled "designated representative," so a committee containing \(w\) women is counted \(w\) different times (once for each woman who could have been chosen in stage \(1\)). Because \(w\) varies from \(1\) to \(4\), you cannot even fix it by dividing by a single constant.
 [/CALLOUT]
 
-Let us verify the exact anatomy of that overcount:
+We can check exactly where the extra count comes from:
 - \(1\) woman, \(3\) men: \(\binom{6}{1}\binom{5}{3} = 60\) committees, each counted \(1\) time \(\to 60\).
 - \(2\) women, \(2\) men: \(\binom{6}{2}\binom{5}{2} = 150\) committees, each counted \(2\) times \(\to 300\).
 - \(3\) women, \(1\) man: \(\binom{6}{3}\binom{5}{1} = 100\) committees, each counted \(3\) times \(\to 300\).
 - \(4\) women, \(0\) men: \(\binom{6}{4}\binom{5}{0} = 15\) committees, each counted \(4\) times \(\to 60\).
-Sure enough, \(60 + 300 + 300 + 60 = 720\), whereas the true count is \(60 + 150 + 100 + 15 = 325\).
+The sum is \(60 + 300 + 300 + 60 = 720\), whereas the true count is \(60 + 150 + 100 + 15 = 325\).
 
-There are two completely reliable ways to avoid [REF: overcounting-trap | this trap]:
+Two methods avoid [REF: overcounting-trap | this trap]:
 1. Partition into disjoint exact-count cases (Sum Rule): add the counts for exactly \(1\), exactly \(2\), exactly \(3\), and exactly \(4\) women (\(60 + 150 + 100 + 15 = 325\)).
 2. Subtract the complement (Complement Rule): all \(4\)-person committees minus all-men committees, \(\binom{11}{4} - \binom{5}{4} = 330 - 5 = 325\).
 
-Always check for one red flag whenever you multiply two binomial coefficients: do the two stages draw from overlapping pools into the same unordered subset? If yes, you are silently imposing an artificial stage-label on elements and overcounting.
+When you multiply two binomial coefficients, ask one question: do both stages choose from the same people for the same unordered group? If so, the product records who was chosen in which stage, and it counts some groups several times.
 
 [QUESTION 4]
 [ANSWER: E]
@@ -219,6 +228,9 @@ From \(5\) seniors and \(7\) juniors, we want to count all \(5\)-person committe
 (C) Counted \(6\) times; true number of valid committees is \(596\).
 (D) Counted \(3\) times; true number of valid committees is \(400\).
 (E) Counted \(3\) times; true number of valid committees is \(596\).
+[WHY]
+The formula first marks two seniors. In a committee with \(3\) seniors, any of the \(\binom{3}{2} = 3\) pairs could be the marked one, so it is counted \(3\) times. For the true number, subtract from all \(\binom{12}{5} = 792\) committees those with no seniors, \(\binom{7}{5} = 21\), and with exactly one, \(5\binom{7}{4} = 175\): \(792 - 196 = 596\). Dividing \(1200\) by \(3\) fails because other committees are counted \(1\), \(6\), or \(10\) times.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -233,6 +245,9 @@ k(k - 1)\binom{n}{k} = n(n - 1)\binom{n - 2}{k - 2} \qquad (2 \le k \le n)?
 (C) The set of \(k\)-person committees from \(n\) people together with an ordered pair (chair, vice-chair) of two distinct officers chosen from the committee.
 (D) The set of \((k - 2)\)-person committees from \(n\) people with \(2\) advisors chosen from outside the committee.
 (E) The set of ordered \(k\)-permutations of \(n\) people whose first two entries are fixed.
+[WHY]
+Left side: choose the committee, then a chair (\(k\) ways) and a different vice-chair (\(k - 1\) ways). Right side: choose chair and vice-chair from everyone, \(n(n - 1)\), then the other \(k - 2\) members from the remaining \(n - 2\). The factor \(k(k - 1)\) means the two roles are ordered; identical co-chairs would give \(\binom{k}{2}\), half as many.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -248,6 +263,9 @@ for every positive integer \(n\)?
 (C) \(\binom{n + 2}{2}\)
 (D) \(\binom{n + 3}{3}\)
 (E) \(\binom{n + 1}{2}\)
+[WHY]
+The term \(\frac{k(k + 1)}{2}\) is \(\binom{k + 1}{2}\), so the sum is \(\binom{2}{2} + \binom{3}{2} + \dots + \binom{n + 1}{2}\). The [REF: hockey-vandermonde.1 | Hockey-Stick Identity] with last upper number \(n + 1\) gives \(\binom{n + 2}{3}\). Stopping at \(\binom{n + 1}{3}\) forgets that the upper number goes up by one more. Check \(n = 2\): \(1 + 3 = 4 = \binom{4}{3}\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -259,4 +277,7 @@ How many northeast lattice paths from \((0, 0)\) to \((5, 4)\) (using only unit 
 (C) \(64\)
 (D) \(66\)
 (E) \(126\)
+[WHY]
+Count the opposite. All paths: \(\binom{9}{4} = 126\). Paths through \((2, 2)\): \(\binom{4}{2} = 6\) ways to get there, and then \(3\) East and \(2\) North steps, \(\binom{5}{2} = 10\), so \(60\). Avoiding the point leaves \(126 - 60 = 66\). The answer \(60\) is the number of paths that do pass through it.
+[/WHY]
 [/BONUS]

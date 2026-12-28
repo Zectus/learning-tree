@@ -12,12 +12,12 @@ Now add a third overlapping set \(A_3\). If you compute
 \[
 \lvert A_1 \rvert + \lvert A_2 \rvert + \lvert A_3 \rvert - \lvert A_1 \cap A_2 \rvert - \lvert A_1 \cap A_3 \rvert - \lvert A_2 \cap A_3 \rvert,
 \]
-how many times is an element in all three sets \(A_1 \cap A_2 \cap A_3\) counted? It is added \(3\) times in the single-set sum and subtracted \(3\) times in the pairwise intersections, for a net count of \(3 - 3 = 0\). We over-corrected and completely erased the triple intersection. Adding \(\lvert A_1 \cap A_2 \cap A_3 \rvert\) back restores its count to \(3 - 3 + 1 = 1\):
+how many times is an element of \(A_1 \cap A_2 \cap A_3\) counted? It is added \(3\) times by the single sets and subtracted \(3\) times by the pairwise intersections, for a net count of \(3 - 3 = 0\): the triple intersection has disappeared. Adding \(\lvert A_1 \cap A_2 \cap A_3 \rvert\) back gives \(3 - 3 + 1 = 1\), as it should be:
 \[
 \lvert A_1 \cup A_2 \cup A_3 \rvert = \lvert A_1 \rvert + \lvert A_2 \rvert + \lvert A_3 \rvert - \lvert A_1 \cap A_2 \rvert - \lvert A_1 \cap A_3 \rvert - \lvert A_2 \cap A_3 \rvert + \lvert A_1 \cap A_2 \cap A_3 \rvert.
 \]
 
-This alternating pattern—add single sets, subtract pairwise intersections, add triple intersections, subtract quadruple intersections, and so on—generalizes to any finite number \(n\) of sets. Even better, in many counting problems we have a finite universe \(U\) and \(n\) "bad" (forbidden) properties \(A_1, \dots, A_n \subseteq U\), and we want to count elements of \(U\) that avoid all \(n\) properties:
+The pattern continues for any finite number \(n\) of sets: add single sets, subtract intersections of two, add intersections of three, and so on. Often we want the opposite count. We have a finite universe \(U\) and \(n\) forbidden properties \(A_1, \dots, A_n \subseteq U\), and we want the elements that have none of them:
 \[
 \left\lvert \bigcap_{i=1}^n A_i^c \right\rvert = \lvert U \rvert - \left\lvert \bigcup_{i=1}^n A_i \right\rvert,
 \]
@@ -45,7 +45,7 @@ the sum of sizes of all \(\binom{n}{k}\) intersections of \(k\) distinct sets, a
 \]
 [/CALLOUT]
 
-Notice that [REF: pie-theorem.1 | the union form] and [REF: pie-theorem.2 | the complement form] are algebraically equivalent via De Morgan's law \(\bigcap_{i=1}^n A_i^c = U \setminus \bigcup_{i=1}^n A_i\) and the Complement Rule.
+[REF: pie-theorem.1 | The union form] and [REF: pie-theorem.2 | the complement form] say the same thing, because \(\bigcap_{i=1}^n A_i^c = U \setminus \bigcup_{i=1}^n A_i\) by De Morgan's law.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -56,11 +56,14 @@ Among \(120\) students, \(65\) study French, \(50\) study German, and \(45\) stu
 (C) \(23\)
 (D) \(113\)
 (E) \(0\)
+[WHY]
+Students of at least one language: \(65 + 50 + 45 = 160\), minus the pairs \(22 + 18 + 15 = 55\), plus the \(8\) in all three, which gives \(113\). So \(120 - 113 = 7\) study none. The number \(113\) itself answers the opposite question. Forgetting to add the \(8\) back gives \(105\) and then \(15\): those students were added three times and subtracted three times.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Why the alternating signs cancel exactly ===
 
-Why does the alternating sum \(\sum_{k=0}^n (-1)^k S_k\) always equal the exact number of elements avoiding all \(n\) sets, with no hidden overcounting or undercounting even for \(n = 10\) overlapping sets? The proof is one of the cleanest uses of the alternating binomial-sum identity \(\sum_{k=0}^m (-1)^k \binom{m}{k} = 0\) (\(m \ge 1\)).
+Why does the alternating sum \(\sum_{k=0}^n (-1)^k S_k\) give exactly the number of elements in none of the \(n\) sets? The reason is the alternating binomial identity \(\sum_{k=0}^m (-1)^k \binom{m}{k} = 0\) (\(m \ge 1\)).
 
 Track the net contribution of a single arbitrary element \(x \in U\) to the right-hand side \(\sum_{k=0}^n (-1)^k S_k\). Suppose \(x\) belongs to exactly \(m\) of the sets \(A_1, \dots, A_n\), where \(0 \le m \le n\).
 
@@ -74,7 +77,7 @@ by the Binomial Theorem applied to \((1 - 1)^m\) for \(m \ge 1\).
 
 Since every element \(x \in U\) contributes \(1\) to both sides when \(m = 0\) and \(0\) to both sides when \(m \ge 1\), summing over all \(x \in U\) proves [REF: pie-theorem.2 | the complement form of PIE], and subtracting from \(\lvert U \rvert\) immediately proves [REF: pie-theorem.1 | the union form].
 
-Notice that PIE can also be proved by ordinary mathematical induction on \(n\): starting from the \(n = 2\) formula \(\lvert B \cup A_{n + 1} \rvert = \lvert B \rvert + \lvert A_{n + 1} \rvert - \lvert B \cap A_{n + 1} \rvert\) with \(B = \bigcup_{i=1}^n A_i\), distribute the intersection across the union as \(B \cap A_{n + 1} = \bigcup_{i=1}^n (A_i \cap A_{n + 1})\) and apply the inductive hypothesis to both \(n\)-set unions. The element-contribution proof above is shorter and exposes the exact binomial cancellation driving the alternating signs.
+PIE can also be proved by induction on \(n\): apply the formula for two sets, \(\lvert B \cup A_{n + 1} \rvert = \lvert B \rvert + \lvert A_{n + 1} \rvert - \lvert B \cap A_{n + 1} \rvert\), with \(B = \bigcup_{i=1}^n A_i\), write \(B \cap A_{n + 1} = \bigcup_{i=1}^n (A_i \cap A_{n + 1})\), and use the inductive hypothesis on both unions of \(n\) sets. The proof above is shorter, and it shows where the signs cancel.
 
 [QUESTION 2]
 [ANSWER: D]
@@ -85,11 +88,14 @@ In the element-contribution proof of the complement form \(\sum_{k=0}^5 (-1)^k S
 (C) \((0, -3, +3, -1, 0, 0)\)
 (D) \((+1, -3, +3, -1, 0, 0)\)
 (E) \((+1, -2, +1, 0, 0, 0)\)
+[WHY]
+The element lies in \(m = 3\) sets, so it appears in \(\binom{3}{k}\) of the \(k\)-fold intersections: \(1, 3, 3, 1, 0, 0\). With the signs, \(+1, -3, +3, -1, 0, 0\), which adds to \(0\), as it should for an element with some forbidden property. Using \(\binom{5}{k}\) counts intersections that involve \(A_3\) or \(A_5\), where \(x\) does not belong.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Divisibility counting and Euler's totient function ===
 
-One of the cleanest applications of [REF: pie-theorem | PIE] is counting integers in \(\{1, 2, \dots, N\}\) that avoid divisibility by a given list of primes. The key fact is that for any positive integer \(d\), the number of multiples of \(d\) in \(\{1, 2, \dots, N\}\) is \(\lfloor N / d \rfloor\). Moreover, an integer is divisible by several distinct primes \(p_1, \dots, p_k\) simultaneously if and only if it is divisible by their product \(p_1 \cdots p_k\).
+[REF: pie-theorem | PIE] is well suited to counting integers in \(\{1, 2, \dots, N\}\) that are not divisible by any prime of a given list. Two facts are needed. For any positive integer \(d\), the number of multiples of \(d\) in \(\{1, 2, \dots, N\}\) is \(\lfloor N / d \rfloor\). And an integer is divisible by several distinct primes \(p_1, \dots, p_k\) exactly when it is divisible by their product \(p_1 \cdots p_k\).
 
 Worked example: How many integers in \(U = \{1, 2, \dots, 60\}\) are relatively prime to \(60\) (that is, share no prime factor with \(60\))?
 
@@ -125,7 +131,7 @@ For any positive integer \(n\), let \(\varphi(n)\) denote the number of integers
 \]
 [/CALLOUT]
 
-Notice a crucial boundary detail: [REF: euler-totient | the product formula] works automatically when the upper bound \(N\) is a multiple of \(p_1 p_2 \cdots p_r\). When \(N\) is not a multiple of all those primes—for instance, counting integers in \(\{1, \dots, 100\}\) not divisible by \(2\), \(3\), or \(5\)—you must use floor values \(\lfloor N / d \rfloor\) inside PIE rather than multiplying \(N(1 - 1/2)(1 - 1/3)(1 - 1/5)\), which would give a non-integer fraction (\(100 \cdot \frac{4}{15} = 26.\overline{6}\), whereas the exact PIE count is \(100 - (50 + 33 + 20) + (16 + 10 + 6) - 3 = 26\)).
+[REF: euler-totient | The product formula] works because \(n\) is a multiple of all its prime factors, so no rounding is needed. For another upper bound it can fail. To count the integers in \(\{1, \dots, 100\}\) not divisible by \(2\), \(3\), or \(5\), the product \(100(1 - 1/2)(1 - 1/3)(1 - 1/5) = 100 \cdot \frac{4}{15} = 26.\overline{6}\) is not even an integer. Use the floor values \(\lfloor N / d \rfloor\) in PIE instead: \(100 - (50 + 33 + 20) + (16 + 10 + 6) - 3 = 26\).
 
 [QUESTION 3]
 [ANSWER: B]
@@ -136,11 +142,14 @@ How many integers in \(\{1, 2, \dots, 210\}\) are divisible by none of \(2\), \(
 (C) \(65\)
 (D) \(70\)
 (E) \(150\)
+[WHY]
+Single multiples: \(105 + 70 + 30 = 205\). Pairs (\(6\), \(14\), \(21\)): \(35 + 15 + 10 = 60\). Triple (\(42\)): \(5\). So \(210 - 205 + 60 - 5 = 60\). Since \(42\) divides \(210\), the product \(210 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{6}{7} = 60\) agrees. The answer \(48\) is \(\varphi(210)\), which also excludes multiples of \(5\); the question does not ask for that.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Avoiding forbidden patterns in strings and permutations ===
 
-PIE is equally powerful for counting bitstrings or permutations that avoid several forbidden patterns simultaneously. The workflow has three disciplined steps:
+PIE also counts bitstrings or permutations that avoid several forbidden patterns. There are three steps:
 1. Choose a clean universe \(U\) whose size \(\lvert U \rvert\) you already know.
 2. Define one property set \(A_i\) for each forbidden pattern.
 3. Compute every intersection size \(\lvert A_{i_1} \cap \cdots \cap A_{i_k} \rvert\) carefully—paying close attention to whether two forbidden patterns can overlap or even contradict each other.
@@ -168,6 +177,9 @@ How many permutations of the \(6\) distinct letters \(A, B, C, D, E, F\) contain
 (C) \(426\)
 (D) \(432\)
 (E) \(438\)
+[WHY]
+Gluing one block leaves \(5\) objects, \(5! = 120\) each; gluing two leaves \(4\) objects, \(4! = 24\) each; gluing all three leaves \(3! = 6\). So \(720 - 3 \cdot 120 + 3 \cdot 24 - 6 = 426\). Stopping before the last term gives \(432\). That would be right only if the three blocks could not occur together, but \(AB\), \(CD\), \(EF\) are disjoint, so they can.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -179,6 +191,9 @@ What is \(\varphi(180)\), the number of integers in \(\{1, 2, \dots, 180\}\) tha
 (C) \(54\)
 (D) \(60\)
 (E) \(72\)
+[WHY]
+\(180 = 2^2 \cdot 3^2 \cdot 5\), and only the distinct primes count: \(180 \cdot \frac{1}{2} \cdot \frac{2}{3} \cdot \frac{4}{5} = 48\). Using a factor twice because its prime appears squared would give a number that is too small. Leaving out the prime \(5\) gives \(60\), and leaving out the prime \(3\) gives \(72\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -190,6 +205,9 @@ How many permutations of the \(6\) distinct letters \(A, B, C, D, E, F\) contain
 (C) \(426\)
 (D) \(432\)
 (E) \(438\)
+[WHY]
+Each block alone gives \(5! = 120\). Two of them share a letter and fuse: \(AB\) with \(BC\) is \(ABC\), and similarly \(BCA\) and \(CAB\), each leaving \(4\) objects, \(4! = 24\). All three at once is impossible in a line, since \(A\) would have to come both before and after \(C\). So \(720 - 360 + 72 - 0 = 432\). Subtracting \(6\) for the triple copies the case of disjoint blocks.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -201,4 +219,7 @@ How many integers in \(\{1, 2, \dots, 100\}\) are divisible by at least one of \
 (C) \(64\)
 (D) \(71\)
 (E) \(74\)
+[WHY]
+First count the integers divisible by \(2\), \(3\), or \(5\): \((50 + 33 + 20) - (16 + 10 + 6) + 3 = 74\). Every multiple of \(10\) is among them, and there are \(10\), so removing them leaves \(64\). Subtracting only the multiples of \(30\) would give \(71\), but "not divisible by \(10\)" excludes \(10, 20, 40, \dots\) too. The answer \(26\) counts those divisible by none of the three.
+[/WHY]
 [/BONUS]
