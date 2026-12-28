@@ -1,40 +1,40 @@
-=== SECTION 1: Lifting arithmetic-progression trigonometric sums to \(\mathbb{C}\) ===
+=== SECTION 1: Sums of cosines and sines with equal steps ===
 
-Suppose you need a single closed-form expression for a long sum of cosines or sines whose angles increase in equal steps \(\beta\):
+We want a formula without a long sum for
 \[
 C = \sum_{k=0}^{n-1} \cos(\alpha + k\beta), \qquad S = \sum_{k=0}^{n-1} \sin(\alpha + k\beta),
 \]
-where \(n \ge 1\) is an integer and \(\alpha, \beta \in \mathbb{R}\). Trying to collapse \(C\) or \(S\) with real sum-to-product identities takes tedious telescoping tricks that are easy to drop a sign in.
+where the angles increase by the same step \(\beta\). With real identities this takes several tricks. With complex numbers it takes one idea.
 
-Euler's formula \(e^{i\theta} = \cos\theta + i\sin\theta\) transforms this trigonometric problem into an elementary geometric series. Combine \(C\) and \(S\) into a single complex sum \(C + iS\):
+The idea is to compute both sums at once. By Euler's formula, \(C + iS\) is a sum of exponentials:
 \[
 C + iS = \sum_{k=0}^{n-1} \bigl(\cos(\alpha + k\beta) + i\sin(\alpha + k\beta)\bigr) = \sum_{k=0}^{n-1} e^{i(\alpha + k\beta)} = e^{i\alpha} \sum_{k=0}^{n-1} \bigl(e^{i\beta}\bigr)^k.
 \]
-Look at what just happened: \(C + iS\) is a finite geometric series with common ratio \(r = e^{i\beta}\).
+This is a geometric series with ratio \(e^{i\beta}\).
 
-Before applying the finite geometric-series formula \(\sum_{k=0}^{n-1} r^k = \frac{1 - r^n}{1 - r}\), we must separate the degenerate case \(r = 1\) (which occurs whenever \(\beta = 2\pi m\) for some integer \(m \in \mathbb{Z}\)):
-- Degenerate case (\(\beta \equiv 0 \pmod{2\pi}\)): here \(e^{i\beta} = 1\), so every single term equals \(e^{i\alpha}\). Hence \(C + iS = n e^{i\alpha}\), giving
+The formula \(\sum_{k=0}^{n-1} r^k = \frac{1 - r^n}{1 - r}\) needs \(r \ne 1\), so there are two cases:
+- If \(\beta\) is a multiple of \(2\pi\), then \(e^{i\beta} = 1\) and all the terms are equal to \(e^{i\alpha}\). So \(C + iS = n e^{i\alpha}\):
   \[
   C = n\cos\alpha, \qquad S = n\sin\alpha.
   \]
-- Non-degenerate case (\(\beta \not\equiv 0 \pmod{2\pi}\)): here \(e^{i\beta} \ne 1\), so the finite geometric-series formula applies:
+- If it is not, \(e^{i\beta} \ne 1\) and the formula applies:
   \[
   C + iS = e^{i\alpha}\,\frac{1 - e^{in\beta}}{1 - e^{i\beta}}.
   \]
 
-Now comes the key simplification step — the half-angle factoring bridge from our Euler's-formula lesson. For any real angle \(\varphi\), factor out \(e^{i\varphi/2}\):
+To simplify this quotient, use the factoring by half the angle from the lesson on Euler's formula:
 \[
 1 - e^{i\varphi} = e^{i\varphi/2}\bigl(e^{-i\varphi/2} - e^{i\varphi/2}\bigr) = -2i\sin\!\left(\frac{\varphi}{2}\right) e^{i\varphi/2}.
 \]
-Apply this exact identity to both the numerator (\(\varphi = n\beta\)) and the denominator (\(\varphi = \beta\)):
+Use it in the numerator with \(\varphi = n\beta\) and in the denominator with \(\varphi = \beta\):
 \[
 C + iS = e^{i\alpha}\,\frac{-2i\sin\!\left(\frac{n\beta}{2}\right) e^{in\beta/2}}{-2i\sin\!\left(\frac{\beta}{2}\right) e^{i\beta/2}}.
 \]
-The factors \(-2i\) cancel completely. Combine the remaining exponential factors:
+The factors \(-2i\) cancel. Join the exponentials:
 \[
 e^{i\alpha}\,e^{in\beta/2}\,e^{-i\beta/2} = e^{i\left(\alpha + \frac{n - 1}{2}\beta\right)}.
 \]
-Since \(\frac{\sin(n\beta/2)}{\sin(\beta/2)}\) is purely real (and \(\sin(\beta/2) \ne 0\) because \(\beta \not\equiv 0 \pmod{2\pi}\)), taking real and imaginary parts yields both closed forms simultaneously.
+The quotient of sines is a real number. So the real part of the result is \(C\) and the imaginary part is \(S\).
 
 [CALLOUT]
 id: trig-progression-closed-form
@@ -57,7 +57,7 @@ Let \(n \ge 1\) be an integer and \(\alpha, \beta \in \mathbb{R}\).
 \]
 [/CALLOUT]
 
-Notice the geometric beauty inside [REF: trig-progression-closed-form.1 | the closed-form formula]: the angle \(\alpha + \frac{n - 1}{2}\beta\) is the exact average of the first angle \(\alpha\) and the last angle \(\alpha + (n - 1)\beta\). Meanwhile, the complex sum \(\sum_{k=0}^{n-1} e^{ik\beta}\) adds \(n\) unit vectors tip-to-tail, turning by \(\beta\) at each joint. Drag the slider \(b\) in the plot below for \(n = 4\) to watch the four unit vectors wind up — notice how the chain closes back to the origin whenever \(b = \frac{\pi}{2}\) or \(b = \pi\) (matching \(\sin(4b/2) = \sin(2b) = 0\)).
+In [REF: trig-progression-closed-form.1 | the formula], \(\alpha + \frac{n - 1}{2}\beta\) is the average of the first and the last angle. The sum can also be seen in the plane: it joins \(n\) unit vectors one after another, turning by \(\beta\) each time. Drag the slider \(b\) to see this for \(n = 4\). The chain closes, and the sum is \(0\), when \(b = \frac{\pi}{2}\) or \(b = \pi\), because then \(\sin(2b) = 0\).
 
 [GRAPH]
 type: parametric2d
@@ -77,11 +77,11 @@ point: 1 + cos(b) + cos(2*b) + cos(3*b), sin(b) + sin(2*b) + sin(3*b) | label: \
 slider: b | range: 0.3, 3.14 | init: 0.9 | step: 0.05
 [/GRAPH]
 
-Now look at the real and imaginary parts as functions of the step angle \(x = \beta\) for \(n = 6\) and \(\alpha = 0\):
+The next plot shows both sums as functions of the step \(x = \beta\), for \(n = 6\) and \(\alpha = 0\):
 \[
 C_6(x) = \sum_{k=0}^{5} \cos(kx) = \frac{\sin(3x)}{\sin(x/2)}\cos\!\left(\frac{5x}{2}\right), \qquad S_6(x) = \sum_{k=0}^{5} \sin(kx) = \frac{\sin(3x)}{\sin(x/2)}\sin\!\left(\frac{5x}{2}\right).
 \]
-At \(x = 0\), the degenerate case gives \(C_6(0) = 6\) and \(S_6(0) = 0\), matching the tall central peak and crossing shown below.
+At \(x = 0\) all the terms are equal, so \(C_6(0) = 6\) and \(S_6(0) = 0\).
 
 [GRAPH]
 type: function2d
@@ -94,12 +94,12 @@ trace: abs(x) < 0.0001 ? 0 : sin(3*x)/sin(x/2)*sin(2.5*x) | label: \(S_6(x) = \s
 point: 0, 6 | label: \((0, 6)\) | color: #2563eb
 [/GRAPH]
 
-Let us test [REF: trig-progression-closed-form.1 | the closed-form theorem] on two concrete evaluations:
+Two examples of [REF: trig-progression-closed-form.1 | the formula]:
 - Example 1: Evaluate \(\sum_{k=0}^{5} \cos\!\left(\frac{k\pi}{6}\right)\). Here \(n = 6\), \(\alpha = 0\), and \(\beta = \frac{\pi}{6} \not\equiv 0 \pmod{2\pi}\). Substituting gives
   \[
   \frac{\sin\!\left(\frac{6\pi}{12}\right)}{\sin\!\left(\frac{\pi}{12}\right)} \cos\!\left(\frac{5\pi}{12}\right) = \frac{\sin(\pi/2)}{\sin(\pi/12)}\cos\!\left(\frac{\pi}{2} - \frac{\pi}{12}\right) = \frac{1}{\sin(\pi/12)}\sin\!\left(\frac{\pi}{12}\right) = 1.
   \]
-- Example 2: Evaluate \(\sum_{k=0}^{4} \cos\!\left(\frac{\pi}{5} + \frac{2k\pi}{5}\right)\). Here \(n = 5\), \(\alpha = \frac{\pi}{5}\), \(\beta = \frac{2\pi}{5}\). Since \(\frac{n\beta}{2} = \pi\), we have \(\sin(\pi) = 0\) while \(\sin(\pi/5) \ne 0\), so the entire sum collapses instantly to \(0\). (That matches rotating the \(5\)th roots of unity by \(\frac{\pi}{5}\) — their sum is still \(0\).)
+- Example 2: for \(\sum_{k=0}^{4} \cos(\frac{\pi}{5} + \frac{2k\pi}{5})\), \(n = 5\), \(\alpha = \frac{\pi}{5}\), and \(\beta = \frac{2\pi}{5}\). Then \(\sin(\frac{n\beta}{2}) = \sin\pi = 0\) and \(\sin\frac{\pi}{5} \ne 0\), so the sum is \(0\). This agrees with the roots of unity: turning a regular pentagon does not change the sum of its vertices, which is \(0\).
 
 [QUESTION 1]
 [ANSWER: B]
@@ -114,6 +114,9 @@ for any integer \(n \ge 1\) and real \(\theta \not\equiv 0 \pmod{\pi}\)?
 (C) \(\frac{\sin(2n\theta)}{\sin\theta}\)
 (D) \(\frac{\cos(2n\theta)}{2\sin\theta}\)
 (E) \(\frac{\sin(n\theta)\cos(n\theta)}{\sin(\theta/2)}\)
+[WHY]
+Here \(\alpha = \theta\) and \(\beta = 2\theta\). By [REF: trig-progression-closed-form.1 | the formula], the sum is \(\frac{\sin(n\theta)}{\sin\theta}\cos(\theta + (n - 1)\theta) = \frac{\sin(n\theta)\cos(n\theta)}{\sin\theta} = \frac{\sin(2n\theta)}{2\sin\theta}\). A test with \(n = 1\): \(\frac{\sin(2\theta)}{2\sin\theta} = \cos\theta\), the only term. Without the \(2\) in the denominator the result would be \(2\cos\theta\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -125,27 +128,30 @@ What is the exact value of \(\sum_{k=0}^{9} \sin\!\left(\frac{\pi}{6} + 2k\pi\ri
 (C) The sum is \(\frac{1}{2}\), because only the \(k = 0\) term survives.
 (D) The sum is \(5\), because \(\beta = 2\pi\) is the degenerate case where \(e^{i\beta} = 1\) (making \(\sin(\beta/2) = 0\) in the denominator), so all \(10\) terms equal \(\sin(\frac{\pi}{6}) = \frac{1}{2}\).
 (E) The sum is undefined, because the geometric series ratio \(r = e^{2\pi i} = 1\) diverges.
+[WHY]
+The step is \(\beta = 2\pi\), so every term is \(\sin(\frac{\pi}{6}) = \frac{1}{2}\), and ten of them add up to \(5\). This is [REF: trig-progression-closed-form.2 | the case of a step that is a multiple of \(2\pi\)]: the quotient would be \(\frac{\sin(10\pi)}{\sin\pi} = \frac{0}{0}\). Looking only at the numerator suggests \(0\). The value \(10\) counts the terms but forgets that each one is \(\frac{1}{2}\). A finite sum always exists, so it cannot diverge.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Binomial-weighted trigonometric sums ===
+=== SECTION 2: Sums with binomial coefficients ===
 
-The same lift-and-factor strategy evaluates binomial-weighted trigonometric sums that would look completely intractable using real trigonometry alone:
+The same idea works for sums with binomial coefficients:
 \[
 \sum_{k=0}^{n} \binom{n}{k} \cos(k\theta) \qquad \text{and} \qquad \sum_{k=0}^{n} \binom{n}{k} \sin(k\theta).
 \]
-Lift both sums into \(\mathbb{C}\) and recognize the Binomial Theorem \((1 + w)^n = \sum_{k=0}^{n} \binom{n}{k} w^k\) with \(w = e^{i\theta}\):
+Join both sums into a complex one. By the Binomial Theorem with \(w = e^{i\theta}\),
 \[
 \sum_{k=0}^{n} \binom{n}{k} \cos(k\theta) + i\sum_{k=0}^{n} \binom{n}{k} \sin(k\theta) = \sum_{k=0}^{n} \binom{n}{k} e^{ik\theta} = \bigl(1 + e^{i\theta}\bigr)^n.
 \]
-Now apply the companion half-angle factoring bridge for \(1 + e^{i\theta}\):
+Take out half the angle again:
 \[
 1 + e^{i\theta} = e^{i\theta/2}\bigl(e^{-i\theta/2} + e^{i\theta/2}\bigr) = 2\cos\!\left(\frac{\theta}{2}\right) e^{i\theta/2}.
 \]
-Raise both sides to the \(n\)th power (using De Moivre's Theorem on \(e^{i\theta/2}\)):
+and raise both sides to the \(n\)th power:
 \[
 \bigl(1 + e^{i\theta}\bigr)^n = 2^n \cos^n\!\left(\frac{\theta}{2}\right) e^{in\theta/2} = 2^n \cos^n\!\left(\frac{\theta}{2}\right)\left(\cos\!\left(\frac{n\theta}{2}\right) + i\sin\!\left(\frac{n\theta}{2}\right)\right).
 \]
-Notice a wonderful bonus: because \(2\cos(\theta/2)\) is always real (whether positive, zero, or negative), there is no degenerate denominator case here — the formula holds for every real \(\theta \in \mathbb{R}\).
+Here there is no denominator, so there is no special case. The formula holds for every real \(\theta\).
 
 [CALLOUT]
 id: binomial-trig-sum
@@ -162,7 +168,7 @@ For every integer \(n \ge 0\) and every real angle \(\theta \in \mathbb{R}\):
 \]
 [/CALLOUT]
 
-What if the binomial sum alternates in sign, \(\sum_{k=0}^{n} (-1)^k \binom{n}{k} \cos(k\theta)\)? Do not memorize a separate formula — just reuse the exact same lift. Since \((-1)^k e^{ik\theta} = (-e^{i\theta})^k\), the complex sum is simply \((1 - e^{i\theta})^n\), where we apply the \(1 - e^{i\theta}\) half-angle bridge. The table below summarizes the three core lifting templates side by side:
+If the signs alternate, as in \(\sum_{k=0}^{n} (-1)^k \binom{n}{k} \cos(k\theta)\), the same steps work. Since \((-1)^k e^{ik\theta} = (-e^{i\theta})^k\), the complex sum is \((1 - e^{i\theta})^n\). The table collects the three kinds of sums:
 
 [TABLE]
 Trigonometric sum family | Complex lift | Half-angle bridge used
@@ -171,11 +177,11 @@ Trigonometric sum family | Complex lift | Half-angle bridge used
 \(\sum_{k=0}^{n} (-1)^k \binom{n}{k} \cos(k\theta)\) or \(\sin(k\theta)\) | \((1 - e^{i\theta})^n\) | \(1 - e^{i\theta} = -2i\sin(\theta/2)e^{i\theta/2}\)
 [/TABLE]
 
-Let us work through one numerical check of [REF: binomial-trig-sum | the binomial-sum theorem]: evaluate \(\sum_{k=0}^{6} \binom{6}{k} \cos\!\left(\frac{k\pi}{3}\right)\). Plugging \(n = 6\) and \(\theta = \frac{\pi}{3}\) gives
+Check [REF: binomial-trig-sum | the formula] with \(n = 6\) and \(\theta = \frac{\pi}{3}\):
 \[
 2^6 \cos^6\!\left(\frac{\pi}{6}\right) \cos\!\left(\frac{6\pi}{6}\right) = 64 \left(\frac{\sqrt{3}}{2}\right)^6 \cos(\pi) = 64 \cdot \frac{27}{64} \cdot (-1) = -27.
 \]
-Direct check: \(1(1) + 6(\frac{1}{2}) + 15(-\frac{1}{2}) + 20(-1) + 15(-\frac{1}{2}) + 6(\frac{1}{2}) + 1(1) = 1 + 3 - 7.5 - 20 - 7.5 + 3 + 1 = -27\). The complex exponential method delivered the answer in one line — and works just as well when \(n = 12\) or \(n = 100\).
+Adding the terms one by one gives the same: \(1 + 3 - 7.5 - 20 - 7.5 + 3 + 1 = -27\).
 
 [QUESTION 3]
 [ANSWER: C]
@@ -186,6 +192,9 @@ Evaluate the exact value of \(\sum_{k=0}^{12} \binom{12}{k} \cos\!\left(\frac{k\
 (C) \(729\)
 (D) \(4096\)
 (E) \(729\sqrt{3}\)
+[WHY]
+By [REF: binomial-trig-sum | the binomial formula] with \(n = 12\) and \(\theta = \frac{\pi}{3}\), the sum is \(2^{12}\cos^{12}(\frac{\pi}{6})\cos(2\pi) = 4096 \cdot (\frac{3}{4})^6 = 729\). The sign was negative for \(n = 6\) because \(\cos\pi = -1\), but here \(\cos(2\pi) = 1\). The value \(4096\) is \(2^{12}\) alone, without the power of the cosine.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -197,6 +206,9 @@ Evaluate the alternating binomial cosine sum \(\sum_{k=0}^{8} (-1)^k \binom{8}{k
 (C) \(-\frac{\sqrt{3}}{2}\)
 (D) \(81\)
 (E) \(-81\)
+[WHY]
+The sum is the real part of \((1 - e^{i\pi/3})^8\). Here \(1 - e^{i\pi/3} = \frac{1}{2} - \frac{\sqrt{3}}{2}i = e^{-i\pi/3}\), so the power is \(e^{-8i\pi/3}\), and its real part is \(\cos\frac{8\pi}{3} = \cos\frac{2\pi}{3} = -\frac{1}{2}\). The value \(-\frac{\sqrt{3}}{2}\) is the imaginary part. The value \(81 = (\sqrt{3})^8\) comes from \(|1 + e^{i\pi/3}| = \sqrt{3}\), which forgets that the signs alternate.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -208,6 +220,9 @@ For any integer \(n \ge 2\), apply the complex exponential sum method to evaluat
 (C) \(\cot\!\left(\frac{\pi}{n}\right)\)
 (D) \(n\cot\!\left(\frac{\pi}{2n}\right)\)
 (E) \(\cot\!\left(\frac{\pi}{2n}\right)\)
+[WHY]
+The term \(k = 0\) is \(0\), so we can include it and use [REF: trig-progression-closed-form.1 | the formula] with \(\alpha = 0\) and \(\beta = \frac{\pi}{n}\): \(\frac{\sin(\pi/2)}{\sin(\pi/(2n))}\sin(\frac{(n - 1)\pi}{2n})\). The last sine is \(\sin(\frac{\pi}{2} - \frac{\pi}{2n}) = \cos\frac{\pi}{2n}\), so the result is \(\cot\frac{\pi}{2n}\). A test with \(n = 2\): the sum is \(\sin\frac{\pi}{2} = 1 = \cot\frac{\pi}{4}\). The cosecant forgets the last factor.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -219,6 +234,9 @@ By lifting \(\sum_{k=0}^{n} \binom{n}{k} \sin(\alpha + k\theta)\) into \(\operat
 (C) \(2^n \sin^n\!\left(\frac{\theta}{2}\right) \sin\!\left(\alpha + \frac{n\theta}{2}\right)\)
 (D) \(2^n \cos^n\!\left(\frac{\theta}{2}\right) \cos\!\left(\alpha + \frac{n\theta}{2}\right)\)
 (E) \(2^n \cos^n(\theta) \sin\!\left(\alpha + \frac{n\theta}{2}\right)\)
+[WHY]
+Since \((1 + e^{i\theta})^n = 2^n\cos^n(\frac{\theta}{2})\,e^{in\theta/2}\), multiplying by \(e^{i\alpha}\) adds \(\alpha\) to the angle: \(2^n\cos^n(\frac{\theta}{2})\,e^{i(\alpha + n\theta/2)}\). The imaginary part has the sine of that angle. The version with \(\alpha + n\theta\) forgets to halve: with \(n = 1\) the angle must be the average of \(\alpha\) and \(\alpha + \theta\). The version with a cosine is the real part.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -230,4 +248,7 @@ Evaluate the exact value of \(\sum_{k=0}^{15} \binom{15}{k} \sin\!\left(\frac{k\
 (C) \(-256\)
 (D) \(-128\)
 (E) \(-128\sqrt{2}\)
+[WHY]
+The sum is the imaginary part of \((1 + i)^{15}\). Since \((1 + i)^{16} = (2i)^8 = 256\), \((1 + i)^{15} = \frac{256}{1 + i} = 128(1 - i)\), and the imaginary part is \(-128\). The value \(128\) is the real part, the sum with cosines. The value \(-128\sqrt{2}\) is the modulus with a sign, before multiplying by \(\sin\frac{15\pi}{4}\).
+[/WHY]
 [/BONUS]
