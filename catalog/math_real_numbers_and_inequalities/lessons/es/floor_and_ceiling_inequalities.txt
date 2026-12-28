@@ -1,6 +1,6 @@
 === SECTION 1: Piso, techo y parte fraccionaria ===
 
-Cantidades cotidianas como las horas completas transcurridas, las cajas de envío necesarias o los dólares enteros por debajo de una etiqueta ajustan un número real continuo a un entero cercano. La matemática captura estas dos direcciones de redondeo mediante las funciones piso y techo, y registra la porción sobrante mediante la parte fraccionaria.
+A menudo redondeamos un número real a un entero: las horas completas que han pasado, o las cajas necesarias para enviar un pedido. La función piso redondea hacia abajo, la función techo redondea hacia arriba, y la parte fraccionaria es lo que sobra tras el piso.
 
 [CALLOUT]
 id: floor-ceil-def
@@ -25,7 +25,7 @@ Equivalentemente, para todo entero \(n \in \mathbb{Z}\):
 \lfloor x \rfloor = n \iff n \le x < n + 1, \qquad \lceil x \rceil = n \iff n - 1 < x \le n.
 \]
 
-Ten especial cuidado con los números negativos no enteros. «Piso» siempre se mueve a la izquierda (hacia abajo) en la recta numérica, y «techo» siempre se mueve a la derecha (hacia arriba); nunca «hacia cero».
+Los números negativos necesitan cuidado. El piso siempre se mueve hacia la izquierda en la recta numérica y el techo siempre hacia la derecha; ninguno redondea «hacia cero».
 
 [CALLOUT]
 id: negative-rounding-trap
@@ -39,7 +39,7 @@ Para \(x = -2.3\), los enteros vecinos son \(-3 < -2.3 < -2\), por lo que:
 (3) \(\{-2.3\} = -2.3 - (-3) = 0.7 \in [0, 1)\) (nunca \(-0.3\); la parte fraccionaria es siempre no negativa).
 [/CALLOUT]
 
-La gráfica inferior muestra los escalones horizontales de \(y = \lfloor x \rfloor\) encerrados dentro de la banda diagonal \(x - 1 < y \le x\). Cada punto sólido marca un extremo izquierdo cerrado \((n, n)\); el extremo derecho \((n + 1, n)\) de cada escalón es abierto porque \(\lfloor n + 1 \rfloor\) salta hasta \(n + 1\).
+La gráfica muestra los escalones de \(y = \lfloor x \rfloor\) entre las rectas \(y = x - 1\) e \(y = x\). El punto sólido marca el extremo izquierdo cerrado \((n, n)\) de cada escalón. El extremo derecho \((n + 1, n)\) es abierto, porque en \(n + 1\) el piso ya vale \(n + 1\).
 
 [GRAPH]
 type: function2d
@@ -73,11 +73,14 @@ point: 2, 2 | label: \((2, 2)\) | color: #10b981
 (C) \(\lfloor -3.4 \rfloor = -4\), \(\lceil -3.4 \rceil = -3\), \(\{-3.4\} = 0.6\)
 (D) \(\lfloor -3.4 \rfloor = -3\), \(\lceil -3.4 \rceil = -3\), \(\{-3.4\} = 0.4\)
 (E) \(\lfloor -3.4 \rfloor = -4\), \(\lceil -3.4 \rceil = -3\), \(\{-3.4\} = 0.4\)
+[WHY]
+El número \(-3.4\) está entre \(-4\) y \(-3\). El piso es el entero a su izquierda, \(-4\), y el techo el de su derecha, \(-3\). La parte fraccionaria es \(-3.4 - (-4) = 0.6\). Escribir \(-0.4\) solo copia las cifras tras el punto, pero una parte fraccionaria nunca es negativa; y \(0.4\) mide la distancia a \(-3\), no al piso.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Conversión de desigualdades con piso y techo en intervalos reales ===
 
-Como \(\lfloor x \rfloor\) y \(\lceil x \rceil\) únicamente pueden tomar valores enteros, convertir una desigualdad como \(\lfloor x \rfloor \le 3\) o \(\lfloor x \rfloor < 3.4\) en un intervalo para \(x\) requiere dos ideas limpias:
+Como \(\lfloor x \rfloor\) y \(\lceil x \rceil\) siempre son enteros, una desigualdad como \(\lfloor x \rfloor \le 3\) o \(\lfloor x \rfloor < 3.4\) se convierte en un intervalo para \(x\) en dos pasos:
 1. Primero, si la constante \(c\) no es un entero, ajusta la desigualdad al conjunto exacto de enteros que la satisfacen.
    - Por ejemplo, \(\lfloor x \rfloor < 3.4\) pregunta qué enteros son menores que \(3.4\). El mayor de tales enteros es \(3\), por lo que \(\lfloor x \rfloor < 3.4 \iff \lfloor x \rfloor \le 3\).
    - Compara esto con \(\lfloor x \rfloor < 3\): el mayor entero estrictamente menor que \(3\) es \(2\), así que \(\lfloor x \rfloor < 3 \iff \lfloor x \rfloor \le 2\).
@@ -87,7 +90,7 @@ Como \(\lfloor x \rfloor\) y \(\lceil x \rceil\) únicamente pueden tomar valore
    - ¿Cuándo es \(\lfloor x \rfloor \ge 3\)? Siempre que \(x \ge 3\).
    - ¿Cuándo es \(\lfloor x \rfloor > 3\)? Siempre que \(\lfloor x \rfloor \ge 4 \iff x \ge 4\).
 
-Observa el marcado contraste: \(\lfloor x \rfloor < 3 \iff x < 3\), mientras que \(\lfloor x \rfloor < 3.4 \iff \lfloor x \rfloor \le 3 \iff x < 4\).
+Compara los resultados: \(\lfloor x \rfloor < 3\) significa \(x < 3\), pero \(\lfloor x \rfloor < 3.4\) significa \(\lfloor x \rfloor \le 3\), es decir, \(x < 4\).
 
 [CALLOUT]
 id: floor-ceil-ineq
@@ -109,7 +112,7 @@ Para todo número real \(x\) y todo entero \(k \in \mathbb{Z}\):
 Si la constante dada \(c\) no es entera, reescribe primero la desigualdad entera para \(\lfloor x \rfloor\) o \(\lceil x \rceil\) usando una cota entera \(k\), y luego aplica (1) o (2).
 [/CALLOUT]
 
-Compara cómo el carácter estricto o no estricto desplaza los extremos de modo distinto para piso y techo:
+Los extremos se comportan de forma distinta para el piso y el techo:
 
 [TABLE]
 Condición (para \(k \in \mathbb{Z}\)) | Intervalo equivalente para \(x\) | Por qué el extremo es abierto o cerrado
@@ -119,7 +122,7 @@ Condición (para \(k \in \mathbb{Z}\)) | Intervalo equivalente para \(x\) | Por 
 \(\lceil x \rceil \ge k\) | \((k - 1, \infty)\) | \(x = k - 1\) permanece en \(k - 1\), mientras todo \(x > k - 1\) salta a \(k\)
 [/TABLE]
 
-Las expresiones lineales dentro de un piso o techo funcionan de manera idéntica: reemplaza \(x\) por la expresión lineal, aplica [REF: floor-ceil-ineq | la equivalencia con cota entera] y luego resuelve la desigualdad lineal resultante.
+Si dentro del piso o el techo hay una expresión lineal, aplica las [REF: floor-ceil-ineq | mismas reglas] a esa expresión y después despeja \(x\).
 
 Ejemplo 1: Resuelve \(\lfloor 2x - 1 \rfloor \ge 3\).
 Por [REF: floor-ceil-ineq.1 | la regla del piso], como \(3 \in \mathbb{Z}\),
@@ -129,7 +132,7 @@ Por [REF: floor-ceil-ineq.1 | la regla del piso], como \(3 \in \mathbb{Z}\),
 Conjunto solución: \([2, \infty)\).
 
 Ejemplo 2: Resuelve \(\lceil 3 - 2x \rceil < 4.5\).
-Primero ajusta \(4.5\) al conjunto entero: un entero es \(< 4.5\) si y solo si es \(\le 4\). Así que \(\lceil 3 - 2x \rceil \le 4\). Por [REF: floor-ceil-ineq.2 | la regla del techo],
+Primero cambia \(4.5\) por una cota entera: un entero es menor que \(4.5\) exactamente cuando es como máximo \(4\). Así \(\lceil 3 - 2x \rceil \le 4\). Por la [REF: floor-ceil-ineq.2 | regla del techo],
 \[
 3 - 2x \le 4 \iff -2x \le 1 \iff x \ge -\frac{1}{2}.
 \]
@@ -144,6 +147,9 @@ Conjunto solución: \(\left[-\frac{1}{2}, \infty\right)\). Comprueba \(x = -\fra
 (C) \([-2, 3]\)
 (D) \((-2, 4)\)
 (E) \([-3, 4)\)
+[WHY]
+Los enteros entre \(-2.3\) y \(3.7\) van de \(-2\) a \(3\), así que \(-2 \le \lfloor x \rfloor \le 3\). El piso es al menos \(-2\) cuando \(x \ge -2\), y como máximo \(3\) cuando \(x < 4\). Por tanto, \([-2, 4)\). La respuesta \([-2, 3]\) da los valores del piso, no de \(x\): por ejemplo, \(x = 3.5\) tiene piso \(3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -155,11 +161,14 @@ Conjunto solución: \(\left[-\frac{1}{2}, \infty\right)\). Comprueba \(x = -\fra
 (C) \(\left(-\infty, -\frac{1}{3}\right)\)
 (D) \(\left(-\infty, -\frac{2}{3}\right)\)
 (E) \(\left[-1, -\frac{2}{3}\right)\)
+[WHY]
+El piso es como máximo \(-1\) exactamente cuando lo de dentro es menor que \(0\): \(3x + 2 < 0\), así que \(x < -\frac{2}{3}\). En \(x = -\frac{2}{3}\) lo de dentro es \(0\) y su piso es \(0\), demasiado grande, así que el extremo es abierto. La respuesta \((-\infty, -1]\) resuelve \(3x + 2 \le -1\) y pierde, por ejemplo, \(x = -0.8\), donde \(\lfloor -0.4 \rfloor = -1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Ecuaciones y desigualdades que acoplan \(x\) y \(\lfloor x \rfloor\) ===
 
-¿Qué ocurre si \(x\) aparece tanto dentro como fuera de los corchetes de piso —como \(\lfloor x \rfloor = 2x - 3\) o \(x + \lfloor x \rfloor < 5\)? Como \(\lfloor x \rfloor\) es un entero \(n\) y \(x = n + f\) con \(0 \le f < 1\), dispones de dos puentes algebraicos limpios que convierten el problema en cotas enteras.
+¿Y si \(x\) aparece también fuera de los símbolos, como en \(\lfloor x \rfloor = 2x - 3\) o \(x + \lfloor x \rfloor < 5\)? Usa que \(\lfloor x \rfloor\) es un entero \(n\) y que \(x = n + f\) con \(0 \le f < 1\). Hay un método para ecuaciones y otro para desigualdades.
 
 Método 1 (para ecuaciones): Sea \(n = \lfloor x \rfloor \in \mathbb{Z}\), despeja \(x\) en términos de \(n\) e impón la desigualdad doble caracterizadora \(n \le x < n + 1\) para hallar todos los enteros admisibles \(n\).
 
@@ -176,7 +185,7 @@ Como \(n\) debe ser un entero que satisface \(1 < n \le 3\), las únicas posibil
 - \(n = 2 \implies x = \dfrac{2 + 3}{2} = \dfrac{5}{2}\). Comprobación: \(\lfloor 2.5 \rfloor = 2\) y \(2(2.5) - 3 = 2\).
 - \(n = 3 \implies x = \dfrac{3 + 3}{2} = 3\). Comprobación: \(\lfloor 3 \rfloor = 3\) y \(2(3) - 3 = 3\).
 
-El conjunto solución es \(\left\{\frac{5}{2}, 3\right\}\). La gráfica inferior confirma visualmente que la recta \(y = 2x - 3\) interseca los segmentos escalonados de \(y = \lfloor x \rfloor\) exactamente en \((2.5, 2)\) y \((3, 3)\) —y atraviesa directamente el salto abierto en \((2, 1)\) sin tocar ningún escalón.
+El conjunto solución es \(\{\frac{5}{2}, 3\}\). En la gráfica, la recta \(y = 2x - 3\) corta los escalones de \(y = \lfloor x \rfloor\) exactamente en \((2.5, 2)\) y \((3, 3)\). En \((2, 1)\) pasa por el extremo abierto de un escalón, así que ahí no hay solución.
 
 [GRAPH]
 type: function2d
@@ -205,7 +214,7 @@ Inspecciona \(n\) según su tamaño:
 - Si \(n \ge 3\): como \(f \ge 0\), tenemos \(2n + f \ge 6 \not< 5\), por lo que ningún \(f \in [0, 1)\) funciona.
 Por tanto, el conjunto solución es \((-\infty, 3)\).
 
-Ahora observa un caso donde el entero frontera \(n\) divide la parte fraccionaria \(f\).
+En el siguiente ejemplo, un entero \(n\) funciona solo para algunos valores de \(f\).
 Ejemplo 5: Resuelve \(2x + \lfloor x \rfloor < 4\).
 Sustituye \(x = n + f\) (\(n \in \mathbb{Z}\), \(0 \le f < 1\)):
 \[
@@ -236,6 +245,9 @@ tone: note
 (C) \(\{2\}\)
 (D) \(\left\{\frac{5}{3}, 2, \frac{7}{3}\right\}\)
 (E) \(\left\{\frac{4}{3}, 2\right\}\)
+[WHY]
+Sea \(n = \lfloor x \rfloor\), así que \(x = \frac{n + 4}{3}\). La condición \(n \le \frac{n + 4}{3} < n + 1\) da \(2n \le 4\) y \(1 < 2n\), así que \(n = 1\) o \(n = 2\). Entonces \(x = \frac{5}{3}\) o \(x = 2\). El valor \(\frac{4}{3}\) viene de \(n = 0\), pero su piso es \(1\), no \(0\), así que falla.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -247,6 +259,9 @@ tone: note
 (C) \(\left(-\infty, \frac{3}{2}\right)\)
 (D) \(\left(-\infty, \frac{5}{2}\right]\)
 (E) \(\left(-\infty, \frac{5}{2}\right)\)
+[WHY]
+Con \(x = n + f\), \(2x - \lfloor x \rfloor = n + 2f\). Si \(n \le 1\), entonces \(n + 2f < 1 + 2 = 3\), siempre cierto. Si \(n = 2\), necesitamos \(2f < 1\), así que \(2 \le x < \frac{5}{2}\). Si \(n \ge 3\), nunca. La unión es \((-\infty, \frac{5}{2})\). La respuesta \((-\infty, 2)\) se detiene antes del entero que funciona en parte.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -258,4 +273,7 @@ tone: note
 (C) \((3, 4)\)
 (D) \(\{3.5\}\)
 (E) \(\emptyset\)
+[WHY]
+Si \(x\) es entero, el piso y el techo valen ambos \(x\), y \(2x = 7\) no tiene solución entera. Si no lo es, el techo es uno más que el piso: \(2n + 1 = 7\), así que \(n = 3\) y \(3 < x < 4\). Los enteros \(3\) y \(4\) dan \(6\) y \(8\), así que los extremos quedan fuera, pero sirve todo número entre ellos, no solo \(3.5\).
+[/WHY]
 [/BONUS]
