@@ -1,26 +1,26 @@
-=== SECTION 1: Conversión del movimiento circular y repetitivo en un modelo sinusoidal ===
+=== SECTION 1: Un modelo para un movimiento que se repite ===
 
-Muchas magnitudes del mundo real suben y bajan suavemente con un ritmo regular: la altura de un pasajero en una rueda de la fortuna, la profundidad del agua en un puerto con mareas, las horas de luz diurna a lo largo de un año o el desplazamiento de una masa idealizada que oscila sobre un resorte. Siempre que una cantidad se repite suavemente entre un máximo fijo \(M\) y un mínimo fijo \(m\) a lo largo de un tiempo de ciclo constante \(T\), podemos modelarla con una función sinusoidal del tiempo \(t\):
+Algunas cantidades suben y bajan de forma regular: la altura de un pasajero en una rueda de la fortuna, la profundidad del agua en un puerto, las horas de luz durante el año. Si una cantidad va suavemente entre un máximo \(M\) y un mínimo \(m\), y cada ciclo dura el mismo tiempo \(T\), podemos describirla con un seno o un coseno del tiempo \(t\):
 \[
 y(t) = A\cos\!\bigl(B(t - C)\bigr) + D \qquad \text{o} \qquad y(t) = A\sin\!\bigl(B(t - C)\bigr) + D.
 \]
 
-Una rueda de la fortuna vuelve concreto el significado físico de cada parámetro. Supón que una rueda tiene radio \(r\text{ m}\), su punto más bajo se sitúa a \(2\text{ m}\) sobre el suelo y gira en sentido antihorario a rapidez constante completando una vuelta entera cada \(T = 30\text{ s}\). Un pasajero aborda justo en la parte más baja en el instante \(t = 0\).
+En una rueda de la fortuna cada número tiene un significado claro. Toma una rueda de radio \(r\text{ m}\), con su punto más bajo a \(2\text{ m}\) del suelo, que da una vuelta cada \(T = 30\text{ s}\). Un pasajero sube en el punto más bajo en \(t = 0\).
 
-Rastrea la altura \(h(t)\) (en metros) sobre el suelo:
+Sea \(h(t)\) la altura en metros sobre el suelo:
 - Altura mínima: \(m = 2\text{ m}\) (en el punto más bajo).
 - Altura del centro (línea media): \(D = r + 2\text{ m}\) (altura del eje de la rueda).
 - Altura máxima: \(M = 2r + 2\text{ m}\) (en la cima).
 - Amplitud: \(\lvert A \rvert = r\text{ m}\) (el radio de la rueda, que mide la desviación vertical máxima por encima o por debajo del eje).
 - Frecuencia angular \(B\): una vuelta completa tarda \(T = 30\text{ s}\), por lo que \(B = \frac{2\pi}{30} = \frac{\pi}{15}\text{ rad/s}\).
 
-Como el pasajero comienza en la altura mínima en \(t = 0\), elegir un coseno reflejado (\(-\cos\)) hace que el desplazamiento de fase \(C = 0\) automáticamente:
+El pasajero empieza en el mínimo. Un coseno negativo también empieza en su mínimo, así que no necesitamos desplazamiento de fase:
 \[
 h(t) = -r\cos\!\left(\frac{\pi}{15} t\right) + (r + 2).
 \]
-Verifica en \(t = 0\): \(h(0) = -r(1) + r + 2 = 2\text{ m}\). Verifica media rotación después, en \(t = 15\text{ s}\): \(h(15) = -r(-1) + r + 2 = 2r + 2\text{ m}\).
+Comprueba \(t = 0\): \(h(0) = -r(1) + r + 2 = 2\text{ m}\). Comprueba media vuelta, \(t = 15\text{ s}\): \(h(15) = -r(-1) + r + 2 = 2r + 2\text{ m}\), el punto más alto.
 
-Arrastra el deslizador del radio de la rueda \(r\) abajo y observa cómo cambiar el radio modifica tanto la amplitud como la altura del eje \(D = r + 2\), manteniendo la altura de abordaje en \(2\text{ m}\) y el período en \(30\text{ s}\).
+Arrastra el deslizador \(r\). La amplitud y la altura del eje, \(D = r + 2\), cambian. La altura mínima, \(2\text{ m}\), y el período, \(30\text{ s}\), no.
 
 [GRAPH]
 type: function2d
@@ -39,17 +39,17 @@ slider: r | range: 8, 20 | init: 14 | step: 1
 [CALLOUT]
 id: modeling-workflow
 label: Procedimiento
-title: Flujo de cuatro pasos para construir un modelo sinusoidal
+title: Cuatro pasos para construir un modelo
 tone: key
 
-(1) Geometría vertical: calcula la línea media \(D = \dfrac{M + m}{2}\) y la amplitud \(\lvert A \rvert = \dfrac{M - m}{2}\) directamente a partir del máximo \(M\) y del mínimo \(m\) (ambos conservan las mismas unidades físicas que la salida).
-(2) Período y \(B\): identifica la duración de un ciclo completo \(T\) (si te dan tiempos de cresta y valle adyacentes, duplica ese espaciado de medio ciclo), luego calcula \(B = \dfrac{2\pi}{T}\) (unidades: radianes por unidad de entrada).
-(3) Elección inteligente de plantilla en \(t = 0\): escoge la curva que elimine el desplazamiento de fase siempre que sea posible:
+(1) Alturas: la línea media es \(D = \frac{M + m}{2}\) y la amplitud es \(\lvert A \rvert = \frac{M - m}{2}\), en las unidades de la salida.
+(2) Período: halla el tiempo \(T\) de un ciclo completo (de una cresta al valle siguiente hay solo medio ciclo), y entonces \(B = \frac{2\pi}{T}\).
+(3) Mira \(t = 0\). Si es uno de estos puntos, no hace falta desplazamiento de fase:
 - Comienza en el máximo: \(+A\cos(Bt) + D\)
 - Comienza en el mínimo: \(-A\cos(Bt) + D\)
 - Comienza en la línea media subiendo: \(+A\sin(Bt) + D\)
 - Comienza en la línea media bajando: \(-A\sin(Bt) + D\)
-(4) Desplazamiento de fase cuando sea necesario: si ningún punto de referencia cae en \(t = 0\), elige el máximo, mínimo o cruce por la línea media conocido más claro en \(t = C\) y reemplaza \(Bt\) por \(B(t - C)\).
+(4) Si no, toma un máximo, un mínimo o un cruce con la línea media que conozcas, en \(t = C\), y escribe \(B(t - C)\) en lugar de \(Bt\).
 [/CALLOUT]
 
 [QUESTION 1]
@@ -61,11 +61,14 @@ Una rueda de la fortuna tiene un diámetro de \(30\text{ m}\), con su punto más
 (C) \(h(t) = -15\cos\!\left(\dfrac{\pi}{20} t\right) + 18\)
 (D) \(h(t) = -15\cos\!\left(\dfrac{\pi}{40} t\right) + 18\)
 (E) \(h(t) = -15\sin\!\left(\dfrac{\pi}{20} t\right) + 18\)
+[WHY]
+El radio es \(15\text{ m}\), así que el centro está a \(3 + 15 = 18\text{ m}\). Con \(T = 40\text{ s}\), \(B = \frac{2\pi}{40} = \frac{\pi}{20}\). El viaje empieza en el mínimo, así que usamos un coseno negativo: \(h(t) = -15\cos(\frac{\pi}{20}t) + 18\), y \(h(0) = 3\). La amplitud \(30\) es el diámetro. Con \(+15\cos\) el viaje empezaría arriba, y con \(-15\sin\) a la altura del centro.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: Extracción de modelos a partir de tablas de extremos y datos con desplazamiento de fase ===
+=== SECTION 2: Un modelo a partir de un máximo y un mínimo ===
 
-En mediciones de campo —como tablas de mareas o registros estacionales de temperatura—, una cresta o un valle rara vez ocurren justo en \(t = 0\). En cambio, normalmente te proporcionan los instantes y valores de un punto alto y un punto bajo adyacentes.
+En una tabla de mareas o una lista de temperaturas, el máximo no suele estar en \(t = 0\). Lo que tenemos es la hora y el valor de un máximo y del mínimo siguiente.
 
 Supón que una tabla de mareas portuaria registra pleamar de \(4.6\text{ m}\) a las \(3\text{:}00\text{ a.m.}\) (\(t = 3\text{ h}\)) y la bajamar inmediatamente siguiente de \(1.0\text{ m}\) a las \(9\text{:}00\text{ a.m.}\) (\(t = 9\text{ h}\)), modelándose sinusoidalmente la profundidad del agua \(h(t)\). Aplica [REF: modeling-workflow | nuestro flujo de cuatro pasos]:
 1. Línea media y amplitud:
@@ -76,11 +79,11 @@ D = \frac{4.6 + 1.0}{2} = 2.8\text{ m}, \qquad \lvert A \rvert = \frac{4.6 - 1.0
 \[
 B = \frac{2\pi}{12} = \frac{\pi}{6}\text{ rad/h}.
 \]
-3. Plantilla y desplazamiento de fase: como ocurre un máximo en \(t = 3\), un coseno positivo desplazado \(3\) horas a la derecha coincide de inmediato:
+3. Función y desplazamiento: hay un máximo en \(t = 3\), así que usamos un coseno positivo desplazado \(3\) horas a la derecha:
 \[
 h(t) = 1.8\cos\!\left(\frac{\pi}{6}(t - 3)\right) + 2.8.
 \]
-Igualmente podríamos anclar un coseno negativo en la bajamar \(t = 9\), escribiendo \(h(t) = -1.8\cos\!\left(\frac{\pi}{6}(t - 9)\right) + 2.8\), o anclar un seno positivo en \(t = 0\) (un cuarto de período, \(3\text{ h}\), antes de la cresta), obteniendo la fórmula aún más limpia \(h(t) = 1.8\sin\!\left(\frac{\pi}{6} t\right) + 2.8\). Al verificar \(t = 3\) se obtiene \(1.8\sin(\frac{\pi}{2}) + 2.8 = 4.6\text{ m}\), y al verificar \(t = 9\) se obtiene \(1.8\sin(\frac{3\pi}{2}) + 2.8 = 1.0\text{ m}\).
+Hay otras fórmulas para la misma curva. Desde la bajamar en \(t = 9\) obtenemos \(h(t) = -1.8\cos(\frac{\pi}{6}(t - 9)) + 2.8\). Un cuarto de período antes de la cresta, en \(t = 0\), el agua cruza su línea media subiendo, así que también \(h(t) = 1.8\sin(\frac{\pi}{6} t) + 2.8\). Comprobación: en \(t = 3\) da \(1.8\sin(\frac{\pi}{2}) + 2.8 = 4.6\text{ m}\), y en \(t = 9\) da \(1.8\sin(\frac{3\pi}{2}) + 2.8 = 1.0\text{ m}\).
 
 [GRAPH]
 type: function2d
@@ -103,7 +106,7 @@ label: Error frecuente
 title: El tiempo de cresta a valle es medio período, no un período completo
 tone: caution
 
-El tiempo desde un máximo hasta el mínimo inmediatamente siguiente es \(\frac{T}{2}\). Tomar \(T\) igual a ese intervalo duplica \(B\) y hace que el modelo oscile el doble de rápido que los datos. Duplica siempre la separación de cresta a valle antes de calcular \(B = \frac{2\pi}{T}\).
+De un máximo al mínimo siguiente el tiempo es \(\frac{T}{2}\). Si lo tomamos como \(T\), entonces \(B\) es el doble y el modelo se repite el doble de rápido que los datos. Así que duplica este tiempo antes de calcular \(B = \frac{2\pi}{T}\).
 [/CALLOUT]
 
 [QUESTION 2]
@@ -115,17 +118,20 @@ Un mareógrafo costero registra una bajamar de \(1.2\text{ m}\) en \(t = 2\text{
 (C) Amplitud \(4.0\text{ m}\), línea media \(3.2\text{ m}\), período \(12\text{ h}\)
 (D) Amplitud \(2.0\text{ m}\), línea media \(2.0\text{ m}\), período \(12\text{ h}\)
 (E) Amplitud \(3.2\text{ m}\), línea media \(2.0\text{ m}\), período \(6\text{ h}\)
+[WHY]
+La amplitud es \(\frac{5.2 - 1.2}{2} = 2.0\text{ m}\) y la línea media es \(\frac{5.2 + 1.2}{2} = 3.2\text{ m}\). De bajamar a pleamar hay \(6\) horas, [REF: half-cycle-pitfall | medio ciclo], así que \(T = 12\text{ h}\). El período de \(6\) horas olvida el regreso a la bajamar. La amplitud \(4.0\) es toda la diferencia entre las dos mareas.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Evaluación de modelos, puntos de referencia de cuarto de período e interpretación de unidades ===
+=== SECTION 3: Usar el modelo ===
 
-Una vez construido un modelo sinusoidal, lo interrogamos de tres maneras en este nivel:
+Con el modelo podemos responder tres tipos de preguntas:
 
-1. Evaluación directa en un instante especificado \(t\): sustituye \(t\) en la fórmula y evalúa el seno o el coseno en radianes. Nunca cambies a grados cuando \(B = \frac{2\pi}{T}\) se construyó en radianes. Para nuestro modelo portuario \(h(t) = 1.8\cos\!\left(\frac{\pi}{6}(t - 3)\right) + 2.8\), ¿cuál es la profundidad a las \(5\text{:}00\text{ a.m.}\) (\(t = 5\))?
+1. ¿Cuál es el valor en un momento dado? Sustituye \(t\), con la calculadora en radianes, porque \(B = \frac{2\pi}{T}\) está en radianes. En el modelo del puerto \(h(t) = 1.8\cos(\frac{\pi}{6}(t - 3)) + 2.8\), la profundidad a las \(5\text{:}00\) (\(t = 5\)) es
 \[
 h(5) = 1.8\cos\!\left(\frac{\pi}{6}(5 - 3)\right) + 2.8 = 1.8\cos\!\left(\frac{\pi}{3}\right) + 2.8 = 1.8(0.5) + 2.8 = 3.7\text{ m}.
 \]
-2. Lectura de instantes de máximos, mínimos y cruces por la línea media mediante simetría de cuartos de período: cada par adyacente de puntos de referencia (máximo a línea media, línea media a mínimo, mínimo a línea media, línea media a máximo) está separado exactamente por \(\frac{T}{4}\). En nuestro modelo de marea de \(12\) horas, \(\frac{T}{4} = 3\text{ h}\), de modo que partiendo de la pleamar en \(t = 3\text{ h}\):
+2. ¿Cuándo es el próximo máximo, mínimo o cruce con la línea media? Se siguen unos a otros cada \(\frac{T}{4}\). En el modelo del puerto \(\frac{T}{4} = 3\text{ h}\), así que desde la pleamar en \(t = 3\text{ h}\):
 
 [TABLE]
 Tiempo \(t\) (horas) | \(0\) | \(3\) | \(6\) | \(9\) | \(12\) | \(15\)
@@ -133,13 +139,13 @@ Estado | Línea media subiendo | Pleamar | Línea media bajando | Bajamar | Lín
 Profundidad \(h(t)\) | \(2.8\text{ m}\) | \(4.6\text{ m}\) | \(2.8\text{ m}\) | \(1.0\text{ m}\) | \(2.8\text{ m}\) | \(4.6\text{ m}\)
 [/TABLE]
 
-3. Interpretación física de los parámetros con unidades:
+3. ¿Qué significan los números?
 - \(D\) es el valor promedio (de equilibrio) a lo largo de un ciclo completo, en unidades de salida.
 - \(\lvert A \rvert\) es la desviación máxima respecto al promedio, en unidades de salida; la oscilación total de cresta a valle es \(2\lvert A \rvert\).
 - \(T = \frac{2\pi}{\lvert B \rvert}\) es la duración de una repetición completa, en unidades de entrada; su recíproco \(f = \frac{1}{T} = \frac{\lvert B \rvert}{2\pi}\) es la frecuencia (ciclos por unidad de tiempo).
 - \(C\) es el instante del punto de referencia elegido (como la fecha del día con mayor luz solar), en unidades de entrada.
 
-¿Qué ocurre si necesitas hallar los instantes exactos en los que una sinusoide iguala una altura objetivo intermedia arbitraria \(k\) —por ejemplo, cuándo la marea de nuestro puerto alcanza \(3.25\text{ m}\)— que no es ni máximo, ni mínimo ni línea media? Resolver \(A\cos\!\bigl(B(t - C)\bigr) + D = k\) para valores intermedios generales \(k\) requiere ecuaciones trigonométricas inversas y familias generales de soluciones, temas que se desarrollan sistemáticamente en Identidades y ecuaciones trigonométricas. Aquí nos centramos en la evaluación directa y en la determinación de tiempos de puntos de referencia mediante simetría de cuartos de período.
+¿Y cuándo es la profundidad igual a otro valor, por ejemplo \(3.25\text{ m}\)? Para esto hay que resolver \(A\cos(B(t - C)) + D = k\), y eso necesita las funciones inversas que se estudian en Identidades y ecuaciones trigonométricas.
 
 [QUESTION 3]
 [ANSWER: E]
@@ -154,6 +160,9 @@ donde \(t \ge 0\) se mide en segundos. ¿Cuál es la altura en \(t = 10\text{ s}
 (C) \(y(10) = 16\text{ cm}\); punto más bajo en \(t = 2\text{ s}\)
 (D) \(y(10) = 16\text{ cm}\); punto más bajo en \(t = 4\text{ s}\)
 (E) \(y(10) = 16\text{ cm}\); punto más bajo en \(t = 6\text{ s}\)
+[WHY]
+En \(t = 10\), \(\sin(\frac{10\pi}{4}) = \sin(\frac{5\pi}{2}) = \sin(\frac{\pi}{2}) = 1\), así que \(y = 6 + 10 = 16\text{ cm}\). El punto más bajo es donde el seno vale \(-1\): \(\frac{\pi}{4}t = \frac{3\pi}{2}\), así que \(t = 6\text{ s}\), tres cuartos del período \(T = 8\text{ s}\). En \(t = 4\) el seno es \(0\) y el peso cruza la línea media bajando.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -169,6 +178,9 @@ L(d) = 3.5\cos\!\left(\frac{2\pi}{365}(d - 172)\right) + 12.2.
 (C) El día más corto del año ocurre en el día \(172\) y dura \(8.7\text{ horas}\)
 (D) La luz diurna se repite cada \(172\text{ días}\) con un máximo de \(12.2\text{ horas}\)
 (E) El modelo alcanza su línea media de \(12.2\text{ horas}\) en el día \(172\)
+[WHY]
+El coseno vale \(1\) cuando \(d = 172\), así que ese día tiene el máximo, \(12.2 + 3.5 = 15.7\) horas. La línea media \(12.2\) es el promedio, y el mínimo es \(12.2 - 3.5 = 8.7\) horas. La diferencia es \(2 \cdot 3.5 = 7.0\) horas. El número \(3.5\) solo es la diferencia entre el día más largo y el promedio. El número \(172\) es una fecha, y el período es de \(365\) días.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -180,6 +192,9 @@ El desplazamiento horizontal \(x(t)\) de un péndulo (en centímetros, positivo 
 (C) \(x(t) = -12\sin(2\pi t)\), con \(x(1.25) = -12\text{ cm}\)
 (D) \(x(t) = -12\sin(\pi t)\), con \(x(1.25) = 6\sqrt{2}\text{ cm}\)
 (E) \(x(t) = -12\cos(\pi t)\), con \(x(1.25) = 6\sqrt{2}\text{ cm}\)
+[WHY]
+Empieza en la línea media y va hacia valores negativos, así que el modelo es \(-12\sin(Bt)\). De la línea media al extremo hay un cuarto de período: \(T = 4 \cdot 0.5 = 2\text{ s}\) y \(B = \pi\). Entonces \(x(1.25) = -12\sin(\frac{5\pi}{4}) = -12 \cdot (-\frac{\sqrt{2}}{2}) = 6\sqrt{2}\text{ cm}\). El signo es positivo: en \(t = 1\) el péndulo pasa otra vez por el centro, ahora hacia la derecha.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -191,6 +206,9 @@ Una rueda de la fortuna de radio \(20\text{ m}\) tiene su centro a \(24\text{ m}
 (C) \(14\text{ m}\) en \(t = 25\text{ s}\); punto más bajo en \(t = 30\text{ s}\)
 (D) \(34\text{ m}\) en \(t = 25\text{ s}\); punto más bajo en \(t = 30\text{ s}\)
 (E) \(14\text{ m}\) en \(t = 25\text{ s}\); punto más bajo en \(t = 45\text{ s}\)
+[WHY]
+El pasajero empieza en la línea media subiendo, así que \(h(t) = 20\sin(\frac{\pi}{30}t) + 24\). En \(t = 25\), \(\sin(\frac{5\pi}{6}) = \frac{1}{2}\) y \(h = 34\text{ m}\). El punto más bajo está tres cuartos de vuelta después, en \(t = 45\text{ s}\). En \(t = 30\text{ s}\) el pasajero ha dado media vuelta y está a la altura del centro, en el otro lado.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -202,4 +220,7 @@ La temperatura exterior \(T(t)\) (en \(^\circ\text{C}\)) a lo largo de un día d
 (C) \(T(t) = 8\sin\!\left(\dfrac{\pi}{12}(t - 10)\right) + 20\)
 (D) \(T(t) = -8\sin\!\left(\dfrac{\pi}{12}(t - 10)\right) + 20\)
 (E) \(T(t) = 16\sin\!\left(\dfrac{\pi}{12}(t - 10)\right) + 20\)
+[WHY]
+La amplitud es \(\frac{28 - 12}{2} = 8\) y la línea media es \(20\). Un seno empieza en la línea media subiendo, a la mitad entre la mínima en \(t = 4\) y la máxima en \(t = 16\), es decir, en \(t = 10\). Así que \(T(t) = 8\sin(\frac{\pi}{12}(t - 10)) + 20\). Comprobación: en \(t = 16\), \(\sin(\frac{\pi}{2}) = 1\) da \(28\). Usar \(t - 4\) o \(t - 16\) pondría la línea media a la hora de la mínima o de la máxima.
+[/WHY]
 [/BONUS]

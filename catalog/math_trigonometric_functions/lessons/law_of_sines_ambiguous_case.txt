@@ -1,14 +1,14 @@
 === SECTION 1: Why Side-Side-Angle (SSA) can produce zero, one, or two triangles ===
 
-In the previous lesson, AAS and ASA data always locked down a single unique triangle. Now suppose instead you are given two side lengths \(a\) and \(b\) together with the angle \(A\) opposite side \(a\)—the Side-Side-Angle (SSA) configuration.
+Two angles and a side always give one triangle. Now suppose we know two sides \(a\) and \(b\), and the angle \(A\), which is opposite \(a\) and not between the two sides. This case is called SSA (side-side-angle), and here the number of triangles depends on the lengths.
 
-Picture constructing \(\triangle ABC\) physically. Draw ray \(AB\) along the horizontal ground, turn counterclockwise by angle \(A\) at vertex \(A\), and mark vertex \(C\) at distance \(b\) along the slanted ray. Vertex \(C\) is now fixed at height
+Let us try to build the triangle. Draw a horizontal ray from \(A\), where \(B\) will be. Draw another ray that makes the angle \(A\) with it, and mark \(C\) on it at distance \(b\). The point \(C\) is now fixed, at height
 \[
 h = b\sin A
 \]
-above the horizontal ground line. Finally, attach a rod of length \(a\) on a hinge at \(C\) and swing it down like a compass to try to touch the horizontal ray starting from \(A\).
+above the horizontal ray. The last side has length \(a\) and starts at \(C\). We do not know its direction, so we let it swing like the arm of a compass and see where it touches the horizontal ray.
 
-What happens as the rod of length \(a\) swings depends entirely on how \(a\) compares to the vertical altitude \(h = b\sin A\) and to the adjacent side \(b\). Drag the slider \(a\) below (with \(A = 35^\circ\), \(b = 5\), so altitude \(h = 5\sin 35^\circ \approx 2.87\)) to watch the swinging circle of radius \(a\) centered at \(C\) miss the ground, kiss it once, cut it at two distinct points \(B_1\) and \(B_2\), or cut the positive ray only once.
+The result depends on how \(a\) compares with the height \(h = b\sin A\) and with the side \(b\). Drag the slider \(a\) (here \(A = 35^\circ\), \(b = 5\), and \(h = 5\sin 35^\circ \approx 2.87\)). The circle of radius \(a\) centered at \(C\) can miss the ray, touch it once, cut it at two points \(B_1\) and \(B_2\), or cut it at only one.
 
 [GRAPH]
 type: parametric2d
@@ -27,15 +27,15 @@ point: 4.0958, 2.8679 | label: \(C\) | offset: 0, 0.3
 slider: a | range: 1.5, 6.5 | init: 3.6 | step: 0.1
 [/GRAPH]
 
-Watch the four geometric outcomes when \(A\) is acute (\(0^\circ < A < 90^\circ\)):
-- If \(a < h\): the swinging rod is too short to reach the horizontal ray at all → \(0\) triangles.
-- If \(a = h\): the rod reaches straight down perpendicularly to the ground → \(1\) right triangle (\(B = 90^\circ\)).
-- If \(h < a < b\): the circle crosses the positive ray at two distinct points on either side of the foot of the altitude. The farther intersection gives an acute angle \(B_1\), and the nearer intersection gives an obtuse angle \(B_2 = 180^\circ - B_1\) → \(2\) distinct triangles.
-- If \(a \ge b\): the circle reaches past vertex \(A\) on the left, so only one intersection lands on the positive ray in front of \(A\) → \(1\) triangle.
+When \(A\) is acute there are four cases:
+- \(a < h\): the side is too short to reach the ray. There are \(0\) triangles.
+- \(a = h\): the side reaches the ray only straight down. There is \(1\) triangle, with \(B = 90^\circ\).
+- \(h < a < b\): the circle cuts the ray at two points, one on each side of the foot of the altitude. The farther one gives an acute angle \(B_1\) and the closer one gives an obtuse angle \(B_2 = 180^\circ - B_1\). There are \(2\) triangles.
+- \(a \ge b\): the left intersection is at \(A\) or behind it, so it does not count. There is \(1\) triangle.
 
-Now consider what happens when \(A\) is right or obtuse (\(A \ge 90^\circ\)). Because the largest angle in a triangle must sit opposite the longest side, side \(a\) must be strictly longer than side \(b\):
-- If \(a \le b\): \(0\) triangles.
-- If \(a > b\): the circle crosses the positive ray at exactly one point → \(1\) triangle.
+When \(A\) is right or obtuse, it is the largest angle, so its opposite side \(a\) must be the longest side:
+- \(a \le b\): there are \(0\) triangles.
+- \(a > b\): the circle cuts the ray at one point. There is \(1\) triangle.
 
 [TABLE]
 Angle \(A\) | Side comparison | Number of triangles | Geometric reason
@@ -56,35 +56,38 @@ Given SSA data \(A = 30^\circ\), \(b = 12\), and \(a = 9\), how many distinct tr
 (C) \(2\) distinct triangles, because \(b\sin A = 6 < 9 < 12\)
 (D) \(1\) obtuse triangle, because \(a > b\sin A\)
 (E) \(2\) distinct triangles, because \(b\cos A < a < b\)
+[WHY]
+The height is \(h = b\sin A = 12 \cdot \frac{1}{2} = 6\). Since \(6 < 9 < 12\), the side is long enough to reach the ray and shorter than \(b\), so it cuts the ray at two points: two triangles. The condition \(a < b\) does not mean that there are none. That would need \(a < h\). The comparison is with \(b\sin A\), not with \(b\cos A \approx 10.4\), which is greater than \(9\).
+[/WHY]
 [/QUESTION]
 
-=== SECTION 2: The algebraic-geometric workflow for solving SSA ===
+=== SECTION 2: Solving SSA with the Law of Sines ===
 
-Even better than memorizing six separate table cases is letting the Law of Sines and the supplementary-angle identity \(\sin(180^\circ - B) = \sin B\) do the classification for you automatically.
+You do not need to memorize the table. The Law of Sines finds the case for you, if you remember that \(\sin(180^\circ - B) = \sin B\).
 
-Applying the Law of Sines to \((A, a)\) and \(b\) yields
+From \(\frac{\sin B}{b} = \frac{\sin A}{a}\) we get
 \[
 \sin B = \frac{b\sin A}{a}.
 \]
-Notice that this single fraction is literally \(\frac{h}{a}\). Look at what its value tells you immediately:
-- If \(\sin B > 1\): impossible (since \(\sin B \le 1\) on the unit circle), which means \(h > a\) → \(0\) triangles.
-- If \(\sin B = 1\): \(B = 90^\circ\) uniquely (check \(A < 90^\circ\)) → \(1\) right triangle.
-- If \(0 < \sin B < 1\): your calculator's numerical lookup \(\sin^{-1}\!\left(\frac{b\sin A}{a}\right)\) returns only the acute candidate \(B_1 \in (0^\circ, 90^\circ)\). Because \(\sin(180^\circ - B_1) = \sin B_1\), there is always a second obtuse candidate \(B_2 = 180^\circ - B_1\).
+This fraction is \(\frac{h}{a}\). Its value tells us the case:
+- If \(\sin B > 1\), no angle works. Here \(h > a\), and there are \(0\) triangles.
+- If \(\sin B = 1\), then \(B = 90^\circ\). If \(A < 90^\circ\), there is \(1\) right triangle.
+- If \(0 < \sin B < 1\), the calculator gives the acute angle \(B_1 = \sin^{-1}(\frac{b\sin A}{a})\). But \(B_2 = 180^\circ - B_1\) has the same sine, so there are two candidates.
 
-Which of \(B_1\) and \(B_2\) actually form valid triangles? Test both against the triangle angle sum \(180^\circ\).
-- Candidate 1 is valid whenever \(A + B_1 < 180^\circ\). (Notice when \(A \ge 90^\circ\) and \(a \le b\), we get \(\sin B \ge \sin A\), which forces \(B_1 \ge 180^\circ - A\), so \(A + B_1 \ge 180^\circ\) and Candidate 1 is automatically rejected too.)
-- Candidate 2 is valid whenever \(A + B_2 < 180^\circ\).
+Which candidates give a triangle? Those that leave room for a third angle:
+- \(B_1\) is valid if \(A + B_1 < 180^\circ\). (If \(A \ge 90^\circ\) and \(a \le b\), then \(\sin B \ge \sin A\), so \(B_1 \ge 180^\circ - A\) and the sum is at least \(180^\circ\). So this test also finds the case with \(0\) triangles.)
+- \(B_2\) is valid if \(A + B_2 < 180^\circ\).
 
 [CALLOUT]
 id: ssa-workflow
 label: Procedure
-title: Complete SSA solving workflow
+title: Steps to solve an SSA problem
 tone: key
 
-(1) Compute \(\sin B = \dfrac{b\sin A}{a}\). If \(\sin B > 1\), stop immediately: \(0\) triangles.
+(1) Compute \(\sin B = \frac{b\sin A}{a}\). If \(\sin B > 1\), there are \(0\) triangles.
 (2) If \(\sin B = 1\), check \(A < 90^\circ\); if so, \(B = 90^\circ\) gives \(1\) right triangle.
 (3) If \(0 < \sin B < 1\), find the acute angle \(B_1 = \sin^{-1}\!\left(\dfrac{b\sin A}{a}\right)\) and its obtuse supplement \(B_2 = 180^\circ - B_1\).
-(4) Test angle sum for both candidates:
+(4) Check the sum of the angles for both candidates:
 - If \(A + B_1 < 180^\circ\), solve Triangle 1: \(C_1 = 180^\circ - A - B_1\), \(c_1 = \dfrac{a\sin C_1}{\sin A}\).
 - If \(A + B_2 < 180^\circ\), solve Triangle 2: \(C_2 = 180^\circ - A - B_2\), \(c_2 = \dfrac{a\sin C_2}{\sin A}\).
 [/CALLOUT]
@@ -92,15 +95,15 @@ tone: key
 [CALLOUT]
 id: ssa-calculator-pitfall
 label: Common pitfall
-title: Never stop after the calculator returns \(B_1\)
+title: The calculator only gives \(B_1\)
 tone: caution
 
-The calculator key \(\sin^{-1}(p)\) for \(0 < p < 1\) always outputs an acute angle in \((0^\circ, 90^\circ)\). It will never warn you that an obtuse supplement \(B_2 = 180^\circ - B_1\) also produces a valid triangle. Checking \(A + B_2 < 180^\circ\) is mandatory in every SSA problem.
+For \(0 < p < 1\) the key \(\sin^{-1}(p)\) always gives an acute angle. It does not tell us that the obtuse angle \(B_2 = 180^\circ - B_1\) may also give a triangle. So in every SSA problem we must check whether \(A + B_2 < 180^\circ\).
 [/CALLOUT]
 
-=== SECTION 3: Solving a complete two-triangle SSA example ===
+=== SECTION 3: An example with two triangles ===
 
-Let us work completely through a two-triangle SSA case using [REF: ssa-workflow | our four-step SSA workflow]: solve \(\triangle ABC\) given \(A = 35^\circ\), \(b = 10\), and \(a = 7\).
+Let us follow [REF: ssa-workflow | the four steps] with \(A = 35^\circ\), \(b = 10\), and \(a = 7\).
 
 Step 1: Compute \(\sin B\):
 \[
@@ -118,7 +121,7 @@ Step 3: Check angle sums for both candidates:
 - Triangle 2: \(A + B_2 \approx 35^\circ + 125.0^\circ = 160.0^\circ < 180^\circ\) → also valid.
 
 Step 4: Finish solving both triangles using the original exact pair \((A, a) = (35^\circ, 7)\):
-- Triangle 1: \(C_1 = 180^\circ - 35^\circ - 55.0^\circ = 90.0^\circ\) (very close to \(90^\circ\); more precisely \(B_1 \approx 55.02^\circ\) and \(C_1 \approx 89.98^\circ\)), giving
+- Triangle 1: with more decimals \(B_1 \approx 55.02^\circ\), so \(C_1 \approx 180^\circ - 35^\circ - 55.02^\circ = 89.98^\circ\), and
 \[
 c_1 = \frac{7\sin 89.98^\circ}{\sin 35^\circ} \approx 12.20.
 \]
@@ -127,7 +130,7 @@ c_1 = \frac{7\sin 89.98^\circ}{\sin 35^\circ} \approx 12.20.
 c_2 = \frac{7\sin 20.02^\circ}{\sin 35^\circ} \approx 4.18.
 \]
 
-Notice how the two triangles look geometrically below: they share vertex \(A\), vertex \(C\), side \(b = 10\), and side length \(a = 7\), yet form two completely different triangles \(\triangle AB_1C\) and \(\triangle AB_2C\) with isosceles triangle \(\triangle CB_2B_1\) sitting between them (which explains why \(\angle CB_2B_1 = B_1\) and the interior angle \(\angle AB_2C = 180^\circ - B_1 = B_2\)).
+In the graph, both triangles share \(A\), \(C\), and the side \(b = 10\), and in both of them the side opposite \(A\) has length \(7\). Between them is \(\triangle CB_2B_1\), with two equal sides of length \(7\), so its angles at \(B_1\) and \(B_2\) are equal. That is why the angle \(\angle AB_2C\) on the other side is \(180^\circ - B_1 = B_2\).
 
 [GRAPH]
 type: parametric2d
@@ -157,6 +160,9 @@ In an SSA problem, \(A = 30^\circ\), \(b = 10\), and \(a = 5\sqrt{2}\). Find bot
 (C) Two triangles: \((B_1 = 45^\circ, C_1 = 105^\circ)\) and \((B_2 = 120^\circ, C_2 = 30^\circ)\)
 (D) Two triangles: \((B_1 = 60^\circ, C_1 = 90^\circ)\) and \((B_2 = 120^\circ, C_2 = 30^\circ)\)
 (E) No valid triangle exists
+[WHY]
+\(\sin B = \frac{10 \cdot \frac{1}{2}}{5\sqrt{2}} = \frac{1}{\sqrt{2}}\), so \(B_1 = 45^\circ\) or \(B_2 = 180^\circ - 45^\circ = 135^\circ\). Both leave room for \(C\): \(180^\circ - 30^\circ - 45^\circ = 105^\circ\) and \(180^\circ - 30^\circ - 135^\circ = 15^\circ\). Giving only \(45^\circ\) is stopping at [REF: ssa-calculator-pitfall | the calculator's answer]. The angle \(120^\circ\) is not the supplement of \(45^\circ\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -168,6 +174,9 @@ Suppose you are given \(A = 110^\circ\), \(b = 15\), and \(a = 12\). Which concl
 (C) One right triangle exists because \(A > 90^\circ\)
 (D) Two triangles exist because \(110^\circ + B_1 < 180^\circ\)
 (E) Zero triangles exist because obtuse angle \(A\) cannot be opposite a side \(a \le b\)
+[WHY]
+The angle \(110^\circ\) is obtuse, so it is the largest angle and its opposite side must be the longest. But \(a = 12\) is shorter than \(b = 15\), so no triangle exists. In fact \(\sin B = \frac{15\sin 110^\circ}{12} \approx 1.17\), which is greater than \(1\). The rule of two triangles for \(h < a < b\) is only for acute angles.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -179,6 +188,9 @@ In an SSA setup with \(A = 45^\circ\) and \(b = 8\sqrt{2}\), for which interval 
 (C) \(a > 8\sqrt{2}\)
 (D) \(4\sqrt{2} < a < 8\sqrt{2}\)
 (E) \(8 \le a \le 8\sqrt{2}\)
+[WHY]
+Two triangles need \(h < a < b\). Here \(h = 8\sqrt{2} \cdot \frac{\sqrt{2}}{2} = 8\), so \(8 < a < 8\sqrt{2}\). At the endpoints there is only one triangle: with \(a = 8\) it is a right triangle, and with \(a = 8\sqrt{2}\) it is isosceles and the second point falls on \(A\). That is why the endpoints are not included.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -190,6 +202,9 @@ In an SSA setup, \(A = 30^\circ\), \(b = 8\sqrt{3}\), and \(a = 8\). Find all va
 (C) Two triangles: \((B_1 = 30^\circ, C_1 = 120^\circ, c_1 = 8\sqrt{3})\) and \((B_2 = 150^\circ, C_2 = 0^\circ)\)
 (D) Two triangles: \((B_1 = 60^\circ, C_1 = 90^\circ, c_1 = 16)\) and \((B_2 = 120^\circ, C_2 = 30^\circ, c_2 = 8)\)
 (E) No valid triangle exists
+[WHY]
+\(\sin B = \frac{8\sqrt{3} \cdot \frac{1}{2}}{8} = \frac{\sqrt{3}}{2}\), so \(B\) is \(60^\circ\) or \(120^\circ\). With \(60^\circ\), \(C = 90^\circ\) and \(c = \frac{8\sin 90^\circ}{\sin 30^\circ} = 16\). With \(120^\circ\), \(C = 30^\circ\) and \(c = \frac{8\sin 30^\circ}{\sin 30^\circ} = 8\). The side \(c\) changes with \(C\), so it cannot be \(16\) in both triangles.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -201,6 +216,9 @@ In a two-triangle SSA configuration with acute angle \(A\), adjacent side \(b\),
 (C) \(2b\cos A\)
 (D) \(b\cos A\)
 (E) \(a + b\)
+[WHY]
+The foot \(H\) of the altitude from \(C\) is at distance \(b\cos A\) from \(A\). The points \(B_1\) and \(B_2\) are on both sides of \(H\) at the same distance \(d\), because \(CB_1 = CB_2 = a\). So \(c_1 = b\cos A + d\) and \(c_2 = b\cos A - d\), and the sum is \(2b\cos A\). The distance \(b\cos A\) alone is the average of the two. In the example of the lesson, \(12.20 + 4.18 \approx 20\cos 35^\circ \approx 16.38\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -212,4 +230,7 @@ A student solves an SSA problem with \(A = 120^\circ\), \(b = 6\), and \(a = 10\
 (C) When \(A = 120^\circ\), \(\sin 120^\circ\) is negative, so zero triangles exist
 (D) Because \(a > b\), zero triangles exist
 (E) \(B_2\) should be \(90^\circ - 31.3^\circ = 58.7^\circ\), not \(180^\circ - 31.3^\circ\)
+[WHY]
+The candidate \(B_2\) must also pass [REF: ssa-workflow.4 | the test of the sum]: \(120^\circ + 148.7^\circ = 268.7^\circ\), more than \(180^\circ\). A triangle cannot have two obtuse angles. With \(B_1\) the sum is \(151.3^\circ\), so there is one triangle, as expected when \(a > b\). The sine of \(120^\circ\) is positive, and the supplement is taken from \(180^\circ\), not from \(90^\circ\).
+[/WHY]
 [/BONUS]
