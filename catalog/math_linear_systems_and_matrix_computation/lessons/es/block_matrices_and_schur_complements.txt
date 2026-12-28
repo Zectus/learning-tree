@@ -1,23 +1,23 @@
 === SECTION 1: Matrices particionadas, multiplicación por bloques y transposición por bloques ===
 
-Las matrices grandes en física, ingeniería y optimización rara vez consisten en números sin estructura: se dividen naturalmente en submatrices significativas —por ejemplo, separando variables de posición de variables de velocidad, o nodos interiores de la malla de nodos de frontera—. Trazar líneas divisorias horizontales y verticales particiona una matriz en bloques, lo que permite llevar a cabo el álgebra matricial y la eliminación a nivel de bloques en lugar de entrada escalar por entrada escalar.
+Las matrices grandes suelen tener partes con significados distintos. En un modelo mecánico, por ejemplo, unas columnas describen posiciones y otras describen velocidades. Si trazamos líneas entre esas partes, la matriz se convierte en una pequeña cuadrícula de bloques, y podemos multiplicar y eliminar con bloques enteros en lugar de números sueltos.
 
-Una matriz particionada (o por bloques) se escribe como una cuadrícula de submatrices, tal como
+Una matriz por bloques, o matriz particionada, se escribe como
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix},
 \]
-donde todos los bloques en la misma fila de bloques comparten el mismo número de filas, y todos los bloques en la misma columna de bloques comparten el mismo número de columnas. En concreto, si \(A\) es \(m_1 \times n_1\), \(B\) es \(m_1 \times n_2\), \(C\) es \(m_2 \times n_1\) y \(D\) es \(m_2 \times n_2\), entonces \(M\) es una matriz \((m_1 + m_2) \times (n_1 + n_2)\).
+Los bloques contiguos deben tener el mismo número de filas, y los bloques uno encima del otro el mismo número de columnas. Si \(A\) es \(m_1 \times n_1\), \(B\) es \(m_1 \times n_2\), \(C\) es \(m_2 \times n_1\) y \(D\) es \(m_2 \times n_2\), entonces \(M\) es \((m_1 + m_2) \times (n_1 + n_2)\).
 
-¿Cómo multiplicamos dos matrices particionadas \(M\) y \(N\)? Supón que \(M\) tiene anchos de bloques de columna \(n_1, n_2\) y \(N\) tiene alturas de bloques de fila \(n_1, n_2\) (llamamos conformes a tales particiones: la división por columnas del factor izquierdo coincide con la división por filas del factor derecho). Escribe
+¿Cómo multiplicamos \(M\) por otra matriz por bloques \(N\)? Las columnas de \(M\) deben dividirse de la misma manera que las filas de \(N\). Cuando es así, las particiones se llaman conformes. Escribe
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}, \qquad
 N = \begin{bmatrix} E & F \\ G & H \end{bmatrix},
 \]
-donde \(E, F\) tienen \(n_1\) filas y \(G, H\) tienen \(n_2\) filas. Observa cualquier entrada individual \((i, j)\) en el bloque superior izquierdo del producto ordinario \(MN\): su producto escalar fila por columna se separa en los primeros \(n_1\) términos más los \(n_2\) términos restantes:
+donde \(E\) y \(F\) tienen \(n_1\) filas, y \(G\) y \(H\) tienen \(n_2\) filas. Toma una entrada del bloque superior izquierdo de \(MN\). Su producto escalar tiene \(n_1 + n_2\) términos, y podemos separar los \(n_1\) primeros del resto:
 \[
 (MN)_{ij} = \sum_{k=1}^{n_1} m_{ik} n_{kj} + \sum_{k=n_1+1}^{n_1+n_2} m_{ik} n_{kj} = (AE)_{ij} + (BG)_{ij} = (AE + BG)_{ij}.
 \]
-Exactamente la misma separación se cumple en los cuatro cuadrantes. Por lo tanto, la multiplicación por bloques sigue exactamente la misma fórmula fila por columna que la multiplicación ordinaria de matrices \(2 \times 2\), con una regla innegociable: mantén intacto el orden de izquierda a derecha de cada producto de bloques, porque los bloques matriciales no conmutan en general (\(AE \neq EA\)).
+Los otros tres bloques funcionan igual. Así que los bloques se multiplican como las entradas de una matriz \(2 \times 2\), con una diferencia: hay que conservar el orden dentro de cada producto, porque \(AE\) y \(EA\) suelen ser distintos.
 
 [CALLOUT]
 id: block-rules
@@ -40,10 +40,10 @@ Sean \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) y \(N = \begin{bmatrix
 =
 \begin{bmatrix} A^T & C^T \\ B^T & D^T \end{bmatrix}.
 \]
-Nota que tomar la transpuesta de una matriz por bloques tanto transpone la disposición de los bloques (intercambiando las posiciones fuera de la diagonal \(B\) y \(C\)) como transpone cada submatriz individual en su interior.
+La transpuesta actúa dos veces: \(B\) y \(C\) intercambian sus lugares, y además cada bloque se transpone.
 [/CALLOUT]
 
-¿Por qué exige [REF: block-rules.2 | la regla de transposición por bloques] transponer cada submatriz individual? Comprueba las dimensiones. Si \(B\) es \(m_1 \times n_2\) y ocupa la posición de bloque \((1, 2)\) de \(M\), entonces la entrada \((i, n_1 + j)\) de \(M\) pasa a la entrada \((n_1 + j, i)\) de \(M^T\), que ocupa la posición de bloque \((2, 1)\) con los índices de fila y columna intercambiados: eso es literalmente \(B^T\) (de tamaño \(n_2 \times m_1\)). Dejar \(B\) sin transponer en la posición \((2, 1)\) ni siquiera tendría las dimensiones correctas cuando \(m_1 \neq n_2\).
+Los tamaños muestran por qué [REF: block-rules.2 | cada bloque] debe transponerse. El bloque \(B\) es \(m_1 \times n_2\). Después de transponer, queda en la posición inferior izquierda, donde cabe un bloque de \(n_2 \times m_1\). Ese es el tamaño de \(B^T\), no el de \(B\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -54,13 +54,16 @@ Sea \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) una matriz particionada
 (C) \(\begin{bmatrix} A^T & C^T \\ B^T & D^T \end{bmatrix}\)
 (D) \(\begin{bmatrix} D^T & B^T \\ C^T & A^T \end{bmatrix}\)
 (E) \(\begin{bmatrix} D^T & C^T \\ B^T & A^T \end{bmatrix}\)
+[WHY]
+Por [REF: block-rules.2 | la regla de la transpuesta], \(B\) y \(C\) intercambian sus lugares y cada bloque se transpone. Los tamaños lo confirman: la posición superior derecha de \(M^T\) debe ser \(2 \times 3\), y \(C^T\) es \(2 \times 3\). Transponer cada bloque pero dejar \(B^T\) arriba a la derecha pone ahí un bloque \(3 \times 2\), que no cabe. Mover \(C\) sin transponerlo falla por la misma razón.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Invertir matrices diagonales por bloques y triangulares por bloques ===
 
-Antes de abordar una matriz por bloques \(2 \times 2\) general, deduzcamos fórmulas exactas de inversión para las dos formas estructuradas de bloques más simples: las matrices diagonales por bloques y triangulares por bloques, donde los bloques diagonales \(A\) (\(p \times p\)) y \(D\) (\(q \times q\)) son cuadrados.
+Algunas matrices por bloques son fáciles de invertir. Empezamos con las que tienen un bloque de ceros, donde los bloques diagonales \(A\) (\(p \times p\)) y \(D\) (\(q \times q\)) son cuadrados.
 
-Primero, considera una matriz diagonal por bloques \(M = \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}\). Si tanto \(A\) como \(D\) son invertibles, la multiplicación directa por bloques da
+En una matriz diagonal por bloques \(M = \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}\), los bloques no interactúan. Si ambos son invertibles, invierte cada uno:
 \[
 \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}
 \begin{bmatrix} A^{-1} & 0 \\ 0 & D^{-1} \end{bmatrix}
@@ -70,13 +73,13 @@ Primero, considera una matriz diagonal por bloques \(M = \begin{bmatrix} A & 0 \
 \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}
 = I_{p+q}.
 \]
-Recíprocamente, si \(M\) es invertible con inversa particionada \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\), entonces \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix} = \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}\) produce \(AW = I_p\) y \(DZ = I_q\). Como \(A\) y \(D\) son cuadradas, las inversas unilaterales garantizan que tanto \(A\) como \(D\) son invertibles. Así, una matriz diagonal por bloques es invertible si y solo si cada bloque diagonal es invertible.
+En el otro sentido, supón que \(M\) tiene inversa \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\). Entonces \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix}\) debe ser la identidad, así que \(AW = I_p\) y \(DZ = I_q\). Como \(A\) y \(D\) son cuadradas, basta un lado, y ambas son invertibles.
 
-Segundo, considera una matriz triangular superior por bloques
+Ahora, una matriz triangular superior por bloques
 \[
 M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix},
 \]
-donde \(A\) (\(p \times p\)) y \(D\) (\(q \times q\)) son cuadradas e invertibles, y \(B\) es \(p \times q\). En lugar de adivinar su inversa, despejemos los bloques desconocidos de \(M^{-1} = \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\) directamente a partir de \(M M^{-1} = I_{p+q}\):
+con \(A\) y \(D\) cuadradas e invertibles, y \(B\) de tamaño \(p \times q\). No hace falta adivinar la inversa. Llama \(W\), \(X\), \(Y\) y \(Z\) a sus bloques, y exige que el producto sea la identidad:
 \[
 \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}
 \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}
@@ -85,17 +88,17 @@ donde \(A\) (\(p \times p\)) y \(D\) (\(q \times q\)) son cuadradas e invertible
 =
 \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}.
 \]
-Resuelve desde la fila de bloques inferior hacia arriba:
+Resuelve desde la fila inferior hacia arriba:
 1. \(DY = 0\): multiplica por la izquierda por \(D^{-1}\) para obtener \(Y = 0\).
 2. \(DZ = I_q\): multiplica por la izquierda por \(D^{-1}\) para obtener \(Z = D^{-1}\).
 3. \(AW + BY = I_p\): como \(Y = 0\), esto se simplifica a \(AW = I_p\), así que \(W = A^{-1}\).
-4. \(AX + BZ = 0\): sustituye \(Z = D^{-1}\) para obtener \(AX = -B D^{-1}\), luego multiplica por la izquierda por \(A^{-1}\) (preservando cuidadosamente el orden) para obtener
+4. \(AX + BZ = 0\): con \(Z = D^{-1}\) esto dice \(AX = -B D^{-1}\). Multiplica por la izquierda por \(A^{-1}\):
 \[
 X = -A^{-1} B D^{-1}.
 \]
-Observa el orden exacto: \(A^{-1}\) queda a la izquierda de \(B\) y \(D^{-1}\) queda a la derecha de \(B\). Incluso cuando \(p = q\), invertirlos a \(-D^{-1} B A^{-1}\) es en general incorrecto porque las matrices no conmutan.
+El orden importa: \(A^{-1}\) está a la izquierda de \(B\) y \(D^{-1}\) a la derecha. En general \(-D^{-1} B A^{-1}\) es incorrecto, y si \(p \neq q\) ni siquiera coinciden los tamaños.
 
-Una deducción idéntica de arriba hacia abajo para una matriz triangular inferior por bloques \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\) produce el bloque inferior izquierdo \(-D^{-1} C A^{-1}\).
+Para una matriz triangular inferior por bloques \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\), los mismos pasos de arriba hacia abajo dan el bloque inferior izquierdo \(-D^{-1} C A^{-1}\).
 
 [CALLOUT]
 id: block-tri-inv
@@ -123,25 +126,25 @@ Sean \(A\) (\(p \times p\)) y \(D\) (\(q \times q\)) matrices cuadradas. Cada ma
 =
 \begin{bmatrix} A^{-1} & 0 \\ -D^{-1} C A^{-1} & D^{-1} \end{bmatrix}.
 \]
-En particular, las matrices triangulares por bloques unitarias (con \(A = I_p\) y \(D = I_q\)) son siempre invertibles, e invertirlas simplemente cambia el signo del bloque fuera de la diagonal:
+Cuando \(A = I_p\) y \(D = I_q\), la inversa siempre existe, y solo cambia el signo del bloque fuera de la diagonal:
 \[
 \begin{bmatrix} I_p & B \\ 0 & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & -B \\ 0 & I_q \end{bmatrix}, \qquad
 \begin{bmatrix} I_p & 0 \\ C & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & 0 \\ -C & I_q \end{bmatrix}.
 \]
 [/CALLOUT]
 
-Verifiquemos [REF: block-tri-inv.2 | la fórmula triangular superior por bloques] en un ejemplo \(4 \times 4\) con bloques \(2 \times 2\):
+Usemos [REF: block-tri-inv.2 | la fórmula triangular superior] en una matriz \(4 \times 4\) con bloques \(2 \times 2\):
 \[
 A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}, \qquad
 B = \begin{bmatrix} 1 & 0 \\ -1 & 2 \end{bmatrix}, \qquad
 D = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}.
 \]
-Primero invierte los dos pequeños bloques diagonales \(2 \times 2\):
+Primero invierte los dos bloques diagonales:
 \[
 A^{-1} = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix}, \qquad
 D^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}.
 \]
-Ahora calcula \(-A^{-1} B D^{-1}\) en el orden exacto:
+Luego calcula \(-A^{-1} B D^{-1}\), respetando el orden:
 \[
 A^{-1} B = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 3 & -4 \\ -1 & 2 \end{bmatrix},
 \qquad
@@ -153,7 +156,7 @@ Por lo tanto,
 =
 \begin{bmatrix} 1 & -2 & -7 & 11 \\ 0 & 1 & 3 & -5 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & -1 & 2 \end{bmatrix}.
 \]
-Invertimos una matriz \(4 \times 4\) usando únicamente dos inversas \(2 \times 2\) y dos multiplicaciones \(2 \times 2\).
+Dos inversas \(2 \times 2\) y dos productos \(2 \times 2\) bastaron para invertir una matriz \(4 \times 4\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -170,17 +173,20 @@ D = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}.
 (C) \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}\)
 (E) \(\begin{bmatrix} -2 & -1 \\ -1 & 0 \end{bmatrix}\)
+[WHY]
+Por [REF: block-tri-inv.2 | la fórmula], el bloque es \(-A^{-1} B D^{-1}\). Aquí \(A^{-1}B = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}\). Multiplicar por \(D^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) da \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\), y el signo menos lo convierte en \(\begin{bmatrix} 1 & -1 \\ -1 & 0 \end{bmatrix}\). Sin ese signo se obtiene \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\). La matriz \(\begin{bmatrix} -2 & 1 \\ 3 & -1 \end{bmatrix}\) es \(-D^{-1} B A^{-1}\), con las inversas en los lados equivocados.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Eliminación gaussiana por bloques, complementos de Schur y LDU por bloques ===
 
-Ahora toma una matriz por bloques \(2 \times 2\) general
+Ahora ningún bloque tiene que ser cero. Toma
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix},
 \]
-donde el bloque diagonal principal \(A\) (\(p \times p\)) es cuadrado e invertible, \(D\) es \(q \times q\), \(B\) es \(p \times q\) y \(C\) es \(q \times p\).
+donde \(A\) es \(p \times p\) e invertible, \(D\) es \(q \times q\), \(B\) es \(p \times q\) y \(C\) es \(q \times p\).
 
-¿Cómo eliminamos el bloque inferior izquierdo \(C\), tal como la eliminación gaussiana escalar elimina la entrada \(c\) debajo del pivote \(a\) restando \((c/a)\) veces la fila \(1\) de la fila \(2\)? En forma de bloques, dividir por la derecha entre \(a\) se convierte en multiplicar por la derecha por \(A^{-1}\), de modo que el multiplicador de bloques es \(C A^{-1}\). Multiplica \(M\) por la izquierda por la matriz triangular inferior por bloques unitaria \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\):
+Eliminemos el bloque \(C\). Con números, anularíamos una entrada \(c\) debajo de un pivote \(a\) restando \(\frac{c}{a}\) veces la primera fila. Con bloques, dividir entre \(a\) se convierte en multiplicar por \(A^{-1}\) por la derecha, así que el multiplicador es \(CA^{-1}\):
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -189,13 +195,13 @@ donde el bloque diagonal principal \(A\) (\(p \times p\)) es cuadrado e invertib
 =
 \begin{bmatrix} A & B \\ 0 & D - C A^{-1} B \end{bmatrix}.
 \]
-El bloque inferior izquierdo desaparece, y en la esquina inferior derecha queda una matriz \(q \times q\) con un nombre célebre:
+El bloque \(C\) desapareció, y \(D\) se actualizó a la matriz \(q \times q\)
 \[
 S = D - C A^{-1} B,
 \]
-llamada el complemento de Schur de \(A\) en \(M\).
+Se llama complemento de Schur de \(A\) en \(M\). Cumple el papel del segundo pivote.
 
-Ahora da un paso más. Para despejar también el bloque superior derecho \(B\), multiplica por la derecha por la matriz triangular superior por bloques unitaria \(\begin{bmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{bmatrix}\):
+Para anular también \(B\), multiplica por la derecha:
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -206,7 +212,7 @@ Ahora da un paso más. Para despejar también el bloque superior derecho \(B\), 
 =
 \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}.
 \]
-Observa lo que acabamos de producir: pasar las dos matrices triangulares por bloques unitarias exteriores al lado derecho usando [REF: block-tri-inv | sus inversas por cambio de signo] entrega la factorización exacta \(LDU\) por bloques de \(M\):
+Ahora pasa las dos matrices exteriores al otro lado. [REF: block-tri-inv | Sus inversas] solo cambian un signo, así que
 \[
 M =
 \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}
@@ -214,9 +220,9 @@ M =
 \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}.
 \]
 
-A partir de esa única factorización, tanto el criterio de invertibilidad como la fórmula completa de la inversa por bloques \(2 \times 2\) caen directamente en nuestras manos.
-1. Criterio de invertibilidad: los factores exteriores \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) y \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\) son siempre invertibles. Por lo tanto, \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) es invertible si y solo si el factor diagonal por bloques central \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\) es invertible. Como \(A\) ya es invertible, \(M\) es invertible si y solo si el complemento de Schur \(S\) es invertible.
-2. Inversa explícita por bloques \(2 \times 2\): cuando \(S\) es invertible, invierte \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) en orden inverso:
+Esta es la factorización \(LDU\) por bloques. De ella salen dos resultados.
+1. ¿Cuándo es invertible \(M\)? Los factores exteriores, \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) y \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\), siempre lo son. Así que todo depende del factor central \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\). Como \(A\) es invertible, \(M\) es invertible si y solo si \(S\) lo es.
+2. ¿Cuál es la inversa? Cuando \(S\) es invertible, invierte los tres factores en orden inverso:
 \[
 M^{-1} = U_B^{-1} \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix} L_B^{-1}
 =
@@ -224,7 +230,7 @@ M^{-1} = U_B^{-1} \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix} L_B^{-1
 \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix}
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}.
 \]
-Multiplicar los dos primeros factores da \(\begin{bmatrix} A^{-1} & -A^{-1} B S^{-1} \\ 0 & S^{-1} \end{bmatrix}\), y multiplicar por el tercer factor entrega la inversa exacta por bloques \(2 \times 2\):
+Los dos primeros factores dan \(\begin{bmatrix} A^{-1} & -A^{-1} B S^{-1} \\ 0 & S^{-1} \end{bmatrix}\). Multiplicar por el tercero da
 \[
 M^{-1} =
 \begin{bmatrix} A^{-1} + A^{-1} B S^{-1} C A^{-1} & -A^{-1} B S^{-1} \\ -S^{-1} C A^{-1} & S^{-1} \end{bmatrix}.
@@ -256,7 +262,7 @@ M^{-1} =
 \]
 [/CALLOUT]
 
-Nota cómo [REF: schur-theorem.3 | la inversa explícita por bloques] generaliza la fórmula inversa escalar \(2 \times 2\) \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). Cuando \(p = q = 1\), \(S = d - c a^{-1} b = (ad - bc)/a\), así que \(S^{-1} = a/(ad - bc)\), \(-S^{-1} c a^{-1} = -c/(ad - bc)\), \(-a^{-1} b S^{-1} = -b/(ad - bc)\), y \(a^{-1} + a^{-1} b S^{-1} c a^{-1} = d/(ad - bc)\).
+Con números, [REF: schur-theorem.3 | esta fórmula] es la conocida \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). Si \(p = q = 1\), entonces \(S = d - \frac{bc}{a} = \frac{ad - bc}{a}\), así que \(S^{-1} = \frac{a}{ad - bc}\). Las dos entradas fuera de la diagonal quedan \(\frac{-b}{ad - bc}\) y \(\frac{-c}{ad - bc}\), y la primera entrada es \(\frac{1}{a} + \frac{bc}{a(ad - bc)} = \frac{d}{ad - bc}\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -274,13 +280,16 @@ D = \begin{bmatrix} 4 & 3 \\ 6 & k \end{bmatrix}.
 (C) Solamente \(k = 6\)
 (D) Todo \(k \neq 6\) real
 (E) Todo \(k \neq 0\) real
+[WHY]
+Como \(A\) es invertible, [REF: schur-theorem.2 | solo importa \(S\)]. Aquí \(CA^{-1} = \begin{bmatrix} 1 & 1 \\ 2 & 1 \end{bmatrix}\) y \(CA^{-1}B = \begin{bmatrix} 3 & 2 \\ 4 & 4 \end{bmatrix}\), así que \(S = \begin{bmatrix} 4 & 3 \\ 6 & k \end{bmatrix} - \begin{bmatrix} 3 & 2 \\ 4 & 4 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 2 & k - 4 \end{bmatrix}\). Es singular cuando \(1 \cdot (k - 4) - 1 \cdot 2 = 0\), es decir, \(k = 6\). El valor \(4\) anula una entrada de \(S\), pero una matriz con una entrada nula puede ser invertible.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Reducir sistemas lineales acoplados por bloques ===
 
-En la práctica, rara vez necesitas formar la inversa completa \(M^{-1}\): igual que en la factorización \(LU\) ordinaria, la eliminación por bloques resuelve directamente un sistema lineal acoplado por bloques reduciéndolo a un sistema más pequeño del complemento de Schur.
+Para resolver un sistema no necesitamos \(M^{-1}\). La eliminación por bloques convierte un sistema grande en dos más pequeños.
 
-Considera el sistema acoplado
+Toma el sistema
 \[
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
 \begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix}
@@ -292,16 +301,16 @@ A\mathbf{x} + B\mathbf{y} &= \mathbf{f}, \\
 C\mathbf{x} + D\mathbf{y} &= \mathbf{g},
 \end{aligned}
 \]
-donde \(A\) es invertible (y a menudo diagonal, triangular o fácil de resolver). Aplicar la matriz de eliminación por bloques \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\) a ambos lados da
+donde \(A\) es invertible y, de preferencia, fácil de manejar, como una matriz diagonal. Eliminar \(C\) como antes da
 \[
 \begin{bmatrix} A & B \\ 0 & S \end{bmatrix}
 \begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix}
 =
 \begin{bmatrix} \mathbf{f} \\ \mathbf{g} - C A^{-1} \mathbf{f} \end{bmatrix}.
 \]
-Esto desacopla el sistema en dos resoluciones más pequeñas:
-1. Resolver el sistema más pequeño \(q \times q\) del complemento de Schur \(S \mathbf{y} = \mathbf{g} - C A^{-1} \mathbf{f}\) para \(\mathbf{y}\).
-2. Sustituir hacia atrás \(\mathbf{y}\) en la primera ecuación de bloques y resolver \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) para \(\mathbf{x}\).
+La segunda fila ya no contiene a \(\mathbf{x}\). Así que hay dos pasos:
+1. Resuelve \(S \mathbf{y} = \mathbf{g} - C A^{-1} \mathbf{f}\), un sistema \(q \times q\), para hallar \(\mathbf{y}\).
+2. Pon \(\mathbf{y}\) en la primera fila y resuelve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) para hallar \(\mathbf{x}\).
 
 [TABLE]
 Etapa al resolver un sistema acoplado por bloques | Ecuación | Tamaño
@@ -310,7 +319,7 @@ Etapa al resolver un sistema acoplado por bloques | Ecuación | Tamaño
 3. Despejar hacia atrás \(\mathbf{x}\) | Resolver \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) | sistema \(p \times p\)
 [/TABLE]
 
-Ejecutemos las tres etapas en un sistema concreto \(4 \times 4\) con bloques \(2 \times 2\):
+Este es un sistema \(4 \times 4\) con bloques \(2 \times 2\):
 \[
 A = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}, \quad
 B = \begin{bmatrix} 2 & -2 \\ 1 & 0 \end{bmatrix}, \quad
@@ -319,7 +328,7 @@ D = \begin{bmatrix} 4 & 1 \\ 3 & 2 \end{bmatrix}, \quad
 \mathbf{f} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \quad
 \mathbf{g} = \begin{bmatrix} 7 \\ 5 \end{bmatrix}.
 \]
-Etapa 1: Como \(A\) es diagonal, \(A^{-1} = \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix}\). Calcula primero \(C A^{-1}\) para poder reutilizarlo tanto sobre \(B\) como sobre \(\mathbf{f}\):
+Etapa 1: como \(A\) es diagonal, \(A^{-1} = \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix}\). Calcula primero \(C A^{-1}\), porque se necesita dos veces:
 \[
 C A^{-1} = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}.
 \]
@@ -343,7 +352,7 @@ Etapa 3: Despeja hacia atrás \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\):
 \implies
 \mathbf{x} = A^{-1} \begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.
 \]
-Comprueba en las ecuaciones originales: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) y \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\). Exacto.
+Comprueba en las ecuaciones originales: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) y \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\).
 
 [QUESTION 4]
 [ANSWER: A]
@@ -363,6 +372,9 @@ D = \begin{bmatrix} 6 & 3 \\ 2 & 3 \end{bmatrix}, \quad
 (C) \(\mathbf{x} = \begin{bmatrix} -2 \\ -6 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}\)
 (D) \(\mathbf{x} = \begin{bmatrix} 1 \\ -1 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}\)
 (E) \(\mathbf{x} = \begin{bmatrix} -1 \\ -1 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}\)
+[WHY]
+Con \(CA^{-1} = \begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix}\), obtenemos \(S = \begin{bmatrix} 6 & 3 \\ 2 & 3 \end{bmatrix} - \begin{bmatrix} 5 & 2 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}\) y \(\mathbf{g} - CA^{-1}\mathbf{f} = \begin{bmatrix} 11 - 7 \\ 7 - 2 \end{bmatrix} = \begin{bmatrix} 4 \\ 5 \end{bmatrix}\). Resolver \(S\mathbf{y}\) igual a ese vector da \(\mathbf{y} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}\). Luego \(A\mathbf{x} = \mathbf{f} - B\mathbf{y} = \begin{bmatrix} -2 \\ -6 \end{bmatrix}\), y dividir la segunda entrada entre \(3\) da \(\mathbf{x} = \begin{bmatrix} -2 \\ -2 \end{bmatrix}\). El vector \(\begin{bmatrix} -2 \\ -6 \end{bmatrix}\) es \(A\mathbf{x}\), así que falta el último paso.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -378,6 +390,9 @@ M = \begin{bmatrix} A & \mathbf{u} \\ \mathbf{v}^T & 0 \end{bmatrix}.
 (C) \(\mathbf{v}^T A^{-1} \mathbf{u} \neq 0\)
 (D) \(\mathbf{u}^T A^{-1} \mathbf{v} = 0\)
 (E) \(M\) es siempre singular porque su entrada inferior derecha es \(0\)
+[WHY]
+Aquí el complemento de Schur es un solo número: \(S = 0 - \mathbf{v}^T A^{-1} \mathbf{u}\). Por [REF: schur-theorem.2 | el criterio], \(M\) es invertible exactamente cuando no es cero. La condición \(\mathbf{v}^T \mathbf{u} \neq 0\) es correcta para \(A = I_n\), pero en general ignora a \(A\). Tampoco basta que los vectores no sean nulos: con \(A = I_2\), \(\mathbf{u} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\) y \(\mathbf{v} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\), el número es \(0\). El cero de la esquina no es un problema por sí solo.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -389,4 +404,7 @@ Supón que \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) tiene bloques di
 (C) \(\begin{bmatrix} I_p & 0 \\ -C D^{-1} & I_q \end{bmatrix}\); complemento de Schur \(A - C D^{-1} B\)
 (D) \(\begin{bmatrix} I_p & -B D^{-1} \\ 0 & I_q \end{bmatrix}\); complemento de Schur \(D - C A^{-1} B\)
 (E) \(\begin{bmatrix} I_p & -B D^{-1} \\ 0 & I_q \end{bmatrix}\); complemento de Schur \(A - B D^{-1} C\)
+[WHY]
+Para anular \(B\), resta a la primera fila de bloques un múltiplo de la segunda. Necesitamos una matriz \(K\) con \(B - KD = 0\), así que \(K = BD^{-1}\). Entonces el bloque superior izquierdo queda \(A - BD^{-1}C\). Escribir \(D^{-1}B\) pone la inversa en el lado equivocado: si \(p \neq q\), los tamaños no coinciden. La expresión \(D - CA^{-1}B\) es el complemento de \(A\), y necesita \(A^{-1}\), que aquí puede no existir.
+[/WHY]
 [/BONUS]

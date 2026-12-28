@@ -1,19 +1,19 @@
 === SECTION 1: Cómo falla el álgebra exacta en precisión finita ===
 
-En aritmética exacta, la eliminación gaussiana solo requiere un intercambio de filas cuando un pivote es literalmente \(0\). En una computadora real —que almacena cada número con una cantidad fija de cifras significativas (como \(7\) cifras decimales en precisión simple o alrededor de \(16\) en doble precisión)—, un pivote no nulo diminuto puede ser mucho más peligroso que un pivote cero. Un pivote cero detiene el algoritmo ruidosamente; un pivote diminuto destruye en silencio cada dígito de la respuesta.
+Con números exactos, la eliminación necesita intercambiar filas solo cuando un pivote es \(0\). Una computadora no trabaja con números exactos. Conserva una cantidad fija de cifras significativas, unas \(7\) en precisión simple y \(16\) en precisión doble, y redondea después de cada operación. Entonces un pivote diminuto pero distinto de cero puede ser peor que un cero. Un pivote nulo detiene el método, así que lo notas. Uno diminuto deja que el método termine con una respuesta equivocada.
 
-Observa cómo ocurre esta catástrofe en aritmética con redondeo a \(3\) cifras significativas sobre un sistema \(2 \times 2\) completamente ordinario y bien comportado:
+Veámoslo con \(3\) cifras significativas, en un sistema \(2 \times 2\) corriente:
 \[
 \begin{bmatrix} 0.0001 & 1 \\ 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
 \]
-Primero halla la solución exacta para comparar. Restar \(10000\) veces la fila \(1\) de la fila \(2\) produce \(-9999 x_2 = -9998\), de modo que
+Primero, la solución exacta. Restar \(10000\) veces la fila \(1\) a la fila \(2\) da \(-9999 x_2 = -9998\), así que
 \[
 x_2 = \frac{9998}{9999} \approx 0.999900, \qquad
 x_1 = \frac{1 - x_2}{0.0001} = \frac{10000}{9999} \approx 1.000100.
 \]
 Redondeada a \(3\) cifras significativas, la respuesta verdadera es \((x_1, x_2) = (1.00, 1.00)\).
 
-Ahora ejecuta la eliminación gaussiana sin pivoteo, redondeando el resultado de cada operación aritmética a \(3\) cifras significativas (modelo estándar de punto flotante):
+Ahora haz la eliminación sin intercambiar filas, redondeando cada resultado a \(3\) cifras significativas:
 1. Multiplicador: \(l_{21} = 1 / 0.0001 = 10000 = 1.00 \times 10^4\).
 2. Actualizar la entrada \((2, 2)\): \(1 - 10000(1) = -9999 \xrightarrow{\text{3 cifras sig.}} -1.00 \times 10^4\).
 3. Actualizar el lado derecho \(b_2\): \(2 - 10000(1) = -9998 \xrightarrow{\text{3 cifras sig.}} -1.00 \times 10^4\).
@@ -25,9 +25,9 @@ El sistema reducido en aritmética de \(3\) cifras es
 - De la fila \(2\): \(\hat{x}_2 = (-1.00 \times 10^4) / (-1.00 \times 10^4) = 1.00\).
 - De la fila \(1\): \(0.0001 \hat{x}_1 + 1.00(1.00) = 1.00 \implies 0.0001 \hat{x}_1 = 0.00 \implies \hat{x}_1 = 0.00\).
 
-Mira ese desastre: \(\hat{x}_1 = 0.00\) en lugar de \(1.00\) —un \(100\%\) de error—. Observa el mecanismo exacto que borró la respuesta: dividir por el pivote diminuto \(0.0001\) creó un multiplicador enorme \(l_{21} = 10^4\). Cuando \(1 - 10^4\) y \(2 - 10^4\) se redondearon a \(3\) cifras, los números \(1\) y \(2\) de la segunda ecuación quedaron completamente absorbidos y borrados, dejando a la fila \(2\) con cero información sobre la ecuación original \(x_1 + x_2 = 2\).
+El \(\hat{x}_1\) calculado es \(0.00\), y el valor verdadero es \(1.00\). ¿Dónde falló? El pivote diminuto produjo el multiplicador enorme \(10^4\). En \(1 - 10^4\) y \(2 - 10^4\), los números \(1\) y \(2\) eran demasiado pequeños para sobrevivir al redondeo. Eran todo lo que la segunda ecuación, \(x_1 + x_2 = 2\), tenía que decir, así que su información se perdió.
 
-Ahora resuelve exactamente el mismo sistema en exactamente la misma aritmética de \(3\) cifras significativas, salvo intercambiando primero las filas \(1\) y \(2\) para que la entrada mayor \(1\) se convierta en el pivote:
+Ahora intercambia primero las dos filas, para que el pivote sea \(1\), y usa la misma aritmética:
 \[
 \begin{bmatrix} 1 & 1 \\ 0.0001 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.
 \]
@@ -36,13 +36,13 @@ Ahora resuelve exactamente el mismo sistema en exactamente la misma aritmética 
 3. Actualizar \(b_2\): \(1 - 0.0001(2) = 0.9998 \xrightarrow{\text{3 cifras sig.}} 1.00\).
 4. Sustitución hacia atrás: \(\hat{x}_2 = 1.00 / 1.00 = 1.00\), y \(\hat{x}_1 = 2.00 - 1.00 = 1.00\).
 
-Ahora cada una de las cifras significativas es exacta. Simplemente intercambiar filas antes de eliminar impidió el multiplicador enorme y salvó el cálculo.
+Esta respuesta es correcta en las tres cifras. Lo único que cambió fue el orden de las filas, que mantuvo pequeño el multiplicador.
 
 [QUESTION 1]
 [ANSWER: C]
 Considera el sistema
 \[
-\begin{bmatrix} 0.0002 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 4 \end{bmatrix},
+\begin{bmatrix} 0.0001 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 4 \end{bmatrix},
 \]
 cuya solución exacta redondeada a \(3\) cifras significativas es \((2.00, 1.00)\). Usando aritmética con redondeo a \(3\) cifras significativas después de cada operación, ¿qué pares calculados \((\hat{x}_1, \hat{x}_2)\) se obtienen sin pivoteo frente a con un intercambio de filas \(R_1 \leftrightarrow R_2\)?
 
@@ -51,11 +51,14 @@ cuya solución exacta redondeada a \(3\) cifras significativas es \((2.00, 1.00)
 (C) Sin pivoteo: \((0.00, 1.00)\); con intercambio: \((2.00, 1.00)\)
 (D) Sin pivoteo: \((1.00, 0.00)\); con intercambio: \((1.00, 2.00)\)
 (E) Sin pivoteo: \((0.00, 0.00)\); con intercambio: \((2.00, 1.00)\)
+[WHY]
+Sin intercambio el multiplicador es \(10^4\). Entonces \(2 - 10^4\) y \(4 - 10^4\) se redondean ambos a \(-1.00 \times 10^4\), así que \(\hat{x}_2 = 1.00\), y la primera fila deja \(0.0001\hat{x}_1 = 0\). Con el intercambio el multiplicador es \(0.0001\), ambas actualizaciones se redondean a \(1.00\) y \(\hat{x}_1 = 4.00 - 2(1.00) = 2.00\). El error está en \(\hat{x}_1\): se halla dividiendo entre el pivote diminuto, cuando el redondeo ya borró aquello de lo que dependía.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Pivoteo parcial y pivoteo parcial escalado en \(PA = LU\) ===
 
-En la lección de \(PA = LU\), intercambiamos filas únicamente cuando un pivote era \(0\). Para evitar que multiplicadores grandes destruyan cifras en precisión finita, los algoritmos numéricos estándar siempre pivotean —incluso cuando la entrada diagonal actual es no nula—.
+En la lección sobre \(PA = LU\), intercambiamos filas solo para evitar un cero. En la práctica, los programas buscan un buen pivote en cada paso, incluso cuando el actual no es cero.
 
 [CALLOUT]
 id: partial-pivoting-def
@@ -73,7 +76,7 @@ En el paso de eliminación \(k\) (despejando la columna \(k\) debajo de la fila 
 (2) Pivoteo parcial escalado: calcula primero el factor de escala de cada fila \(s_i = \max_{1 \le j \le n} \lvert a_{ij} \rvert\) (la mayor magnitud en la fila \(i\) de la matriz original \(A\)). En el paso \(k\), elige la fila \(p \ge k\) que maximice la razón relativa \(\lvert a_{ik} \rvert / s_i\) (comparando cada pivote candidato contra el tamaño de su propia fila), e intercambia las filas \(k\) y \(p\) (junto con sus factores de escala \(s_k\) y \(s_p\)).
 [/CALLOUT]
 
-Ejecutemos \(PA = LU\) con [REF: partial-pivoting-def.1 | pivoteo parcial] en una matriz concreta \(3 \times 3\):
+Esta es la factorización \(PA = LU\) con [REF: partial-pivoting-def.1 | pivoteo parcial] para
 \[
 A = \begin{bmatrix} 1 & 2 & 1 \\ -4 & 1 & 2 \\ 2 & -3 & 5 \end{bmatrix}.
 \]
@@ -102,20 +105,20 @@ P = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}.
 \]
 Verifica \(LU = PA\): la fila \(1\) de \(LU\) es \(\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} = R_2(A)\); la fila \(2\) es \((-0.5)\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} + \begin{bmatrix} 0 & -2.5 & 6 \end{bmatrix} = \begin{bmatrix} 2 & -3 & 5 \end{bmatrix} = R_3(A)\); la fila \(3\) es \((-0.25)\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} + (-0.9)\begin{bmatrix} 0 & -2.5 & 6 \end{bmatrix} + \begin{bmatrix} 0 & 0 & 6.9 \end{bmatrix} = \begin{bmatrix} 1 & 2 & 1 \end{bmatrix} = R_1(A)\). Exacto.
 
-¿Por qué existe [REF: partial-pivoting-def.2 | el pivoteo parcial escalado] si el pivoteo parcial simple ya garantiza \(\lvert l_{ik} \rvert \le 1\)? Porque el escalamiento de filas puede engañar al pivoteo parcial simple. Toma nuestro sistema de la Sección 1 y simplemente multiplica la ecuación \(1\) por \(10^5\) (cambiando unidades, digamos de metros a \(10^{-5}\) metros):
+El pivoteo parcial mantiene el tamaño de todo multiplicador en \(1\) como máximo. ¿Para qué necesitaríamos [REF: partial-pivoting-def.2 | la versión escalada]? Porque el tamaño de una entrada depende de las unidades de su ecuación. Toma el sistema de la Sección 1 y multiplica la primera ecuación por \(10^5\), lo que no cambia sus soluciones:
 \[
 \begin{bmatrix} 10 & 10^5 \\ 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 10^5 \\ 2 \end{bmatrix}.
 \]
-El pivoteo parcial simple compara \(\lvert 10 \rvert = 10\) contra \(\lvert 1 \rvert = 1\), decide que \(10 > 1\), no intercambia, usa el multiplicador \(l_{21} = 0.1 \le 1\) —y aún así sufre exactamente la misma catástrofe en aritmética de \(3\) cifras: \(u_{22} = \operatorname{fl}(1 - 0.1 \cdot 10^5) = -1.00 \times 10^4\), \(\tilde{b}_2 = \operatorname{fl}(2 - 0.1 \cdot 10^5) = -1.00 \times 10^4\), produciendo \(\hat{x}_2 = 1.00\) y \(\hat{x}_1 = 0.00\)—. Aunque \(\lvert l_{21} \rvert = 0.1\) parecía pequeño, la entrada \(10\) seguía siendo diminuta respecto a \(10^5\) en su propia fila.
+El pivoteo parcial compara \(10\) con \(1\) y no intercambia. El multiplicador es solo \(0.1\), pero vuelve el mismo fallo. En aritmética de \(3\) cifras, \(1 - 0.1 \cdot 10^5\) y \(2 - 0.1 \cdot 10^5\) se redondean ambos a \(-1.00 \times 10^4\), así que \(\hat{x}_2 = 1.00\) y \(\hat{x}_1 = 0.00\). La entrada \(10\) parece grande junto a \(1\), pero es diminuta junto al \(10^5\) de su propia fila.
 
-Aplica ahora el pivoteo parcial escalado:
+El pivoteo parcial escalado compara cada entrada con su propia fila:
 - Escalas de fila: \(s_1 = \max(10, 10^5) = 10^5\), \(s_2 = \max(1, 1) = 1\).
 - Razones relativas en la columna \(1\):
 \[
 \text{Fila 1: } \frac{\lvert 10 \rvert}{10^5} = 10^{-4}, \qquad
 \text{Fila 2: } \frac{\lvert 1 \rvert}{1} = 1.
 \]
-Como \(1 > 10^{-4}\), el pivoteo parcial escalado ve de inmediato que la entrada de la fila \(1\) es diminuta en la escala de su propia fila, intercambia \(R_1 \leftrightarrow R_2\) y recupera \((\hat{x}_1, \hat{x}_2) = (1.00, 1.00)\) con exactitud.
+Como \(1 > 10^{-4}\), intercambia \(R_1 \leftrightarrow R_2\), y la respuesta calculada vuelve a ser \((1.00, 1.00)\).
 
 [QUESTION 2]
 [ANSWER: D]
@@ -130,6 +133,9 @@ para obtener \(PA = LU\) (con \(L\) triangular inferior unitaria). ¿Cuáles son
 (C) \(P = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ 0.5 & 1 & 0 \\ -0.25 & -0.5 & 1 \end{bmatrix}\)
 (D) \(P = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 0.25 & 0.5 & 1 \end{bmatrix}\)
 (E) \(P = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 0.25 & 0.5 & 1 \end{bmatrix}\)
+[WHY]
+La entrada mayor de la columna \(1\) es \(-4\), así que la fila \(3\) sube. Los multiplicadores son \(\frac{-1}{-4} = 0.25\) para la segunda fila y \(\frac{2}{-4} = -0.5\) para la tercera. En la columna \(2\) los candidatos son ahora \(2\) y \(4\), así que las filas \(2\) y \(3\) se intercambian junto con sus multiplicadores: \(-0.5\) queda encima de \(0.25\). Por último, \(l_{32} = \frac{2}{4} = 0.5\). Dejar \(0.25\) encima de \(-0.5\) olvida mover los multiplicadores. Un multiplicador de \(2\) muestra que se omitió el segundo intercambio.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -145,25 +151,28 @@ A = \begin{bmatrix} 5 & 5000 & 10 \\ 3 & 6 & 1 \\ -2 & 1 & 0 \end{bmatrix},
 (C) Pivoteo parcial simple: Fila \(3\); pivoteo parcial escalado: Fila \(1\)
 (D) Pivoteo parcial simple: Fila \(1\); pivoteo parcial escalado: Fila \(1\)
 (E) Pivoteo parcial simple: Fila \(2\); pivoteo parcial escalado: Fila \(3\)
+[WHY]
+El pivoteo simple compara \(5\), \(3\) y \(2\), y elige la fila \(1\). El pivoteo escalado divide cada uno entre la mayor entrada de su fila: \(\frac{5}{5000} = 0.001\), \(\frac{3}{6} = 0.5\) y \(\frac{2}{2} = 1\). Gana la fila \(3\). La fila \(2\) es tentadora porque \(3 > 2\), pero una vez descartada la fila \(1\) siguen contando las razones, no los tamaños.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Sistemas mal condicionados y la trampa del residuo pequeño ===
 
-En la Sección 1, el sistema \(\begin{bmatrix} 0.0001 & 1 \\ 1 & 1 \end{bmatrix} \mathbf{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}\) estaba completamente bien condicionado: sus dos ecuaciones representan rectas casi perpendiculares (pendientes \(-0.0001\) y \(-1\)), por lo que cambios diminutos en los datos de entrada producen cambios diminutos en la solución exacta. El fallo sin pivoteo fue una inestabilidad algorítmica —un mal orden de eliminación, curado por completo mediante el pivoteo—.
+En la Sección 1 el sistema en sí era sano. Sus dos rectas tienen pendientes \(-0.0001\) y \(-1\), así que se cortan con un ángulo de unos \(45^\circ\), y un cambio pequeño en los números mueve poco el punto de corte. El problema venía del orden de los pasos, y un intercambio lo resolvió.
 
-Contrasta ahora eso con un sistema intrínsecamente mal condicionado, donde el problema mismo es hipersensible a cambios diminutos en \(A\) o \(\mathbf{b}\), incluso en aritmética exacta. Considera el sistema \(2 \times 2\)
+Otros sistemas son sensibles por sí mismos: un cambio diminuto en \(A\) o \(\mathbf{b}\) mueve mucho la solución exacta. Se llaman mal condicionados. Considera
 \[
 \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}.
 \]
-Las dos rectas \(x_1 + x_2 = 2\) (pendiente \(-1\)) y \(x_1 + 1.05 x_2 = 2.05\) (pendiente \(-1/1.05 \approx -0.952\)) son casi paralelas. En \(d = 0\), la intersección exacta es \((x_1, x_2) = (1, 1)\).
+Las rectas \(x_1 + x_2 = 2\) y \(x_1 + 1.05 x_2 = 2.05\) tienen pendientes \(-1\) y aproximadamente \(-0.952\), así que son casi paralelas. Se cortan en \((1, 1)\).
 
-Ahora perturbe la segunda entrada del lado derecho por una cantidad diminuta \(d\): \(\mathbf{b}(d) = \begin{bmatrix} 2 \\ 2.05 + d \end{bmatrix}\). Restar la ecuación \(1\) de la ecuación \(2\) da \(0.05 x_2 = 0.05 + d\), por lo que la solución exacta del sistema perturbado es
+Ahora cambia la segunda constante en una pequeña cantidad \(d\), a \(2.05 + d\). Restar la primera ecuación a la segunda da \(0.05 x_2 = 0.05 + d\), así que la solución exacta es
 \[
 x_2 = 1 + 20 d, \qquad x_1 = 1 - 20 d.
 \]
-Toda perturbación diminuta \(d\) se amplifica por un factor de \(20\). Fijar \(d = 0.05\) cambia \(b_2\) en menos del \(2.5\%\) (de \(2.05\) a \(2.10\)), pero desplaza la intersección exacta desde \((1, 1)\) hasta \((0, 2)\), un cambio del \(100\%\) en ambas coordenadas. Y si \(1.05\) fuera \(1.001\), el factor de amplificación saltaría de \(20\) a \(1000\).
+El cambio \(d\) se multiplica por \(20\). Con \(d = 0.05\), la constante pasa de \(2.05\) a \(2.10\), menos de un \(2.5\%\), pero la solución salta de \((1, 1)\) a \((0, 2)\). Si la entrada \(1.05\) fuera \(1.001\), el factor sería \(1000\).
 
-Arrastra el deslizador \(d\) abajo: observa cómo la segunda recta apenas parece moverse, mientras que la intersección se dispara bruscamente a lo largo de la primera recta.
+Arrastra el deslizador \(d\). La segunda recta apenas se mueve, pero el punto de corte se desliza lejos sobre la primera.
 
 [GRAPH]
 type: function2d
@@ -181,9 +190,9 @@ segment: 1, 1, 1 - 20*d, 1 + 20*d | color: #6b7280 | dashed: true
 slider: d | range: -0.05, 0.05 | init: 0.04 | step: 0.01
 [/GRAPH]
 
-Ninguna estrategia de pivoteo puede borrar el mal condicionamiento intrínseco: el pivoteo evita que el algoritmo inyecte error adicional innecesario, pero una vez que las mediciones de entrada o el redondeo introducen siquiera una perturbación diminuta en \(A\) o \(\mathbf{b}\), la solución exacta del problema perturbado ya se ha desplazado drásticamente. (La medición cuantitativa formal de esta sensibilidad mediante números de condición de normas matriciales \(\kappa(A)\) y valores singulares se desarrolla en módulos posteriores de álgebra lineal numérica y de productos internos.)
+El pivoteo no puede arreglar esto. Evita agregar errores innecesarios, pero aquí es la propia solución exacta la que se mueve cuando los datos cambian un poco. Cursos posteriores miden esta sensibilidad con un número, el número de condición \(\kappa(A)\).
 
-El mal condicionamiento también produce una de las trampas más peligrosas en el cálculo práctico: confiar ciegamente en el residuo.
+El mal condicionamiento también vuelve poco fiable una comprobación natural. Solemos probar una solución aproximada sustituyéndola y mirando lo que sobra, llamado residuo.
 
 [CALLOUT]
 id: small-residual-trap
@@ -195,17 +204,17 @@ Dada una solución candidata \(\hat{\mathbf{x}}\) de \(A\mathbf{x} = \mathbf{b}\
 \[
 \mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}} = A\mathbf{x} - A\hat{\mathbf{x}} = A\mathbf{e}.
 \]
-Cuando \(A\) está mal condicionada (cercana a una matriz singular), existen vectores no nulos grandes \(\mathbf{e}\) que \(A\) casi aniquila, haciendo que \(A\mathbf{e}\) sea diminuto aun cuando \(\mathbf{e}\) sea enorme. Por lo tanto, un residuo pequeño \(\mathbf{r}\) solo demuestra que \(\hat{\mathbf{x}}\) resuelve un problema cercano \(A\hat{\mathbf{x}} = \mathbf{b} - \mathbf{r}\), no que \(\hat{\mathbf{x}}\) esté cerca de la solución verdadera \(\mathbf{x}\).
+Si \(A\) está cerca de una matriz singular, hay vectores grandes \(\mathbf{e}\) para los que \(A\mathbf{e}\) es diminuto. Así que un residuo pequeño muestra que \(\hat{\mathbf{x}}\) resuelve exactamente el sistema cercano \(A\hat{\mathbf{x}} = \mathbf{b} - \mathbf{r}\). No muestra que \(\hat{\mathbf{x}}\) esté cerca de \(\mathbf{x}\).
 [/CALLOUT]
 
-Ve [REF: small-residual-trap | esta trampa] en acción sobre nuestro sistema exacto \(2 \times 2\) \(A = \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix}\), \(\mathbf{b} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}\) (solución verdadera \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\)). Supón que alguien te entrega la aproximación terriblemente inexacta \(\hat{\mathbf{x}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\) (con un error enorme \(\mathbf{e} = \mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\), errónea en \(100\%\) en cada componente). Calcula su residuo:
+Esta es [REF: small-residual-trap | la trampa] con \(A = \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix}\) y \(\mathbf{b} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}\), cuya solución es \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). Supón que alguien propone \(\hat{\mathbf{x}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\). El error es \(\mathbf{e} = \mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\), tan grande como la propia solución. Pero el residuo es
 \[
 \mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}
 = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix} - \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix} \begin{bmatrix} 0 \\ 2 \end{bmatrix}
 = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix} - \begin{bmatrix} 2 \\ 2.10 \end{bmatrix}
 = \begin{bmatrix} 0 \\ -0.05 \end{bmatrix}.
 \]
-El residuo es \(20\) veces menor que el error verdadero porque \(\mathbf{e} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\) yace justo en el espacio nulo de la matriz singular cercana \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\). Sustituir \(\hat{\mathbf{x}}\) de vuelta en \(A\mathbf{x} = \mathbf{b}\) y observar una discrepancia diminuta puede adormecer a un solucionador descuidado y hacerle confiar en una respuesta completamente errónea.
+La mayor entrada del residuo es \(20\) veces menor que la del error. La razón es que \(\begin{bmatrix} 1 \\ -1 \end{bmatrix}\) está en el espacio nulo de \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\), una matriz singular muy cercana a \(A\). Quien mirara solo el residuo aceptaría una respuesta equivocada.
 
 [TABLE]
 Modo de fallo | Causa raíz | Indicio diagnóstico | Remedio
@@ -228,6 +237,9 @@ cuya solución exacta es \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). 
 (C) \(\mathbf{r} = \begin{bmatrix} 0 \\ -0.01 \end{bmatrix}\); como \(\mathbf{r} \neq \mathbf{0}\), la matriz \(A\) debe ser singular
 (D) \(\mathbf{r} = \begin{bmatrix} -2 \\ 1 \end{bmatrix}\); el residuo siempre es igual al error verdadero \(\mathbf{x} - \hat{\mathbf{x}}\)
 (E) \(\mathbf{r} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}\); el sistema tiene infinitas soluciones
+[WHY]
+Sustituye: \(A\hat{\mathbf{x}} = \begin{bmatrix} 3 \\ 3 \end{bmatrix}\), así que \(\mathbf{r} = \begin{bmatrix} 3 \\ 3.01 \end{bmatrix} - \begin{bmatrix} 3 \\ 3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0.01 \end{bmatrix}\). El error es \(\mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ 1 \end{bmatrix} - \begin{bmatrix} 3 \\ 0 \end{bmatrix} = \begin{bmatrix} -2 \\ 1 \end{bmatrix}\), cientos de veces mayor. Esperar que el error también sea de alrededor de \(0.01\) sería razonable si \(A\) no fuera casi singular. Aquí las filas son casi iguales, y \(A\) lleva \(\begin{bmatrix} -2 \\ 1 \end{bmatrix}\) casi a cero. Esta es [REF: small-residual-trap | la trampa del residuo pequeño].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -243,6 +255,9 @@ cuya solución exacta es \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). 
 (C) \(\begin{bmatrix} 2 \\ 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 \\ 2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0.5 \\ 1.5 \end{bmatrix}\)
+[WHY]
+La nueva segunda ecuación es \(x_1 + 1.005x_2 = 2.01\). Restar la primera deja \(0.005 x_2 = 0.01\), así que \(x_2 = 2\) y \(x_1 = 0\). Un cambio de medio por ciento en una entrada movió la solución de \((1, 1)\) a \((0, 2)\). Respuestas como \((0.995, 1.005)\) suponen que un cambio pequeño en los datos da un cambio pequeño en la solución, y eso falla con rectas casi paralelas.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -254,4 +269,7 @@ Supón que una matriz invertible \(n \times n\) \(A\) se factoriza como \(PA = L
 (C) El pivoteo parcial garantiza que cada entrada pivote diagonal de \(U\) satisface \(\lvert u_{ii} \rvert \ge 1\)
 (D) El pivoteo parcial garantiza que siempre que el residuo \(\mathbf{b} - A\hat{\mathbf{x}}\) sea pequeño, el error de la solución \(\mathbf{x} - \hat{\mathbf{x}}\) también debe ser pequeño
 (E) El pivoteo parcial solo es necesario cuando aparece un \(0\) literal en una posición pivote; cualquier pivote no nulo produce idéntica exactitud en punto flotante
+[WHY]
+Elegir como pivote la mayor entrada de la columna hace que todo multiplicador tenga tamaño \(1\) como máximo. Eso controla el error que agrega el método. No puede cambiar lo sensible que es el sistema: si \(A\) está mal condicionada, cambios pequeños en los datos siguen moviendo mucho la solución. Tampoco acota los pivotes por debajo, porque todas las entradas de una columna pueden ser pequeñas. Y [REF: small-residual-trap | un residuo pequeño] sigue probando poco.
+[/WHY]
 [/BONUS]

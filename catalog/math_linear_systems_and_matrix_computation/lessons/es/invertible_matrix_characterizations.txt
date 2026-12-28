@@ -1,8 +1,8 @@
 === SECTION 1: El Teorema de la Matriz Invertible ===
 
-A lo largo de las lecciones anteriores, hemos acumulado muchas preguntas aparentemente distintas sobre una matriz cuadrada \(n \times n\) \(A\): ¿Existe \(A^{-1}\)? ¿Se reduce \(A\) a \(I_n\)? ¿Tiene \(A\mathbf{x} = \mathbf{0}\) únicamente la solución trivial? ¿Son sus columnas linealmente independientes? ¿Generan sus columnas todo \(\mathbb{R}^n\)? ¿Tiene \(A\) una inversa por la izquierda o una inversa por la derecha? ¿Es invertible \(A^T\)?
+Hemos hecho muchas preguntas sobre una matriz cuadrada \(A\). ¿Existe \(A^{-1}\)? ¿Se reduce \(A\) a \(I_n\)? ¿Tiene \(A\mathbf{x} = \mathbf{0}\) solo la solución trivial? ¿Son independientes las columnas? ¿Generan \(\mathbb{R}^n\)? ¿Tiene \(A\) una inversa por la izquierda, o por la derecha? ¿Es invertible \(A^T\)?
 
-Para una matriz rectangular con \(m \neq n\), estas preguntas se separan: las columnas pueden ser independientes sin generar \(\mathbb{R}^m\), o generar \(\mathbb{R}^m\) sin ser independientes. Para una matriz cuadrada \(n \times n\), ocurre algo extraordinario: todas estas diez propiedades colapsan en una única equivalencia de todo o nada. O bien todas se cumplen para \(A\), o bien todas y cada una de ellas fallan.
+Para una matriz rectangular, las respuestas pueden diferir: sus columnas pueden ser independientes sin generar, o generar sin ser independientes. Para una matriz cuadrada, todas estas preguntas tienen la misma respuesta. Si se cumple una de las propiedades, se cumplen todas.
 
 [CALLOUT]
 id: imt-theorem
@@ -24,19 +24,19 @@ Sea \(A\) una matriz cuadrada \(n \times n\). Los diez enunciados siguientes son
 (10) \(A^T\) es invertible.
 [/CALLOUT]
 
-Observa el alcance de [REF: imt-theorem | este teorema]: cursos posteriores añaden caracterizaciones adicionales con determinantes (\(\det(A) \neq 0\)), valores propios no nulos e isomorfismos abstractos de aplicaciones lineales, pero los diez enunciados computacionales y de sistemas lineales anteriores pueden demostrarse por completo desde ahora utilizando únicamente reducción por filas, linealidad y matrices elementales.
+Cursos posteriores agregan más condiciones a [REF: imt-theorem | esta lista], sobre determinantes y valores propios. Las diez de aquí solo necesitan lo que ya tenemos: reducción por filas, linealidad y matrices elementales.
 
-Demostremos la red completa de implicaciones mediante tres cadenas cortas.
+No hace falta demostrar cada par por separado. Si las implicaciones forman un ciclo, cada afirmación lleva a todas las demás. Necesitamos tres cadenas cortas.
 
 Cadena 1: \((1) \implies (8) \implies (4) \implies (3) \implies (2) \implies (7) \implies (1)\).
 - \((1) \implies (8)\): Si \(A\) es invertible, toma \(C = A^{-1}\); entonces \(CA = I_n\).
 - \((8) \implies (4)\): Supón que \(CA = I_n\) y \(A\mathbf{x} = \mathbf{0}\). Multiplicar por la izquierda por \(C\) da \(\mathbf{x} = I_n \mathbf{x} = (CA)\mathbf{x} = C(A\mathbf{x}) = C\mathbf{0} = \mathbf{0}\), por lo que \(A\mathbf{x} = \mathbf{0}\) tiene únicamente la solución trivial.
 - \((4) \implies (3)\): Si \(A\mathbf{x} = \mathbf{0}\) tiene únicamente la solución trivial, no hay variables libres, de modo que cada una de las \(n\) columnas de \(A\) contiene un pivote; por ende, \(A\) tiene \(n\) posiciones pivote.
-- \((3) \implies (2)\): Una matriz \(n \times n\) en RREF con \(n\) pivotes tiene un \(1\) principal en cada fila y en cada columna, desplazándose estrictamente hacia la derecha por la diagonal principal \((1,1), (2,2), \dots, (n,n)\), con ceros por encima y por debajo de cada \(1\) principal. Esa matriz es literalmente \(I_n\).
+- \((3) \implies (2)\): Con \(n\) pivotes en \(n\) filas y \(n\) columnas, cada fila y cada columna de la RREF contiene un \(1\) principal. Los \(1\) principales deben avanzar a la derecha en cada fila, así que llenan la diagonal, y todo lo demás es \(0\). Esa matriz es \(I_n\).
 - \((2) \implies (7)\): Como \(\operatorname{RREF}(A) = I_n\), existen matrices elementales \(E_1, \dots, E_k\) con \(E_k \cdots E_1 A = I_n\). Multiplicar por la izquierda por \(E_1^{-1} \cdots E_k^{-1}\) expresa \(A = E_1^{-1} \cdots E_k^{-1}\), un producto de matrices elementales.
 - \((7) \implies (1)\): Toda matriz elemental es invertible, y un producto de matrices invertibles es invertible (con inversa obtenida invirtiendo el orden e invirtiendo cada factor). Por tanto, \(A\) es invertible.
 
-Ese único ciclo ya demuestra que \((1), (2), (3), (4), (7), (8)\) son todos equivalentes.
+Este ciclo muestra que \((1), (2), (3), (4), (7)\) y \((8)\) son equivalentes.
 
 Cadena 2: Conectar \((1), (6), (5), (9)\) de vuelta al ciclo.
 - \((1) \implies (6) \implies (5)\): Si \(A\) es invertible, \(\mathbf{x} = A^{-1}\mathbf{b}\) es la solución única de \(A\mathbf{x} = \mathbf{b}\) para todo \(\mathbf{b} \in \mathbb{R}^n\), de modo que, en particular, \(A\mathbf{x} = \mathbf{b}\) es siempre consistente.
@@ -48,11 +48,11 @@ Cadena 2: Conectar \((1), (6), (5), (9)\) de vuelta al ciclo.
 cuya última fila es \(\begin{bmatrix} 0 & \cdots & 0 & \mid & 1 \end{bmatrix}\). Por lo tanto, \(A\mathbf{x} = \mathbf{b}\) es inconsistente, así que (5) falla.
 
 Cadena 3: \((1) \iff (10)\).
-Ya demostramos en la lección anterior que si \(A\) es invertible entonces \(A^T\) es invertible con \((A^T)^{-1} = (A^{-1})^T\). Recíprocamente, si \(A^T\) es invertible, aplicar exactamente el mismo hecho a \(A^T\) muestra que \((A^T)^T = A\) es invertible.
+La lección anterior mostró que si \(A\) es invertible, también lo es \(A^T\), con \((A^T)^{-1} = (A^{-1})^T\). Aplicar el mismo hecho a \(A^T\) da el otro sentido, porque \((A^T)^T = A\).
 
-Cada una de las implicaciones ha quedado completa.
+Las diez afirmaciones quedan así conectadas.
 
-Geométricamente en \(\mathbb{R}^2\), la equivalencia entre [REF: imt-theorem.4 | la independencia de las columnas (4)] y [REF: imt-theorem.5 | el generado de las columnas (5)] es visible de inmediato. Compara la matriz invertible \(A_1 = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}\) con la matriz singular \(A_2 = \begin{bmatrix} 2 & -1 \\ 1 & -0.5 \end{bmatrix}\). Para \(A_1\), las dos columnas no colineales son independientes y generan todo \(\mathbb{R}^2\), alcanzando \(\mathbf{b} = (1, 3)\) de manera única como \(1\mathbf{a}_1 + 1\mathbf{a}_2\). En el instante en que la segunda columna se vuelve paralela a la primera (como en \(A_2\)), la independencia y la capacidad de generar se rompen exactamente al mismo tiempo: las columnas colapsan sobre la única recta \(x_2 = \frac{1}{2} x_1\), dejando a \(\mathbf{b} = (1, 3)\) completamente inalcanzable a la vez que producen la dependencia no trivial \(\mathbf{a}_1 + 2\mathbf{a}_2 = \mathbf{0}\).
+En \(\mathbb{R}^2\) podemos ver por qué [REF: imt-theorem.4 | la independencia] y [REF: imt-theorem.5 | generar el plano] van juntas. Las columnas de \(A_1 = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}\) apuntan en direcciones distintas. Son independientes, y alcanzan cada punto del plano de exactamente una manera: por ejemplo, \((1, 3) = \mathbf{a}_1 + \mathbf{a}_2\). En \(A_2 = \begin{bmatrix} 2 & -1 \\ 1 & -0.5 \end{bmatrix}\) la segunda columna es paralela a la primera. Ese único cambio rompe ambas propiedades. Las columnas son dependientes, \(\mathbf{a}_1 + 2\mathbf{a}_2 = \mathbf{0}\), y solo alcanzan la recta \(x_2 = \frac{1}{2} x_1\), que no pasa por \((1, 3)\).
 
 [GRAPH]
 type: parametric2d
@@ -79,11 +79,14 @@ Sea \(A\) una matriz \(4 \times 4\), y supón que para un vector particular \(\m
 (C) \(A^T\) es invertible aunque \(A\) no lo sea
 (D) \(A\) tiene una inversa por la derecha \(D\) que satisface \(AD = I_4\), pero ninguna inversa por la izquierda
 (E) \(A\) debe ser la matriz nula \(4 \times 4\)
+[WHY]
+Si \(A\) fuera invertible, \(A\mathbf{x} = \mathbf{b}_0\) tendría exactamente una solución. Tiene dos, así que \(A\) es singular y falla cada condición [REF: imt-theorem | del teorema], incluida la consistencia para todo lado derecho. Entonces algún \(\mathbf{c}\) no tiene solución. Eso no dice que falle todo \(\mathbf{c}\) no nulo: si \(\mathbf{b}_0 \neq \mathbf{0}\), es un vector no nulo que sí tiene soluciones. Para una matriz cuadrada, la inversa por la derecha y la invertibilidad de \(A^T\) fallan junto con lo demás.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Inversas unilaterales y productos de matrices cuadradas ===
 
-Observa con atención [REF: imt-theorem.8 | la condición (8)] y [REF: imt-theorem.9 | la condición (9)] del Teorema de la Matriz Invertible. Entregan una de las mayores ventajas para ahorrar tiempo en el álgebra de matrices:
+Las condiciones [REF: imt-theorem.8 | (8)] y [REF: imt-theorem.9 | (9)] ahorran mucho trabajo. La definición de inversa pide dos productos, pero para matrices cuadradas basta uno:
 
 [CALLOUT]
 id: one-sided-square
@@ -96,13 +99,13 @@ Sean \(A\) y \(B\) matrices cuadradas \(n \times n\).
 (2) Si \(AB\) es invertible, entonces ambos factores cuadrados \(A\) y \(B\) son individualmente invertibles.
 [/CALLOUT]
 
-Verifiquemos ambas partes directamente a partir de [REF: imt-theorem | el Teorema de la Matriz Invertible].
+Ambas partes salen directamente del [REF: imt-theorem | teorema].
 - Para [REF: one-sided-square.1 | la parte (1)]: si \(BA = I_n\), entonces \(A\) tiene una inversa por la izquierda, de modo que por [REF: imt-theorem.8 | \((8) \implies (1)\)], \(A\) es invertible. Multiplicar \(BA = I_n\) por la derecha por \(A^{-1}\) da entonces \(B = B(A A^{-1}) = (BA)A^{-1} = I_n A^{-1} = A^{-1}\). Por lo tanto, \(AB = A A^{-1} = I_n\) automáticamente.
 - Para [REF: one-sided-square.2 | la parte (2)]: supón que \(AB\) es invertible y define \(M = (AB)^{-1}\). Entonces:
   - \((AB)M = I_n \implies A(BM) = I_n\), así que \(A\) tiene una inversa por la derecha \(BM\) y, por ende, \(A\) es invertible.
   - \(M(AB) = I_n \implies (MA)B = I_n\), así que \(B\) tiene una inversa por la izquierda \(MA\) y, por ende, \(B\) es invertible.
 
-Nunca apliques [REF: one-sided-square | este corolario] a matrices no cuadradas (rectangulares). He aquí un contraejemplo concreto que muestra por qué el carácter cuadrado es esencial. Toma
+[REF: one-sided-square | Este resultado] es falso para matrices rectangulares. Toma
 \[
 A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix} \quad (2 \times 3), \qquad
 D = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix} \quad (3 \times 2).
@@ -111,11 +114,11 @@ Multiplicar en un orden da
 \[
 AD = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I_2,
 \]
-de modo que \(A\) sí tiene una inversa por la derecha \(D\) (y, por consiguiente, \(A\mathbf{x} = \mathbf{b}\) es consistente para todo \(\mathbf{b} \in \mathbb{R}^2\)). Sin embargo, invertir el orden da
+así que \(D\) es una inversa por la derecha de \(A\), y \(A\mathbf{x} = \mathbf{b}\) es consistente para todo \(\mathbf{b} \in \mathbb{R}^2\). En el otro orden,
 \[
 DA = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix} \neq I_3.
 \]
-De hecho, \(A\) no puede tener ninguna inversa por la izquierda \(C\) (de tamaño \(3 \times 2\)): el vector no nulo \(\mathbf{v} = \begin{bmatrix} -2 \\ 1 \\ 1 \end{bmatrix}\) satisface \(A\mathbf{v} = \mathbf{0}\), así que si existiera \(CA = I_3\) obtendríamos \(\mathbf{v} = I_3 \mathbf{v} = C(A\mathbf{v}) = C\mathbf{0} = \mathbf{0}\), una contradicción.
+Tampoco puede servir otra matriz como inversa por la izquierda. El vector \(\mathbf{v} = \begin{bmatrix} -2 \\ 1 \\ 1 \end{bmatrix}\) cumple \(A\mathbf{v} = \mathbf{0}\). Si alguna \(C\) tuviera \(CA = I_3\), entonces \(\mathbf{v} = C(A\mathbf{v}) = C\mathbf{0} = \mathbf{0}\), lo cual es falso.
 
 [QUESTION 2]
 [ANSWER: A]
@@ -126,6 +129,9 @@ Supón que \(A\), \(B\) y \(C\) son matrices cuadradas \(n \times n\) que satisf
 (C) \(A\) y \(C\) son invertibles, pero \(B\) puede ser singular
 (D) \(A\) y \(B\) deben conmutar (\(AB = BA\))
 (E) \(A\), \(B\) y \(C\) deben ser todas matrices diagonales
+[WHY]
+Agrupa el producto como \(A(BC) = I_n\). Por [REF: one-sided-square.1 | el resultado unilateral], \(BC\) es la inversa de \(A\), así que también \((BC)A = I_n\). Reagrupa: \(B(CA) = I_n\), y por lo tanto \(B^{-1} = CA\). Leer \(B^{-1} = AC\) en la ecuación original conserva las letras en el orden en que estaban escritas, pero es \(CA\) lo que queda junto a \(B\). En ningún momento hace falta que conmuten.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -142,11 +148,14 @@ Observa que \(AD = I_2\). ¿Qué enunciado es verdadero?
 (C) \(A\mathbf{x} = \mathbf{0}\) tiene únicamente la solución trivial \(\mathbf{x} = \mathbf{0}\)
 (D) \(A\mathbf{x} = \mathbf{b}\) tiene una solución única para todo \(\mathbf{b} \in \mathbb{R}^2\)
 (E) \(D\mathbf{y} = \mathbf{c}\) es consistente para todo \(\mathbf{c} \in \mathbb{R}^3\)
+[WHY]
+Dado \(\mathbf{b}\), toma \(\mathbf{x} = D\mathbf{b}\). Entonces \(A\mathbf{x} = (AD)\mathbf{b} = \mathbf{b}\), así que el sistema siempre es consistente. Pero \(A\) tiene tres columnas y solo dos pivotes, así que \(A\mathbf{x} = \mathbf{0}\) tiene soluciones no triviales como \((-2, 1, 1)\). Eso descarta la unicidad y cualquier inversa por la izquierda. Concluir \(DA = I_3\) a partir de \(AD = I_2\) usa [REF: one-sided-square | una regla para matrices cuadradas], y estas no lo son.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Elegir la prueba de invertibilidad más rápida ===
 
-En la práctica, [REF: imt-theorem | el Teorema de la Matriz Invertible] te permite elegir el criterio que responda un problema en la menor cantidad de pasos, en lugar de ejecutar a ciegas la inversión completa de Gauss-Jordan sobre \([A \mid I_n]\).
+[REF: imt-theorem | El teorema] te da diez maneras de comprobar la invertibilidad. Usa la que mejor se ajuste a lo que sabes. Reducir \([A \mid I_n]\) por completo rara vez es la más corta.
 
 [TABLE]
 Información dada sobre la matriz \(n \times n\) \(A\) | Criterio del TMI más rápido de aplicar | Veredicto
@@ -157,11 +166,11 @@ Se conoce una identidad algebraica como \(A(A^2 + 3I_n) = I_n\) | Inversa unilat
 Matriz triangular superior o inferior | Conteo de pivotes a lo largo de la diagonal (criterio (3)) | Invertible sii toda entrada diagonal es no nula
 [/TABLE]
 
-Apliquemos esta estrategia del criterio más rápido a un problema concreto con parámetro: ¿para qué valores de \(k\) es invertible
+Este es un problema con un parámetro. ¿Para qué valores de \(k\) la matriz
 \[
 M = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 4 & k \end{bmatrix}
-\]?
-En lugar de calcular \(M^{-1}\), simplemente reduce \(M\) a REF y cuenta los pivotes.
+\]
+es invertible? No hace falta calcular \(M^{-1}\). Reduce \(M\) a REF y cuenta los pivotes:
 \[
 \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 4 & k \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 - R_1}}
@@ -169,22 +178,26 @@ En lugar de calcular \(M^{-1}\), simplemente reduce \(M\) a REF y cuenta los piv
 \xrightarrow{R_3 \leftarrow R_3 - 2 R_2}
 \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & k - 3 \end{bmatrix}.
 \]
-La matriz tiene \(3\) posiciones pivote si y solo si \(k - 3 \neq 0\), es decir, \(k \neq 3\). Por [REF: imt-theorem.3 | el criterio (3)], \(M\) es invertible para todo \(k \neq 3\) y singular cuando \(k = 3\). Observa que nunca tocamos \(I_3\) ni la fase de eliminación hacia atrás.
+Hay tres pivotes exactamente cuando \(k - 3 \neq 0\). Por [REF: imt-theorem.3 | la condición (3)], \(M\) es invertible para todo \(k \neq 3\) y singular para \(k = 3\). La fase hacia atrás no hizo falta.
 
-Ten cuidado de no sacar conclusiones apresuradas durante la eliminación: si aparece un cero en la diagonal en un paso intermedio, revisa las entradas debajo de él en la misma columna antes de declarar singular la matriz; un intercambio de filas podría colocar un pivote no nulo justo en su lugar.
+Un cero en la diagonal a mitad del trabajo no significa que la matriz sea singular. Mira primero las entradas que están debajo: si alguna no es cero, un intercambio de filas la pone en su lugar.
 
 [QUESTION 4]
 [ANSWER: C]
-¿Para qué valores reales de \(k\) es invertible la matriz
+¿Para qué valores reales de \(k\) la matriz
 \[
 A = \begin{bmatrix} 1 & 3 & -1 \\ 2 & 6 & k \\ 0 & 1 & 2 \end{bmatrix}
-\]?
+\]
+es invertible?
 
 (A) Ningún valor real de \(k\) (la matriz es siempre singular)
 (B) Todos los números reales \(k \neq 2\)
 (C) Todos los números reales \(k \neq -2\)
 (D) Solamente \(k = -2\)
 (E) Todos los números reales \(k\)
+[WHY]
+Restar \(2R_1\) a \(R_2\) da \(\begin{bmatrix} 0 & 0 & k + 2 \end{bmatrix}\). El cero del medio no es un problema: intercambia con \(R_3 = \begin{bmatrix} 0 & 1 & 2 \end{bmatrix}\), y los pivotes son \(1\), \(1\) y \(k + 2\). La matriz es invertible exactamente cuando \(k \neq -2\). Decir que es singular para todo \(k\) es detenerse en ese cero sin mirar debajo. El valor \(2\) sale de calcular \(k - 2\) en lugar de \(k - 2(-1)\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -196,6 +209,9 @@ Supón que \(A\), \(B\) y \(C\) son matrices cuadradas \(n \times n\) tales que 
 (C) \(A\) y \(C\) son singulares, y \(B\) es invertible
 (D) \(B\) es invertible, mientras que \(A\) o \(C\) (o ambas) podrían ser invertibles
 (E) Las tres matrices \(A\), \(B\) y \(C\) deben ser singulares
+[WHY]
+Como \(AB\) es invertible, [REF: one-sided-square.2 | ambos factores] lo son: \(A\) y \(B\) son invertibles. Si \(C\) también lo fuera, \(AC\) sería un producto de matrices invertibles, y por tanto invertible. Es singular, así que \(C\) es singular. Puede parecer que la culpa de \(AC\) podría ser de cualquiera de los dos factores, pero el primer producto ya descartó a \(A\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -207,4 +223,7 @@ Supón que \(A\) es una matriz \(3 \times 3\) tal que la ecuación homogénea \(
 (C) Las columnas de \(A\) generan \(\mathbb{R}^3\)
 (D) \(A + I_3\) es invertible
 (E) \(A^2\) es invertible
+[WHY]
+La condición dice que \(A^T\) es invertible, así que \(A\) también lo es, y [REF: imt-theorem | el teorema] da soluciones únicas, factores elementales y columnas que generan. Además \(A^2\) es un producto de matrices invertibles. Con las sumas es distinto. Si \(A = -I_3\), entonces \(A\) es invertible, pero \(A + I_3 = 0\) no lo es. Nada en el teorema habla de sumar matrices.
+[/WHY]
 [/BONUS]

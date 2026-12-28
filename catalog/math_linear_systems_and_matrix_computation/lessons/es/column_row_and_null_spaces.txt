@@ -1,11 +1,11 @@
 === SECTION 1: Tres espacios concretos construidos a partir de una matriz ===
 
-Cuando estudiamos un sistema lineal \(A\mathbf{x} = \mathbf{b}\) para una matriz \(m \times n\) \(A\), reaparecen tres preguntas distintas:
+Tres preguntas sobre una matriz \(A\) de \(m \times n\) vuelven una y otra vez:
 - ¿Qué lados derechos \(\mathbf{b} \in \mathbb{R}^m\) hacen que \(A\mathbf{x} = \mathbf{b}\) sea consistente?
-- ¿Qué vectores de entrada \(\mathbf{x} \in \mathbb{R}^n\) envía \(A\) hacia \(\mathbf{0}\) (controlando la unicidad y el desplazamiento de las soluciones particulares)?
-- ¿Qué ecuaciones lineales en \(\mathbb{R}^n\) pueden formarse combinando las ecuaciones de \(A\mathbf{x} = \mathbf{0}\)?
+- ¿Qué vectores \(\mathbf{x} \in \mathbb{R}^n\) lleva \(A\) a \(\mathbf{0}\)?
+- ¿Qué ecuaciones pueden formarse combinando las ecuaciones de \(A\mathbf{x} = \mathbf{0}\)?
 
-Cada pregunta define un subconjunto concreto de \(\mathbb{R}^m\) o \(\mathbb{R}^n\) construido directamente a partir de \(A\). Antes de pasar a los espacios vectoriales abstractos en cursos posteriores, podemos calcular y comprender por completo estos tres espacios dentro de \(\mathbb{R}^m\) y \(\mathbb{R}^n\) mediante reducción por filas y matrices elementales.
+Cada respuesta es un conjunto de vectores construido a partir de \(A\), y la reducción por filas halla los tres.
 
 [CALLOUT]
 id: three-spaces-def
@@ -33,17 +33,17 @@ Al escribir las filas como vectores \(1 \times n\) (o equivalentemente como los 
 \]
 [/CALLOUT]
 
-Presta mucha atención a dónde vive cada espacio cuando \(m \neq n\):
+Fíjate en dónde vive cada espacio. Cuando \(m \neq n\), no están todos en el mismo lugar:
 - Las columnas de \(A\) tienen \(m\) entradas, así que \(\operatorname{Col}(A)\) vive en \(\mathbb{R}^m\).
 - Las filas de \(A\) tienen \(n\) entradas, así que \(\operatorname{Row}(A)\) vive en \(\mathbb{R}^n\).
 - Las soluciones \(\mathbf{x}\) de \(A\mathbf{x} = \mathbf{0}\) tienen \(n\) entradas (una por cada columna de \(A\)), así que \(\operatorname{Null}(A)\) también vive en \(\mathbb{R}^n\).
 
-Nota además que los tres conjuntos son cerrados bajo combinaciones lineales:
+Los tres conjuntos comparten una propiedad: combinar vectores del conjunto nunca te saca de él.
 - Si \(\mathbf{b}_1 = A\mathbf{x}_1\) y \(\mathbf{b}_2 = A\mathbf{x}_2\) pertenecen a \(\operatorname{Col}(A)\), entonces \(c\mathbf{b}_1 + d\mathbf{b}_2 = A(c\mathbf{x}_1 + d\mathbf{x}_2) \in \operatorname{Col}(A)\) por linealidad de la multiplicación matriz-vector.
 - Toda combinación lineal de combinaciones lineales de filas es nuevamente una combinación lineal de filas, así que \(\operatorname{Row}(A)\) es cerrado bajo combinaciones lineales.
 - Si \(A\mathbf{u} = \mathbf{0}\) y \(A\mathbf{v} = \mathbf{0}\), entonces \(A(c\mathbf{u} + d\mathbf{v}) = cA\mathbf{u} + dA\mathbf{v} = \mathbf{0}\), así que \(\operatorname{Null}(A)\) es cerrado bajo combinaciones lineales (y siempre contiene a \(\mathbf{0}\)).
 
-En cada caso buscamos una descripción compacta del espacio: un conjunto generador linealmente independiente minimal —la menor cantidad posible de vectores que aún generen cada vector del espacio sin redundancia—. Para hallar esos conjuntos, primero debemos hacernos una pregunta crucial: cuando reducimos por filas \(A\) a una forma escalonada \(R\), ¿cuáles de los tres espacios sobreviven sin cambios y cuál se desplaza?
+Queremos describir cada espacio con la menor cantidad posible de vectores: una lista linealmente independiente que lo genere. La reducción por filas nos dará esas listas. Pero antes necesitamos saber cuáles de los tres espacios deja intactos y cuál cambia.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -54,33 +54,36 @@ Sea \(A\) una matriz \(3 \times 5\). ¿Qué enunciado identifica correctamente l
 (C) \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^3\) y \(\operatorname{Null}(A) \subseteq \mathbb{R}^5\)
 (D) \(\operatorname{Col}(A) \subseteq \mathbb{R}^5\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\) y \(\operatorname{Null}(A) \subseteq \mathbb{R}^3\)
 (E) \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\) y \(\operatorname{Null}(A) \subseteq \mathbb{R}^3\)
+[WHY]
+Cuenta entradas. Una matriz \(3 \times 5\) tiene columnas con \(3\) entradas, así que \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\). Sus filas tienen \(5\) entradas, así que \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\). Una solución de \(A\mathbf{x} = \mathbf{0}\) necesita una entrada por cada una de las \(5\) columnas, así que \(\operatorname{Null}(A) \subseteq \mathbb{R}^5\). Poner \(\operatorname{Null}(A)\) en \(\mathbb{R}^3\) confunde la entrada \(\mathbf{x}\) con el resultado \(A\mathbf{x}\), que es el vector con \(3\) entradas.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Qué preservan las operaciones por fila y qué modifican ===
 
-Supón que \(R\) se obtiene a partir de una matriz \(m \times n\) \(A\) mediante una secuencia de operaciones elementales por fila. Por la factorización mediante matrices elementales, existe un producto invertible \(m \times m\) de matrices elementales \(P = E_k \cdots E_1\) tal que
+Supón que las operaciones por fila llevan \(A\) a \(R\). Por la lección sobre matrices elementales, hay una matriz invertible \(P = E_k \cdots E_1\) de \(m \times m\) con
 \[
 R = PA \qquad \text{y equivalentemente} \qquad A = P^{-1} R.
 \]
-Este único par de ecuaciones determina por completo cómo actúan las operaciones por fila sobre los tres espacios.
+Estas dos ecuaciones deciden qué le ocurre a cada espacio.
 
-Primero, verifica \(\operatorname{Null}(A)\). Si \(A\mathbf{x} = \mathbf{0}\), multiplicar por la izquierda por \(P\) da \(R\mathbf{x} = (PA)\mathbf{x} = P(A\mathbf{x}) = P\mathbf{0} = \mathbf{0}\). Recíprocamente, si \(R\mathbf{x} = \mathbf{0}\), multiplicar por la izquierda por \(P^{-1}\) da \(A\mathbf{x} = P^{-1}(R\mathbf{x}) = \mathbf{0}\). Por lo tanto,
+Empieza con \(\operatorname{Null}(A)\). Si \(A\mathbf{x} = \mathbf{0}\), entonces \(R\mathbf{x} = P(A\mathbf{x}) = \mathbf{0}\). Si \(R\mathbf{x} = \mathbf{0}\), entonces \(A\mathbf{x} = P^{-1}(R\mathbf{x}) = \mathbf{0}\). Los dos sistemas tienen las mismas soluciones:
 \[
 \operatorname{Null}(R) = \operatorname{Null}(A).
 \]
 
-Segundo, verifica \(\operatorname{Row}(A)\). Por el punto de vista de combinación de filas de la multiplicación matricial, cada fila de \(R = PA\) es una combinación lineal de las filas de \(A\) (usando las entradas de la fila correspondiente de \(P\) como pesos). Por ende, toda combinación lineal de las filas de \(R\) es también una combinación lineal de las filas de \(A\), lo que significa \(\operatorname{Row}(R) \subseteq \operatorname{Row}(A)\). Invertir los papeles mediante \(A = P^{-1} R\) muestra que cada fila de \(A\) es una combinación lineal de las filas de \(R\), de modo que \(\operatorname{Row}(A) \subseteq \operatorname{Row}(R)\). Juntando ambos resultados,
+Luego, \(\operatorname{Row}(A)\). Cada fila de \(R = PA\) es una combinación de las filas de \(A\), así que \(\operatorname{Row}(R) \subseteq \operatorname{Row}(A)\). Cada fila de \(A = P^{-1}R\) es una combinación de las filas de \(R\), así que \(\operatorname{Row}(A) \subseteq \operatorname{Row}(R)\). En conjunto,
 \[
 \operatorname{Row}(R) = \operatorname{Row}(A).
 \]
 
-Tercero, verifica \(\operatorname{Col}(A)\) —y observa cómo se desplaza—. Considera la matriz \(2 \times 2\)
+El espacio columna es distinto, y basta un ejemplo para mostrarlo:
 \[
 A = \begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}
 \xrightarrow{R_2 \leftarrow R_2 - 2 R_1}
 R = \begin{bmatrix} 1 & 3 \\ 0 & 0 \end{bmatrix}.
 \]
-Las columnas de \(A\) son \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) y \(\begin{bmatrix} 3 \\ 6 \end{bmatrix}\), así que \(\operatorname{Col}(A)\) es la recta \(y = 2x\) que pasa por el origen en \(\mathbb{R}^2\). Tras un reemplazo de fila, las columnas de \(R\) son \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) y \(\begin{bmatrix} 3 \\ 0 \end{bmatrix}\), así que \(\operatorname{Col}(R)\) es el eje horizontal \(y = 0\): una recta completamente distinta. Las operaciones por fila mezclan entradas entre filas, lo cual modifica los vectores columna mismos y, en general, cambia \(\operatorname{Col}(A)\).
+Las columnas de \(A\) son \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) y \(\begin{bmatrix} 3 \\ 6 \end{bmatrix}\), así que \(\operatorname{Col}(A)\) es la recta \(y = 2x\). Las columnas de \(R\) son \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) y \(\begin{bmatrix} 3 \\ 0 \end{bmatrix}\), así que \(\operatorname{Col}(R)\) es el eje horizontal. Una operación por fila mezcla las entradas dentro de cada columna, así que las propias columnas se mueven.
 
 [GRAPH]
 type: parametric2d
@@ -102,17 +105,17 @@ point: 1, 0 | color: #dc2626
 point: 3, 0 | color: #991b1b
 [/GRAPH]
 
-Sin embargo, mira con atención la gráfica anterior: aunque el espacio columna se desplazó de \(b_2 = 2 b_1\) a \(b_2 = 0\), la relación entre las columnas no cambió en absoluto. En \(A\) tenemos \(\mathbf{a}_2 = 3 \mathbf{a}_1\); en \(R\) tenemos \(\mathbf{r}_2 = 3 \mathbf{r}_1\). ¿Por qué?
+Pero algo sí se conservó. En \(A\) la segunda columna es \(3\) veces la primera, y en \(R\) también: \(\mathbf{a}_2 = 3 \mathbf{a}_1\) y \(\mathbf{r}_2 = 3 \mathbf{r}_1\). Esto ocurre siempre.
 
-Porque una relación de dependencia lineal entre las columnas de \(A\),
+Una relación de dependencia entre las columnas de \(A\),
 \[
 c_1 \mathbf{a}_1 + c_2 \mathbf{a}_2 + \cdots + c_n \mathbf{a}_n = \mathbf{0},
 \]
-es literalmente la ecuación matricial \(A\mathbf{c} = \mathbf{0}\) con \(\mathbf{c} = \begin{bmatrix} c_1 & \cdots & c_n \end{bmatrix}^T\). Como \(\operatorname{Null}(A) = \operatorname{Null}(R)\), tenemos
+es la ecuación \(A\mathbf{c} = \mathbf{0}\), donde \(\mathbf{c}\) contiene los pesos. Como \(\operatorname{Null}(A) = \operatorname{Null}(R)\),
 \[
 A\mathbf{c} = \mathbf{0} \iff R\mathbf{c} = \mathbf{0}.
 \]
-En otras palabras, las operaciones por fila nunca cambian qué subconjuntos de columnas son linealmente independientes, ni qué coeficientes expresan una columna dependiente como combinación lineal de columnas anteriores.
+Así que las operaciones por fila conservan toda relación entre las columnas, con los mismos pesos. Las columnas independientes siguen siéndolo, y una columna que era combinación de otras sigue siendo la misma combinación de ellas.
 
 [CALLOUT]
 id: row-op-invariance
@@ -132,24 +135,24 @@ c_1 \mathbf{a}_1 + \cdots + c_n \mathbf{a}_n = \mathbf{0} \iff c_1 \mathbf{r}_1 
 
 === SECTION 3: Extraer conjuntos generadores minimales a partir de RREF ===
 
-Armados con [REF: row-op-invariance | el teorema de invariancia], podemos leer directamente conjuntos generadores linealmente independientes minimales para los tres espacios a partir de una única reducción por filas de \(A\) hasta \(R = \operatorname{RREF}(A)\). Demostremos por qué funciona cada receta y luego apliquemos las tres a una matriz concreta.
+Con [REF: row-op-invariance | este teorema], una sola reducción de \(A\) a \(R = \operatorname{RREF}(A)\) da un conjunto generador minimal de cada espacio. Veremos por qué funciona cada receta y luego usaremos las tres en una misma matriz.
 
 1. Espacio columna \(\operatorname{Col}(A)\): toma las columnas pivote de la matriz original \(A\) (nunca las columnas de \(R\)).
 Sean \(p_1 < p_2 < \cdots < p_r\) los índices de las columnas pivote de \(R = \operatorname{RREF}(A)\).
-- En \(R\), la columna \(p_k\) es el vector unitario estándar \(\mathbf{e}_k\) (un \(1\) en la fila \(k\) y \(0\)'s en todas las demás). Evidentemente \(\{\mathbf{e}_1, \dots, \mathbf{e}_r\}\) es linealmente independiente. Por [REF: row-op-invariance.3 | la invariancia de relaciones entre columnas], las columnas correspondientes \(\{\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\}\) de \(A\) también son linealmente independientes (cualquier relación no trivial \(\sum c_k \mathbf{a}_{p_k} = \mathbf{0}\) obligaría a que \(\sum c_k \mathbf{e}_k = \mathbf{0}\), imposible).
-- Más aún, toda columna no pivote \(\mathbf{r}_j\) de \(R\) tiene ceros debajo de la fila \(r\), de modo que \(\mathbf{r}_j = r_{1j} \mathbf{e}_1 + \cdots + r_{rj} \mathbf{e}_r = r_{1j} \mathbf{r}_{p_1} + \cdots + r_{rj} \mathbf{r}_{p_r}\). Pasar \(\mathbf{r}_j\) al otro lado da una relación de dependencia lineal con pesos \((r_{1j}, \dots, r_{rj}, -1)\). Por [REF: row-op-invariance.3 | la invariancia de relaciones entre columnas], exactamente la misma ecuación se cumple en \(A\):
+- Son independientes. En \(R\), la columna pivote \(p_k\) es \(\mathbf{e}_k\), con \(1\) en la fila \(k\) y \(0\) en las demás, y los vectores \(\mathbf{e}_1, \dots, \mathbf{e}_r\) son independientes. Por [REF: row-op-invariance.3 | la parte (3)], también lo son las columnas correspondientes \(\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\) de \(A\).
+- Generan. Cualquier otra columna de \(R\) tiene ceros debajo de la fila \(r\), así que \(\mathbf{r}_j = r_{1j} \mathbf{e}_1 + \cdots + r_{rj} \mathbf{e}_r = r_{1j} \mathbf{r}_{p_1} + \cdots + r_{rj} \mathbf{r}_{p_r}\). De nuevo por [REF: row-op-invariance.3 | la parte (3)], la misma relación se cumple en \(A\):
 \[
 \mathbf{a}_j = r_{1j} \mathbf{a}_{p_1} + \cdots + r_{rj} \mathbf{a}_{p_r}.
 \]
-Por lo tanto, toda columna de \(A\) es combinación lineal de las columnas pivote de \(A\), de modo que \(\{\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\}\) genera \(\operatorname{Col}(A)\).
+Así que toda columna de \(A\) es combinación de las columnas pivote, y estas generan \(\operatorname{Col}(A)\).
 
 2. Espacio fila \(\operatorname{Row}(A)\): toma las filas no nulas de cualquier REF (o RREF) \(R\) de \(A\).
-- Por [REF: row-op-invariance.2 | la invariancia del espacio fila], \(\operatorname{Row}(A) = \operatorname{Row}(R)\). Descartar las filas completamente nulas de \(R\) no cambia nada, así que las \(r\) filas no nulas \(\mathbf{w}_1^T, \dots, \mathbf{w}_r^T\) de \(R\) generan \(\operatorname{Row}(A)\).
-- ¿Por qué son linealmente independientes esas \(r\) filas no nulas? Supón que \(c_1 \mathbf{w}_1^T + \cdots + c_r \mathbf{w}_r^T = \mathbf{0}^T\). Mira la columna pivote \(p_1\): la fila \(1\) tiene una entrada principal no nula allí, mientras que las filas \(2, \dots, r\) tienen todas \(0\) en la columna \(p_1\). Así que la \(p_1\)-ésima entrada de la combinación obliga a que \(c_1 = 0\). Al avanzar a la columna pivote \(p_2\), solo sobrevive la fila \(2\) entre las filas restantes, forzando \(c_2 = 0\); continuar bajando por la escalera escalonada fuerza \(c_1 = c_2 = \cdots = c_r = 0\).
+- Generan. Por [REF: row-op-invariance.2 | la parte (2)], \(\operatorname{Row}(A) = \operatorname{Row}(R)\), y las filas nulas de \(R\) no aportan nada.
+- Son independientes. Llámalas \(\mathbf{w}_1^T, \dots, \mathbf{w}_r^T\) y supón que \(c_1 \mathbf{w}_1^T + \cdots + c_r \mathbf{w}_r^T = \mathbf{0}^T\). En la columna \(p_1\) solo la fila \(1\) tiene una entrada no nula, así que \(c_1 = 0\). Entre las filas restantes, solo la fila \(2\) tiene una entrada no nula en la columna \(p_2\), así que \(c_2 = 0\). Al bajar por la escalera, todos los pesos son \(0\).
 
 3. Espacio nulo \(\operatorname{Null}(A)\): toma los vectores solución especiales (de variables libres) de \(R\mathbf{x} = \mathbf{0}\).
-- Por [REF: row-op-invariance.1 | la invariancia del espacio nulo], \(\operatorname{Null}(A) = \operatorname{Null}(R)\). Resolver \(R\mathbf{x} = \mathbf{0}\) en forma vectorial paramétrica expresa cada solución como \(\mathbf{x} = t_1 \mathbf{v}_1 + \cdots + t_{n-r} \mathbf{v}_{n-r}\), donde \(\mathbf{v}_k\) se obtiene igualando la \(k\)-ésima variable libre a \(1\) y todas las demás variables libres a \(0\). Así, \(\{\mathbf{v}_1, \dots, \mathbf{v}_{n-r}\}\) genera \(\operatorname{Null}(A)\).
-- ¿Por qué son linealmente independientes \(\mathbf{v}_1, \dots, \mathbf{v}_{n-r}\)? Supón que \(c_1 \mathbf{v}_1 + \cdots + c_{n-r} \mathbf{v}_{n-r} = \mathbf{0}\). En la entrada correspondiente a la \(k\)-ésima variable libre, \(\mathbf{v}_k\) tiene \(1\) y cualquier otro \(\mathbf{v}_j\) (\(j \neq k\)) tiene \(0\), de modo que esa única coordenada da \(c_k = 0\) de inmediato.
+- Generan. Por [REF: row-op-invariance.1 | la parte (1)], \(\operatorname{Null}(A) = \operatorname{Null}(R)\), y la forma vectorial paramétrica escribe toda solución como \(\mathbf{x} = t_1 \mathbf{v}_1 + \cdots + t_{n-r} \mathbf{v}_{n-r}\). Aquí \(\mathbf{v}_k\) sale de poner la \(k\)-ésima variable libre en \(1\) y las demás en \(0\).
+- Son independientes. En la entrada de la \(k\)-ésima variable libre, \(\mathbf{v}_k\) tiene \(1\) y todos los demás tienen \(0\). Así que si \(c_1 \mathbf{v}_1 + \cdots + c_{n-r} \mathbf{v}_{n-r} = \mathbf{0}\), esa entrada dice que \(c_k = 0\).
 
 [CALLOUT]
 id: space-extraction-pitfall
@@ -157,10 +160,10 @@ label: Error frecuente
 title: Nunca tomes las columnas pivote de \(\operatorname{RREF}(A)\) para \(\operatorname{Col}(A)\)
 tone: caution
 
-Las columnas pivote de \(R = \operatorname{RREF}(A)\) te indican qué índices de columna elegir, no los vectores columna mismos. Para \(\operatorname{Col}(A)\), regrese siempre a la matriz original \(A\) y copia esas columnas pivote. (En cambio, para \(\operatorname{Row}(A)\), tomar las filas no nulas de \(R\) es totalmente válido porque las operaciones por fila dejan \(\operatorname{Row}(A)\) invariante.)
+Los pivotes de \(R = \operatorname{RREF}(A)\) te dicen qué columnas elegir. Las columnas mismas deben salir de la matriz original \(A\), porque las operaciones por fila cambian el espacio columna. Para \(\operatorname{Row}(A)\) las filas de \(R\) sirven, porque las operaciones por fila no cambian el espacio fila.
 [/CALLOUT]
 
-Ejecutemos las tres recetas en una matriz concreta \(3 \times 4\):
+Ahora usa las tres recetas en
 \[
 A = \begin{bmatrix} 1 & 2 & -1 & 3 \\ 2 & 4 & 1 & 3 \\ -1 & -2 & 4 & -6 \end{bmatrix}.
 \]
@@ -174,13 +177,13 @@ Reduce por filas \(A\) a RREF:
 \xrightarrow{R_1 \leftarrow R_1 + R_2}
 R = \begin{bmatrix} 1 & 2 & 0 & 2 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-Los pivotes se encuentran en las columnas \(1\) y \(3\) (de modo que \(r = 2\)). Leemos de inmediato los tres conjuntos generadores linealmente independientes minimales:
+Los pivotes están en las columnas \(1\) y \(3\), así que \(r = 2\). De aquí leemos los tres conjuntos:
 - \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\): las columnas \(1\) y \(3\) de la matriz original \(A\):
 \[
 \left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} \right\}.
 \]
-Comprueba directamente la trampa: la columna \(1\) de \(R\) es \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\). ¿Podría \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) pertenecer a \(\operatorname{Col}(A)\)? Intentar \(c_1 \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} + c_2 \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) obliga a \(c_1 = \frac{1}{3}\) y \(c_2 = -\frac{2}{3}\) en las dos primeras filas, lo que produce \(-\frac{1}{3} - \frac{8}{3} = -3 \neq 0\) en la fila \(3\). Así que \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} \notin \operatorname{Col}(A)\): tomar las columnas pivote de \(R\) produciría un vector que ni siquiera pertenece al espacio columna.
-Verifica también las relaciones entre columnas no pivote predichas por \(R\): la columna \(2\) de \(R\) es \(2\mathbf{r}_1\), y en efecto \(\mathbf{a}_2 = 2\mathbf{a}_1\); la columna \(4\) de \(R\) es \(2\mathbf{r}_1 - \mathbf{r}_3\), y en efecto \(2\begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} - \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \\ -6 \end{bmatrix} = \mathbf{a}_4\).
+¿Habría servido la columna \(1\) de \(R\)? Necesitaríamos \(c_1 \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} + c_2 \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\). Las dos primeras filas dan \(c_1 = \frac{1}{3}\) y \(c_2 = -\frac{2}{3}\), pero entonces la fila \(3\) da \(-\frac{1}{3} - \frac{8}{3} = -3\) en lugar de \(0\). Así que \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) ni siquiera está en \(\operatorname{Col}(A)\).
+Las relaciones entre columnas sí se trasladan. En \(R\), la columna \(2\) es \(2\mathbf{r}_1\), y en \(A\) tenemos \(\mathbf{a}_2 = 2\mathbf{a}_1\). En \(R\), la columna \(4\) es \(2\mathbf{r}_1 - \mathbf{r}_3\), y en \(A\) tenemos \(2\begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} - \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \\ -6 \end{bmatrix} = \mathbf{a}_4\).
 - \(\operatorname{Row}(A) \subseteq \mathbb{R}^4\): las dos filas no nulas de \(R\):
 \[
 \left\{ \begin{bmatrix} 1 & 2 & 0 & 2 \end{bmatrix},\; \begin{bmatrix} 0 & 0 & 1 & -1 \end{bmatrix} \right\}.
@@ -212,6 +215,9 @@ R = \begin{bmatrix} 1 & -1 & 0 & -6 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 0 \end{bmatr
 (C) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} 2 \\ 5 \\ -1 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} 6 \\ 0 \\ -3 \\ 1 \end{bmatrix} \right\}\)
 (D) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} 2 \\ 5 \\ -1 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} -1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} -6 \\ 0 \\ 3 \\ 1 \end{bmatrix} \right\}\)
 (E) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 & -1 & 0 & -6 \end{bmatrix},\; \begin{bmatrix} 0 & 0 & 1 & 3 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} 6 \\ 0 \\ -3 \\ 1 \end{bmatrix} \right\}\)
+[WHY]
+Los pivotes están en las columnas \(1\) y \(3\), así que toma las columnas \(1\) y \(3\) de \(B\): \((1, 2, -1)\) y \((2, 5, -1)\). De \(R\), \(x_1 = x_2 + 6x_4\) y \(x_3 = -3x_4\), lo que da \((1, 1, 0, 0)\) y \((6, 0, -3, 1)\). Los vectores \((1, 0, 0)\) y \((0, 1, 0)\) son columnas de \(R\), y [REF: space-extraction-pitfall | esas generan otro espacio]. Los vectores nulos con \(-1\) y \(-6\) omiten el cambio de signo al cruzar el signo igual.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -227,11 +233,14 @@ y sus dos primeras columnas son \(\mathbf{a}_1 = \begin{bmatrix} 2 \\ -1 \\ 3 \e
 (C) \(\begin{bmatrix} 7 \\ -1 \\ 7 \end{bmatrix}\)
 (D) \(\begin{bmatrix} -5 \\ 5 \\ -11 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 3 \\ -1 \\ 0 \end{bmatrix}\)
+[WHY]
+En la RREF, la columna \(4\) es \(3\mathbf{e}_1 - \mathbf{e}_2\), es decir, \(3\) veces la columna \(1\) menos la columna \(2\). [REF: row-op-invariance.3 | La misma relación] se cumple en \(A\): \(\mathbf{a}_4 = 3\mathbf{a}_1 - \mathbf{a}_2 = (6 - 1, -3 - 2, 9 + 2) = (5, -5, 11)\). El vector \((3, -1, 0)\) es la columna de la RREF: contiene los pesos, no la respuesta. Y \((0, 10, -14)\) es \(\mathbf{a}_3 = -2\mathbf{a}_1 + 4\mathbf{a}_2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Demostrar que la RREF es única ===
 
-Antes, cuando aprendimos por primera vez la eliminación de Gauss-Jordan, afirmamos que sin importar qué secuencia válida de operaciones por fila apliques a una matriz \(m \times n\) \(A\), siempre se llega exactamente a la misma Forma Escalonada Reducida por Filas \(\operatorname{RREF}(A)\). Ahora disponemos de la herramienta exacta necesaria para demostrar ese teorema por completo: [REF: row-op-invariance.3 | la invariancia de las relaciones entre columnas].
+Cuando conocimos la eliminación de Gauss-Jordan, vimos la idea detrás de un hecho sorprendente: elijas las operaciones por fila que elijas, terminas en la misma RREF. Con [REF: row-op-invariance.3 | la parte (3)] del teorema, ahora podemos escribir la demostración completa.
 
 [CALLOUT]
 id: rref-uniqueness
@@ -242,26 +251,26 @@ tone: key
 Toda matriz \(m \times n\) \(A\) es equivalente por filas a una y solo una matriz en Forma Escalonada Reducida por Filas.
 [/CALLOUT]
 
-Demostración. Supón que \(R = \begin{bmatrix} \mathbf{r}_1 & \cdots & \mathbf{r}_n \end{bmatrix}\) y \(R' = \begin{bmatrix} \mathbf{r}'_1 & \cdots & \mathbf{r}'_n \end{bmatrix}\) están ambas en RREF y ambas son equivalentes por filas a \(A\). Por [REF: row-op-invariance.3 | la invariancia de relaciones entre columnas], \(R\) y \(R'\) comparten exactamente las mismas relaciones de dependencia lineal entre sus columnas (porque \(R\mathbf{c} = \mathbf{0} \iff A\mathbf{c} = \mathbf{0} \iff R'\mathbf{c} = \mathbf{0}\)).
+Demostración. Sean \(R\), con columnas \(\mathbf{r}_1, \dots, \mathbf{r}_n\), y \(R'\), con columnas \(\mathbf{r}'_1, \dots, \mathbf{r}'_n\), ambas en RREF y equivalentes por filas a \(A\). Por [REF: row-op-invariance.3 | la parte (3)], cada una tiene entre sus columnas las mismas relaciones que \(A\), así que las dos tienen las mismas relaciones entre sí.
 
-Primero, observa una caracterización limpia de las columnas pivote dentro de cualquier matriz \(M\) en RREF:
+Primero, describimos las columnas pivote usando solo relaciones. En cualquier matriz \(M\) en RREF:
 - La columna \(1\) es una columna pivote de \(M\) si y solo si la columna \(1\) es no nula.
-- Para \(j \ge 2\), la columna \(j\) es una columna pivote de \(M\) si y solo si la columna \(j\) no es combinación lineal de las columnas precedentes \(1, \dots, j - 1\). ¿Por qué? Si la columna \(j\) es una columna pivote, su \(1\) principal se sitúa en una nueva fila donde todas las columnas anteriores tienen \(0\), de modo que ninguna combinación de columnas anteriores puede producir ese \(1\). Recíprocamente, si la columna \(j\) no es una columna pivote, todas sus entradas no nulas yacen en las filas \(1, \dots, k\) donde las \(k\) columnas pivote precedentes son iguales a \(\mathbf{e}_1, \dots, \mathbf{e}_k\), así que la columna \(j\) sí es una combinación lineal de esas columnas anteriores.
+- Para \(j \ge 2\), la columna \(j\) es una columna pivote si y solo si no es combinación de las columnas anteriores. Una columna pivote tiene su \(1\) principal en una fila donde todas las columnas anteriores tienen \(0\), así que ninguna combinación de ellas puede producirla. Una columna sin pivote solo tiene entradas no nulas en las filas de los \(k\) pivotes anteriores. Esas columnas pivote son \(\mathbf{e}_1, \dots, \mathbf{e}_k\), así que la columna es combinación de ellas.
 
-Aplica ahora esa caracterización a \(R\) y \(R'\):
-1. Mismas columnas pivote: como \(R\) y \(R'\) satisfacen exactamente las mismas relaciones de dependencia entre columnas sobre las columnas \(1, \dots, j\) para todo \(j = 1, \dots, n\), la columna \(j\) es independiente de las columnas anteriores en \(R\) si y solo si es independiente de las columnas anteriores en \(R'\). Por lo tanto, \(R\) y \(R'\) tienen exactamente los mismos índices de columnas pivote \(p_1 < p_2 < \cdots < p_r\).
-2. Las columnas pivote coinciden: en toda matriz en RREF, la \(k\)-ésima columna pivote es siempre el vector unitario estándar \(\mathbf{e}_k\) (con \(1\) en la fila \(k\) y \(0\) en el resto). Así, \(\mathbf{r}_{p_k} = \mathbf{e}_k = \mathbf{r}'_{p_k}\) para todo \(k = 1, \dots, r\).
-3. Las columnas no pivote coinciden: toma cualquier columna no pivote \(j\), y sean \(p_1, \dots, p_s\) las columnas pivote situadas estrictamente a la izquierda de la columna \(j\) (si \(s = 0\), entonces la columna \(j\) es \(\mathbf{0}\) tanto en \(R\) como en \(R'\)). En \(R\), la columna \(j\) tiene ceros debajo de la fila \(s\), de modo que
+Ahora compara \(R\) y \(R'\):
+1. Mismas columnas pivote: que una columna sea combinación de las anteriores depende solo de las relaciones, y estas son las mismas en \(R\) y \(R'\). Así que los pivotes están en las mismas columnas \(p_1 < p_2 < \cdots < p_r\).
+2. Las columnas pivote coinciden: en cualquier RREF la \(k\)-ésima columna pivote es \(\mathbf{e}_k\), así que \(\mathbf{r}_{p_k} = \mathbf{e}_k = \mathbf{r}'_{p_k}\).
+3. Las demás columnas coinciden: sea \(j\) una columna sin pivote, y sean \(p_1, \dots, p_s\) las columnas pivote anteriores a ella. (Si no hay ninguna, la columna \(j\) es \(\mathbf{0}\) en ambas matrices.) En \(R\) tiene ceros debajo de la fila \(s\), así que
 \[
 \mathbf{r}_j = c_1 \mathbf{r}_{p_1} + \cdots + c_s \mathbf{r}_{p_s},
 \]
-donde \(c_1, \dots, c_s\) son las \(s\) entradas superiores de \(\mathbf{r}_j\). Como \(R\) y \(R'\) comparten exactamente las mismas relaciones de dependencia entre columnas, exactamente la misma ecuación se cumple en \(R'\):
+donde \(c_1, \dots, c_s\) son las \(s\) primeras entradas de \(\mathbf{r}_j\). Las relaciones son las mismas en \(R'\), así que
 \[
 \mathbf{r}'_j = c_1 \mathbf{r}'_{p_1} + \cdots + c_s \mathbf{r}'_{p_s} = c_1 \mathbf{e}_1 + \cdots + c_s \mathbf{e}_s = \mathbf{r}_j.
 \]
-Cada columna de \(R\) es igual a la columna correspondiente de \(R'\), por lo que \(R = R'\).
+Cada columna de \(R\) es igual a la columna correspondiente de \(R'\), así que \(R = R'\).
 
-Mira hacia atrás cuánto logra esa demostración: muestra que \(\operatorname{RREF}(A)\) queda completamente determinada por \(\operatorname{Null}(A)\) por sí solo: toda la información en \(\operatorname{RREF}(A)\) es literalmente un registro codificado de cada dependencia lineal entre las columnas de \(A\).
+La demostración no usó nada de \(A\) salvo las relaciones entre sus columnas, es decir, \(\operatorname{Null}(A)\). Así que dos matrices del mismo tamaño con el mismo espacio nulo tienen la misma RREF.
 
 [QUESTION 4]
 [ANSWER: B]
@@ -272,6 +281,9 @@ Supón que una matriz \(m \times n\) \(B\) se obtiene a partir de \(A\) mediante
 (C) \(\operatorname{Col}(A) = \operatorname{Col}(B)\) y \(\operatorname{Null}(A) = \operatorname{Null}(B)\), mientras que \(\operatorname{Row}(A)\) puede diferir
 (D) \(\operatorname{Row}(A) = \operatorname{Row}(B)\), mientras que \(\operatorname{Null}(A)\) cambia siempre que se intercambian dos filas
 (E) Se garantiza que los tres espacios \(\operatorname{Col}(A)\), \(\operatorname{Row}(A)\) y \(\operatorname{Null}(A)\) permanecen inalterados
+[WHY]
+Las operaciones por fila reemplazan filas por combinaciones de filas y pueden deshacerse, así que el espacio fila se mantiene. También conservan las soluciones de \(A\mathbf{x} = \mathbf{0}\), así que el espacio nulo tampoco cambia. El espacio columna sí puede moverse: para \(\begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}\), un reemplazo lo llevó de la recta \(y = 2x\) al eje horizontal. Lo que las columnas conservan son las relaciones entre ellas, y es fácil confundir eso con conservar el espacio.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -289,6 +301,9 @@ Una matriz \(4 \times 5\) \(A = \begin{bmatrix} \mathbf{a}_1 & \mathbf{a}_2 & \m
 (C) \(\begin{bmatrix} 0 & 0 & 1 & 0 & -5 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 & 0 & 0 & 1 & -5 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 1 & 0 & 1 & -3 \end{bmatrix}\)
+[WHY]
+Avanza de izquierda a derecha y pregunta si cada columna es combinación de las anteriores. La columna \(1\) es cero, así que no tiene pivote. La columna \(2\) es pivote, la \(3\) no, la \(4\) sí y la \(5\) no. Entonces el segundo pivote está en la columna \(4\), y la fila \(2\) contiene el peso de \(\mathbf{a}_4\) en cada columna: \(0, 0, 0, 1, -5\). La fila \(0, 1, -3, 0, 2\) es correcta, pero es la primera fila, con los pesos de \(\mathbf{a}_2\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -300,4 +315,7 @@ Supón que \(A\) y \(B\) son dos matrices \(3 \times 4\) (de las que no se asume
 (C) \(A = B\) entrada por entrada
 (D) \(\operatorname{RREF}(A)\) y \(\operatorname{RREF}(B)\) tienen el mismo número de pivotes, pero sus entradas no pivote pueden diferir
 (E) No puede concluirse nada sobre \(\operatorname{Row}(A)\) o \(\operatorname{RREF}(A)\) sin saber además que \(\operatorname{Col}(A) = \operatorname{Col}(B)\)
+[WHY]
+El espacio nulo contiene todas las relaciones entre las columnas, y estas determinan la RREF, así que \(\operatorname{RREF}(A) = \operatorname{RREF}(B)\). Las operaciones por fila conservan el espacio fila, así que también \(\operatorname{Row}(A) = \operatorname{Row}(B)\). El espacio columna no queda determinado: \(\begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}\) y \(\begin{bmatrix} 1 & 3 \\ 0 & 0 \end{bmatrix}\) tienen el mismo espacio nulo y espacios columna distintos. Por la misma razón, \(A\) y \(B\) no tienen por qué ser iguales.
+[/WHY]
 [/BONUS]

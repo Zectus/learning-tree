@@ -1,8 +1,8 @@
 === SECTION 1: El rango matricial y por qué el rango columna es igual al rango fila ===
 
-Observa nuevamente la tabla al final de la lección anterior: para cualquier matriz \(m \times n\) \(A\), el conjunto generador linealmente independiente minimal de \(\operatorname{Col}(A)\) tiene \(r\) vectores (las columnas pivote de \(A\)), y el conjunto generador linealmente independiente minimal de \(\operatorname{Row}(A)\) también tiene \(r\) vectores (las filas no nulas de \(\operatorname{RREF}(A)\)), donde \(r\) es el número de posiciones pivote de \(A\).
+En la tabla que cerró la lección anterior, el mismo número apareció dos veces. El conjunto generador de \(\operatorname{Col}(A)\) tiene \(r\) vectores, las columnas pivote. El conjunto generador de \(\operatorname{Row}(A)\) también tiene \(r\) vectores, las filas no nulas de \(\operatorname{RREF}(A)\). En ambos casos \(r\) es el número de pivotes.
 
-Ese único entero \(r\) —que está completamente bien definido porque \(\operatorname{RREF}(A)\) es única— es uno de los invariantes más informativos de una matriz.
+Como \(\operatorname{RREF}(A)\) es única, \(r\) depende solo de \(A\), y merece un nombre.
 
 [CALLOUT]
 id: rank-def
@@ -16,22 +16,22 @@ Sea \(A\) una matriz \(m \times n\).
 (2) La nulidad de \(A\), escrita \(\operatorname{nullity}(A)\), es el número de variables libres (columnas no pivote) de \(A\) —equivalentemente, el número de vectores solución especiales en el conjunto generador minimal de \(\operatorname{Null}(A)\)—.
 [/CALLOUT]
 
-De inmediato, a partir de nuestras construcciones con columnas pivote y filas no nulas, se desprenden tres hechos fundamentales:
+De aquí salen tres hechos:
 
-1. El rango columna es igual al rango fila: el tamaño del conjunto generador independiente minimal de \(\operatorname{Col}(A)\) (el número de columnas pivote) es igual al tamaño del conjunto generador independiente minimal de \(\operatorname{Row}(A)\) (el número de filas no nulas en \(\operatorname{RREF}(A)\)), porque cada pivote ocupa una fila distinta y una columna distinta. Ambos son iguales a \(\operatorname{rank}(A)\).
-2. Cota de tamaño: como hay a lo sumo un pivote por fila y a lo sumo un pivote por columna,
+1. El rango columna es igual al rango fila. Cada pivote usa una fila y una columna, así que el número de columnas pivote es igual al número de filas no nulas. Ambos son \(\operatorname{rank}(A)\).
+2. El tamaño de \(A\) limita su rango. Hay a lo sumo un pivote en cada fila y en cada columna, así que
 \[
 0 \le \operatorname{rank}(A) \le \min(m, n),
 \]
-con \(\operatorname{rank}(A) = 0\) si y solo si \(A\) es la matriz nula.
-3. Invariancia bajo transposición:
+y \(\operatorname{rank}(A) = 0\) solo para la matriz nula.
+3. La transpuesta tiene el mismo rango:
 \[
 \operatorname{rank}(A^T) = \operatorname{rank}(A).
 \]
-¿Por qué transponer preserva el rango? Tengamos cuidado de no afirmarlo a la ligera. Las filas de \(A\) son las columnas de \(A^T\), de modo que \(\operatorname{Row}(A)\) y \(\operatorname{Col}(A^T)\) son exactamente el mismo conjunto de vectores (escritos horizontalmente frente a verticalmente). ¿Puede un conjunto de vectores en \(\mathbb{R}^n\) tener dos conjuntos generadores linealmente independientes minimales de tamaños distintos? Comprobémoslo concretamente. Supón que \(\{\mathbf{u}_1, \dots, \mathbf{u}_p\}\) y \(\{\mathbf{w}_1, \dots, \mathbf{w}_q\}\) son dos conjuntos linealmente independientes que generan el mismo conjunto \(S \subseteq \mathbb{R}^n\), y agrúpalos como las columnas de una matriz \(n \times p\) \(U\) y una matriz \(n \times q\) \(W\). Como cada \(\mathbf{w}_j\) es combinación lineal de las columnas de \(U\), podemos escribir \(W = U C\) para una matriz \(p \times q\) \(C\). Si \(q > p\), el sistema homogéneo \(C\mathbf{z} = \mathbf{0}\) es subdeterminado (más columnas que filas) y, por lo tanto, tiene una solución no nula \(\mathbf{z} \neq \mathbf{0}\); entonces \(W\mathbf{z} = U(C\mathbf{z}) = \mathbf{0}\), contradiciendo la independencia lineal de las columnas de \(W\). Por ende, \(q \le p\), y por simetría \(p \le q\), así que \(p = q\).
-Aplicar esto a \(S = \operatorname{Row}(A) = \operatorname{Col}(A^T)\) demuestra que el número de filas pivote de \(A\) (que es \(\operatorname{rank}(A)\)) debe ser igual al número de columnas pivote de \(A^T\) (que es \(\operatorname{rank}(A^T)\)). Así, \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\) se cumple para toda matriz \(A\).
+El tercer hecho necesita un argumento. Las filas de \(A\) son las columnas de \(A^T\), así que \(\operatorname{Row}(A)\) y \(\operatorname{Col}(A^T)\) son el mismo conjunto \(S\). Reducir \(A\) por filas da un conjunto generador independiente de \(S\) con \(\operatorname{rank}(A)\) vectores, y reducir \(A^T\) da uno con \(\operatorname{rank}(A^T)\) vectores. ¿Deben tener el mismo tamaño dos conjuntos así? Llámalos \(\{\mathbf{u}_1, \dots, \mathbf{u}_p\}\) y \(\{\mathbf{w}_1, \dots, \mathbf{w}_q\}\), y ponlos en las columnas de \(U\) y \(W\). Cada \(\mathbf{w}_j\) es combinación de los \(\mathbf{u}_i\), así que \(W = UC\) para alguna matriz \(C\) de \(p \times q\). Si \(q > p\), entonces \(C\) tiene más columnas que filas, y \(C\mathbf{z} = \mathbf{0}\) para algún \(\mathbf{z} \neq \mathbf{0}\). Eso da \(W\mathbf{z} = U(C\mathbf{z}) = \mathbf{0}\), lo cual es imposible porque las columnas de \(W\) son independientes. Así que \(q \le p\) e, intercambiando los papeles, \(p \le q\).
+Los dos tamaños son iguales, así que \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\) para toda matriz \(A\).
 
-Ahora cuenta las columnas de \(A\). Cada una de las \(n\) columnas de \(A\) es o bien una columna pivote o bien una columna no pivote (de variable libre) —nunca ambas y nunca ninguna—. Sumar esos dos conteos produce la ley concreta de conteo Rango-Nulidad.
+Ahora cuenta columnas. Cada una de las \(n\) columnas de \(A\) tiene pivote o no lo tiene. Las del primer tipo son \(\operatorname{rank}(A)\) y las del segundo \(\operatorname{nullity}(A)\), así que ambos números suman \(n\).
 
 [CALLOUT]
 id: rank-nullity-law
@@ -46,13 +46,13 @@ Para toda matriz \(m \times n\) \(A\),
 En particular, siempre que \(A\mathbf{x} = \mathbf{b}\) sea consistente, su solución general \(\mathbf{x} = \mathbf{x}_p + t_1 \mathbf{v}_1 + \cdots + t_k \mathbf{v}_k\) contiene exactamente \(k = \operatorname{nullity}(A) = n - \operatorname{rank}(A)\) parámetros libres.
 [/CALLOUT]
 
-Ten mucho cuidado al aplicar [REF: rank-nullity-law | Rango-Nulidad] a \(A^T\): una matriz \(m \times n\) \(A\) tiene \(n\) columnas, mientras que su transpuesta \(A^T\) es \(n \times m\) y tiene \(m\) columnas. Por lo tanto:
+Cuando apliques [REF: rank-nullity-law | esta ley] a \(A^T\), recuerda que \(A^T\) tiene \(m\) columnas, no \(n\):
 \[
 \operatorname{rank}(A) + \operatorname{nullity}(A) = n, \qquad \text{mientras que} \qquad \operatorname{rank}(A^T) + \operatorname{nullity}(A^T) = m.
 \]
 Como \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\), obtenemos \(\operatorname{nullity}(A^T) = m - \operatorname{rank}(A)\).
 
-Comprobemos los cuatro números en una matriz concreta \(3 \times 4\):
+Halla los cuatro números para esta matriz \(3 \times 4\):
 \[
 A = \begin{bmatrix} 1 & 2 & -1 & 4 \\ 2 & 4 & 1 & 5 \\ -1 & -2 & 4 & -7 \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 + R_1}}
@@ -60,7 +60,7 @@ A = \begin{bmatrix} 1 & 2 & -1 & 4 \\ 2 & 4 & 1 & 5 \\ -1 & -2 & 4 & -7 \end{bma
 \xrightarrow{R_3 \leftarrow R_3 - R_2}
 \begin{bmatrix} 1 & 2 & -1 & 4 \\ 0 & 0 & 3 & -3 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-Aquí \(m = 3\), \(n = 4\), y hay \(2\) pivotes (columnas \(1\) y \(3\)). Por consiguiente:
+Hay \(2\) pivotes, en las columnas \(1\) y \(3\), con \(m = 3\) y \(n = 4\). Entonces:
 - \(\operatorname{rank}(A) = 2\),
 - \(\operatorname{nullity}(A) = n - \operatorname{rank}(A) = 4 - 2 = 2\),
 - \(\operatorname{rank}(A^T) = 2\),
@@ -79,19 +79,22 @@ A = \begin{bmatrix} 1 & 3 & -2 & 1 & 0 \\ 2 & 6 & -4 & 3 & 2 \\ -1 & -3 & 2 & 0 
 (C) \((2, 3, 3)\)
 (D) \((3, 2, 1)\)
 (E) \((2, 2, 2)\)
+[WHY]
+Anular la columna \(1\) deja tres copias de \(\begin{bmatrix} 0 & 0 & 0 & 1 & 2 \end{bmatrix}\), así que hay \(2\) pivotes. La matriz tiene \(5\) columnas, así que \(\operatorname{nullity}(A) = 5 - 2 = 3\). La transpuesta tiene \(4\) columnas y el mismo rango, así que \(\operatorname{nullity}(A^T) = 4 - 2 = 2\). La terna \((2, 3, 3)\) usa \(5\) en ambos casos, olvidando que \(A^T\) tiene tantas columnas como filas tiene \(A\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: El teorema de consistencia de Rouché-Capelli ===
 
-Antes caracterizamos la consistencia de \(A\mathbf{x} = \mathbf{b}\) de dos maneras:
-1. Geométricamente, \(\mathbf{b} \in \operatorname{Col}(A)\).
-2. Algorítmicamente, una forma escalonada de \([A \mid \mathbf{b}]\) no tiene ningún pivote en su columna más a la derecha (aumentada) —ninguna fila de la forma \([0 \cdots 0 \mid c]\) con \(c \neq 0\)—.
+Ya conocemos dos maneras de decir que \(A\mathbf{x} = \mathbf{b}\) es consistente:
+1. En términos de columnas, \(\mathbf{b} \in \operatorname{Col}(A)\).
+2. En términos de eliminación, la última columna de \([A \mid \mathbf{b}]\) no tiene pivote.
 
-Compara el conteo de pivotes de \([A \mid \mathbf{b}]\) con el conteo de pivotes de \(A\). Ejecutar eliminación hacia adelante sobre \([A \mid \mathbf{b}]\) reduce el bloque izquierdo \(A\) a una forma escalonada \(U\) con \(r = \operatorname{rank}(A)\) pivotes. La única columna extra \(\mathbf{b}\) puede agregar a lo sumo un pivote nuevo (situado en la columna más a la derecha debajo de las \(r\) filas no nulas de \(U\)). Por lo tanto, solo hay dos posibilidades:
-- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A)\): la columna más a la derecha no es una columna pivote, así que el sistema es consistente.
-- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A) + 1\): la columna más a la derecha sí es una columna pivote (produciendo una fila contradictoria \([0 \cdots 0 \mid c]\) con \(c \neq 0\)), así que el sistema es inconsistente.
+El rango da una tercera. Cuando reducimos \([A \mid \mathbf{b}]\), el bloque izquierdo termina con \(\operatorname{rank}(A)\) pivotes, y la columna adicional puede agregar a lo sumo uno más. Así que solo hay dos posibilidades:
+- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A)\): la última columna no tiene pivote, y el sistema es consistente.
+- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A) + 1\): la última columna tiene un pivote. Su fila dice \(0 = c\) con \(c \neq 0\), y el sistema es inconsistente.
 
-Esto unifica consistencia, unicidad y conteos de parámetros en una única prueba limpia de rango.
+Junto con el conteo de variables libres, esto responde toda pregunta sobre cuántas soluciones hay.
 
 [CALLOUT]
 id: rouche-capelli
@@ -110,7 +113,7 @@ Sea \(A\) una matriz \(m \times n\) y \(\mathbf{b} \in \mathbb{R}^m\).
 - Hay infinitas soluciones si y solo si \(\operatorname{rank}(A) < n\), con exactamente \(n - \operatorname{rank}(A)\) parámetros libres.
 [/CALLOUT]
 
-Para ver [REF: rouche-capelli | Rouché-Capelli] geométricamente en \(\mathbb{R}^2\), toma la matriz de rango \(1\) \(A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\), cuyo espacio columna es la recta \(b_2 = 2 b_1\), y prueba lados derechos \(\mathbf{b} = \begin{bmatrix} 1 \\ c \end{bmatrix}\) conforme varía el deslizador \(c\). Solo en el único valor \(c = 2\) cae \(\mathbf{b}\) sobre \(\operatorname{Col}(A)\), manteniendo \(\operatorname{rank}([A \mid \mathbf{b}]) = 1 = \operatorname{rank}(A)\) (consistente con \(2 - 1 = 1\) parámetro libre). Para todo \(c \neq 2\), \(\mathbf{b}\) sale de la recta, creando un segundo pivote de modo que \(\operatorname{rank}([A \mid \mathbf{b}]) = 2 > \operatorname{rank}(A)\) (inconsistente).
+En \(\mathbb{R}^2\) podemos ver [REF: rouche-capelli | el teorema] en acción. La matriz \(A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\) tiene rango \(1\), y su espacio columna es la recta \(b_2 = 2 b_1\). Sea \(\mathbf{b} = \begin{bmatrix} 1 \\ c \end{bmatrix}\) y mueve el deslizador \(c\). En \(c = 2\) el vector está sobre la recta, así que \(\operatorname{rank}([A \mid \mathbf{b}]) = 1\) y el sistema tiene soluciones, con \(2 - 1 = 1\) parámetro libre. Para cualquier otro \(c\) se sale de la recta, el rango sube a \(2\) y no hay solución.
 
 [GRAPH]
 type: parametric2d
@@ -128,7 +131,7 @@ point: 1, c | label: \(\mathbf{b}\) | color: #dc2626
 slider: c | range: 0, 4 | init: 3.5 | step: 0.25
 [/GRAPH]
 
-Apliquemos [REF: rouche-capelli | Rouché-Capelli] a nuestra matriz \(3 \times 4\) de la Sección 1 con un lado derecho general \(\mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_3 \end{bmatrix}\):
+Ahora toma la matriz \(3 \times 4\) de la Sección 1 con un lado derecho general \(\mathbf{b}\). ¿Para qué \(\mathbf{b}\) promete [REF: rouche-capelli | el teorema] una solución?
 \[
 \begin{bmatrix} 1 & 2 & -1 & 4 & \mid & b_1 \\ 2 & 4 & 1 & 5 & \mid & b_2 \\ -1 & -2 & 4 & -7 & \mid & b_3 \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 + R_1}}
@@ -160,6 +163,9 @@ Considera el sistema lineal representado por la matriz aumentada
 (C) Consistente solo para \(k = 0\), con \(2\) parámetros libres
 (D) Consistente solo para \(k = -2\), con \(2\) parámetros libres
 (E) Consistente solo para \(k = 0\), con solución única
+[WHY]
+Anular la columna \(1\) da \(\begin{bmatrix} 0 & 0 & 1 & 2 & \mid & 1 \end{bmatrix}\) y \(\begin{bmatrix} 0 & 0 & 2 & 4 & \mid & k + 2 \end{bmatrix}\). Restar dos veces la primera deja \(0 = k\), así que solo sirve \(k = 0\). Entonces \(\operatorname{rank}(A) = 2\) y hay \(4 - 2 = 2\) parámetros libres. El valor \(-2\) sale de plantear \(k + 2 = 0\) demasiado pronto, antes del último paso. Contar \(1\) parámetro resta las \(3\) ecuaciones en lugar de los \(2\) pivotes.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -171,15 +177,18 @@ Supón que \(A\) es una matriz \(4 \times 6\) tal que \(A\mathbf{x} = \mathbf{b}
 (C) \(\operatorname{rank}(A) = 2\) y \(\operatorname{nullity}(A) = 4\)
 (D) \(\operatorname{rank}(A) = 4\) y \(\operatorname{nullity}(A) = 2\)
 (E) \(\operatorname{rank}(A)\) podría ser cualquier entero entre \(1\) y \(4\), según las entradas de \(A\)
+[WHY]
+Si alguna fila de la forma escalonada de \(A\) fuera cero, un \(\mathbf{b}\) adecuado la convertiría en \(0 = c\) con \(c \neq 0\). Como eso nunca ocurre, las \(4\) filas tienen pivote y \(\operatorname{rank}(A) = 4\). Entonces \(\operatorname{nullity}(A) = 6 - 4 = 2\). Una nulidad de \(0\) resta el rango al número de filas. Un rango de \(6\) es imposible con solo \(4\) filas.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Desigualdades de rango para productos matriciales ===
 
-¿Cómo afecta la multiplicación matricial al rango? Sean \(A\) de \(m \times n\) y \(B\) de \(n \times p\), de modo que el producto \(AB\) es \(m \times p\). Intuitivamente:
-- Toda columna de \(AB\) tiene la forma \(A\mathbf{b}_j\), que es una combinación lineal de las columnas de \(A\), por lo que \(\operatorname{Col}(AB) \subseteq \operatorname{Col}(A)\).
+¿Qué le hace la multiplicación al rango? Sea \(A\) de \(m \times n\) y \(B\) de \(n \times p\).
+- Cada columna de \(AB\) es una combinación de las columnas de \(A\), así que \(\operatorname{Col}(AB) \subseteq \operatorname{Col}(A)\).
 - Toda fila de \(AB\) es una combinación lineal de las filas de \(B\), por lo que \(\operatorname{Row}(AB) \subseteq \operatorname{Row}(B)\).
 
-Ambas inclusiones sugieren que multiplicar dos matrices nunca puede aumentar el rango: solo puede mantener el rango igual o hacerlo disminuir. Demostremos esto usando únicamente reducción por filas e invariancia bajo transposición, sin necesitar maquinaria abstracta de dimensión de subespacios.
+Esto sugiere que un producto no puede tener más rango que ninguno de sus factores. La reducción por filas y la transpuesta bastan para demostrarlo.
 
 [CALLOUT]
 id: product-rank-bounds
@@ -200,28 +209,28 @@ Sean \(A\) de \(m \times n\) y \(B\) de \(n \times p\).
 [/CALLOUT]
 
 Demostración de [REF: product-rank-bounds.1 | la parte (1)].
-Sea \(r = \operatorname{rank}(A)\), y sea \(P\) un producto invertible de matrices elementales tal que \(PA = R = \operatorname{RREF}(A)\). Entonces las últimas \(m - r\) filas de \(R\) son completamente nulas. Ahora multiplica ambos lados por la derecha por \(B\):
+Sea \(r = \operatorname{rank}(A)\), y sea \(P\) el producto de matrices elementales con \(PA = R = \operatorname{RREF}(A)\). Las \(m - r\) filas inferiores de \(R\) son cero. Multiplica por la derecha por \(B\):
 \[
 P(AB) = (PA)B = RB.
 \]
-Como las últimas \(m - r\) filas de \(R\) son todas ceros, las últimas \(m - r\) filas de \(RB\) también son todas ceros. Por ende, \(RB\) tiene a lo sumo \(r\) filas no nulas, así que reducir aún más \(RB\) puede producir a lo sumo \(r\) pivotes: \(\operatorname{rank}(RB) \le r = \operatorname{rank}(A)\). Como \(P\) es un producto de matrices elementales, \(AB\) y \(P(AB) = RB\) son equivalentes por filas y comparten exactamente la misma RREF y el mismo rango. Por lo tanto,
+Las \(m - r\) filas inferiores de \(RB\) también son cero, así que \(RB\) tiene a lo sumo \(r\) pivotes. Las matrices \(AB\) y \(RB = P(AB)\) son equivalentes por filas, así que tienen el mismo rango. Por lo tanto,
 \[
 \operatorname{rank}(AB) = \operatorname{rank}(RB) \le \operatorname{rank}(A).
 \]
-Aplica ahora exactamente esa misma desigualdad a la transpuesta \((AB)^T = B^T A^T\), usando \(\operatorname{rank}(M^T) = \operatorname{rank}(M)\):
+Para \(B\), aplica la misma desigualdad a la transpuesta \((AB)^T = B^T A^T\):
 \[
 \operatorname{rank}(AB) = \operatorname{rank}\bigl((AB)^T\bigr) = \operatorname{rank}(B^T A^T) \le \operatorname{rank}(B^T) = \operatorname{rank}(B).
 \]
-Combinar ambas desigualdades da \(\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))\).
+En conjunto, dan \(\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))\).
 
 Demostración de [REF: product-rank-bounds.2 | la parte (2)].
-Por [REF: product-rank-bounds.1 | la parte (1)], multiplicar por cualquier matriz no puede aumentar el rango, de modo que
+Por [REF: product-rank-bounds.1 | la parte (1)], multiplicar por una matriz nunca sube el rango. Multiplica por \(P\) y \(Q\), y luego deshazlo:
 \[
 \operatorname{rank}(PAQ) \le \operatorname{rank}(A) = \operatorname{rank}\bigl(P^{-1}(PAQ)Q^{-1}\bigr) \le \operatorname{rank}(PAQ).
 \]
-Como \(\operatorname{rank}(PAQ)\) es tanto \(\le \operatorname{rank}(A)\) como \(\ge \operatorname{rank}(A)\), se cumple la igualdad: \(\operatorname{rank}(PAQ) = \operatorname{rank}(A)\). Fijar \(Q = I_n\) da \(\operatorname{rank}(PA) = \operatorname{rank}(A)\), y fijar \(P = I_m\) da \(\operatorname{rank}(AQ) = \operatorname{rank}(A)\).
+El primer número y el último son iguales, así que todos lo son, y \(\operatorname{rank}(PAQ) = \operatorname{rank}(A)\). Tomar \(Q = I_n\) o \(P = I_m\) da los otros dos casos.
 
-Una precaución crucial: [REF: product-rank-bounds.1 | la parte (1)] es una desigualdad, no una igualdad: el rango de \(AB\) puede caer estrictamente por debajo de ambos \(\operatorname{rank}(A)\) y \(\operatorname{rank}(B)\).
+Recuerda que [REF: product-rank-bounds.1 | la parte (1)] es solo una cota superior. El rango de \(AB\) puede ser menor que el de ambos factores.
 - Ejemplo 1 (el rango cae de \(2\) a \(1\)):
 \[
 A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
@@ -237,7 +246,7 @@ B = \begin{bmatrix} 3 & 1 \\ 3 & 1 \end{bmatrix}
 \implies
 AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}.
 \]
-Tanto \(A\) como \(B\) tienen rango \(1\), pero \(AB = 0\) tiene rango \(0\). Observa por qué colapsó el rango: cada columna de \(B\) es un múltiplo de \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\), que yace dentro de \(\operatorname{Null}(A)\), de modo que \(A\) aniquila todo \(\operatorname{Col}(B)\).
+Ambos factores tienen rango \(1\), y sin embargo el producto tiene rango \(0\). Toda columna de \(B\) es un múltiplo de \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\), que está en \(\operatorname{Null}(A)\), así que \(A\) lleva todas las columnas de \(B\) a \(\mathbf{0}\).
 
 [QUESTION 4]
 [ANSWER: B]
@@ -248,6 +257,9 @@ Supón que \(A\) es una matriz \(6 \times 5\) con \(\operatorname{rank}(A) = 3\)
 (C) \(\operatorname{rank}(PAB) = 3\) porque \(P\) es invertible y \(\operatorname{rank}(A) = 3\)
 (D) \(\operatorname{rank}(PAB)\) puede llegar a valer \(4\) porque \(PAB\) tiene \(4\) columnas
 (E) \(\operatorname{rank}(PAB) \ge 2\) porque multiplicar por una matriz invertible \(P\) impide la pérdida de rango
+[WHY]
+Multiplicar por la matriz invertible \(P\) no cambia nada, así que \(\operatorname{rank}(PAB) = \operatorname{rank}(AB)\). Por [REF: product-rank-bounds.1 | la cota del producto], eso es a lo sumo \(\min(3, 2) = 2\). Puede ser menor: en \(\operatorname{Null}(A)\) caben \(5 - 3 = 2\) vectores independientes, así que todas las columnas de \(B\) podrían estar ahí y hacer \(AB = 0\). La matriz \(P\) protege el rango de \(AB\), pero la pérdida puede haber ocurrido ya dentro de \(AB\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -259,6 +271,9 @@ Supón que \(A\) es \(6 \times 2\), \(B\) es \(2 \times 7\) y \(C\) es \(7 \time
 (C) Rango máximo \(2\); nulidad mínima \(3\)
 (D) Rango máximo \(2\); nulidad mínima \(4\)
 (E) Rango máximo \(2\); nulidad mínima \(0\)
+[WHY]
+El rango de un producto es a lo sumo el rango de cada factor, y \(A\) tiene solo \(2\) columnas, así que \(\operatorname{rank}(ABC) \le 2\). El producto es \(6 \times 5\), así que su nulidad es \(5 - \operatorname{rank}(ABC) \ge 5 - 2 = 3\). Un rango de \(5\) parece posible por el tamaño final, pero todo vector tiene que pasar por \(\mathbb{R}^2\) en el camino. Una nulidad de \(4\) resta desde \(6\), el número de filas.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -270,4 +285,7 @@ Supón que \(A\) y \(B\) son matrices \(5 \times 5\) tales que \(AB = 0\) y \(\o
 (C) \(3\)
 (D) \(4\)
 (E) \(5\)
+[WHY]
+La ecuación \(AB = 0\) dice que \(A\) lleva cada columna de \(B\) a \(\mathbf{0}\), así que las columnas de \(B\) están en \(\operatorname{Null}(A)\). Por [REF: rank-nullity-law | la ley de conteo], \(\operatorname{nullity}(A) = 5 - 3 = 2\), así que a lo sumo \(2\) de esas columnas son independientes y \(\operatorname{rank}(B) \le 2\). Usar dos soluciones especiales de \(A\mathbf{x} = \mathbf{0}\) como columnas de \(B\) alcanza el \(2\). El valor \(3\) copia el rango de \(A\), pero lo que limita a \(B\) es la parte del espacio que \(A\) lleva a cero.
+[/WHY]
 [/BONUS]

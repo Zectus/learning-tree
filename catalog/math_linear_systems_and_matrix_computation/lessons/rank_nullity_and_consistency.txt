@@ -1,8 +1,8 @@
 === SECTION 1: Matrix rank and why column rank equals row rank ===
 
-Look back at the table at the end of the previous lesson: for any \(m \times n\) matrix \(A\), the minimal linearly independent spanning set of \(\operatorname{Col}(A)\) has \(r\) vectors (the pivot columns of \(A\)), and the minimal linearly independent spanning set of \(\operatorname{Row}(A)\) also has \(r\) vectors (the nonzero rows of \(\operatorname{RREF}(A)\)), where \(r\) is the number of pivot positions of \(A\).
+In the table that closed the previous lesson, the same number appeared twice. The spanning set of \(\operatorname{Col}(A)\) has \(r\) vectors, the pivot columns. The spanning set of \(\operatorname{Row}(A)\) also has \(r\) vectors, the nonzero rows of \(\operatorname{RREF}(A)\). In both cases \(r\) is the number of pivots.
 
-That single integer \(r\)—which is completely well-defined because \(\operatorname{RREF}(A)\) is unique—is one of the most informative invariants of a matrix.
+Since \(\operatorname{RREF}(A)\) is unique, \(r\) depends only on \(A\), and it deserves a name.
 
 [CALLOUT]
 id: rank-def
@@ -16,22 +16,22 @@ Let \(A\) be an \(m \times n\) matrix.
 (2) The nullity of \(A\), written \(\operatorname{nullity}(A)\), is the number of free variables (non-pivot columns) of \(A\)—equivalently, the number of special solution vectors in the minimal spanning set of \(\operatorname{Null}(A)\).
 [/CALLOUT]
 
-Immediately from our pivot-column and nonzero-row constructions, three fundamental facts drop out at once:
+Three facts follow:
 
-1. Column rank equals row rank: the size of the minimal independent spanning set of \(\operatorname{Col}(A)\) (the number of pivot columns) equals the size of the minimal independent spanning set of \(\operatorname{Row}(A)\) (the number of nonzero rows in \(\operatorname{RREF}(A)\)), because every pivot occupies one distinct row and one distinct column. Both equal \(\operatorname{rank}(A)\).
-2. Size bound: because there is at most one pivot per row and at most one pivot per column,
+1. Column rank equals row rank. Every pivot uses one row and one column, so the number of pivot columns equals the number of nonzero rows. Both are \(\operatorname{rank}(A)\).
+2. The size of \(A\) limits its rank. There is at most one pivot in each row and in each column, so
 \[
 0 \le \operatorname{rank}(A) \le \min(m, n),
 \]
-with \(\operatorname{rank}(A) = 0\) if and only if \(A\) is the zero matrix.
-3. Transpose invariance:
+and \(\operatorname{rank}(A) = 0\) only for the zero matrix.
+3. The transpose has the same rank:
 \[
 \operatorname{rank}(A^T) = \operatorname{rank}(A).
 \]
-Why does transposing preserve rank? Let us be careful not to assert it casually. The rows of \(A\) are the columns of \(A^T\), so \(\operatorname{Row}(A)\) and \(\operatorname{Col}(A^T)\) are the exact same set of vectors (written horizontally vs vertically). Can a set of vectors in \(\mathbb{R}^n\) have two minimal linearly independent spanning sets of different sizes? Let us check concretely. Suppose \(\{\mathbf{u}_1, \dots, \mathbf{u}_p\}\) and \(\{\mathbf{w}_1, \dots, \mathbf{w}_q\}\) are two linearly independent sets spanning the same set \(S \subseteq \mathbb{R}^n\), and pack them as the columns of \(n \times p\) matrix \(U\) and \(n \times q\) matrix \(W\). Since each \(\mathbf{w}_j\) is a linear combination of the columns of \(U\), we can write \(W = U C\) for a \(p \times q\) matrix \(C\). If \(q > p\), the homogeneous system \(C\mathbf{z} = \mathbf{0}\) is underdetermined (more columns than rows) and therefore has a nonzero solution \(\mathbf{z} \neq \mathbf{0}\); then \(W\mathbf{z} = U(C\mathbf{z}) = \mathbf{0}\), contradicting linear independence of the columns of \(W\). Hence \(q \le p\), and by symmetry \(p \le q\), so \(p = q\).
-Applying this to \(S = \operatorname{Row}(A) = \operatorname{Col}(A^T)\) proves that the number of pivot rows of \(A\) (which is \(\operatorname{rank}(A)\)) must equal the number of pivot columns of \(A^T\) (which is \(\operatorname{rank}(A^T)\)). Thus \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\) holds for every matrix \(A\).
+The third fact needs an argument. The rows of \(A\) are the columns of \(A^T\), so \(\operatorname{Row}(A)\) and \(\operatorname{Col}(A^T)\) are the same set \(S\). Row reduction of \(A\) gives an independent spanning set of \(S\) with \(\operatorname{rank}(A)\) vectors, and row reduction of \(A^T\) gives one with \(\operatorname{rank}(A^T)\) vectors. Must two such sets have the same size? Call them \(\{\mathbf{u}_1, \dots, \mathbf{u}_p\}\) and \(\{\mathbf{w}_1, \dots, \mathbf{w}_q\}\), and put them in the columns of \(U\) and \(W\). Each \(\mathbf{w}_j\) is a combination of the \(\mathbf{u}_i\), so \(W = UC\) for some \(p \times q\) matrix \(C\). If \(q > p\), then \(C\) has more columns than rows, and \(C\mathbf{z} = \mathbf{0}\) for some \(\mathbf{z} \neq \mathbf{0}\). That gives \(W\mathbf{z} = U(C\mathbf{z}) = \mathbf{0}\), which is impossible because the columns of \(W\) are independent. So \(q \le p\), and exchanging the roles, \(p \le q\).
+The two sizes are equal, so \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\) for every matrix \(A\).
 
-Now count the columns of \(A\). Every one of the \(n\) columns of \(A\) is either a pivot column or a non-pivot (free-variable) column—never both, and never neither. Adding those two counts produces the concrete Rank-Nullity counting law.
+Now count columns. Each of the \(n\) columns of \(A\) either has a pivot or does not. The first kind number \(\operatorname{rank}(A)\) and the second kind \(\operatorname{nullity}(A)\), so the two add up to \(n\).
 
 [CALLOUT]
 id: rank-nullity-law
@@ -46,13 +46,13 @@ For every \(m \times n\) matrix \(A\),
 In particular, whenever \(A\mathbf{x} = \mathbf{b}\) is consistent, its general solution \(\mathbf{x} = \mathbf{x}_p + t_1 \mathbf{v}_1 + \cdots + t_k \mathbf{v}_k\) contains exactly \(k = \operatorname{nullity}(A) = n - \operatorname{rank}(A)\) free parameters.
 [/CALLOUT]
 
-Watch carefully when applying [REF: rank-nullity-law | Rank-Nullity] to \(A^T\): an \(m \times n\) matrix \(A\) has \(n\) columns, whereas its transpose \(A^T\) is \(n \times m\) and has \(m\) columns. Therefore:
+When you apply [REF: rank-nullity-law | this law] to \(A^T\), remember that \(A^T\) has \(m\) columns, not \(n\):
 \[
 \operatorname{rank}(A) + \operatorname{nullity}(A) = n, \qquad \text{while} \qquad \operatorname{rank}(A^T) + \operatorname{nullity}(A^T) = m.
 \]
 Since \(\operatorname{rank}(A^T) = \operatorname{rank}(A)\), we get \(\operatorname{nullity}(A^T) = m - \operatorname{rank}(A)\).
 
-Let us check all four numbers on a concrete \(3 \times 4\) matrix:
+Find all four numbers for this \(3 \times 4\) matrix:
 \[
 A = \begin{bmatrix} 1 & 2 & -1 & 4 \\ 2 & 4 & 1 & 5 \\ -1 & -2 & 4 & -7 \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 + R_1}}
@@ -60,7 +60,7 @@ A = \begin{bmatrix} 1 & 2 & -1 & 4 \\ 2 & 4 & 1 & 5 \\ -1 & -2 & 4 & -7 \end{bma
 \xrightarrow{R_3 \leftarrow R_3 - R_2}
 \begin{bmatrix} 1 & 2 & -1 & 4 \\ 0 & 0 & 3 & -3 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-Here \(m = 3\), \(n = 4\), and there are \(2\) pivots (columns \(1\) and \(3\)). Hence:
+There are \(2\) pivots, in columns \(1\) and \(3\), with \(m = 3\) and \(n = 4\). So:
 - \(\operatorname{rank}(A) = 2\),
 - \(\operatorname{nullity}(A) = n - \operatorname{rank}(A) = 4 - 2 = 2\),
 - \(\operatorname{rank}(A^T) = 2\),
@@ -79,19 +79,22 @@ What is the ordered triple \(\bigl(\operatorname{rank}(A),\; \operatorname{nulli
 (C) \((2, 3, 3)\)
 (D) \((3, 2, 1)\)
 (E) \((2, 2, 2)\)
+[WHY]
+Clearing column \(1\) leaves three copies of \(\begin{bmatrix} 0 & 0 & 0 & 1 & 2 \end{bmatrix}\), so there are \(2\) pivots. The matrix has \(5\) columns, so \(\operatorname{nullity}(A) = 5 - 2 = 3\). The transpose has \(4\) columns and the same rank, so \(\operatorname{nullity}(A^T) = 4 - 2 = 2\). The triple \((2, 3, 3)\) uses \(5\) for both, forgetting that \(A^T\) has as many columns as \(A\) has rows.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The Rouché-Capelli consistency theorem ===
 
-Earlier, we characterized consistency of \(A\mathbf{x} = \mathbf{b}\) in two ways:
-1. Geometrically, \(\mathbf{b} \in \operatorname{Col}(A)\).
-2. Algorithmically, an echelon form of \([A \mid \mathbf{b}]\) has no pivot in its rightmost (augmented) column (no row of the form \([0 \cdots 0 \mid c]\) with \(c \neq 0\)).
+We already know two ways to say that \(A\mathbf{x} = \mathbf{b}\) is consistent:
+1. In terms of columns, \(\mathbf{b} \in \operatorname{Col}(A)\).
+2. In terms of elimination, the last column of \([A \mid \mathbf{b}]\) has no pivot.
 
-Compare the pivot count of \([A \mid \mathbf{b}]\) with the pivot count of \(A\). Performing forward elimination on \([A \mid \mathbf{b}]\) reduces the left block \(A\) to an echelon form \(U\) with \(r = \operatorname{rank}(A)\) pivots. The single extra column \(\mathbf{b}\) can add at most one new pivot (located in the rightmost column below the \(r\) nonzero rows of \(U\)). Thus there are only two possibilities:
-- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A)\): the rightmost column is not a pivot column, so the system is consistent.
-- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A) + 1\): the rightmost column is a pivot column (producing a contradictory row \([0 \cdots 0 \mid c]\) with \(c \neq 0\)), so the system is inconsistent.
+Rank gives a third. When we reduce \([A \mid \mathbf{b}]\), the left block ends with \(\operatorname{rank}(A)\) pivots, and the extra column can add at most one more. So there are only two possibilities:
+- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A)\): the last column has no pivot, and the system is consistent.
+- \(\operatorname{rank}([A \mid \mathbf{b}]) = \operatorname{rank}(A) + 1\): the last column has a pivot. Its row says \(0 = c\) with \(c \neq 0\), and the system is inconsistent.
 
-This unifies consistency, uniqueness, and parameter counts into one clean rank test.
+Together with the count of free variables, this answers every question about how many solutions there are.
 
 [CALLOUT]
 id: rouche-capelli
@@ -110,7 +113,7 @@ Let \(A\) be an \(m \times n\) matrix and \(\mathbf{b} \in \mathbb{R}^m\).
 - There are infinitely many solutions if and only if \(\operatorname{rank}(A) < n\), with exactly \(n - \operatorname{rank}(A)\) free parameters.
 [/CALLOUT]
 
-To see [REF: rouche-capelli | Rouché-Capelli] geometrically in \(\mathbb{R}^2\), take the rank-\(1\) matrix \(A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\), whose column space is the line \(b_2 = 2 b_1\), and test right-hand sides \(\mathbf{b} = \begin{bmatrix} 1 \\ c \end{bmatrix}\) as the slider \(c\) varies. Only at the single value \(c = 2\) does \(\mathbf{b}\) land on \(\operatorname{Col}(A)\), keeping \(\operatorname{rank}([A \mid \mathbf{b}]) = 1 = \operatorname{rank}(A)\) (consistent with \(2 - 1 = 1\) free parameter). For every \(c \neq 2\), \(\mathbf{b}\) steps off the line, creating a second pivot so \(\operatorname{rank}([A \mid \mathbf{b}]) = 2 > \operatorname{rank}(A)\) (inconsistent).
+In \(\mathbb{R}^2\) we can watch [REF: rouche-capelli | the theorem] at work. The matrix \(A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}\) has rank \(1\), and its column space is the line \(b_2 = 2 b_1\). Let \(\mathbf{b} = \begin{bmatrix} 1 \\ c \end{bmatrix}\) and move the slider \(c\). At \(c = 2\) the vector lies on the line, so \(\operatorname{rank}([A \mid \mathbf{b}]) = 1\) and the system has solutions, with \(2 - 1 = 1\) free parameter. For any other \(c\) it leaves the line, the rank rises to \(2\), and there is no solution.
 
 [GRAPH]
 type: parametric2d
@@ -128,7 +131,7 @@ point: 1, c | label: \(\mathbf{b}\) | color: #dc2626
 slider: c | range: 0, 4 | init: 3.5 | step: 0.25
 [/GRAPH]
 
-Let us apply [REF: rouche-capelli | Rouché-Capelli] to our \(3 \times 4\) matrix from Section 1 with a general right-hand side \(\mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_3 \end{bmatrix}\):
+Now take the \(3 \times 4\) matrix from Section 1 with a general right side \(\mathbf{b}\). For which \(\mathbf{b}\) does [REF: rouche-capelli | the theorem] promise a solution?
 \[
 \begin{bmatrix} 1 & 2 & -1 & 4 & \mid & b_1 \\ 2 & 4 & 1 & 5 & \mid & b_2 \\ -1 & -2 & 4 & -7 & \mid & b_3 \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 + R_1}}
@@ -160,6 +163,9 @@ For which real value(s) of \(k\) is this system consistent, and how many free pa
 (C) Consistent only for \(k = 0\), with \(2\) free parameters
 (D) Consistent only for \(k = -2\), with \(2\) free parameters
 (E) Consistent only for \(k = 0\), with a unique solution
+[WHY]
+Clearing column \(1\) gives \(\begin{bmatrix} 0 & 0 & 1 & 2 & \mid & 1 \end{bmatrix}\) and \(\begin{bmatrix} 0 & 0 & 2 & 4 & \mid & k + 2 \end{bmatrix}\). Subtracting twice the first leaves \(0 = k\), so only \(k = 0\) works. Then \(\operatorname{rank}(A) = 2\) and there are \(4 - 2 = 2\) free parameters. The value \(-2\) comes from setting \(k + 2 = 0\) too early, before the last step. Counting \(1\) parameter subtracts the \(3\) equations instead of the \(2\) pivots.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -171,15 +177,18 @@ Suppose \(A\) is a \(4 \times 6\) matrix such that \(A\mathbf{x} = \mathbf{b}\) 
 (C) \(\operatorname{rank}(A) = 2\) and \(\operatorname{nullity}(A) = 4\)
 (D) \(\operatorname{rank}(A) = 4\) and \(\operatorname{nullity}(A) = 2\)
 (E) \(\operatorname{rank}(A)\) could be any integer from \(1\) to \(4\), depending on the entries of \(A\)
+[WHY]
+If some row of the echelon form of \(A\) were zero, a suitable \(\mathbf{b}\) would turn it into \(0 = c\) with \(c \neq 0\). Since that never happens, all \(4\) rows have pivots and \(\operatorname{rank}(A) = 4\). Then \(\operatorname{nullity}(A) = 6 - 4 = 2\). A nullity of \(0\) subtracts the rank from the number of rows. A rank of \(6\) is impossible with only \(4\) rows.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Rank inequalities for matrix products ===
 
-How does matrix multiplication affect rank? Let \(A\) be \(m \times n\) and \(B\) be \(n \times p\), so the product \(AB\) is \(m \times p\). Intuitively:
-- Every column of \(AB\) has the form \(A\mathbf{b}_j\), which is a linear combination of the columns of \(A\), so \(\operatorname{Col}(AB) \subseteq \operatorname{Col}(A)\).
+What does multiplication do to rank? Let \(A\) be \(m \times n\) and \(B\) be \(n \times p\).
+- Every column of \(AB\) is a combination of the columns of \(A\), so \(\operatorname{Col}(AB) \subseteq \operatorname{Col}(A)\).
 - Every row of \(AB\) is a linear combination of the rows of \(B\), so \(\operatorname{Row}(AB) \subseteq \operatorname{Row}(B)\).
 
-Both inclusions suggest that multiplying two matrices can never increase rank—it can only keep rank the same or push it down. Let us prove this using only row reduction and transpose invariance, without needing any abstract subspace-dimension machinery.
+This suggests that a product cannot have more rank than either factor. Row reduction and the transpose are enough to prove it.
 
 [CALLOUT]
 id: product-rank-bounds
@@ -200,28 +209,28 @@ Let \(A\) be \(m \times n\) and \(B\) be \(n \times p\).
 [/CALLOUT]
 
 Proof of [REF: product-rank-bounds.1 | part (1)].
-Let \(r = \operatorname{rank}(A)\), and let \(P\) be an invertible product of elementary matrices such that \(PA = R = \operatorname{RREF}(A)\). Then the bottom \(m - r\) rows of \(R\) are completely zero. Now multiply both sides on the right by \(B\):
+Let \(r = \operatorname{rank}(A)\), and let \(P\) be the product of elementary matrices with \(PA = R = \operatorname{RREF}(A)\). The bottom \(m - r\) rows of \(R\) are zero. Multiply on the right by \(B\):
 \[
 P(AB) = (PA)B = RB.
 \]
-Because the bottom \(m - r\) rows of \(R\) are all zeros, the bottom \(m - r\) rows of \(RB\) are also all zeros. Hence \(RB\) has at most \(r\) nonzero rows, so reducing \(RB\) further can produce at most \(r\) pivots: \(\operatorname{rank}(RB) \le r = \operatorname{rank}(A)\). Since \(P\) is a product of elementary matrices, \(AB\) and \(P(AB) = RB\) are row-equivalent and share the exact same RREF and rank. Therefore
+The bottom \(m - r\) rows of \(RB\) are zero too, so \(RB\) has at most \(r\) pivots. The matrices \(AB\) and \(RB = P(AB)\) are row-equivalent, so they have the same rank. Therefore
 \[
 \operatorname{rank}(AB) = \operatorname{rank}(RB) \le \operatorname{rank}(A).
 \]
-Now apply that exact inequality to the transpose \((AB)^T = B^T A^T\), using \(\operatorname{rank}(M^T) = \operatorname{rank}(M)\):
+For \(B\), apply the same inequality to the transpose \((AB)^T = B^T A^T\):
 \[
 \operatorname{rank}(AB) = \operatorname{rank}\bigl((AB)^T\bigr) = \operatorname{rank}(B^T A^T) \le \operatorname{rank}(B^T) = \operatorname{rank}(B).
 \]
-Combining both inequalities gives \(\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))\).
+Together these give \(\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))\).
 
 Proof of [REF: product-rank-bounds.2 | part (2)].
-By [REF: product-rank-bounds.1 | part (1)], multiplying by any matrix cannot raise rank, so
+By [REF: product-rank-bounds.1 | part (1)], multiplying by a matrix never raises the rank. Multiply by \(P\) and \(Q\), and then undo it:
 \[
 \operatorname{rank}(PAQ) \le \operatorname{rank}(A) = \operatorname{rank}\bigl(P^{-1}(PAQ)Q^{-1}\bigr) \le \operatorname{rank}(PAQ).
 \]
-Since \(\operatorname{rank}(PAQ)\) is both \(\le \operatorname{rank}(A)\) and \(\ge \operatorname{rank}(A)\), equality holds: \(\operatorname{rank}(PAQ) = \operatorname{rank}(A)\). Setting \(Q = I_n\) gives \(\operatorname{rank}(PA) = \operatorname{rank}(A)\), and setting \(P = I_m\) gives \(\operatorname{rank}(AQ) = \operatorname{rank}(A)\).
+The first and last numbers are the same, so all of them are equal, and \(\operatorname{rank}(PAQ) = \operatorname{rank}(A)\). Taking \(Q = I_n\) or \(P = I_m\) gives the other two cases.
 
-A crucial caution: [REF: product-rank-bounds.1 | part (1)] is an inequality, not an equality—the rank of \(AB\) can drop strictly below both \(\operatorname{rank}(A)\) and \(\operatorname{rank}(B)\).
+Remember that [REF: product-rank-bounds.1 | part (1)] is only an upper bound. The rank of \(AB\) can be lower than that of both factors.
 - Example 1 (rank drops from \(2\) to \(1\)):
 \[
 A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
@@ -237,7 +246,7 @@ B = \begin{bmatrix} 3 & 1 \\ 3 & 1 \end{bmatrix}
 \implies
 AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}.
 \]
-Both \(A\) and \(B\) have rank \(1\), yet \(AB = 0\) has rank \(0\). Notice why the rank collapsed: every column of \(B\) is a multiple of \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\), which lies inside \(\operatorname{Null}(A)\), so \(A\) annihilates all of \(\operatorname{Col}(B)\).
+Both factors have rank \(1\), yet the product has rank \(0\). Every column of \(B\) is a multiple of \(\begin{bmatrix} 1 \\ 1 \end{bmatrix}\), which lies in \(\operatorname{Null}(A)\), so \(A\) sends every column of \(B\) to \(\mathbf{0}\).
 
 [QUESTION 4]
 [ANSWER: B]
@@ -248,6 +257,9 @@ Suppose \(A\) is a \(6 \times 5\) matrix with \(\operatorname{rank}(A) = 3\), \(
 (C) \(\operatorname{rank}(PAB) = 3\) because \(P\) is invertible and \(\operatorname{rank}(A) = 3\)
 (D) \(\operatorname{rank}(PAB)\) can be as large as \(4\) because \(PAB\) has \(4\) columns
 (E) \(\operatorname{rank}(PAB) \ge 2\) because multiplying by an invertible matrix \(P\) prevents rank loss
+[WHY]
+Multiplying by the invertible \(P\) changes nothing, so \(\operatorname{rank}(PAB) = \operatorname{rank}(AB)\). By [REF: product-rank-bounds.1 | the product bound], that is at most \(\min(3, 2) = 2\). It can be smaller: \(\operatorname{Null}(A)\) has room for \(5 - 3 = 2\) independent vectors, so the columns of \(B\) could all lie there and make \(AB = 0\). The matrix \(P\) protects the rank of \(AB\), but the loss may already have happened inside \(AB\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -259,6 +271,9 @@ Suppose \(A\) is \(6 \times 2\), \(B\) is \(2 \times 7\), and \(C\) is \(7 \time
 (C) Maximum rank \(2\); minimum nullity \(3\)
 (D) Maximum rank \(2\); minimum nullity \(4\)
 (E) Maximum rank \(2\); minimum nullity \(0\)
+[WHY]
+The rank of a product is at most the rank of each factor, and \(A\) has only \(2\) columns, so \(\operatorname{rank}(ABC) \le 2\). The product is \(6 \times 5\), so its nullity is \(5 - \operatorname{rank}(ABC) \ge 5 - 2 = 3\). A rank of \(5\) looks possible from the final size, but every vector has to pass through \(\mathbb{R}^2\) on the way. A nullity of \(4\) subtracts from \(6\), the number of rows.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -270,4 +285,7 @@ Suppose \(A\) and \(B\) are \(5 \times 5\) matrices such that \(AB = 0\) and \(\
 (C) \(3\)
 (D) \(4\)
 (E) \(5\)
+[WHY]
+The equation \(AB = 0\) says that \(A\) sends every column of \(B\) to \(\mathbf{0}\), so the columns of \(B\) lie in \(\operatorname{Null}(A)\). By [REF: rank-nullity-law | the counting law], \(\operatorname{nullity}(A) = 5 - 3 = 2\), so at most \(2\) of those columns are independent and \(\operatorname{rank}(B) \le 2\). Using two special solutions of \(A\mathbf{x} = \mathbf{0}\) as columns of \(B\) reaches \(2\). The value \(3\) copies the rank of \(A\), but what limits \(B\) is the part of the space that \(A\) sends to zero.
+[/WHY]
 [/BONUS]

@@ -1,24 +1,24 @@
 === SECTION 1: Packaging Gaussian elimination as \(A = LU\) ===
 
-Suppose an engineering simulation needs to solve \(A\mathbf{x} = \mathbf{b}_1\), then \(A\mathbf{x} = \mathbf{b}_2\), and eventually \(A\mathbf{x} = \mathbf{b}_{100}\), where the coefficient matrix \(A\) stays fixed and only the right-hand side \(\mathbf{b}_j\) arrives one at a time. Running Gaussian elimination from scratch on \([A \mid \mathbf{b}_j]\) repeats the exact same work on \(A\) a hundred times. On the other hand, we already saw that computing \(A^{-1}\) explicitly costs three times as much arithmetic up front as a single Gaussian elimination. Is there a way to record the elimination steps performed on \(A\) once, in a compact triangular factorization, so that every new right-hand side \(\mathbf{b}_j\) can be solved quickly without ever reducing \(A\) again?
+Suppose you must solve \(A\mathbf{x} = \mathbf{b}_1\), then \(A\mathbf{x} = \mathbf{b}_2\), and so on up to \(\mathbf{b}_{100}\), with the same matrix \(A\) every time. Elimination on each \([A \mid \mathbf{b}_j]\) repeats the same work on \(A\) a hundred times. Computing \(A^{-1}\) avoids the repetition, but costs three times as much as one elimination. Can we record the elimination once, and reuse it for each new right side?
 
-That factorization is \(A = LU\).
+We can, by writing \(A\) as a product \(LU\) of two triangular matrices.
 
-Suppose first that forward Gaussian elimination reduces an \(m \times n\) (or square \(n \times n\)) matrix \(A\) to an upper-triangular row-echelon matrix \(U\) using only downward row-replacement operations—no row swaps and no scaling of pivot rows. Specifically, at column \(1\) we clear below pivot \(a_{11}\) by applying \(R_i \leftarrow R_i - l_{i1} R_1\) for \(i = 2, \dots, m\), where \(l_{i1} = a_{i1} / a_{11}\) is the elimination multiplier; then at column \(2\) we clear below the updated pivot \(u_{22}\) by applying \(R_i \leftarrow R_i - l_{i2} R_2\) for \(i = 3, \dots, m\); and so on from left to right.
+Start with a matrix \(A\) that can be reduced without swapping or scaling rows. In column \(1\), clear the entries below the pivot \(a_{11}\) with \(R_i \leftarrow R_i - l_{i1} R_1\). The number \(l_{i1} = a_{i1} / a_{11}\) is called the multiplier. In column \(2\), use the updated pivot \(u_{22}\) and \(R_i \leftarrow R_i - l_{i2} R_2\), and continue to the right. The result is an upper-triangular matrix \(U\).
 
-Translate those \(k\) downward row replacements into elementary matrices \(E_1, E_2, \dots, E_k\):
+Each step is a multiplication by an elementary matrix, so
 \[
 E_k \cdots E_2 E_1 A = U.
 \]
-Each \(E_r\) is unit lower-triangular (\(1\)'s on the main diagonal, \(0\)'s above, and a single entry \(-l_{ij}\) below the diagonal in slot \((i, j)\) with \(i > j\)). Inverting both sides gives
+Each \(E_r\) has \(1\)'s on the diagonal, one entry \(-l_{ij}\) below it, and zeros elsewhere. Moving these matrices to the other side gives
 \[
 A = L U, \qquad \text{where } L = E_1^{-1} E_2^{-1} \cdots E_k^{-1}.
 \]
-Each inverse elementary matrix \(E_r^{-1}\) simply flips the sign of its single off-diagonal entry from \(-l_{ij}\) to \(+l_{ij}\).
+The inverse \(E_r^{-1}\) is the same matrix with \(+l_{ij}\) in place of \(-l_{ij}\).
 
-Now comes the crucial algebraic miracle that makes \(LU\) factorization easy by hand and in code: when you multiply \(E_1^{-1} E_2^{-1} \cdots E_k^{-1}\) in that exact forward-elimination order, no cross-terms ever form—every multiplier \(l_{ij}\) simply drops directly into slot \((i, j)\) of \(L\) untouched.
+Multiplying so many matrices sounds like a lot of work, but in this particular order there is nothing to compute. Each multiplier \(l_{ij}\) goes straight into position \((i, j)\) of \(L\).
 
-Let us prove why no cross-terms corrupt \(L\) (and why they do appear if you multiply in the opposite order \(E_k \cdots E_1\)). Consider the \(3 \times 3\) case, where elimination applies:
+Let us see why in the \(3 \times 3\) case. The steps are
 1. \(E_1\) (\(R_2 \leftarrow R_2 - l_{21} R_1\)),
 2. \(E_2\) (\(R_3 \leftarrow R_3 - l_{31} R_1\)),
 3. \(E_3\) (\(R_3 \leftarrow R_3 - l_{32} R_2\)).
@@ -30,18 +30,18 @@ L = E_1^{-1} E_2^{-1} E_3^{-1}
   \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ l_{31} & 0 & 1 \end{bmatrix}
   \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & l_{32} & 1 \end{bmatrix}.
 \]
-Multiply from right to left and watch what each left-multiplication does:
-- First, \(E_2^{-1}\) acts on \(E_3^{-1}\) by adding \(l_{31}\) times row \(1\) of \(E_3^{-1}\) to row \(3\) of \(E_3^{-1}\). Because row \(1\) of \(E_3^{-1}\) is \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\)—it has zero in column \(2\)—adding \(l_{31}\) times row \(1\) places \(l_{31}\) in slot \((3, 1)\) while leaving \(l_{32}\) in slot \((3, 2)\) completely undisturbed:
+Multiply from right to left:
+- \(E_2^{-1}\) adds \(l_{31}\) times row \(1\) to row \(3\). Row \(1\) of \(E_3^{-1}\) is \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), so this writes \(l_{31}\) in position \((3, 1)\) and leaves \(l_{32}\) alone:
 \[
 E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}.
 \]
-- Next, \(E_1^{-1}\) acts on \(E_2^{-1} E_3^{-1}\) by adding \(l_{21}\) times row \(1\) to row \(2\). Again row \(1\) is \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), so it puts \(l_{21}\) into slot \((2, 1)\) and touches nothing else:
+- \(E_1^{-1}\) adds \(l_{21}\) times row \(1\) to row \(2\). Row \(1\) is still \(\begin{bmatrix} 1 & 0 & 0 \end{bmatrix}\), so only position \((2, 1)\) changes:
 \[
 L = E_1^{-1} E_2^{-1} E_3^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ l_{21} & 1 & 0 \\ l_{31} & l_{32} & 1 \end{bmatrix}.
 \]
-The exact same proof works for any size \(m \times m\): whenever an earlier factor \(E_{\text{early}}^{-1}\) (operating from column \(p\)) left-multiplies the accumulated product of all later factors (which only hold multipliers in columns \(q \ge p\), never in row \(p\)), row \(p\) of that right-hand product is still the untouched standard row \(\mathbf{e}_p^T\). Therefore adding \(l_{ip}\) times row \(p\) to row \(i\) writes \(l_{ip}\) into slot \((i, p)\) and adds \(0\) everywhere else.
+The same reasoning works for any size. When the factor for a step in column \(p\) is multiplied in, row \(p\) of the product to its right is still the row \(\mathbf{e}_p^T\) of the identity. Adding \(l_{ip}\) times that row to row \(i\) writes \(l_{ip}\) in position \((i, p)\) and changes nothing else.
 
-By contrast, if you compute \(L^{-1} = E_3 E_2 E_1\), \(E_3\) acts on the left by subtracting \(l_{32}\) times row \(2\) (which already contains \(-l_{21}\) in column \(1\)) from row \(3\), creating a cross-term \(+l_{32} l_{21}\) in entry \((3, 1)\). That is why we factor \(A = LU\) rather than storing \(L^{-1} A = U\): \(L\) keeps every elimination multiplier clean in place.
+In the other order it does not work. In \(L^{-1} = E_3 E_2 E_1\), the last step subtracts \(l_{32}\) times row \(2\), and by then row \(2\) already contains \(-l_{21}\). So position \((3, 1)\) gets an extra term \(l_{32} l_{21}\). This is why we store \(L\) and not \(L^{-1}\): in \(L\) the multipliers stay separate.
 
 [CALLOUT]
 id: lu-theorem
@@ -56,7 +56,7 @@ A = LU,
 where \(L\) is the unit lower-triangular matrix (\(1\)'s on the main diagonal, \(0\)'s above) whose entry in position \((i, j)\) for \(i > j\) is simply the multiplier \(l_{ij}\) used to eliminate position \((i, j)\).
 [/CALLOUT]
 
-Let us compute an \(LU\) factorization by hand for
+As an example, factor
 \[
 A = \begin{bmatrix} 2 & 4 & -2 \\ 4 & 9 & -3 \\ -2 & -3 & 7 \end{bmatrix}.
 \]
@@ -80,7 +80,7 @@ Verify by multiplying \(LU\):
 \begin{bmatrix} 2 & 4 & -2 \\ 0 & 1 & 1 \\ 0 & 0 & 4 \end{bmatrix}
 = \begin{bmatrix} 2 & 4 & -2 \\ 4 & 9 & -3 \\ -2 & -3 & 7 \end{bmatrix} = A.
 \]
-Watch the sign convention carefully: the multiplier recorded in \(L\) is the number subtracted in \(R_i \leftarrow R_i - l_{ij} R_j\). Because row \(3\) used \(R_3 + R_1 = R_3 - (-1) R_1\), the entry \(l_{31}\) is \(-1\), not \(+1\).
+Take care with signs. The number stored in \(L\) is the one that is subtracted. Row \(3\) used \(R_3 + R_1\), which is \(R_3 - (-1) R_1\), so \(l_{31} = -1\) and not \(+1\).
 
 [QUESTION 1]
 [ANSWER: B]
@@ -95,18 +95,21 @@ What is the lower-triangular factor \(L\)?
 (C) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 1 & 2 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & 7 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 2 & 0 & 0 \\ 4 & 3 & 0 \\ -2 & 6 & 1 \end{bmatrix}\)
+[WHY]
+In column \(1\) the multipliers are \(\frac{4}{2} = 2\) and \(\frac{-2}{2} = -1\). The lower rows become \(\begin{bmatrix} 0 & 3 & -1 \end{bmatrix}\) and \(\begin{bmatrix} 0 & 6 & -1 \end{bmatrix}\), so \(l_{32} = \frac{6}{3} = 2\). Each goes into its own position. Using \(7\) for \(l_{32}\) takes the original entry of \(A\), before column \(1\) was cleared. The version with \(-2\), \(1\) and \(-2\) stores the opposite signs: \(L\) keeps the number that is subtracted.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Solving \(A\mathbf{x} = \mathbf{b}\) via triangular solves and cost analysis ===
 
-Once \(A = LU\) is known, solving \(A\mathbf{x} = \mathbf{b}\) splits into two fast triangular systems. Rewrite \(LU\mathbf{x} = \mathbf{b}\) by defining the intermediate vector \(\mathbf{y} = U\mathbf{x}\):
+Once we have \(A = LU\), the system \(A\mathbf{x} = \mathbf{b}\) becomes \(L(U\mathbf{x}) = \mathbf{b}\). Call \(\mathbf{y} = U\mathbf{x}\). Then there are two triangular systems to solve, one after the other:
 
 1. Forward substitution: solve the lower-triangular system \(L\mathbf{y} = \mathbf{b}\) from top to bottom (\(y_1\), then \(y_2\), ..., up to \(y_n\)).
 2. Back substitution: solve the upper-triangular system \(U\mathbf{x} = \mathbf{y}\) from bottom to top (\(x_n\), then \(x_{n-1}\), ..., up to \(x_1\)).
 
-Verify why this solves the original system: \(A\mathbf{x} = (LU)\mathbf{x} = L(U\mathbf{x}) = L\mathbf{y} = \mathbf{b}\).
+Triangular systems are quick, because each equation adds only one new unknown.
 
-Let us solve \(A\mathbf{x} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\) using the \(L\) and \(U\) we found in Section 1:
+Let us solve \(A\mathbf{x} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\) with the \(L\) and \(U\) from Section 1:
 - Forward substitution \(L\mathbf{y} = \mathbf{b}\):
 \[
 \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & 1 & 1 \end{bmatrix} \begin{bmatrix} y_1 \\ y_2 \\ y_3 \end{bmatrix} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}
@@ -127,9 +130,9 @@ x_2 + 1 &= 4 \implies x_2 = 3, \\
 2x_1 + 4(3) - 2(1) &= 2 \implies 2x_1 = -8 \implies x_1 = -4.
 \end{aligned}
 \]
-Check directly: \(A\mathbf{x} = \begin{bmatrix} 2(-4) + 4(3) - 2(1) \\ 4(-4) + 9(3) - 3(1) \\ -2(-4) - 3(3) + 7(1) \end{bmatrix} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\). Exact.
+Check in the original system: \(A\mathbf{x} = \begin{bmatrix} 2(-4) + 4(3) - 2(1) \\ 4(-4) + 9(3) - 3(1) \\ -2(-4) - 3(3) + 7(1) \end{bmatrix} = \begin{bmatrix} 2 \\ 8 \\ 6 \end{bmatrix}\).
 
-Now count the floating-point operations (additions, subtractions, multiplications, and divisions) for a large \(n \times n\) system:
+How much work does this save? Count additions, subtractions, multiplications and divisions for a large \(n \times n\) system:
 - Computing \(A = LU\) once takes roughly \(\frac{2}{3} n^3\) operations—growing cubically, written \(O(n^3)\).
 - Each forward substitution \(L\mathbf{y} = \mathbf{b}\) takes roughly \(n^2\) operations, and each back substitution \(U\mathbf{x} = \mathbf{y}\) takes roughly \(n^2\) operations—together about \(2 n^2\) operations per right-hand side, written \(O(n^2)\).
 
@@ -137,9 +140,9 @@ When you solve \(A\mathbf{x}_j = \mathbf{b}_j\) for \(k\) different right-hand s
 - Fresh Gaussian elimination each time costs \(\approx \frac{2}{3} k n^3\).
 - Factoring \(A = LU\) once and running \(k\) triangular solve pairs costs \(\approx \frac{2}{3} n^3 + 2 k n^2\).
 
-For \(n = 1000\) and \(k = 20\), repeated elimination needs \(\approx 1.33 \times 10^{10}\) operations, whereas one \(LU\) plus \(20\) triangular solves needs only \(\approx 7.07 \times 10^8\) operations—nearly \(19\) times faster. Even compared to computing \(A^{-1}\) once (\(\approx 2 n^3\)) plus \(k\) matrix-vector products (\(\approx 2 k n^2\)), \(LU\) saves roughly \(\frac{4}{3} n^3\) operations up front while having the same \(2 n^2\) cost per extra right-hand side.
+For \(n = 1000\) and \(k = 20\), repeated elimination takes about \(1.33 \times 10^{10}\) operations. One factorization and \(20\) pairs of triangular solves take about \(7.07 \times 10^8\), almost \(19\) times fewer. Computing \(A^{-1}\) first would cost about \(2 n^3\), then \(2 n^2\) for each right side. The cost for each right side is the same as with \(LU\), but the start costs three times as much.
 
-Drag the slider \(k\) in the graph below to compare total work (in thousands of operations) as a function of matrix size \(n\) from \(10\) to \(80\).
+Drag the slider \(k\) to change the number of right sides and compare the total work, in thousands of operations, for \(n\) from \(10\) to \(80\).
 
 [GRAPH]
 type: function2d
@@ -166,17 +169,20 @@ To solve \(A\mathbf{x} = \mathbf{b}\) with \(\mathbf{b} = \begin{bmatrix} -1 \\ 
 (C) \(\mathbf{y} = \begin{bmatrix} -1 \\ 1 \\ 8 \end{bmatrix},\; \mathbf{x} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}\)
 (D) \(\mathbf{y} = \begin{bmatrix} -1 \\ 1 \\ 10 \end{bmatrix},\; \mathbf{x} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix}\)
 (E) \(\mathbf{y} = \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix},\; \mathbf{x} = \begin{bmatrix} -1 \\ 1 \\ 8 \end{bmatrix}\)
+[WHY]
+From the top: \(y_1 = -1\). Then \(-2(-1) + y_2 = 3\) gives \(y_2 = 1\), and \(3(-1) + 1 + y_3 = 6\) gives \(y_3 = 8\). From the bottom: \(4x_3 = 8\) gives \(x_3 = 2\), \(3x_2 + 2(2) = 1\) gives \(x_2 = -1\), and \(2x_1 - 1 - 2 = -1\) gives \(x_1 = 1\). Getting \(x_1 = 2\) means stopping at \(2x_1 = 2\) without dividing by the pivot. A value \(y_2 = 5\) comes from a wrong sign in \(-2y_1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Permutation matrices and \(PA = LU\) factorization ===
 
-Not every invertible matrix admits a swap-free factorization \(A = LU\). Take the simplest possible example:
+Some invertible matrices have no factorization \(A = LU\). The simplest is
 \[
 A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.
 \]
-If \(A = LU\) with unit lower-triangular \(L = \begin{bmatrix} 1 & 0 \\ l & 1 \end{bmatrix}\) and upper-triangular \(U = \begin{bmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{bmatrix}\), then entry \((1, 1)\) forces \(u_{11} = 0\), which then makes entry \((2, 1) = l u_{11} = 0 \neq 1\)—impossible. Forward elimination requires a row swap whenever a zero sits in a needed pivot position (and, as we will see in numerical conditioning, row swaps are also used to avoid tiny pivots).
+Suppose \(A = LU\) with \(L = \begin{bmatrix} 1 & 0 \\ l & 1 \end{bmatrix}\) and \(U = \begin{bmatrix} u_{11} & u_{12} \\ 0 & u_{22} \end{bmatrix}\). Entry \((1, 1)\) gives \(u_{11} = 0\). Then entry \((2, 1)\) is \(l u_{11} = 0\), but it should be \(1\). So there is no such \(L\) and \(U\). When a zero sits where a pivot is needed, elimination has to swap rows, and the factorization must record the swap.
 
-To incorporate row swaps inside matrix factorization, we track all swaps using a permutation matrix.
+One matrix can hold all the swaps.
 
 [CALLOUT]
 id: perm-matrix-def
@@ -192,53 +198,53 @@ P^{-1} = P^T.
 \]
 [/CALLOUT]
 
-Let us prove \(P^{-1} = P^T\) in one line. Every single row-swap elementary matrix \(E\) is both symmetric (\(E^T = E\)) and its own inverse (\(E^{-1} = E\)). Writing \(P = E_r \cdots E_2 E_1\) and applying order reversal for both inverses and transposes gives
+Why is the inverse the transpose? A single swap matrix \(E\) is symmetric, \(E^T = E\), and undoes itself, \(E^{-1} = E\). So \(E^{-1} = E^T\) for each swap. For \(P = E_r \cdots E_2 E_1\), both the inverse and the transpose reverse the order:
 \[
 P^{-1} = E_1^{-1} E_2^{-1} \cdots E_r^{-1} = E_1^T E_2^T \cdots E_r^T = (E_r \cdots E_2 E_1)^T = P^T.
 \]
-Beware: while a single swap satisfies \(P^{-1} = P\), a product of two or more swaps need not satisfy \(P^{-1} = P\)—you must take the transpose \(P^T\).
+For a single swap, \(P^{-1} = P\). For two or more swaps this can fail, so use \(P^T\).
 
-Now suppose we perform Gaussian elimination on a general matrix \(A\), swapping rows whenever a zero pivot is encountered. The result is a factorization
+Now reduce any matrix \(A\), swapping rows whenever a pivot position holds a zero. The result is
 \[
 P A = L U,
 \]
-where \(P\) records the cumulative row swaps, \(L\) is unit lower-triangular, and \(U\) is in row-echelon (upper-triangular) form. Think of \(PA = LU\) as saying: "if we had known all the needed row swaps in advance and pre-permuted the rows of \(A\) into \(PA\), then \(PA\) would have reduced to \(U\) without any swaps at all."
+where \(P\) collects the swaps, \(L\) is unit lower-triangular and \(U\) is in echelon form. Read it like this: if we had known the swaps in advance and reordered the rows of \(A\) first, then \(PA\) would have been reduced with no swaps at all.
 
-There is one crucial bookkeeping rule when building \(P\), \(L\), and \(U\) simultaneously on the fly: whenever you swap rows \(i\) and \(j\) at step \(k\), you must swap:
+In practice we discover the swaps along the way, so everything already recorded must follow them. When you swap rows \(i\) and \(j\) at step \(k\), swap:
 1. Rows \(i\) and \(j\) of the working matrix \(U\);
 2. Rows \(i\) and \(j\) of \(P\) (starting from \(P = I_m\));
 3. The already-recorded subdiagonal multipliers in rows \(i\) and \(j\) of \(L\) (entries in columns \(1, \dots, k - 1\) only—keep the \(1\)'s on the main diagonal and \(0\)'s above untouched).
 
-Let us watch why rule 3 matters on a concrete \(3 \times 3\) example where the swap happens in column \(2\), after column \(1\) multipliers have already been recorded:
+The third rule is the one people forget. Here is an example where the swap comes in column \(2\), after the multipliers of column \(1\) have been recorded:
 \[
 A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 4 & 5 \\ -1 & 1 & 3 \end{bmatrix}.
 \]
-Start with \(P = I_3\) and \(L\) having \(1\)'s on the diagonal and blank subdiagonal slots.
+Start with \(P = I_3\) and an \(L\) with \(1\)'s on the diagonal and empty positions below.
 - Column \(1\): multipliers \(l_{21} = 2\) and \(l_{31} = -1\). Perform \(R_2 \leftarrow R_2 - 2 R_1\) and \(R_3 \leftarrow R_3 + R_1\):
 \[
 U^{(1)} = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 3 \\ 0 & 3 & 4 \end{bmatrix}, \qquad
 \text{recorded col 1 of } L: \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & * & 1 \end{bmatrix}, \qquad
 P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.
 \]
-- Column \(2\): entry \((2, 2)\) is \(0\), so we must swap \(R_2 \leftrightarrow R_3\). Applying all three swap updates (including swapping \(2\) and \(-1\) in column \(1\) of \(L\), while leaving the diagonal \(1\)'s in place) gives:
+- Column \(2\): entry \((2, 2)\) is \(0\), so swap \(R_2 \leftrightarrow R_3\). In \(L\), the multipliers \(2\) and \(-1\) change places, and the \(1\)'s on the diagonal stay:
 \[
 U = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 3 \end{bmatrix}, \qquad
 L = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2 & 0 & 1 \end{bmatrix}, \qquad
 P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}.
 \]
-Notice that after the swap, entry \((3, 2)\) of \(U\) is already \(0\), so \(l_{32} = 0\). Check \(PA = LU\) directly:
+After the swap, entry \((3, 2)\) is already \(0\), so \(l_{32} = 0\). Now check \(PA = LU\):
 \[
 PA = \begin{bmatrix} 1 & 2 & 1 \\ -1 & 1 & 3 \\ 2 & 4 & 5 \end{bmatrix}, \qquad
 LU = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 2 & 1 \\ 0 & 3 & 4 \\ 0 & 0 & 3 \end{bmatrix}
 = \begin{bmatrix} 1 & 2 & 1 \\ -1 & 1 & 3 \\ 2 & 4 & 5 \end{bmatrix} = PA.
 \]
-Had we forgotten to swap the already-recorded multipliers \(2\) and \(-1\) in column \(1\) of \(L\), \(LU\) would have failed to match \(PA\).
+If \(2\) and \(-1\) had stayed where they were, rows \(2\) and \(3\) of \(LU\) would not match those of \(PA\).
 
-Finally, how do we solve \(A\mathbf{x} = \mathbf{b}\) once we have \(PA = LU\)? Multiply both sides of \(A\mathbf{x} = \mathbf{b}\) on the left by \(P\):
+To solve \(A\mathbf{x} = \mathbf{b}\) with \(PA = LU\), multiply both sides by \(P\):
 \[
 PA\mathbf{x} = P\mathbf{b} \implies LU\mathbf{x} = P\mathbf{b}.
 \]
-Thus you simply permute the right-hand side into \(P\mathbf{b}\), solve \(L\mathbf{y} = P\mathbf{b}\) by forward substitution, and solve \(U\mathbf{x} = \mathbf{y}\) by back substitution.
+So reorder \(\mathbf{b}\) into \(P\mathbf{b}\), then solve \(L\mathbf{y} = P\mathbf{b}\) and \(U\mathbf{x} = \mathbf{y}\) as before.
 
 [TABLE]
 Stage of solving \(A\mathbf{x} = \mathbf{b}\) via \(PA = LU\) | Operation | Cost
@@ -261,6 +267,9 @@ Using forward elimination with a row swap \(R_2 \leftrightarrow R_3\) when a zer
 (C) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 0 & 1 \\ 3 & 1 & 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 3 & 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 3 & -1 & 1 \end{bmatrix}\)
+[WHY]
+The multipliers of column \(1\) are \(l_{21} = 3\) and \(l_{31} = 2\). The swap \(R_2 \leftrightarrow R_3\) exchanges them too, so column \(1\) of \(L\) becomes \(1, 2, 3\). After the swap, position \((3, 2)\) is already \(0\), so \(l_{32} = 0\). Leaving \(3\) above \(2\) forgets to move the recorded multipliers. Swapping whole rows of \(L\) also moves the diagonal \(1\)'s, and then \(L\) is no longer triangular.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -272,6 +281,9 @@ You must solve \(A\mathbf{x}_j = \mathbf{b}_j\) for \(k = 40\) different right-h
 (C) Computing \(A^{-1}\) via \([A \mid I_n]\) costs only \(O(n^2)\) operations, beating \(PA = LU\) once \(k > 2\)
 (D) Because \(P\) is involved, each new right-hand side \(\mathbf{b}_j\) requires recomputing \(L\) and \(U\) from scratch
 (E) Forward and back substitution each cost \(O(n^3)\) operations, so reusing \(L\) and \(U\) saves no asymptotic work
+[WHY]
+With \(n = 1000\) and \(40\) right sides, repeated elimination costs \(40 \cdot \frac{2}{3} n^3 \approx 2.67 \times 10^{10}\). One factorization and \(40\) solves cost \(\frac{2}{3} n^3 + 80 n^2 \approx 7.5 \times 10^8\), about \(36\) times less. Computing \(A^{-1}\) costs about \(2n^3\), three times the factorization. The matrix \(P\) depends only on \(A\), so it does not have to be found again for a new \(\mathbf{b}_j\). Each triangular solve costs about \(n^2\), not \(n^3\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -287,6 +299,9 @@ Notice that \(L\) records the elimination multipliers directly in place, whereas
 (C) \(7\)
 (D) \(-7\)
 (E) \(5\)
+[WHY]
+The first column of \(L^{-1}\) is the solution of \(L\mathbf{z} = \mathbf{e}_1\). From the top: \(z_1 = 1\), then \(z_2 = -2\), and then \(-1 + 3(-2) + z_3 = 0\), so \(z_3 = 7\). In symbols the entry is \(l_{32} l_{21} - l_{31} = 6 + 1\). Changing only the sign of \(-1\) gives \(1\), which ignores the extra term \(l_{32} l_{21}\). That shortcut works for one elementary matrix, not for a product of several.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -298,4 +313,7 @@ Let \(P\) be the \(4 \times 4\) permutation matrix formed by applying \(R_1 \lef
 (C) \(\begin{bmatrix} c \\ b \\ a \\ d \end{bmatrix}\)
 (D) \(\begin{bmatrix} a \\ b \\ d \\ c \end{bmatrix}\)
 (E) \(\begin{bmatrix} b \\ c \\ d \\ a \end{bmatrix}\)
+[WHY]
+To undo \(P\), undo the swaps from last to first. Swapping entries \(3\) and \(4\) of \(\mathbf{v}\) gives \((a, b, d, c)\), and then swapping \(1\) and \(3\) gives \((d, b, a, c)\). The vector \((c, b, d, a)\) is \(P\mathbf{v}\), with the swaps in their original order. It would be the answer if \(P\) were its own inverse, but that is only guaranteed for a single swap.
+[/WHY]
 [/BONUS]

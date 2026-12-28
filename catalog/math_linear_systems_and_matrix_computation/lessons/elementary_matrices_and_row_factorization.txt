@@ -1,6 +1,6 @@
 === SECTION 1: Elementary matrices and the left-multiplication bridge ===
 
-Up to now, Gaussian elimination and matrix multiplication have lived in separate rooms: row operations felt like procedural steps performed by hand on an array, whereas matrix multiplication was an algebraic operation obeying associativity and distributivity. Unifying these two worlds—expressing every elementary row operation on a matrix \(A\) as multiplication on the left by a specific matrix \(E\)—turns elimination into algebra and unlocks matrix inversion, \(LU\) factorization, and the structural theory of matrix spaces.
+Row operations have been steps done by hand, and matrix multiplication has been algebra with its own laws. This lesson joins them: every elementary row operation on \(A\) is the same as multiplying \(A\) on the left by a certain matrix \(E\). Once elimination is written as a product, we can use algebra on it. Inverses and the \(LU\) factorization both come from this.
 
 [CALLOUT]
 id: elem-matrix-def
@@ -11,7 +11,7 @@ tone: key
 An \(m \times m\) matrix \(E\) is called an elementary matrix if it is obtained from the \(m \times m\) identity matrix \(I_m\) by performing a single elementary row operation.
 [/CALLOUT]
 
-There are three families of \(m \times m\) elementary matrices, matching the three elementary row operations. For \(m = 3\), here is one concrete specimen of each type:
+There are three kinds of row operation, so there are three kinds of elementary matrix. Here is one of each for \(m = 3\):
 - Row swap \(R_1 \leftrightarrow R_3\) applied to \(I_3\):
 \[
 E_{\text{swap}} = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}.
@@ -24,9 +24,9 @@ E_{\text{scale}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{bmat
 \[
 E_{\text{rep}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix}.
 \]
-Notice that performing two distinct elementary row operations on \(I_3\)—for instance, changing two off-diagonal entries to get \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\)—produces a product of two elementary matrices, not a single elementary matrix.
+The word "single" matters. The matrix \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\) needs two operations, one for each off-diagonal entry. It is a product of two elementary matrices, but it is not elementary itself.
 
-Now comes the bridge theorem that turns row reduction into matrix algebra.
+What happens when we multiply a matrix by \(E\)?
 
 [CALLOUT]
 id: left-mult-bridge
@@ -37,7 +37,7 @@ tone: key
 Let \(E\) be the \(m \times m\) elementary matrix obtained by performing a single elementary row operation on \(I_m\). Then for every \(m \times n\) matrix \(A\), the product \(EA\) is the exact matrix obtained by performing that same elementary row operation on \(A\).
 [/CALLOUT]
 
-The proof uses the row-combination viewpoint of matrix multiplication directly. Recall that for any product \(EA\), row \(k\) of \(EA\) is the linear combination of the rows \(\mathbf{r}_1, \dots, \mathbf{r}_m\) of \(A\) whose weights are the entries of row \(k\) of \(E\):
+To see why, read the product by rows. Row \(k\) of \(EA\) is a combination of the rows \(\mathbf{r}_1, \dots, \mathbf{r}_m\) of \(A\), with weights taken from row \(k\) of \(E\):
 \[
 \text{row } k \text{ of } (EA) = e_{k1} \mathbf{r}_1 + e_{k2} \mathbf{r}_2 + \dots + e_{km} \mathbf{r}_m.
 \]
@@ -46,15 +46,15 @@ Check each of the three row operations:
 2. Row scaling \(R_i \leftarrow c R_i\) (\(c \neq 0\)): row \(i\) of \(E\) has \(c\) in position \(i\) and \(0\) elsewhere, so row \(i\) of \(EA\) is \(c \mathbf{r}_i\), while every other row \(k \neq i\) stays \(\mathbf{r}_k\).
 3. Row replacement \(R_i \leftarrow R_i + c R_j\) (\(i \neq j\)): row \(i\) of \(E\) has \(1\) in position \(i\), \(c\) in position \(j\), and \(0\) elsewhere, so row \(i\) of \(EA\) is \(\mathbf{r}_i + c \mathbf{r}_j\), while every other row \(k \neq i\) stays \(\mathbf{r}_k\).
 
-In all three cases, left-multiplying \(A\) by \(E\) executes the exact row operation.
+So in each case \(EA\) is \(A\) after the row operation.
 
-Let us verify on a \(3 \times 2\) matrix \(A = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}\) using \(E_{\text{rep}}\) for \(R_3 \leftarrow R_3 - 2 R_1\):
+Check it on \(A = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}\) with \(E_{\text{rep}}\), which stands for \(R_3 \leftarrow R_3 - 2 R_1\):
 \[
 E_{\text{rep}} A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 - 2(1) & 5 - 2(4) \end{bmatrix}
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 1 & -3 \end{bmatrix}.
 \]
-What happens if we multiply \(A\) on the right by an \(n \times n\) elementary matrix \(E\) instead? By the column-combination viewpoint, column \(k\) of \(AE\) is a linear combination of the columns of \(A\) weighted by column \(k\) of \(E\). Thus right-multiplying by an elementary matrix performs an elementary column operation on \(A\). Be careful with row replacement on the right: if \(E\) has \(c\) in position \((i, j)\) (\(i \neq j\)), then \(EA\) performs \(R_i \leftarrow R_i + c R_j\), whereas \(AE\) reads column \(j\) of \(E\) (which has \(1\) in slot \(j\) and \(c\) in slot \(i\)) and therefore performs \(C_j \leftarrow C_j + c C_i\)—the two indices swap roles.
+Multiplying on the right acts on columns instead. Column \(k\) of \(AE\) is a combination of the columns of \(A\), with weights from column \(k\) of \(E\). For a replacement, the two indices change roles. Suppose \(E\) has \(c\) in position \((i, j)\). Then \(EA\) performs \(R_i \leftarrow R_i + c R_j\). In \(AE\), though, column \(j\) of \(E\) has \(1\) in position \(j\) and \(c\) in position \(i\), so the operation is \(C_j \leftarrow C_j + c C_i\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -69,6 +69,9 @@ What effect does left-multiplying \(A\) by \(E\) (forming \(EA\)) have on \(A\)?
 (C) Replaces row \(3\) of \(A\) with \(R_3 - 4 R_2\)
 (D) Scales row \(3\) of \(A\) by \(-4\)
 (E) Replaces row \(3\) of \(A\) with \(R_3 + 4 R_2\)
+[WHY]
+Row \(3\) of \(E\) is \(\begin{bmatrix} 0 & -4 & 1 \end{bmatrix}\), so row \(3\) of \(EA\) is \(-4\) times row \(2\) of \(A\) plus row \(3\): the operation \(R_3 \leftarrow R_3 - 4R_2\). The other rows of \(E\) match the identity and change nothing. In position \((3, 2)\), the first number names the row that changes and the second the row that is used. Reversing them gives \(R_2 - 4R_3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -80,11 +83,14 @@ Which of the following \(3 \times 3\) matrices is NOT an elementary matrix?
 (C) \(\begin{bmatrix} 1 & 0 & 5 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 3 & 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix}\)
+[WHY]
+An [REF: elem-matrix-def | elementary matrix] is the identity after exactly one row operation. The matrix with \(2\) and \(3\) in its first column needs two: \(R_2 \leftarrow R_2 + 2R_1\) and \(R_3 \leftarrow R_3 + 3R_1\). The others need one each: a swap, a scaling by \(-3\), and two replacements. The entries \(5\) and \(-2\) above the diagonal are fine, since a lower row may be added to a higher one.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Inverses of elementary matrices ===
 
-Because every elementary row operation is reversible by another elementary row operation, every elementary matrix \(E\) has an explicit companion elementary matrix \(E^{-1}\) that undoes its action—meaning \(E^{-1} E = I_m\) and \(E E^{-1} = I_m\).
+Every row operation can be undone by another row operation. So every elementary matrix \(E\) has a partner \(E^{-1}\), also elementary, with \(E^{-1} E = I_m\) and \(E E^{-1} = I_m\).
 
 [CALLOUT]
 id: elem-inverse
@@ -99,7 +105,7 @@ Every \(m \times m\) elementary matrix \(E\) has a unique elementary inverse \(E
 (3) If \(E\) replaces \(R_i\) with \(R_i + c R_j\) (\(i \neq j\)), then \(E^{-1}\) replaces \(R_i\) with \(R_i - c R_j\) (simply negate the off-diagonal entry \(c\)).
 [/CALLOUT]
 
-Why does \(E^{-1} E = I_m\) hold in all three cases? By [REF: left-mult-bridge | the left-multiplication theorem], \(E^{-1} E\) is the result of applying the inverse row operation to \(E\), which undoes the operation that turned \(I_m\) into \(E\), returning \(I_m\). Likewise, \(E E^{-1}\) applies the forward operation to \(E^{-1}\), undoing the inverse operation and returning \(I_m\). Let us also check directly by multiplying \(2 \times 2\) row-replacement matrices:
+The reason is [REF: left-mult-bridge | the theorem above]. The matrix \(E\) is \(I_m\) after one operation, and multiplying by \(E^{-1}\) undoes that operation, so \(E^{-1} E = I_m\). The same argument with the roles exchanged gives \(E E^{-1} = I_m\). For a \(2 \times 2\) replacement you can check it by multiplying:
 \[
 \begin{bmatrix} 1 & 0 \\ c & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ -c & 1 \end{bmatrix}
 = \begin{bmatrix} 1 & 0 \\ c - c & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}, \qquad
@@ -107,7 +113,7 @@ Why does \(E^{-1} E = I_m\) hold in all three cases? By [REF: left-mult-bridge |
 = \begin{bmatrix} 1 & 0 \\ -c + c & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.
 \]
 
-Geometrically, for \(m = 2\) this reversibility is visible on the unit square. The elementary shear matrix \(E = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\) (representing \(R_2 \leftarrow R_2 + 2 R_1\)) maps \((1, 0) \mapsto (1, 2)\) and \((0, 1) \mapsto (0, 1)\), tilting the unit square vertically into a parallelogram. Its inverse \(E^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) shears vertically in the opposite direction by \(-2\), snapping every vertex right back onto the original unit square.
+The unit square shows the same thing. The matrix \(E = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\), for \(R_2 \leftarrow R_2 + 2 R_1\), sends \((1, 0)\) to \((1, 2)\) and leaves \((0, 1)\) where it is. The square slides into a parallelogram. The inverse \(E^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) slides by the same amount in the opposite direction and returns every corner to its place.
 
 [GRAPH]
 type: parametric2d
@@ -139,7 +145,7 @@ Row operation | Example \(E\) (\(3 \times 3\)) | Inverse \(E^{-1}\)
 
 === SECTION 3: Sequences of row operations as matrix factorization ===
 
-Now trace what happens when we perform a sequence of \(k\) elementary row operations on an \(m \times n\) matrix \(A\), with corresponding elementary matrices \(E_1, E_2, \dots, E_k\).
+Now apply \(k\) row operations to an \(m \times n\) matrix \(A\), one after another, with elementary matrices \(E_1, E_2, \dots, E_k\).
 
 1. After step \(1\), \(A\) becomes \(E_1 A\).
 2. After step \(2\), we left-multiply \(E_1 A\) by \(E_2\), obtaining \(E_2 (E_1 A) = (E_2 E_1) A\).
@@ -147,13 +153,13 @@ Now trace what happens when we perform a sequence of \(k\) elementary row operat
 \[
 B = E_k \cdots E_2 E_1 A = PA, \qquad \text{where } P = E_k \cdots E_2 E_1.
 \]
-Look carefully at the order of the factors in \(P\): the first operation \(E_1\) sits on the far right, closest to \(A\), and the last operation \(E_k\) sits on the far left. Furthermore, because \(P = P I_m = E_k \cdots E_2 E_1 I_m\), you do not even need to multiply \(k\) matrices by hand to find \(P\): simply apply the exact same \(k\) row operations in the exact same order to \(I_m\), and the result is \(P\).
+The order is easy to get wrong. The first operation, \(E_1\), stands next to \(A\), on the far right, and the last one is on the far left. You do not have to multiply these matrices to find \(P\). Since \(P = P I_m = E_k \cdots E_2 E_1 I_m\), apply the same operations, in the same order, to \(I_m\).
 
-We can also reverse the chain algebraically to express \(A\) back in terms of \(B\). Starting from \(E_k \cdots E_2 E_1 A = B\), peel off the elementary matrices one at a time from the left by multiplying on the left by \(E_k^{-1}\), then \(E_{k-1}^{-1}\), down to \(E_1^{-1}\):
+The chain can be reversed. Start from \(E_k \cdots E_2 E_1 A = B\) and multiply on the left by \(E_k^{-1}\), then by \(E_{k-1}^{-1}\), and so on down to \(E_1^{-1}\):
 \[
 A = E_1^{-1} E_2^{-1} \cdots E_k^{-1} B.
 \]
-Notice the reverse order again: to undo \(E_k \cdots E_1\), the inverse product is \(P^{-1} = E_1^{-1} E_2^{-1} \cdots E_k^{-1}\). Check directly by associativity:
+So \(P^{-1} = E_1^{-1} E_2^{-1} \cdots E_k^{-1}\), with the order reversed. To check, multiply by \(P\). The factors cancel in pairs from the middle:
 \[
 (E_1^{-1} \cdots E_{k-1}^{-1} E_k^{-1})(E_k E_{k-1} \cdots E_1) = E_1^{-1} \cdots E_{k-1}^{-1} I_m E_{k-1} \cdots E_1 = \dots = I_m.
 \]
@@ -171,7 +177,7 @@ B = PA.
 In particular, if a sequence of row operations \(E_1, \dots, E_k\) reduces \(A\) to an echelon form \(R\), then \(E_k \cdots E_1 A = R\) and \(A = E_1^{-1} \cdots E_k^{-1} R\).
 [/CALLOUT]
 
-Let us work through a complete example. Take \(A = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix}\) and reduce it to upper-triangular echelon form \(U\):
+Here is a complete example. Reduce \(A = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix}\) to an upper-triangular matrix \(U\):
 1. Swap \(R_1 \leftrightarrow R_2\) (\(E_1 = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\)): \(\begin{bmatrix} 1 & 5 \\ 2 & 4 \end{bmatrix}\).
 2. Replace \(R_2 \leftarrow R_2 - 2 R_1\) (\(E_2 = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\)): \(U = \begin{bmatrix} 1 & 5 \\ 0 & -6 \end{bmatrix}\).
 
@@ -185,7 +191,7 @@ A = E_1^{-1} E_2^{-1} U = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bm
 \]
 Multiplying the first two matrices gives \(\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix}\), and \(\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 5 \\ 0 & -6 \end{bmatrix} = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix} = A\).
 
-This factorization engine \(E_k \cdots E_1 A = R\) is the exact foundation for Gauss-Jordan matrix inversion, \(LU\) and \(PA = LU\) factorizations, and proving invariance properties of matrix spaces in the lessons that follow.
+The next lessons use the equation \(E_k \cdots E_1 A = R\) again and again: to compute inverses, to factor \(A\) as \(LU\), and to show what row operations leave unchanged.
 
 [QUESTION 3]
 [ANSWER: B]
@@ -201,6 +207,9 @@ What is the single \(2 \times 2\) matrix \(P\) such that \(PA = R\)?
 (C) \(\begin{bmatrix} -2 & 1 \\ 3 & 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 6 & 3 \\ 1 & 0 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 3 & 0 \\ -2 & 1 \end{bmatrix}\)
+[WHY]
+Apply the three operations to \(I_2\) in the same order. The replacement gives \(\begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\), the swap gives \(\begin{bmatrix} -2 & 1 \\ 1 & 0 \end{bmatrix}\), and tripling row \(1\) gives \(\begin{bmatrix} -6 & 3 \\ 1 & 0 \end{bmatrix}\). The scaling comes after the swap, so it acts on the row that has just arrived at the top. Tripling the row \(1, 0\) instead gives \(\begin{bmatrix} -2 & 1 \\ 3 & 0 \end{bmatrix}\), which scales the original first row.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -212,6 +221,9 @@ Suppose \(E_2 E_1 A = R\) for a \(2 \times 4\) matrix \(A\), where \(E_1\) corre
 (C) \(\begin{bmatrix} 1 & 0 \\ 3 & 2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 \\ -3/2 & 1/2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 \\ 3/2 & 1/2 \end{bmatrix}\)
+[WHY]
+Solving \(E_2 E_1 A = R\) for \(A\) gives \(A = E_1^{-1} E_2^{-1} R\). So \(Q = \begin{bmatrix} 1 & 0 \\ -3 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ -3 & 2 \end{bmatrix}\). Multiplying in the other order, \(E_2^{-1} E_1^{-1}\), gives \(-6\) in place of \(-3\). The inverse of each factor is right there, but the reversal is missing.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -227,6 +239,9 @@ What effect does right-multiplying \(A\) by \(E\) (forming \(AE\)) have on the c
 (C) Replaces column \(2\) with \(\mathbf{a}_2 - 5 \mathbf{a}_3\)
 (D) Replaces column \(2\) with \(\mathbf{a}_2 + 5 \mathbf{a}_3\)
 (E) Multiplies column \(2\) by \(5\)
+[WHY]
+Column \(k\) of \(AE\) combines the columns of \(A\) with the weights in column \(k\) of \(E\). Only column \(2\) of \(E\) differs from the identity. It is \((0, 1, 5)\), so column \(2\) becomes \(\mathbf{a}_2 + 5\mathbf{a}_3\). Multiplied on the left, the same matrix would perform \(R_3 \leftarrow R_3 + 5R_2\). That is why changing column \(3\) is tempting, but on the right the indices trade roles.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -238,4 +253,7 @@ Which product of elementary matrices equals \(A = \begin{bmatrix} 1 & 3 \\ 2 & 8
 (C) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 1/2 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\)
+[WHY]
+Reduce \(A\) to \(I\): \(R_2 \leftarrow R_2 - 2R_1\) gives \(\begin{bmatrix} 1 & 3 \\ 0 & 2 \end{bmatrix}\), then \(R_2 \leftarrow \frac{1}{2}R_2\), then \(R_1 \leftarrow R_1 - 3R_2\). Undoing them with the first operation on the left, \(A = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\). The product that contains \(-2\), \(\frac{1}{2}\) and \(-3\) in the same order uses the operations themselves, not their inverses, so it does not rebuild \(A\).
+[/WHY]
 [/BONUS]

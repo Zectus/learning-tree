@@ -1,8 +1,8 @@
 === SECTION 1: Row Echelon Form and Reduced Row Echelon Form ===
 
-Knowing that elementary row operations preserve the solution set of a linear system raises an immediate practical question: given an arbitrary \(m \times n\) augmented matrix, what target shape should we steer it toward so that consistency and every single solution can be read off without guesswork? If we eliminate variables in a random order, we can easily undo our own progress by reintroducing eliminated unknowns. To avoid going in circles, we aim for a staircase pattern called echelon form.
+Row operations never change the solutions, but which ones should we apply? If we eliminate unknowns in a random order, one step can bring back what an earlier step removed. We need a target: a shape from which we can read whether solutions exist, and what they are. That shape is a staircase, called echelon form.
 
-First, define one piece of terminology: the leading entry of a nonzero row is its leftmost nonzero entry. A row whose entries are all zero has no leading entry and is called a zero row.
+One term first. The leading entry of a nonzero row is its leftmost nonzero entry. A row of all zeros has no leading entry and is called a zero row.
 
 [CALLOUT]
 id: echelon-defs
@@ -22,14 +22,14 @@ A matrix is in Reduced Row Echelon Form (RREF) if it is in REF and satisfies two
 (5) Each leading \(1\) is the only nonzero entry in its column (so all entries above it, as well as below it, are zero).
 [/CALLOUT]
 
-Notice the staircase shape enforced by [REF: echelon-defs.1 | condition (1)]–[REF: echelon-defs.3 | condition (3)]: as you step down from row to row, the leading entries move strictly rightward, leaving a triangle of zeros underneath the staircase. Compare two matrices of the same size:
+Conditions [REF: echelon-defs.1 | (1)] to [REF: echelon-defs.3 | (3)] make the staircase: each leading entry sits to the right of the one above, with only zeros underneath. Compare two matrices of the same size:
 \[
 U = \begin{bmatrix} 2 & -4 & 6 & 2 \\ 0 & 0 & 3 & -9 \\ 0 & 0 & 0 & 0 \end{bmatrix}, \qquad
 R = \begin{bmatrix} 1 & -2 & 0 & 10 \\ 0 & 0 & 1 & -3 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-Both \(U\) and \(R\) are in REF: the zero row is at the bottom, leading entries sit in columns \(1\) and \(3\) (moving strictly right), and everything below each leading entry is \(0\). However, \(U\) is not in RREF because its leading entries are \(2\) and \(3\) (not \(1\)) and column \(3\) contains a nonzero entry \(6\) above its leading entry. Applying \(R_2 \leftarrow \frac{1}{3} R_2\), \(R_1 \leftarrow \frac{1}{2} R_1\), and \(R_1 \leftarrow R_1 - 3 R_2\) converts \(U\) into \(R\), which satisfies all five conditions of RREF. Notice also that column \(2\) of \(R\) contains \(-2\)—that is completely allowed because column \(2\) has no leading entry. [REF: echelon-defs.5 | Condition (5)] requires zeros above and below leading \(1\)'s only, not in non-leading columns.
+Both are in REF. The zero row is at the bottom, the leading entries are in columns \(1\) and \(3\), and everything below them is \(0\). But \(U\) is not in RREF: its leading entries are \(2\) and \(3\) instead of \(1\), and there is a \(6\) above the second one. Applying \(R_2 \leftarrow \frac{1}{3} R_2\), \(R_1 \leftarrow \frac{1}{2} R_1\) and \(R_1 \leftarrow R_1 - 3 R_2\) turns \(U\) into \(R\), which meets all five conditions. The \(-2\) in column \(2\) of \(R\) is allowed. [REF: echelon-defs.5 | Condition (5)] asks for zeros only in columns that hold a leading \(1\).
 
-A crucial structural fact separates REF from RREF: a matrix can be row-equivalent to many different REF matrices (scaling a row by any nonzero constant, or adding a multiple of a lower row to an upper row, preserves REF), yet its RREF is completely unique.
+A matrix can lead to many different REFs. Scaling a row of an REF, or adding a multiple of a lower row to a higher one, gives another REF. The RREF is different: there is only one.
 
 [CALLOUT]
 id: rref-uniqueness
@@ -42,9 +42,9 @@ Every matrix \(M\) is row-equivalent to one and only one matrix in Reduced Row E
 Because \(\operatorname{RREF}(M)\) is unique, the locations of its leading \(1\)'s are intrinsic properties of \(M\). A pivot position of \(M\) is a location \((i, j)\) that holds a leading \(1\) in \(\operatorname{RREF}(M)\), and a pivot column of \(M\) is any column containing a pivot position.
 [/CALLOUT]
 
-Conceptually, why should \(\operatorname{RREF}(M)\) be unique? Think of an augmented matrix of a consistent system: the equations of \(\operatorname{RREF}\) express each pivot-column variable purely as a linear formula in the remaining variables (with no pivot variable appearing in any other equation). If two different RREF matrices were row-equivalent, they would have the same solution set; yet choosing arbitrary values for the non-pivot variables forces each pivot variable's value uniquely, which locks every coefficient in place. Once we develop column-dependence invariance later in the course, we will turn this conceptual argument into a complete algebraic proof that covers all matrices at once.
+Why only one? Row operations do not change the solutions of \(M\mathbf{x} = \mathbf{0}\), and those solutions are the weights that combine the columns of \(M\) into \(\mathbf{0}\). So all row-equivalent matrices have the same relations among their columns. Now read an RREF from left to right. A column holds a pivot exactly when it is not a combination of the columns before it. If it holds no pivot, its entries are the weights that build it from the pivot columns before it. The relations therefore decide every column, and two row-equivalent RREFs must be the same matrix.
 
-An immediate practical payoff of uniqueness is that even an REF of \(M\) already reveals all pivot positions and pivot columns: scaling nonzero rows and clearing entries above leading entries never moves a leading entry to a different row or column.
+In practice, any REF of \(M\) already shows the pivot positions. Going from REF to RREF scales rows and clears entries above the leading entries, and neither step moves a leading entry.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -55,11 +55,14 @@ Which of the following matrices is in Reduced Row Echelon Form (RREF)?
 (C) \(\begin{bmatrix} 1 & 0 & 2 \\ 0 & 0 & 0 \\ 0 & 1 & -1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 1 & 0 & 3 \\ 1 & 0 & 0 & -2 \\ 0 & 0 & 1 & 5 \end{bmatrix}\)
+[WHY]
+Go through [REF: echelon-defs | the five conditions]. In the matrix with rows \(1,2,0,4\) and \(0,0,1,-1\), the leading \(1\)'s step to the right, each is alone in its column, and the zero row is last. The \(2\) and the \(4\) are in columns without a leading \(1\), so they are allowed. The others fail: one has a leading \(2\), one has a zero row in the middle, one has a \(1\) above a leading \(1\), and one has a leading entry that steps left.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Forward elimination and Gauss-Jordan elimination ===
 
-How do we actually reduce any matrix to REF or RREF without ever undoing our own work? The procedure has two clean phases: a forward phase (Gaussian elimination) that works top-to-bottom and left-to-right to produce REF, followed optionally by a backward phase (Gauss-Jordan elimination) that works bottom-to-top and right-to-left to produce RREF.
+To reach echelon form without undoing earlier steps, work in a fixed order. A forward phase (Gaussian elimination) goes down and to the right, and produces an REF. If we want the RREF, a backward phase (Gauss-Jordan elimination) goes up and to the left.
 
 [CALLOUT]
 id: row-reduction-algo
@@ -77,9 +80,9 @@ Backward phase (upgrades REF to RREF):
 (5) Beginning with the rightmost pivot and working upward and leftward, scale each pivot row so its leading entry becomes \(1\), then use row replacement operations to create zeros in every position strictly above that pivot.
 [/CALLOUT]
 
-Notice why the backward phase works from right to left (bottom pivot up to top pivot): clearing above a lower pivot only adds multiples of a row whose entries to the left of that pivot are all zero, so it can never disturb any zeros already created to the left.
+Why does the backward phase start from the right? A pivot row has only zeros to the left of its pivot. Adding a multiple of it to a row above changes nothing in those earlier columns, so finished work stays finished.
 
-Let us trace the entire algorithm on a concrete \(3 \times 3\) linear system:
+Let us run the whole algorithm on a \(3 \times 3\) system:
 \[
 \begin{aligned}
 x_1 - 2x_2 + x_3 &= 0, \\
@@ -139,7 +142,7 @@ Finally, clear column \(2\) above row \(2\) using \(R_1 \leftarrow R_1 + 2 R_2\)
 \]
 Now the unique solution \((7/3, 2, 5/3)\) sits directly in the right-hand column.
 
-Geometrically, what is Gauss-Jordan elimination doing to the lines of a \(2 \times 2\) system? Take \(x_1 + 2x_2 = 5\) and \(2x_1 - x_2 = 0\), which meet at \((1, 2)\). Forward elimination replaces the second equation by \(-5x_2 = -10\), i.e., the horizontal line \(x_2 = 2\) passing through \((1, 2)\). Backward elimination then replaces the first equation by \(x_1 = 1\), the vertical line through \((1, 2)\). Every row operation pivots the lines around the fixed intersection point until they align directly with the coordinate axes.
+What does this look like for two lines? Take \(x_1 + 2x_2 = 5\) and \(2x_1 - x_2 = 0\), which meet at \((1, 2)\). The forward phase replaces the second equation by \(-5x_2 = -10\), the horizontal line \(x_2 = 2\). The backward phase replaces the first by \(x_1 = 1\), a vertical line. Each step turns a line around the point \((1, 2)\), and at the end the lines are parallel to the axes and show the solution directly.
 
 [GRAPH]
 type: function2d
@@ -158,7 +161,7 @@ point: 1, 2 | label: \((1, 2)\)
 
 === SECTION 3: Consistency criterion, basic variables, and free variables ===
 
-Once an augmented matrix \([A \mid \mathbf{b}]\) has been reduced to REF (or RREF), two questions become completely transparent: does any solution exist, and if so, how do we describe all of them?
+Once \([A \mid \mathbf{b}]\) is in echelon form, we can answer two questions. Is there a solution? If so, what are all of them?
 
 Suppose an echelon form contains a row of the form
 \[
@@ -168,7 +171,7 @@ Translated back into an equation, this row asserts
 \[
 0 x_1 + 0 x_2 + \dots + 0 x_n = c,
 \]
-which simplifies to \(0 = c\)—a contradiction since \(c \neq 0\). No assignment of numbers to \(x_1, \dots, x_n\) can make \(0 = c\) true, so the system is inconsistent. Notice what such a row means in terms of pivots: its leading entry \(c\) sits in the rightmost (augmented) column. Conversely, if the rightmost column is not a pivot column, then no row of the form \(0 = c\) (\(c \neq 0\)) exists; as we are about to see, every remaining variable can be assigned freely and each pivot variable solved uniquely in terms of them, so at least one solution always exists.
+that is, \(0 = c\). This is false for every choice of \(x_1, \dots, x_n\), so the system is inconsistent. In terms of pivots, the leading entry \(c\) sits in the last (augmented) column. If instead the last column has no pivot, no such row exists. Then, as we will see, the unknowns without a pivot can take any value and each of the others can be solved for, so there is at least one solution.
 
 [CALLOUT]
 id: consistency-criterion
@@ -183,9 +186,9 @@ Reduce the augmented matrix \([A \mid \mathbf{b}]\) of a linear system in \(x_1,
 (3) Uniqueness test: A consistent system has a unique solution if and only if it has no free variables (every variable column is a pivot column), and has infinitely many solutions if and only if it has at least one free variable.
 [/CALLOUT]
 
-Why does every consistent system with at least one free variable have infinitely many solutions? Reduce \([A \mid \mathbf{b}]\) all the way to RREF. Because each basic variable has a leading \(1\) with zeros everywhere else in its column, each basic variable appears in exactly one nonzero equation, with coefficient \(1\), alongside only free variables and a constant. Moving the free-variable terms to the right-hand side expresses every basic variable explicitly as a formula in the free variables. Assigning any real numbers whatsoever to the free variables then determines a valid solution—and choosing infinitely many different values for even a single free variable produces infinitely many distinct solutions.
+Why does one free variable give infinitely many solutions? In RREF, each basic variable appears in just one equation, with coefficient \(1\), next to free variables and a constant. Moving the free variables to the right side gives a formula for each basic variable. Any values of the free variables then produce a solution, and different values produce different solutions.
 
-Let us work through a full \(3 \times 4\) example with free variables and verify the answer by substitution. Consider
+Here is a \(3 \times 4\) example with free variables. Consider
 \[
 \begin{aligned}
 x_1 + 2x_2 - x_3 + 3x_4 &= 4, \\
@@ -215,7 +218,7 @@ Notice that column \(2\) has zeros below row \(1\), so we skip column \(2\) and 
 0 & 0 & 0 & 0 & 0
 \end{array}\right].
 \]
-First check [REF: consistency-criterion.1 | consistency]: row \(3\) is all zeros (saying \(0 = 0\), which is always true—do not confuse a row of all zeros with an inconsistent row). The rightmost column is not a pivot column, so the system is consistent.
+First check [REF: consistency-criterion.1 | consistency]. Row \(3\) says \(0 = 0\), which is always true, so it causes no problem. The last column has no pivot, and the system is consistent.
 
 Now finish the backward phase with \(R_1 \leftarrow R_1 + R_2\) to reach RREF:
 \[
@@ -241,11 +244,11 @@ x_3 &= 2 - x_4, \\
 x_4 &\text{ is free}.
 \end{aligned}
 \]
-Always verify by substituting the general expressions (or a couple of non-trivial choices of the free variables, such as \(x_2 = 1, x_4 = -1\) giving \((8, 1, 3, -1)\)) back into the original equations:
+Check the answer by substituting. The choice \(x_2 = 1\), \(x_4 = -1\) gives \((8, 1, 3, -1)\), and in the original equations:
 - Equation 1: \(8 + 2(1) - 3 + 3(-1) = 8 + 2 - 3 - 3 = 4\).
 - Equation 2: \(2(8) + 4(1) - 3 + 7(-1) = 16 + 4 - 3 - 7 = 10\).
 - Equation 3: \(-8 - 2(1) + 2(3) - 2(-1) = -8 - 2 + 6 + 2 = -2\).
-In fact, substituting the symbolic expressions into Equation 2 gives \(2(6 - 2x_2 - 4x_4) + 4x_2 - (2 - x_4) + 7x_4 = 12 - 2 + (-4 + 4)x_2 + (-8 + 1 + 7)x_4 = 10\) identically for all \(x_2, x_4 \in \mathbb{R}\).
+The general formulas can be checked in the same way. In Equation 2 they give \(2(6 - 2x_2 - 4x_4) + 4x_2 - (2 - x_4) + 7x_4 = 10\), because every \(x_2\) and every \(x_4\) cancels.
 
 [TABLE]
 Echelon feature | Meaning for the system
@@ -255,7 +258,7 @@ Pivot in every variable column, none in augmented column | Consistent with a uni
 No pivot in augmented column, at least one non-pivot variable column | Consistent with infinitely many solutions (one free parameter per non-pivot variable column)
 [/TABLE]
 
-Notice the subtle warning in the second row of the table: a zero row \(\begin{bmatrix} 0 & \cdots & 0 & \mid & 0 \end{bmatrix}\) does not automatically mean infinitely many solutions. A \(3 \times 2\) system such as \(x_1 = 1,\; x_2 = 2,\; x_1 + x_2 = 3\) reduces to \(\left[\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right]\), which has a zero row yet has a unique solution because every variable column has a pivot. Free variables are counted by non-pivot variable columns, not by zero rows.
+The second row of the table needs care: a zero row does not mean infinitely many solutions. The system \(x_1 = 1\), \(x_2 = 2\), \(x_1 + x_2 = 3\) reduces to \(\left[\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right]\). It has a zero row and exactly one solution, because both variable columns have pivots. To count free variables, count the variable columns without a pivot, not the zero rows.
 
 [QUESTION 2]
 [ANSWER: C]
@@ -274,6 +277,9 @@ consistent?
 (C) \(k = 4\) only
 (D) All real numbers \(k \neq 4\)
 (E) All real numbers \(k\)
+[WHY]
+Apply \(R_2 \leftarrow R_2 - 2R_1\) and \(R_3 \leftarrow R_3 - R_1\). The last two rows become \(\begin{bmatrix} 0 & 0 & 1 & \mid & 1 \end{bmatrix}\) and \(\begin{bmatrix} 0 & 0 & 1 & \mid & k - 3 \end{bmatrix}\). Subtracting them leaves \(0 = k - 4\), so the system is consistent only for \(k = 4\). The value \(3\) makes the third constant equal to the first, but the two rows have different coefficients, so that match means nothing.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -293,6 +299,9 @@ Which statement correctly describes the complete solution set?
 (C) \(x_1 = 5 + 3x_2 - 2x_4\) and \(x_3 = -1 + 4x_4\), with \(x_2 = 0\) and \(x_4\) free
 (D) The system is inconsistent because the bottom row consists entirely of zeros
 (E) \(x_1 = 5\) and \(x_3 = -1\), with \(x_2, x_4\) free
+[WHY]
+The rows say \(x_1 - 3x_2 + 2x_4 = 5\) and \(x_3 - 4x_4 = -1\). Moving the free variables across changes their signs: \(x_1 = 5 + 3x_2 - 2x_4\) and \(x_3 = -1 + 4x_4\). Copying the coefficients without changing signs gives \(5 - 3x_2 + 2x_4\), the most common slip here. Column \(2\) has no pivot, so \(x_2\) is free and does not have to be \(0\). The zero row says \(0 = 0\) and rules nothing out.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -312,6 +321,9 @@ What is the unique solution \((x_1, x_2, x_3)\)?
 (C) \((2, 1, 1)\)
 (D) \((-2, 1, 1)\)
 (E) \((0, -1, -1)\)
+[WHY]
+Clearing the first column gives \(x_2 + 3x_3 = 2\) and \(x_2 + 4x_3 = 3\). Subtracting, \(x_3 = 1\). Then \(x_2 = 2 - 3 = -1\) and \(x_1 = -1 - 2(-1) + 1 = 2\). Check in the last equation: \(-2 + 1 + 5 = 4\). The triple \((1, -1, 0)\) satisfies the first equation, but gives \(-3\) instead of \(0\) in the second, so test a candidate in all three.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -323,6 +335,9 @@ A consistent linear system of \(4\) equations in \(5\) unknowns has an augmented
 (C) \(3\)
 (D) \(4\)
 (E) \(0\)
+[WHY]
+The system is consistent, so no pivot is in the augmented column. All \(3\) pivots are in the \(5\) variable columns, which leaves \(5 - 3 = 2\) columns without a pivot, one free variable for each. Computing \(5 - 4 = 1\) uses the number of equations, but one of the four rows reduced to zeros and fixes nothing.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -342,4 +357,7 @@ For which values of \(a\) and \(b\) does this system have infinitely many soluti
 (C) \(a = 1\) and any real number \(b\)
 (D) \(a = 1\) and \(b = 3\)
 (E) \(a = 0\) and \(b = 2\)
+[WHY]
+Subtract \(2R_1\) from \(R_2\) and \(R_1\) from \(R_3\), then subtract the new \(R_2\) from \(R_3\). The last row becomes \((a - 1)x_3 = b - 3\). Infinitely many solutions need \(x_3\) to be free, so \(a = 1\), and the row must then read \(0 = 0\), so \(b = 3\). With \(a = 1\) and any other \(b\), the row says \(0 = b - 3\) and there is no solution. Both conditions are needed.
+[/WHY]
 [/BONUS]

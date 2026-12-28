@@ -1,11 +1,11 @@
 === SECTION 1: Three concrete spaces built from a matrix ===
 
-When we study a linear system \(A\mathbf{x} = \mathbf{b}\) for an \(m \times n\) matrix \(A\), three different questions keep returning:
+Three questions about an \(m \times n\) matrix \(A\) keep coming back:
 - Which right-hand sides \(\mathbf{b} \in \mathbb{R}^m\) make \(A\mathbf{x} = \mathbf{b}\) consistent?
-- Which input vectors \(\mathbf{x} \in \mathbb{R}^n\) are sent to \(\mathbf{0}\) by \(A\) (controlling uniqueness and shifting particular solutions)?
-- Which linear equations in \(\mathbb{R}^n\) can be formed by combining the equations of \(A\mathbf{x} = \mathbf{0}\)?
+- Which vectors \(\mathbf{x} \in \mathbb{R}^n\) does \(A\) send to \(\mathbf{0}\)?
+- Which equations can be formed by combining the equations of \(A\mathbf{x} = \mathbf{0}\)?
 
-Each question defines a concrete subset of \(\mathbb{R}^m\) or \(\mathbb{R}^n\) built directly from \(A\). Before moving on to abstract vector spaces in later courses, we can compute and understand all three spaces completely inside \(\mathbb{R}^m\) and \(\mathbb{R}^n\) using row reduction and elementary matrices.
+Each answer is a set of vectors built from \(A\), and row reduction finds all three.
 
 [CALLOUT]
 id: three-spaces-def
@@ -33,17 +33,17 @@ Writing rows as \(1 \times n\) vectors (or equivalently as \(n \times 1\) column
 \]
 [/CALLOUT]
 
-Pay close attention to where each space lives whenever \(m \neq n\):
+Keep track of where each space lives. When \(m \neq n\), they are not all in the same place:
 - Columns of \(A\) have \(m\) entries, so \(\operatorname{Col}(A)\) lives in \(\mathbb{R}^m\).
 - Rows of \(A\) have \(n\) entries, so \(\operatorname{Row}(A)\) lives in \(\mathbb{R}^n\).
 - Solutions \(\mathbf{x}\) of \(A\mathbf{x} = \mathbf{0}\) have \(n\) entries (one per column of \(A\)), so \(\operatorname{Null}(A)\) also lives in \(\mathbb{R}^n\).
 
-Notice also that all three sets are closed under linear combinations:
+The three sets share a property: combining vectors from the set never takes you out of it.
 - If \(\mathbf{b}_1 = A\mathbf{x}_1\) and \(\mathbf{b}_2 = A\mathbf{x}_2\) lie in \(\operatorname{Col}(A)\), then \(c\mathbf{b}_1 + d\mathbf{b}_2 = A(c\mathbf{x}_1 + d\mathbf{x}_2) \in \operatorname{Col}(A)\) by linearity of matrix-vector multiplication.
 - Any linear combination of linear combinations of rows is again a linear combination of rows, so \(\operatorname{Row}(A)\) is closed under linear combinations.
 - If \(A\mathbf{u} = \mathbf{0}\) and \(A\mathbf{v} = \mathbf{0}\), then \(A(c\mathbf{u} + d\mathbf{v}) = cA\mathbf{u} + dA\mathbf{v} = \mathbf{0}\), so \(\operatorname{Null}(A)\) is closed under linear combinations (and always contains \(\mathbf{0}\)).
 
-In every case, we want a compact description of the space: a minimal linearly independent spanning set—as few vectors as possible that still generate every vector in the space with no redundancy. To find those sets, we must first ask a crucial question: when we row-reduce \(A\) to an echelon form \(R\), which of the three spaces survive unchanged, and which one moves?
+We would like to describe each space with as few vectors as possible: a linearly independent list that spans it. Row reduction will give us those lists. But first we need to know which of the three spaces it leaves alone, and which one it changes.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -54,33 +54,36 @@ Let \(A\) be a \(3 \times 5\) matrix. Which statement correctly identifies the a
 (C) \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^3\), and \(\operatorname{Null}(A) \subseteq \mathbb{R}^5\)
 (D) \(\operatorname{Col}(A) \subseteq \mathbb{R}^5\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\), and \(\operatorname{Null}(A) \subseteq \mathbb{R}^3\)
 (E) \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\), \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\), and \(\operatorname{Null}(A) \subseteq \mathbb{R}^3\)
+[WHY]
+Count entries. A \(3 \times 5\) matrix has columns with \(3\) entries, so \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\). Its rows have \(5\) entries, so \(\operatorname{Row}(A) \subseteq \mathbb{R}^5\). A solution of \(A\mathbf{x} = \mathbf{0}\) needs one entry for each of the \(5\) columns, so \(\operatorname{Null}(A) \subseteq \mathbb{R}^5\). Placing \(\operatorname{Null}(A)\) in \(\mathbb{R}^3\) confuses the input \(\mathbf{x}\) with the output \(A\mathbf{x}\), which is the vector with \(3\) entries.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: What row operations preserve—and what they change ===
 
-Suppose \(R\) is obtained from an \(m \times n\) matrix \(A\) by a sequence of elementary row operations. From elementary-matrix factorization, there exists an invertible \(m \times m\) product of elementary matrices \(P = E_k \cdots E_1\) such that
+Suppose row operations take \(A\) to \(R\). By the lesson on elementary matrices, there is an invertible \(m \times m\) matrix \(P = E_k \cdots E_1\) with
 \[
 R = PA \qquad \text{and equivalently} \qquad A = P^{-1} R.
 \]
-This single pair of equations determines completely how row operations act on all three spaces.
+These two equations decide what happens to each space.
 
-First, check \(\operatorname{Null}(A)\). If \(A\mathbf{x} = \mathbf{0}\), then left-multiplying by \(P\) gives \(R\mathbf{x} = (PA)\mathbf{x} = P(A\mathbf{x}) = P\mathbf{0} = \mathbf{0}\). Conversely, if \(R\mathbf{x} = \mathbf{0}\), then left-multiplying by \(P^{-1}\) gives \(A\mathbf{x} = P^{-1}(R\mathbf{x}) = \mathbf{0}\). Therefore
+Start with \(\operatorname{Null}(A)\). If \(A\mathbf{x} = \mathbf{0}\), then \(R\mathbf{x} = P(A\mathbf{x}) = \mathbf{0}\). If \(R\mathbf{x} = \mathbf{0}\), then \(A\mathbf{x} = P^{-1}(R\mathbf{x}) = \mathbf{0}\). The two systems have the same solutions:
 \[
 \operatorname{Null}(R) = \operatorname{Null}(A).
 \]
 
-Second, check \(\operatorname{Row}(A)\). By the row-combination view of matrix multiplication, every row of \(R = PA\) is a linear combination of the rows of \(A\) (using the entries of the corresponding row of \(P\) as weights). Hence every linear combination of the rows of \(R\) is also a linear combination of the rows of \(A\), which means \(\operatorname{Row}(R) \subseteq \operatorname{Row}(A)\). Reversing roles via \(A = P^{-1} R\) shows every row of \(A\) is a linear combination of the rows of \(R\), so \(\operatorname{Row}(A) \subseteq \operatorname{Row}(R)\). Together,
+Next, \(\operatorname{Row}(A)\). Each row of \(R = PA\) is a combination of the rows of \(A\), so \(\operatorname{Row}(R) \subseteq \operatorname{Row}(A)\). Each row of \(A = P^{-1}R\) is a combination of the rows of \(R\), so \(\operatorname{Row}(A) \subseteq \operatorname{Row}(R)\). Together,
 \[
 \operatorname{Row}(R) = \operatorname{Row}(A).
 \]
 
-Third, check \(\operatorname{Col}(A)\)—and watch it move. Consider the \(2 \times 2\) matrix
+The column space is different, and one example is enough to show it:
 \[
 A = \begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}
 \xrightarrow{R_2 \leftarrow R_2 - 2 R_1}
 R = \begin{bmatrix} 1 & 3 \\ 0 & 0 \end{bmatrix}.
 \]
-The columns of \(A\) are \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) and \(\begin{bmatrix} 3 \\ 6 \end{bmatrix}\), so \(\operatorname{Col}(A)\) is the line \(y = 2x\) through the origin in \(\mathbb{R}^2\). After one row replacement, the columns of \(R\) are \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) and \(\begin{bmatrix} 3 \\ 0 \end{bmatrix}\), so \(\operatorname{Col}(R)\) is the horizontal axis \(y = 0\)—a completely different line. Row operations mix entries across rows, which changes the column vectors themselves and generally changes \(\operatorname{Col}(A)\).
+The columns of \(A\) are \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\) and \(\begin{bmatrix} 3 \\ 6 \end{bmatrix}\), so \(\operatorname{Col}(A)\) is the line \(y = 2x\). The columns of \(R\) are \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\) and \(\begin{bmatrix} 3 \\ 0 \end{bmatrix}\), so \(\operatorname{Col}(R)\) is the horizontal axis. A row operation mixes the entries inside each column, so the columns themselves move.
 
 [GRAPH]
 type: parametric2d
@@ -102,17 +105,17 @@ point: 1, 0 | color: #dc2626
 point: 3, 0 | color: #991b1b
 [/GRAPH]
 
-Yet look closely at the graph above: even though the column space moved from \(b_2 = 2 b_1\) to \(b_2 = 0\), the relationship between the columns did not change at all. In \(A\), we have \(\mathbf{a}_2 = 3 \mathbf{a}_1\); in \(R\), we have \(\mathbf{r}_2 = 3 \mathbf{r}_1\). Why?
+Something did survive, though. In \(A\) the second column is \(3\) times the first, and in \(R\) it still is: \(\mathbf{a}_2 = 3 \mathbf{a}_1\) and \(\mathbf{r}_2 = 3 \mathbf{r}_1\). This always happens.
 
-Because a linear dependence relation among the columns of \(A\),
+A dependence relation among the columns of \(A\),
 \[
 c_1 \mathbf{a}_1 + c_2 \mathbf{a}_2 + \cdots + c_n \mathbf{a}_n = \mathbf{0},
 \]
-is literally the matrix equation \(A\mathbf{c} = \mathbf{0}\) with \(\mathbf{c} = \begin{bmatrix} c_1 & \cdots & c_n \end{bmatrix}^T\). Since \(\operatorname{Null}(A) = \operatorname{Null}(R)\), we have
+is the equation \(A\mathbf{c} = \mathbf{0}\), where \(\mathbf{c}\) holds the weights. Since \(\operatorname{Null}(A) = \operatorname{Null}(R)\),
 \[
 A\mathbf{c} = \mathbf{0} \iff R\mathbf{c} = \mathbf{0}.
 \]
-In other words, row operations never change which subsets of columns are linearly independent, nor which coefficients express a dependent column as a linear combination of earlier columns.
+So row operations keep every relation among the columns, with the same weights. Independent columns stay independent, and a column that was a combination of others stays the same combination of them.
 
 [CALLOUT]
 id: row-op-invariance
@@ -132,24 +135,24 @@ c_1 \mathbf{a}_1 + \cdots + c_n \mathbf{a}_n = \mathbf{0} \iff c_1 \mathbf{r}_1 
 
 === SECTION 3: Extracting minimal spanning sets from RREF ===
 
-Armed with [REF: row-op-invariance | the invariance theorem], we can read off minimal linearly independent spanning sets for all three spaces from a single row reduction of \(A\) to \(R = \operatorname{RREF}(A)\). Let us prove why each recipe works, and then run all three on a concrete matrix.
+With [REF: row-op-invariance | this theorem], a single reduction of \(A\) to \(R = \operatorname{RREF}(A)\) gives a minimal spanning set for each space. We will see why each recipe works, and then use all three on one matrix.
 
 1. Column space \(\operatorname{Col}(A)\): take the pivot columns of the original matrix \(A\) (never the columns of \(R\)).
 Let \(p_1 < p_2 < \cdots < p_r\) be the pivot column indices of \(R = \operatorname{RREF}(A)\).
-- In \(R\), column \(p_k\) is the standard unit vector \(\mathbf{e}_k\) (a \(1\) in row \(k\) and \(0\)'s everywhere else). Obviously \(\{\mathbf{e}_1, \dots, \mathbf{e}_r\}\) is linearly independent. By [REF: row-op-invariance.3 | column-relation invariance], the corresponding columns \(\{\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\}\) of \(A\) are also linearly independent (any nontrivial relation \(\sum c_k \mathbf{a}_{p_k} = \mathbf{0}\) would force \(\sum c_k \mathbf{e}_k = \mathbf{0}\), impossible).
-- Moreover, every non-pivot column \(\mathbf{r}_j\) of \(R\) has zeros below row \(r\), so \(\mathbf{r}_j = r_{1j} \mathbf{e}_1 + \cdots + r_{rj} \mathbf{e}_r = r_{1j} \mathbf{r}_{p_1} + \cdots + r_{rj} \mathbf{r}_{p_r}\). Moving \(\mathbf{r}_j\) to the other side gives a linear dependence relation with weights \((r_{1j}, \dots, r_{rj}, -1)\). By [REF: row-op-invariance.3 | column-relation invariance], the exact same equation holds in \(A\):
+- They are independent. In \(R\), the pivot column \(p_k\) is \(\mathbf{e}_k\), with \(1\) in row \(k\) and \(0\) elsewhere, and the vectors \(\mathbf{e}_1, \dots, \mathbf{e}_r\) are independent. By [REF: row-op-invariance.3 | part (3)], so are the matching columns \(\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\) of \(A\).
+- They span. Any other column of \(R\) has zeros below row \(r\), so \(\mathbf{r}_j = r_{1j} \mathbf{e}_1 + \cdots + r_{rj} \mathbf{e}_r = r_{1j} \mathbf{r}_{p_1} + \cdots + r_{rj} \mathbf{r}_{p_r}\). By [REF: row-op-invariance.3 | part (3)] again, the same relation holds in \(A\):
 \[
 \mathbf{a}_j = r_{1j} \mathbf{a}_{p_1} + \cdots + r_{rj} \mathbf{a}_{p_r}.
 \]
-Hence every column of \(A\) is a linear combination of the pivot columns of \(A\), so \(\{\mathbf{a}_{p_1}, \dots, \mathbf{a}_{p_r}\}\) spans \(\operatorname{Col}(A)\).
+So every column of \(A\) is a combination of the pivot columns, and these span \(\operatorname{Col}(A)\).
 
 2. Row space \(\operatorname{Row}(A)\): take the nonzero rows of any REF (or RREF) \(R\) of \(A\).
-- By [REF: row-op-invariance.2 | row-space invariance], \(\operatorname{Row}(A) = \operatorname{Row}(R)\). Dropping the all-zero rows of \(R\) changes nothing, so the \(r\) nonzero rows \(\mathbf{w}_1^T, \dots, \mathbf{w}_r^T\) of \(R\) span \(\operatorname{Row}(A)\).
-- Why are those \(r\) nonzero rows linearly independent? Suppose \(c_1 \mathbf{w}_1^T + \cdots + c_r \mathbf{w}_r^T = \mathbf{0}^T\). Look at pivot column \(p_1\): row \(1\) has a nonzero leading entry there, while rows \(2, \dots, r\) all have \(0\) in column \(p_1\). Thus the \(p_1\)-th entry of the combination forces \(c_1 = 0\). Moving to pivot column \(p_2\), only row \(2\) survives among the remaining rows, forcing \(c_2 = 0\); continuing down the echelon staircase forces \(c_1 = c_2 = \cdots = c_r = 0\).
+- They span. By [REF: row-op-invariance.2 | part (2)], \(\operatorname{Row}(A) = \operatorname{Row}(R)\), and the zero rows of \(R\) add nothing.
+- They are independent. Call them \(\mathbf{w}_1^T, \dots, \mathbf{w}_r^T\) and suppose \(c_1 \mathbf{w}_1^T + \cdots + c_r \mathbf{w}_r^T = \mathbf{0}^T\). In column \(p_1\) only row \(1\) has a nonzero entry, so \(c_1 = 0\). Among the rows that remain, only row \(2\) has a nonzero entry in column \(p_2\), so \(c_2 = 0\). Going down the staircase, every weight is \(0\).
 
 3. Null space \(\operatorname{Null}(A)\): take the special (free-variable) solution vectors of \(R\mathbf{x} = \mathbf{0}\).
-- By [REF: row-op-invariance.1 | null-space invariance], \(\operatorname{Null}(A) = \operatorname{Null}(R)\). Solving \(R\mathbf{x} = \mathbf{0}\) in parametric vector form expresses every solution as \(\mathbf{x} = t_1 \mathbf{v}_1 + \cdots + t_{n-r} \mathbf{v}_{n-r}\), where \(\mathbf{v}_k\) is obtained by setting the \(k\)-th free variable to \(1\) and all other free variables to \(0\). Thus \(\{\mathbf{v}_1, \dots, \mathbf{v}_{n-r}\}\) spans \(\operatorname{Null}(A)\).
-- Why are \(\mathbf{v}_1, \dots, \mathbf{v}_{n-r}\) linearly independent? Suppose \(c_1 \mathbf{v}_1 + \cdots + c_{n-r} \mathbf{v}_{n-r} = \mathbf{0}\). In the entry corresponding to the \(k\)-th free variable, \(\mathbf{v}_k\) has \(1\) and every other \(\mathbf{v}_j\) (\(j \neq k\)) has \(0\), so that single coordinate reads \(c_k = 0\) immediately.
+- They span. By [REF: row-op-invariance.1 | part (1)], \(\operatorname{Null}(A) = \operatorname{Null}(R)\), and parametric vector form writes every solution as \(\mathbf{x} = t_1 \mathbf{v}_1 + \cdots + t_{n-r} \mathbf{v}_{n-r}\). Here \(\mathbf{v}_k\) comes from setting the \(k\)-th free variable to \(1\) and the others to \(0\).
+- They are independent. In the entry of the \(k\)-th free variable, \(\mathbf{v}_k\) has \(1\) and all the others have \(0\). So if \(c_1 \mathbf{v}_1 + \cdots + c_{n-r} \mathbf{v}_{n-r} = \mathbf{0}\), that entry says \(c_k = 0\).
 
 [CALLOUT]
 id: space-extraction-pitfall
@@ -157,10 +160,10 @@ label: Common pitfall
 title: Never take pivot columns from \(\operatorname{RREF}(A)\) for \(\operatorname{Col}(A)\)
 tone: caution
 
-The pivot columns of \(R = \operatorname{RREF}(A)\) tell you which column indices to pick, not the column vectors themselves. For \(\operatorname{Col}(A)\), always return to the original matrix \(A\) and copy those pivot columns. (By contrast, for \(\operatorname{Row}(A)\), taking the nonzero rows of \(R\) is completely valid because row operations leave \(\operatorname{Row}(A)\) unchanged.)
+The pivots of \(R = \operatorname{RREF}(A)\) tell you which columns to choose. The columns themselves must come from the original matrix \(A\), because row operations change the column space. For \(\operatorname{Row}(A)\) the rows of \(R\) are fine, since row operations do not change the row space.
 [/CALLOUT]
 
-Let us execute all three recipes on a concrete \(3 \times 4\) matrix:
+Now use the three recipes on
 \[
 A = \begin{bmatrix} 1 & 2 & -1 & 3 \\ 2 & 4 & 1 & 3 \\ -1 & -2 & 4 & -6 \end{bmatrix}.
 \]
@@ -174,13 +177,13 @@ Row-reduce \(A\) to RREF:
 \xrightarrow{R_1 \leftarrow R_1 + R_2}
 R = \begin{bmatrix} 1 & 2 & 0 & 2 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-The pivots lie in columns \(1\) and \(3\) (so \(r = 2\)). We read off all three minimal linearly independent spanning sets immediately:
+The pivots are in columns \(1\) and \(3\), so \(r = 2\). From here we read all three sets:
 - \(\operatorname{Col}(A) \subseteq \mathbb{R}^3\): columns \(1\) and \(3\) of the original \(A\):
 \[
 \left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} \right\}.
 \]
-Check the pitfall directly: column \(1\) of \(R\) is \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\). Could \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) lie in \(\operatorname{Col}(A)\)? Trying \(c_1 \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} + c_2 \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) forces \(c_1 = \frac{1}{3}\) and \(c_2 = -\frac{2}{3}\) from the first two rows, which gives \(-\frac{1}{3} - \frac{8}{3} = -3 \neq 0\) in row \(3\). So \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} \notin \operatorname{Col}(A)\)—taking pivot columns from \(R\) would produce a vector not even in the column space.
-Also verify the non-pivot column relations predicted by \(R\): column \(2\) of \(R\) is \(2\mathbf{r}_1\), and indeed \(\mathbf{a}_2 = 2\mathbf{a}_1\); column \(4\) of \(R\) is \(2\mathbf{r}_1 - \mathbf{r}_3\), and indeed \(2\begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} - \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \\ -6 \end{bmatrix} = \mathbf{a}_4\).
+Would column \(1\) of \(R\) have worked? We would need \(c_1 \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} + c_2 \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\). The first two rows give \(c_1 = \frac{1}{3}\) and \(c_2 = -\frac{2}{3}\), but then row \(3\) gives \(-\frac{1}{3} - \frac{8}{3} = -3\) instead of \(0\). So \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\) is not even in \(\operatorname{Col}(A)\).
+The relations among columns do carry over. In \(R\), column \(2\) is \(2\mathbf{r}_1\), and in \(A\) we have \(\mathbf{a}_2 = 2\mathbf{a}_1\). In \(R\), column \(4\) is \(2\mathbf{r}_1 - \mathbf{r}_3\), and in \(A\) we have \(2\begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix} - \begin{bmatrix} -1 \\ 1 \\ 4 \end{bmatrix} = \begin{bmatrix} 3 \\ 3 \\ -6 \end{bmatrix} = \mathbf{a}_4\).
 - \(\operatorname{Row}(A) \subseteq \mathbb{R}^4\): the two nonzero rows of \(R\):
 \[
 \left\{ \begin{bmatrix} 1 & 2 & 0 & 2 \end{bmatrix},\; \begin{bmatrix} 0 & 0 & 1 & -1 \end{bmatrix} \right\}.
@@ -212,6 +215,9 @@ Which pair gives a valid minimal linearly independent spanning set for \(\operat
 (C) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} 2 \\ 5 \\ -1 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} 6 \\ 0 \\ -3 \\ 1 \end{bmatrix} \right\}\)
 (D) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix},\; \begin{bmatrix} 2 \\ 5 \\ -1 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} -1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} -6 \\ 0 \\ 3 \\ 1 \end{bmatrix} \right\}\)
 (E) \(\operatorname{Col}(B)\): \(\left\{ \begin{bmatrix} 1 & -1 & 0 & -6 \end{bmatrix},\; \begin{bmatrix} 0 & 0 & 1 & 3 \end{bmatrix} \right\}\); \(\operatorname{Null}(B)\): \(\left\{ \begin{bmatrix} 1 \\ 1 \\ 0 \\ 0 \end{bmatrix},\; \begin{bmatrix} 6 \\ 0 \\ -3 \\ 1 \end{bmatrix} \right\}\)
+[WHY]
+The pivots are in columns \(1\) and \(3\), so take columns \(1\) and \(3\) of \(B\): \((1, 2, -1)\) and \((2, 5, -1)\). From \(R\), \(x_1 = x_2 + 6x_4\) and \(x_3 = -3x_4\), which gives \((1, 1, 0, 0)\) and \((6, 0, -3, 1)\). The vectors \((1, 0, 0)\) and \((0, 1, 0)\) are columns of \(R\), and [REF: space-extraction-pitfall | those span a different space]. The null vectors with \(-1\) and \(-6\) miss the change of sign across the equals sign.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -227,11 +233,14 @@ and its first two columns are \(\mathbf{a}_1 = \begin{bmatrix} 2 \\ -1 \\ 3 \end
 (C) \(\begin{bmatrix} 7 \\ -1 \\ 7 \end{bmatrix}\)
 (D) \(\begin{bmatrix} -5 \\ 5 \\ -11 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 3 \\ -1 \\ 0 \end{bmatrix}\)
+[WHY]
+In the RREF, column \(4\) is \(3\mathbf{e}_1 - \mathbf{e}_2\), that is, \(3\) times column \(1\) minus column \(2\). [REF: row-op-invariance.3 | The same relation] holds in \(A\): \(\mathbf{a}_4 = 3\mathbf{a}_1 - \mathbf{a}_2 = (6 - 1, -3 - 2, 9 + 2) = (5, -5, 11)\). The vector \((3, -1, 0)\) is the column of the RREF: it holds the weights, not the answer. And \((0, 10, -14)\) is \(\mathbf{a}_3 = -2\mathbf{a}_1 + 4\mathbf{a}_2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Proving that RREF is unique ===
 
-Earlier, when we first learned Gauss-Jordan elimination, we stated that no matter which valid sequence of row operations you apply to an \(m \times n\) matrix \(A\), you always arrive at the exact same Reduced Row Echelon Form \(\operatorname{RREF}(A)\). We now have the exact tool needed to prove that theorem completely: [REF: row-op-invariance.3 | column-relation invariance].
+When we first met Gauss-Jordan elimination, we saw the idea behind a surprising fact: whatever row operations you choose, you end at the same RREF. With [REF: row-op-invariance.3 | part (3)] of the theorem, we can now write out the full proof.
 
 [CALLOUT]
 id: rref-uniqueness
@@ -242,26 +251,26 @@ tone: key
 Every \(m \times n\) matrix \(A\) is row-equivalent to one and only one matrix in Reduced Row Echelon Form.
 [/CALLOUT]
 
-Proof. Suppose \(R = \begin{bmatrix} \mathbf{r}_1 & \cdots & \mathbf{r}_n \end{bmatrix}\) and \(R' = \begin{bmatrix} \mathbf{r}'_1 & \cdots & \mathbf{r}'_n \end{bmatrix}\) are both in RREF and both row-equivalent to \(A\). By [REF: row-op-invariance.3 | column-relation invariance], \(R\) and \(R'\) share the exact same linear dependence relations among their columns (because \(R\mathbf{c} = \mathbf{0} \iff A\mathbf{c} = \mathbf{0} \iff R'\mathbf{c} = \mathbf{0}\)).
+Proof. Let \(R\), with columns \(\mathbf{r}_1, \dots, \mathbf{r}_n\), and \(R'\), with columns \(\mathbf{r}'_1, \dots, \mathbf{r}'_n\), both be in RREF and row-equivalent to \(A\). By [REF: row-op-invariance.3 | part (3)], each has the same relations among its columns as \(A\), so they have the same relations as each other.
 
-First, observe a clean characterization of pivot columns inside any RREF matrix \(M\):
+First, we describe pivot columns using relations only. In any RREF matrix \(M\):
 - Column \(1\) is a pivot column of \(M\) if and only if column \(1\) is nonzero.
-- For \(j \ge 2\), column \(j\) is a pivot column of \(M\) if and only if column \(j\) is not a linear combination of the preceding columns \(1, \dots, j - 1\). Why? If column \(j\) is a pivot column, its leading \(1\) sits in a new row where all earlier columns have \(0\), so no combination of earlier columns can produce that \(1\). Conversely, if column \(j\) is not a pivot column, all of its nonzero entries lie in rows \(1, \dots, k\) where the \(k\) preceding pivot columns equal \(\mathbf{e}_1, \dots, \mathbf{e}_k\), so column \(j\) is a linear combination of those earlier columns.
+- For \(j \ge 2\), column \(j\) is a pivot column if and only if it is not a combination of the columns before it. A pivot column has its leading \(1\) in a row where every earlier column has \(0\), so no combination of them can produce it. A column without a pivot has nonzero entries only in the rows of the \(k\) pivots before it. Those pivot columns are \(\mathbf{e}_1, \dots, \mathbf{e}_k\), so the column is a combination of them.
 
-Now apply that characterization to \(R\) and \(R'\):
-1. Same pivot columns: Because \(R\) and \(R'\) satisfy the exact same column dependence relations on columns \(1, \dots, j\) for every \(j = 1, \dots, n\), column \(j\) is independent of earlier columns in \(R\) if and only if it is independent of earlier columns in \(R'\). Therefore \(R\) and \(R'\) have the exact same pivot column indices \(p_1 < p_2 < \cdots < p_r\).
-2. Pivot columns match: In any RREF matrix, the \(k\)-th pivot column is always the standard unit vector \(\mathbf{e}_k\) (with \(1\) in row \(k\) and \(0\) elsewhere). Thus \(\mathbf{r}_{p_k} = \mathbf{e}_k = \mathbf{r}'_{p_k}\) for every \(k = 1, \dots, r\).
-3. Non-pivot columns match: Take any non-pivot column \(j\), and let \(p_1, \dots, p_s\) be the pivot columns strictly to the left of column \(j\) (if \(s = 0\), then column \(j\) is \(\mathbf{0}\) in both \(R\) and \(R'\)). In \(R\), column \(j\) has zeros below row \(s\), so
+Now compare \(R\) and \(R'\):
+1. Same pivot columns: whether a column is a combination of the earlier ones depends only on the relations, and these are the same in \(R\) and \(R'\). So the pivots are in the same columns \(p_1 < p_2 < \cdots < p_r\).
+2. The pivot columns match: in any RREF the \(k\)-th pivot column is \(\mathbf{e}_k\), so \(\mathbf{r}_{p_k} = \mathbf{e}_k = \mathbf{r}'_{p_k}\).
+3. The other columns match: let column \(j\) have no pivot, and let \(p_1, \dots, p_s\) be the pivot columns before it. (If there are none, column \(j\) is \(\mathbf{0}\) in both matrices.) In \(R\) it has zeros below row \(s\), so
 \[
 \mathbf{r}_j = c_1 \mathbf{r}_{p_1} + \cdots + c_s \mathbf{r}_{p_s},
 \]
-where \(c_1, \dots, c_s\) are the top \(s\) entries of \(\mathbf{r}_j\). Because \(R\) and \(R'\) share the exact same column dependence relations, the exact same equation holds in \(R'\):
+where \(c_1, \dots, c_s\) are the top \(s\) entries of \(\mathbf{r}_j\). The relations are the same in \(R'\), so
 \[
 \mathbf{r}'_j = c_1 \mathbf{r}'_{p_1} + \cdots + c_s \mathbf{r}'_{p_s} = c_1 \mathbf{e}_1 + \cdots + c_s \mathbf{e}_s = \mathbf{r}_j.
 \]
-Every column of \(R\) equals the corresponding column of \(R'\), so \(R = R'\).
+Every column of \(R\) equals the matching column of \(R'\), so \(R = R'\).
 
-Look back at how much work that proof accomplishes: it shows that \(\operatorname{RREF}(A)\) is completely determined by \(\operatorname{Null}(A)\) alone—all the information in \(\operatorname{RREF}(A)\) is literally an encoded record of every linear dependence among the columns of \(A\).
+The proof used nothing about \(A\) except the relations among its columns, that is, \(\operatorname{Null}(A)\). So two matrices of the same size with the same null space have the same RREF.
 
 [QUESTION 4]
 [ANSWER: B]
@@ -272,6 +281,9 @@ Suppose an \(m \times n\) matrix \(B\) is obtained from \(A\) by a sequence of e
 (C) \(\operatorname{Col}(A) = \operatorname{Col}(B)\) and \(\operatorname{Null}(A) = \operatorname{Null}(B)\), while \(\operatorname{Row}(A)\) may differ
 (D) \(\operatorname{Row}(A) = \operatorname{Row}(B)\), while \(\operatorname{Null}(A)\) changes whenever two rows are swapped
 (E) All three spaces \(\operatorname{Col}(A)\), \(\operatorname{Row}(A)\), and \(\operatorname{Null}(A)\) are guaranteed to stay unchanged
+[WHY]
+Row operations replace rows by combinations of rows and can be undone, so the row space stays the same. They also keep the solutions of \(A\mathbf{x} = \mathbf{0}\), so the null space does too. The column space can move: for \(\begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}\), one replacement took it from the line \(y = 2x\) to the horizontal axis. What the columns do keep is the relations among them, which is easy to mistake for keeping the space.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -289,6 +301,9 @@ What is the second row of \(\operatorname{RREF}(A)\)?
 (C) \(\begin{bmatrix} 0 & 0 & 1 & 0 & -5 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 & 0 & 0 & 1 & -5 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 1 & 0 & 1 & -3 \end{bmatrix}\)
+[WHY]
+Go left to right and ask whether each column is a combination of the earlier ones. Column \(1\) is zero, so it has no pivot. Column \(2\) is a pivot, column \(3\) is not, column \(4\) is, and column \(5\) is not. So the second pivot is in column \(4\), and row \(2\) holds the weight of \(\mathbf{a}_4\) in each column: \(0, 0, 0, 1, -5\). The row \(0, 1, -3, 0, 2\) is correct, but it is the first row, with the weights of \(\mathbf{a}_2\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -300,4 +315,7 @@ Suppose \(A\) and \(B\) are two \(3 \times 4\) matrices (not assumed to be relat
 (C) \(A = B\) entry by entry
 (D) \(\operatorname{RREF}(A)\) and \(\operatorname{RREF}(B)\) have the same number of pivots, but their non-pivot entries may differ
 (E) Nothing can be concluded about \(\operatorname{Row}(A)\) or \(\operatorname{RREF}(A)\) without also knowing \(\operatorname{Col}(A) = \operatorname{Col}(B)\)
+[WHY]
+The null space holds all the relations among the columns, and these determine the RREF, so \(\operatorname{RREF}(A) = \operatorname{RREF}(B)\). Row operations keep the row space, so \(\operatorname{Row}(A) = \operatorname{Row}(B)\) as well. The column space is not determined: \(\begin{bmatrix} 1 & 3 \\ 2 & 6 \end{bmatrix}\) and \(\begin{bmatrix} 1 & 3 \\ 0 & 0 \end{bmatrix}\) have the same null space and different column spaces. For the same reason \(A\) and \(B\) need not be equal.
+[/WHY]
 [/BONUS]

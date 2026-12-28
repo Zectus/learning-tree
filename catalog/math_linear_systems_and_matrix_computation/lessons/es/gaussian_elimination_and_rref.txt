@@ -1,8 +1,8 @@
 === SECTION 1: Forma escalonada por filas y forma escalonada reducida por filas ===
 
-Saber que las operaciones elementales por fila preservan el conjunto solución de un sistema lineal plantea una pregunta práctica inmediata: dada una matriz aumentada \(m \times n\) arbitraria, ¿hacia qué forma objetivo debemos dirigirla para que la consistencia y absolutamente todas las soluciones puedan leerse sin conjeturas? Si eliminamos variables en un orden aleatorio, podemos deshacer fácilmente nuestro propio avance reintroduciendo incógnitas ya eliminadas. Para evitar dar vueltas en círculos, apuntamos a un patrón escalonado llamado forma escalonada.
+Las operaciones por fila nunca cambian las soluciones, pero ¿cuáles conviene aplicar? Si eliminamos incógnitas en un orden cualquiera, un paso puede traer de vuelta lo que otro anterior había quitado. Necesitamos una meta: una forma en la que se pueda leer si existen soluciones y cuáles son. Esa forma es una escalera, llamada forma escalonada.
 
-Primero definimos un término básico: la entrada principal de una fila no nula es su entrada no nula situada más a la izquierda. Una fila cuyas entradas son todas cero no tiene entrada principal y se denomina fila nula.
+Primero, un término. La entrada principal de una fila no nula es su entrada distinta de cero situada más a la izquierda. Una fila llena de ceros no tiene entrada principal y se llama fila nula.
 
 [CALLOUT]
 id: echelon-defs
@@ -22,14 +22,14 @@ Una matriz está en forma escalonada reducida por filas (RREF) si está en REF y
 (5) Cada \(1\) principal es la única entrada no nula de su columna (de modo que todas las entradas tanto arriba como abajo de él son cero).
 [/CALLOUT]
 
-Observa la forma de escalera impuesta por [REF: echelon-defs.1 | la condición (1)]–[REF: echelon-defs.3 | la condición (3)]: al descender de fila en fila, las entradas principales avanzan estrictamente hacia la derecha, dejando un triángulo de ceros debajo de la escalera. Compara dos matrices del mismo tamaño:
+Las condiciones [REF: echelon-defs.1 | (1)] a [REF: echelon-defs.3 | (3)] forman la escalera: cada entrada principal está a la derecha de la de arriba, y debajo solo hay ceros. Compara dos matrices del mismo tamaño:
 \[
 U = \begin{bmatrix} 2 & -4 & 6 & 2 \\ 0 & 0 & 3 & -9 \\ 0 & 0 & 0 & 0 \end{bmatrix}, \qquad
 R = \begin{bmatrix} 1 & -2 & 0 & 10 \\ 0 & 0 & 1 & -3 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
 \]
-Tanto \(U\) como \(R\) están en REF: la fila nula está abajo, las entradas principales se ubican en las columnas \(1\) y \(3\) (avanzando estrictamente a la derecha) y todo debajo de cada entrada principal es \(0\). Sin embargo, \(U\) no está en RREF porque sus entradas principales son \(2\) y \(3\) (no \(1\)) y la columna \(3\) contiene una entrada no nula \(6\) arriba de su entrada principal. Aplicar \(R_2 \leftarrow \frac{1}{3} R_2\), \(R_1 \leftarrow \frac{1}{2} R_1\) y \(R_1 \leftarrow R_1 - 3 R_2\) convierte \(U\) en \(R\), que satisface las cinco condiciones de la RREF. Nota también que la columna \(2\) de \(R\) contiene \(-2\) —eso está completamente permitido porque la columna \(2\) no tiene entrada principal—. [REF: echelon-defs.5 | La condición (5)] exige ceros arriba y abajo únicamente de los \(1\) principales, no en las columnas sin entrada principal.
+Ambas están en REF. La fila nula está abajo, las entradas principales están en las columnas \(1\) y \(3\), y todo lo que hay debajo de ellas es \(0\). Pero \(U\) no está en RREF: sus entradas principales son \(2\) y \(3\) en lugar de \(1\), y hay un \(6\) encima de la segunda. Aplicar \(R_2 \leftarrow \frac{1}{3} R_2\), \(R_1 \leftarrow \frac{1}{2} R_1\) y \(R_1 \leftarrow R_1 - 3 R_2\) convierte \(U\) en \(R\), que cumple las cinco condiciones. El \(-2\) de la columna \(2\) de \(R\) está permitido. [REF: echelon-defs.5 | La condición (5)] pide ceros solo en las columnas que contienen un \(1\) principal.
 
-Un hecho estructural crucial separa a la REF de la RREF: una matriz puede ser equivalente por filas a muchas matrices distintas en REF (escalar una fila por cualquier constante no nula, o sumar un múltiplo de una fila inferior a una fila superior, preserva la REF), pero su RREF es completamente única.
+Una matriz puede llevar a muchas REF distintas. Escalar una fila de una REF, o sumar un múltiplo de una fila inferior a una superior, da otra REF. Con la RREF no ocurre lo mismo: hay una sola.
 
 [CALLOUT]
 id: rref-uniqueness
@@ -42,9 +42,9 @@ Toda matriz \(M\) es equivalente por filas a una y solo una matriz en forma esca
 Como \(\operatorname{RREF}(M)\) es única, las ubicaciones de sus \(1\) principales son propiedades intrínsecas de \(M\). Una posición pivote de \(M\) es una ubicación \((i, j)\) que contiene un \(1\) principal en \(\operatorname{RREF}(M)\), y una columna pivote de \(M\) es toda columna que contiene una posición pivote.
 [/CALLOUT]
 
-Conceptualmente, ¿por qué debería ser única \(\operatorname{RREF}(M)\)? Piensa en la matriz aumentada de un sistema consistente: las ecuaciones de \(\operatorname{RREF}\) expresan cada variable de columna pivote puramente como una fórmula lineal en las variables restantes (sin que ninguna variable pivote aparezca en otra ecuación). Si dos matrices distintas en RREF fueran equivalentes por filas, tendrían el mismo conjunto solución; sin embargo, elegir valores arbitrarios para las variables no pivote fuerza de manera única el valor de cada variable pivote, lo que fija cada coeficiente en su sitio. Una vez que desarrollemos la invariancia de la dependencia entre columnas más adelante en el curso, convertiremos este argumento conceptual en una demostración algebraica completa válida para todas las matrices a la vez.
+¿Por qué una sola? Las operaciones por fila no cambian las soluciones de \(M\mathbf{x} = \mathbf{0}\), y esas soluciones son los pesos que combinan las columnas de \(M\) para dar \(\mathbf{0}\). Así que todas las matrices equivalentes por filas tienen las mismas relaciones entre sus columnas. Ahora lee una RREF de izquierda a derecha. Una columna contiene un pivote exactamente cuando no es combinación de las columnas anteriores. Si no contiene pivote, sus entradas son los pesos que la construyen a partir de las columnas pivote anteriores. Las relaciones deciden entonces cada columna, y dos RREF equivalentes por filas tienen que ser la misma matriz.
 
-Un beneficio práctico inmediato de la unicidad es que incluso una REF de \(M\) ya revela todas las posiciones pivote y columnas pivote: escalar filas no nulas y anular entradas arriba de las entradas principales nunca desplaza una entrada principal a otra fila o columna.
+En la práctica, cualquier REF de \(M\) ya muestra las posiciones pivote. Pasar de REF a RREF escala filas y anula entradas por encima de las principales, y ninguno de esos pasos mueve una entrada principal.
 
 [QUESTION 1]
 [ANSWER: A]
@@ -55,11 +55,14 @@ Un beneficio práctico inmediato de la unicidad es que incluso una REF de \(M\) 
 (C) \(\begin{bmatrix} 1 & 0 & 2 \\ 0 & 0 & 0 \\ 0 & 1 & -1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0 & 1 & 0 & 3 \\ 1 & 0 & 0 & -2 \\ 0 & 0 & 1 & 5 \end{bmatrix}\)
+[WHY]
+Recorre [REF: echelon-defs | las cinco condiciones]. En la matriz con filas \(1,2,0,4\) y \(0,0,1,-1\), los \(1\) principales avanzan a la derecha, cada uno está solo en su columna y la fila nula es la última. El \(2\) y el \(4\) están en columnas sin \(1\) principal, así que están permitidos. Las demás fallan: una tiene un \(2\) principal, otra una fila nula en el medio, otra un \(1\) encima de un \(1\) principal y otra una entrada principal que retrocede a la izquierda.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Eliminación hacia adelante y eliminación de Gauss-Jordan ===
 
-¿Cómo reducimos realmente cualquier matriz a REF o RREF sin deshacer nunca nuestro propio trabajo? El procedimiento consta de dos fases limpias: una fase hacia adelante (eliminación gaussiana) que avanza de arriba hacia abajo y de izquierda a derecha para producir REF, seguida opcionalmente de una fase hacia atrás (eliminación de Gauss-Jordan) que avanza de abajo hacia arriba y de derecha a izquierda para producir RREF.
+Para llegar a la forma escalonada sin deshacer pasos anteriores, trabaja en un orden fijo. Una fase hacia adelante (eliminación gaussiana) avanza hacia abajo y a la derecha, y produce una REF. Si queremos la RREF, una fase hacia atrás (eliminación de Gauss-Jordan) avanza hacia arriba y a la izquierda.
 
 [CALLOUT]
 id: row-reduction-algo
@@ -77,9 +80,9 @@ Fase hacia atrás (lleva la REF a RREF):
 (5) Comenzando por el pivote situado más a la derecha y avanzando hacia arriba y hacia la izquierda, escala cada fila pivote para que su entrada principal sea \(1\), y luego usa operaciones de reemplazo de fila para crear ceros en toda posición estrictamente arriba de ese pivote.
 [/CALLOUT]
 
-Nota por qué la fase hacia atrás trabaja de derecha a izquierda (del pivote inferior al superior): anular por encima de un pivote inferior solo suma múltiplos de una fila cuyas entradas a la izquierda de ese pivote son todas cero, por lo que nunca puede alterar los ceros ya creados hacia la izquierda.
+¿Por qué la fase hacia atrás empieza por la derecha? Una fila pivote solo tiene ceros a la izquierda de su pivote. Sumar un múltiplo suyo a una fila superior no cambia nada en esas columnas anteriores, así que lo que ya está hecho queda hecho.
 
-Sigamos todo el algoritmo sobre un sistema lineal concreto \(3 \times 3\):
+Ejecutemos todo el algoritmo en un sistema \(3 \times 3\):
 \[
 \begin{aligned}
 x_1 - 2x_2 + x_3 &= 0, \\
@@ -139,7 +142,7 @@ Finalmente, anula la columna \(2\) arriba de la fila \(2\) usando \(R_1 \leftarr
 \]
 Ahora la solución única \((7/3, 2, 5/3)\) queda directamente a la vista en la columna del lado derecho.
 
-Geométricamente, ¿qué les está haciendo la eliminación de Gauss-Jordan a las rectas de un sistema \(2 \times 2\)? Toma \(x_1 + 2x_2 = 5\) y \(2x_1 - x_2 = 0\), que se cortan en \((1, 2)\). La eliminación hacia adelante reemplaza la segunda ecuación por \(-5x_2 = -10\), es decir, la recta horizontal \(x_2 = 2\) que pasa por \((1, 2)\). Luego la eliminación hacia atrás reemplaza la primera ecuación por \(x_1 = 1\), la recta vertical que pasa por \((1, 2)\). Cada operación por fila pivota las rectas alrededor del punto fijo de intersección hasta alinearlas directamente con los ejes coordenados.
+¿Cómo se ve esto con dos rectas? Toma \(x_1 + 2x_2 = 5\) y \(2x_1 - x_2 = 0\), que se cortan en \((1, 2)\). La fase hacia adelante reemplaza la segunda ecuación por \(-5x_2 = -10\), la recta horizontal \(x_2 = 2\). La fase hacia atrás reemplaza la primera por \(x_1 = 1\), una recta vertical. Cada paso gira una recta alrededor del punto \((1, 2)\), y al final las rectas son paralelas a los ejes y muestran la solución directamente.
 
 [GRAPH]
 type: function2d
@@ -158,7 +161,7 @@ point: 1, 2 | label: \((1, 2)\)
 
 === SECTION 3: Criterio de consistencia, variables básicas y variables libres ===
 
-Una vez que una matriz aumentada \([A \mid \mathbf{b}]\) se ha reducido a REF (o RREF), dos preguntas se vuelven completamente transparentes: ¿existe alguna solución? y, de ser así, ¿cómo describimos todas ellas?
+Una vez que \([A \mid \mathbf{b}]\) está en forma escalonada, podemos responder dos preguntas. ¿Hay solución? Si la hay, ¿cuáles son todas?
 
 Supón que una forma escalonada contiene una fila de la forma
 \[
@@ -168,7 +171,7 @@ Traducida de vuelta a una ecuación, esta fila afirma
 \[
 0 x_1 + 0 x_2 + \dots + 0 x_n = c,
 \]
-lo cual se simplifica a \(0 = c\) —una contradicción pues \(c \neq 0\)—. Ninguna asignación de números a \(x_1, \dots, x_n\) puede hacer verdadera \(0 = c\), de modo que el sistema es inconsistente. Nota qué significa tal fila en términos de pivotes: su entrada principal \(c\) se ubica en la columna más a la derecha (aumentada). Recíprocamente, si la columna más a la derecha no es una columna pivote, entonces no existe ninguna fila de la forma \(0 = c\) (\(c \neq 0\)); como veremos enseguida, toda variable restante puede asignarse libremente y cada variable pivote despejarse de forma única en términos de ellas, por lo que siempre existe al menos una solución.
+es decir, \(0 = c\). Esto es falso para cualquier elección de \(x_1, \dots, x_n\), así que el sistema es inconsistente. En términos de pivotes, la entrada principal \(c\) está en la última columna (la aumentada). Si en cambio la última columna no tiene pivote, no existe una fila así. Entonces, como veremos, las incógnitas sin pivote pueden tomar cualquier valor y cada una de las demás se puede despejar, así que hay al menos una solución.
 
 [CALLOUT]
 id: consistency-criterion
@@ -183,9 +186,9 @@ Reduce la matriz aumentada \([A \mid \mathbf{b}]\) de un sistema lineal en \(x_1
 (3) Prueba de unicidad: Un sistema consistente tiene solución única si y solo si no tiene variables libres (toda columna de variables es una columna pivote), y tiene infinitas soluciones si y solo si posee al menos una variable libre.
 [/CALLOUT]
 
-¿Por qué todo sistema consistente con al menos una variable libre tiene infinitas soluciones? Reduce \([A \mid \mathbf{b}]\) por completo hasta RREF. Como cada variable básica tiene un \(1\) principal con ceros en todo el resto de su columna, cada variable básica aparece en exactamente una ecuación no nula, con coeficiente \(1\), acompañada únicamente de variables libres y una constante. Pasar los términos de variables libres al lado derecho expresa explícitamente cada variable básica como una fórmula en las variables libres. Asignar cualesquiera números reales a las variables libres determina entonces una solución válida, y elegir infinitos valores distintos para aunque sea una sola variable libre produce infinitas soluciones distintas.
+¿Por qué una sola variable libre da infinitas soluciones? En RREF, cada variable básica aparece en una sola ecuación, con coeficiente \(1\), junto a variables libres y una constante. Al pasar las variables libres al lado derecho se obtiene una fórmula para cada variable básica. Cualquier valor de las variables libres produce entonces una solución, y valores distintos producen soluciones distintas.
 
-Desarrollemos un ejemplo completo \(3 \times 4\) con variables libres y verifiquemos la respuesta por sustitución. Considera
+Este es un ejemplo \(3 \times 4\) con variables libres. Considera
 \[
 \begin{aligned}
 x_1 + 2x_2 - x_3 + 3x_4 &= 4, \\
@@ -215,7 +218,7 @@ Observa que la columna \(2\) tiene ceros debajo de la fila \(1\), por lo que sal
 0 & 0 & 0 & 0 & 0
 \end{array}\right].
 \]
-Primero revisa [REF: consistency-criterion.1 | la consistencia]: la fila \(3\) es toda ceros (dice \(0 = 0\), lo cual siempre es cierto —no confundas una fila de puros ceros con una fila inconsistente—). La columna más a la derecha no es columna pivote, así que el sistema es consistente.
+Primero revisa [REF: consistency-criterion.1 | la consistencia]. La fila \(3\) dice \(0 = 0\), que siempre es verdadero, así que no causa ningún problema. La última columna no tiene pivote, y el sistema es consistente.
 
 Ahora termina la fase hacia atrás con \(R_1 \leftarrow R_1 + R_2\) para llegar a RREF:
 \[
@@ -241,11 +244,11 @@ x_3 &= 2 - x_4, \\
 x_4 &\text{ es libre}.
 \end{aligned}
 \]
-Verifica siempre sustituyendo las expresiones generales (o un par de elecciones no triviales de las variables libres, como \(x_2 = 1, x_4 = -1\) que da \((8, 1, 3, -1)\)) de vuelta en las ecuaciones originales:
+Comprueba la respuesta sustituyendo. La elección \(x_2 = 1\), \(x_4 = -1\) da \((8, 1, 3, -1)\), y en las ecuaciones originales:
 - Ecuación 1: \(8 + 2(1) - 3 + 3(-1) = 8 + 2 - 3 - 3 = 4\).
 - Ecuación 2: \(2(8) + 4(1) - 3 + 7(-1) = 16 + 4 - 3 - 7 = 10\).
 - Ecuación 3: \(-8 - 2(1) + 2(3) - 2(-1) = -8 - 2 + 6 + 2 = -2\).
-De hecho, sustituir las expresiones simbólicas en la Ecuación 2 da \(2(6 - 2x_2 - 4x_4) + 4x_2 - (2 - x_4) + 7x_4 = 12 - 2 + (-4 + 4)x_2 + (-8 + 1 + 7)x_4 = 10\) idénticamente para todo \(x_2, x_4 \in \mathbb{R}\).
+Las fórmulas generales se comprueban de la misma manera. En la ecuación 2 dan \(2(6 - 2x_2 - 4x_4) + 4x_2 - (2 - x_4) + 7x_4 = 10\), porque se cancelan todos los \(x_2\) y todos los \(x_4\).
 
 [TABLE]
 Rasgo en forma escalonada | Significado para el sistema
@@ -255,24 +258,28 @@ Pivote en toda columna de variable, ninguno en la columna aumentada | Consistent
 Sin pivote en la columna aumentada, al menos una columna de variable no pivote | Consistente con infinitas soluciones (un parámetro libre por cada columna de variable no pivote)
 [/TABLE]
 
-Presta atención a la advertencia sutil de la segunda fila de la tabla: una fila nula \(\begin{bmatrix} 0 & \cdots & 0 & \mid & 0 \end{bmatrix}\) no significa automáticamente que haya infinitas soluciones. Un sistema \(3 \times 2\) como \(x_1 = 1,\; x_2 = 2,\; x_1 + x_2 = 3\) se reduce a \(\left[\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right]\), que tiene una fila nula pero tiene solución única porque cada columna de variable posee un pivote. Las variables libres se cuentan por columnas de variables no pivote, no por filas nulas.
+La segunda fila de la tabla requiere cuidado: una fila nula no significa que haya infinitas soluciones. El sistema \(x_1 = 1\), \(x_2 = 2\), \(x_1 + x_2 = 3\) se reduce a \(\left[\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{array}\right]\). Tiene una fila nula y exactamente una solución, porque las dos columnas de variables tienen pivote. Para contar variables libres, cuenta las columnas de variables sin pivote, no las filas nulas.
 
 [QUESTION 2]
 [ANSWER: C]
-¿Para qué valor(es) real(es) de \(k\) es consistente el sistema lineal con matriz aumentada
+¿Para qué valor(es) real(es) de \(k\) el sistema lineal con matriz aumentada
 \[
 \left[\begin{array}{ccc|c}
 1 & -1 & 2 & 3 \\
 2 & -2 & 5 & 7 \\
 1 & -1 & 3 & k
 \end{array}\right]
-\]?
+\]
+es consistente?
 
 (A) \(k = 0\) solamente
 (B) \(k = 3\) solamente
 (C) \(k = 4\) solamente
 (D) Todos los números reales \(k \neq 4\)
 (E) Todos los números reales \(k\)
+[WHY]
+Aplica \(R_2 \leftarrow R_2 - 2R_1\) y \(R_3 \leftarrow R_3 - R_1\). Las dos últimas filas quedan \(\begin{bmatrix} 0 & 0 & 1 & \mid & 1 \end{bmatrix}\) y \(\begin{bmatrix} 0 & 0 & 1 & \mid & k - 3 \end{bmatrix}\). Al restarlas queda \(0 = k - 4\), así que el sistema es consistente solo para \(k = 4\). El valor \(3\) iguala la tercera constante con la primera, pero esas dos filas tienen coeficientes distintos, así que esa coincidencia no significa nada.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -292,6 +299,9 @@ La RREF de la matriz aumentada de un sistema lineal en las incógnitas \(x_1, x_
 (C) \(x_1 = 5 + 3x_2 - 2x_4\) y \(x_3 = -1 + 4x_4\), con \(x_2 = 0\) y \(x_4\) libre
 (D) El sistema es inconsistente porque la fila inferior consiste enteramente en ceros
 (E) \(x_1 = 5\) y \(x_3 = -1\), con \(x_2, x_4\) libres
+[WHY]
+Las filas dicen \(x_1 - 3x_2 + 2x_4 = 5\) y \(x_3 - 4x_4 = -1\). Pasar las variables libres al otro lado cambia sus signos: \(x_1 = 5 + 3x_2 - 2x_4\) y \(x_3 = -1 + 4x_4\). Copiar los coeficientes sin cambiar los signos da \(5 - 3x_2 + 2x_4\), el descuido más frecuente aquí. La columna \(2\) no tiene pivote, así que \(x_2\) es libre y no tiene que valer \(0\). La fila nula dice \(0 = 0\) y no descarta nada.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -311,6 +321,9 @@ x_1 + 2x_2 - x_3 &= -1, \\
 (C) \((2, 1, 1)\)
 (D) \((-2, 1, 1)\)
 (E) \((0, -1, -1)\)
+[WHY]
+Anular la primera columna da \(x_2 + 3x_3 = 2\) y \(x_2 + 4x_3 = 3\). Al restar, \(x_3 = 1\). Luego \(x_2 = 2 - 3 = -1\) y \(x_1 = -1 - 2(-1) + 1 = 2\). Comprueba en la última ecuación: \(-2 + 1 + 5 = 4\). La terna \((1, -1, 0)\) cumple la primera ecuación, pero en la segunda da \(-3\) en lugar de \(0\), así que prueba cada candidata en las tres.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -322,6 +335,9 @@ Un sistema lineal consistente de \(4\) ecuaciones en \(5\) incógnitas tiene una
 (C) \(3\)
 (D) \(4\)
 (E) \(0\)
+[WHY]
+El sistema es consistente, así que no hay pivote en la columna aumentada. Los \(3\) pivotes están en las \(5\) columnas de variables, lo que deja \(5 - 3 = 2\) columnas sin pivote, una variable libre por cada una. Calcular \(5 - 4 = 1\) usa el número de ecuaciones, pero una de las cuatro filas se redujo a ceros y no fija nada.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -341,4 +357,7 @@ x_1 + 2x_2 + a x_3 &= b.
 (C) \(a = 1\) y cualquier número real \(b\)
 (D) \(a = 1\) y \(b = 3\)
 (E) \(a = 0\) y \(b = 2\)
+[WHY]
+Resta \(2R_1\) a \(R_2\) y \(R_1\) a \(R_3\), y luego resta la nueva \(R_2\) a \(R_3\). La última fila queda \((a - 1)x_3 = b - 3\). Para tener infinitas soluciones, \(x_3\) debe ser libre, así que \(a = 1\), y la fila debe decir entonces \(0 = 0\), así que \(b = 3\). Con \(a = 1\) y cualquier otro \(b\), la fila dice \(0 = b - 3\) y no hay solución. Se necesitan ambas condiciones.
+[/WHY]
 [/BONUS]

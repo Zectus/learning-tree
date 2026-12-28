@@ -1,6 +1,6 @@
 === SECTION 1: Inversas matriciales y sus leyes algebraicas ===
 
-En la aritmética escalar, resolver \(ax = b\) cuando \(a \neq 0\) no requiere esfuerzo: multiplica ambos lados por el recíproco \(a^{-1} = 1/a\) para obtener \(x = a^{-1} b\). Para un sistema lineal cuadrado \(A\mathbf{x} = \mathbf{b}\), ¿existe un análogo matricial del recíproco que deshaga la multiplicación por \(A\)?
+Con números, \(ax = b\) con \(a \neq 0\) se resuelve multiplicando por el recíproco: \(x = a^{-1} b\). En un sistema cuadrado \(A\mathbf{x} = \mathbf{b}\), ¿puede alguna matriz deshacer la multiplicación por \(A\) de la misma manera?
 
 [CALLOUT]
 id: inverse-def
@@ -15,15 +15,15 @@ AB = I_n \qquad \text{y} \qquad BA = I_n.
 Tal matriz \(B\) se denomina una inversa de \(A\). Una matriz cuadrada que no tiene inversa se denomina singular (o no invertible).
 [/CALLOUT]
 
-Nota primero que esta definición se aplica únicamente a matrices cuadradas \(n \times n\), y exige que ambos productos \(AB\) y \(BA\) sean iguales a \(I_n\). (Veremos en la lección siguiente que para matrices cuadradas un lado de hecho fuerza al otro, mientras que para matrices rectangulares no es así.)
+La definición es solo para matrices cuadradas, y pide tanto \(AB = I_n\) como \(BA = I_n\), porque en los productos de matrices el orden importa. La próxima lección muestra que, para matrices cuadradas, cada una implica la otra. Para matrices rectangulares no es así.
 
-¿Puede una matriz cuadrada tener dos inversas distintas? Supón que tanto \(B\) como \(C\) satisfacen [REF: inverse-def | la definición], de modo que \(BA = I_n\) y \(AC = I_n\). Usando la asociatividad de la multiplicación matricial,
+¿Podría \(A\) tener dos inversas distintas? Supón que \(B\) y \(C\) son ambas inversas, de modo que \(BA = I_n\) y \(AC = I_n\). Entonces
 \[
 B = B I_n = B(AC) = (BA)C = I_n C = C.
 \]
-Por lo tanto, toda matriz invertible tiene una única inversa, que denotamos sin ambigüedad por \(A^{-1}\).
+Así que la inversa es única cuando existe, y podemos llamarla \(A^{-1}\).
 
-¿Cómo interactúa la inversión con los productos matriciales, las transpuestas y los múltiplos escalares? Al igual que con la transposición, invertir un producto invierte el orden de los factores.
+¿Cómo se combinan las inversas con productos, transpuestas y escalares? Igual que con la transpuesta, un producto invierte su orden.
 
 [CALLOUT]
 id: inverse-laws
@@ -39,12 +39,12 @@ Sean \(A\) y \(B\) matrices invertibles \(n \times n\), sea \(c \neq 0\) un esca
 (4) Múltiplos escalares y potencias: \((cA)^{-1} = \frac{1}{c} A^{-1}\), y \((A^k)^{-1} = (A^{-1})^k\).
 [/CALLOUT]
 
-Para demostrar cada regla, simplemente verificamos que la inversa candidata multiplica por ambos lados para dar \(I_n\), y luego invocamos la unicidad de la inversa:
+Como la inversa es única, cada regla solo necesita una comprobación: multiplicar por la inversa propuesta en ambos lados y ver que el resultado es \(I_n\).
 - Para [REF: inverse-laws.2 | la inversión del orden del producto], calcula
 \[
 (AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A I_n A^{-1} = A A^{-1} = I_n,
 \]
-y de manera análoga \((B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} I_n B = I_n\). Piensa en vestirse al revés: para deshacer «aplicar \(B\) y luego aplicar \(A\)», debes deshacer primero \(A\) y luego deshacer \(B\). Repetir esto con tres factores da \((ABC)^{-1} = C^{-1} B^{-1} A^{-1}\).
+y del mismo modo \((B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} B = I_n\). El orden tiene sentido: \(AB\) aplica primero \(B\) y después \(A\), así que para volver se deshace primero \(A\). Para tres factores, \((ABC)^{-1} = C^{-1} B^{-1} A^{-1}\).
 - Para [REF: inverse-laws.3 | la compatibilidad con la transpuesta], aplica \((XY)^T = Y^T X^T\):
 \[
 A^T (A^{-1})^T = (A^{-1} A)^T = I_n^T = I_n, \qquad (A^{-1})^T A^T = (A A^{-1})^T = I_n^T = I_n.
@@ -52,7 +52,7 @@ A^T (A^{-1})^T = (A^{-1} A)^T = I_n^T = I_n, \qquad (A^{-1})^T A^T = (A A^{-1})^
 Por consiguiente, \((A^T)^{-1} = (A^{-1})^T\).
 - Para [REF: inverse-laws.4 | los múltiplos escalares y potencias], \((cA)(\frac{1}{c}A^{-1}) = \frac{c}{c} A A^{-1} = I_n\), y multiplicar \(k\) copias de \(A\) contra \(k\) copias de \(A^{-1}\) se cancela par por par desde el centro hacia afuera hasta quedar \(I_n\).
 
-Cuídate de una trampa común: \((A + B)^{-1}\) casi nunca es igual a \(A^{-1} + B^{-1}\). Por ejemplo, \(I_2 + (-I_2) = 0\) ni siquiera es invertible, y \(I_2 + I_2 = 2I_2\) tiene inversa \(\frac{1}{2} I_2\), no \(I_2 + I_2 = 2I_2\).
+Para las sumas no hay una regla así. En general \((A + B)^{-1}\) no es \(A^{-1} + B^{-1}\). Por ejemplo, \(I_2 + I_2 = 2I_2\) tiene inversa \(\frac{1}{2} I_2\), no \(2I_2\). Y \(I_2 + (-I_2) = 0\) no tiene inversa.
 
 [QUESTION 1]
 [ANSWER: D]
@@ -67,13 +67,16 @@ A X B^T = C.
 (C) \(C A^{-1} (B^{-1})^T\)
 (D) \(A^{-1} C (B^{-1})^T\)
 (E) \((A B^T)^{-1} C\)
+[WHY]
+Quita cada factor por su propio lado. Multiplicar por \(A^{-1}\) por la izquierda da \(X B^T = A^{-1} C\). Multiplicar por \((B^T)^{-1}\) por la derecha da \(X = A^{-1} C (B^T)^{-1}\), y [REF: inverse-laws.3 | \((B^T)^{-1} = (B^{-1})^T\)]. La expresión \(A^{-1} C B^T\) olvida invertir el segundo factor. Poner \(A^{-1}\) a la derecha de \(C\) cambia el orden, y las matrices no conmutan.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: La fórmula de la inversa \(2 \times 2\) y el colapso geométrico ===
 
-Para una matriz general \(2 \times 2\) \(A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\), existe un criterio explícito cerrado para la invertibilidad que podemos verificar puramente mediante multiplicación matricial, sin necesidad de ninguna teoría general de determinantes.
+Para una matriz \(2 \times 2\), \(A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}\), hay una fórmula corta para la inversa, y basta multiplicar para demostrarla.
 
-Considera la matriz compañera \(\tilde{A} = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\) obtenida intercambiando las entradas diagonales \(a, d\) y negando las entradas fuera de la diagonal \(b, c\). Multiplica \(A\) y \(\tilde{A}\) en ambos órdenes:
+Intercambia las entradas de la diagonal y cambia el signo de las otras dos: \(\tilde{A} = \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). Ahora multiplica:
 \[
 A \tilde{A} = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
 = \begin{bmatrix} ad - bc & -ab + ab \\ cd - cd & -bc + ad \end{bmatrix}
@@ -81,12 +84,12 @@ A \tilde{A} = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \begin{bmatrix} d & -
 \]
 y de igual modo \(\tilde{A} A = (ad - bc) I_2\).
 
-Esta única identidad resuelve ambos casos por completo:
+Todo depende del número \(ad - bc\):
 1. Si \(ad - bc \neq 0\), divide ambos lados por el escalar no nulo \(ad - bc\):
 \[
 A^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}.
 \]
-2. Si \(ad - bc = 0\), entonces \(A \tilde{A} = 0\). ¿Podría \(A\) seguir siendo invertible? Si \(A = 0\), claramente \(A B = 0 \neq I_2\) para toda \(B\), así que \(A\) es singular. Si \(A \neq 0\), entonces al menos una entrada de \(A\) es no nula, por lo que \(\tilde{A} \neq 0\) también. Sin embargo, si existiera \(A^{-1}\), multiplicar \(A \tilde{A} = 0\) por la izquierda por \(A^{-1}\) forzaría \(\tilde{A} = I_2 \tilde{A} = A^{-1}(A \tilde{A}) = A^{-1} 0 = 0\), una contradicción. Por lo tanto, \(A\) es singular siempre que \(ad - bc = 0\).
+2. Si \(ad - bc = 0\), entonces \(A \tilde{A} = 0\). Supón que \(A\) tuviera inversa. Multiplicar por ella por la izquierda daría \(\tilde{A} = A^{-1}(A \tilde{A}) = 0\), así que \(a\), \(b\), \(c\) y \(d\) serían todos \(0\). Pero entonces \(A = 0\), y la matriz nula no tiene inversa. Por lo tanto, \(A\) es singular.
 
 [CALLOUT]
 id: inv-2x2
@@ -100,7 +103,7 @@ A^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}.
 \]
 [/CALLOUT]
 
-Geométricamente, la condición \(ad - bc \neq 0\) distingue si \(A\) extiende el cuadrado unitario en \(\mathbb{R}^2\) a un paralelogramo bidimensional o si lo aplasta sobre una recta unidimensional. Compara \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\) (\(ad - bc = 3 \neq 0\)) frente a \(S = \begin{bmatrix} 2 & 1 \\ 4 & 2 \end{bmatrix}\) (\(ad - bc = 0\)). Bajo \(A\), el cuadrado unitario se transforma en un paralelogramo con vértices \((0, 0), (2, 1), (3, 3), (1, 2)\), de modo que cada salida proviene de una única entrada y \(A^{-1}\) revierte la transformación. Bajo \(S\), las columnas \((2, 4)\) y \((1, 2)\) yacen sobre exactamente la misma recta \(x_2 = 2x_1\): todo el cuadrado unitario colapsa sobre el segmento desde \((0, 0)\) hasta \((3, 6)\). Entradas distintas como \((1, 0)\) y \((0, 2)\) caen sobre exactamente el mismo punto \((2, 4)\), haciendo imposible la reversión.
+El número \(ad - bc\) también tiene una imagen. Toma \(A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\), con \(ad - bc = 3\), y \(S = \begin{bmatrix} 2 & 1 \\ 4 & 2 \end{bmatrix}\), con \(ad - bc = 0\). La matriz \(A\) lleva el cuadrado unitario a un paralelogramo con vértices \((0, 0), (2, 1), (3, 3), (1, 2)\), y los puntos distintos siguen siendo distintos, así que la transformación puede revertirse. Las dos columnas de \(S\) están sobre la recta \(x_2 = 2x_1\), así que \(S\) aplana el cuadrado sobre el segmento de \((0, 0)\) a \((3, 6)\). Con \(S\), tanto \((1, 0)\) como \((0, 2)\) van a \((2, 4)\). A partir de \((2, 4)\) nadie puede saber de cuál de los dos vino.
 
 [GRAPH]
 type: parametric2d
@@ -131,34 +134,37 @@ Considera la matriz \(A = \begin{bmatrix} 3 & k \\ 2 & 4 \end{bmatrix}\). ¿Para
 (C) Singular en \(k = 6\); para \(k = 5\), \(A^{-1} = \begin{bmatrix} 2 & 5/2 \\ 1 & 3/2 \end{bmatrix}\)
 (D) Singular en \(k = -6\); para \(k = 5\), \(A^{-1} = \begin{bmatrix} 2 & -5/2 \\ -1 & 3/2 \end{bmatrix}\)
 (E) Singular en \(k = 6\); para \(k = 5\), \(A^{-1} = \begin{bmatrix} 4 & -5 \\ -2 & 3 \end{bmatrix}\)
+[WHY]
+Por [REF: inv-2x2 | el criterio], \(A\) es singular cuando \(3 \cdot 4 - 2k = 0\), así que \(k = 6\). Con \(k = 5\) el número es \(12 - 10 = 2\), y \(A^{-1} = \frac{1}{2}\begin{bmatrix} 4 & -5 \\ -2 & 3 \end{bmatrix} = \begin{bmatrix} 2 & -5/2 \\ -1 & 3/2 \end{bmatrix}\). La matriz \(\begin{bmatrix} 4 & -5 \\ -2 & 3 \end{bmatrix}\) olvida dividir entre \(2\). La que empieza con \(\frac{3}{2}\) cambia los signos pero no intercambia las entradas de la diagonal.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: El algoritmo de inversión de Gauss-Jordan ===
 
-Para matrices \(3 \times 3\) y mayores, no existe ningún atajo simple de intercambio de entradas como [REF: inv-2x2 | la fórmula \(2 \times 2\)]. En su lugar, las matrices elementales nos entregan un algoritmo directo y exacto que simultáneamente verifica la invertibilidad y calcula \(A^{-1}\).
+Para matrices más grandes no hay una fórmula tan corta como [REF: inv-2x2 | esta]. En su lugar trabaja la reducción por filas: nos dice si \(A\) es invertible y calcula \(A^{-1}\) de paso.
 
-Supón que reducimos por filas una matriz \(n \times n\) \(A\) a su forma escalonada reducida por filas \(R = \operatorname{RREF}(A)\). Por factorización por filas, existen matrices elementales \(E_1, \dots, E_k\) tales que
+Reduce una matriz \(A\) de \(n \times n\) a \(R = \operatorname{RREF}(A)\). Por la lección anterior, hay matrices elementales \(E_1, \dots, E_k\) con
 \[
 P A = R, \qquad \text{donde } P = E_k \cdots E_2 E_1.
 \]
-Como toda matriz elemental es invertible, su producto \(P\) es invertible con \(P^{-1} = E_1^{-1} \cdots E_k^{-1}\). Ahora inspecciona las dos formas posibles de la matriz cuadrada \(R\) en RREF:
+La matriz \(P\) es un producto de matrices invertibles, así que es invertible. Ahora hay dos casos para \(R\).
 
-Caso 1: \(R = I_n\). Entonces \(PA = I_n\). Para estar seguros de que \(P\) es la inversa bilateral de \(A\), debemos comprobar también \(AP = I_n\). Como \(P\) es invertible, multiplica \(PA = I_n\) por la izquierda por \(P^{-1}\):
+Caso 1: \(R = I_n\). Entonces \(PA = I_n\), que es la mitad de lo que necesitamos. Para la otra mitad, multiplica por la izquierda por \(P^{-1}\):
 \[
 P^{-1}(PA) = P^{-1} I_n \implies A = P^{-1}.
 \]
-Sustituir \(A = P^{-1}\) en \(AP\) produce \(AP = P^{-1} P = I_n\). Así se cumplen \(PA = I_n\) y \(AP = I_n\), lo que demuestra que \(A\) es invertible con \(A^{-1} = P = E_k \cdots E_1\).
+Así que también \(AP = P^{-1} P = I_n\). La matriz \(A\) es invertible, y \(A^{-1} = P\).
 
-¿Cómo calculamos \(P = E_k \cdots E_1\) sin multiplicar matrices elementales una por una? Recuerda que \(P = P I_n = E_k \cdots E_1 I_n\). Por lo tanto, si colocamos \(A\) e \(I_n\) lado a lado en el bloque doblemente aumentado \(n \times 2n\) \([A \mid I_n]\) y aplicamos exactamente la misma secuencia de operaciones por fila a cada fila completa de longitud \(2n\), transformamos
+No hace falta multiplicar las matrices elementales para hallar \(P\). Como \(P = P I_n\), aplicar las mismas operaciones por fila a \(I_n\) la produce. Entonces pon \(A\) e \(I_n\) una al lado de la otra en una matriz \(n \times 2n\) y reduce las filas completas:
 \[
 [A \mid I_n] \longrightarrow [PA \mid P I_n] = [I_n \mid P] = [I_n \mid A^{-1}].
 \]
 
-Caso 2: \(R \neq I_n\). Como \(R\) es una matriz cuadrada \(n \times n\) en RREF, tener menos de \(n\) pivotes fuerza que su fila inferior consista enteramente en ceros. Supón por contradicción que \(A\) fuera invertible con inversa \(A^{-1}\). Multiplicar \(PA = R\) por la derecha por \(A^{-1}\) da
+Caso 2: \(R \neq I_n\). Una RREF cuadrada con menos de \(n\) pivotes tiene la última fila llena de ceros. Si \(A\) tuviera inversa, multiplicar \(PA = R\) por la derecha por \(A^{-1}\) daría
 \[
 P = P(A A^{-1}) = (PA) A^{-1} = R A^{-1}.
 \]
-Mira las filas: cada fila de \(R A^{-1}\) es una combinación lineal de las filas de \(A^{-1}\) ponderadas por la fila correspondiente de \(R\); como la fila \(n\) de \(R\) es toda ceros, la fila \(n\) de \(R A^{-1} = P\) sería toda ceros. Entonces multiplicar \(P\) por la derecha por \(P^{-1}\) daría una fila inferior nula en \(P P^{-1} = I_n\), contradiciendo que la entrada \((n, n)\) de \(I_n\) es \(1 \neq 0\). Por lo tanto, si \(\operatorname{RREF}(A) \neq I_n\), \(A\) no puede ser invertible.
+La fila \(n\) de \(R\) es cero, así que la fila \(n\) de \(R A^{-1} = P\) sería cero, y también la fila \(n\) de \(P P^{-1}\). Pero \(P P^{-1} = I_n\) tiene un \(1\) en esa fila. Esta contradicción muestra que \(A\) no tiene inversa.
 
 [CALLOUT]
 id: gauss-jordan-inv
@@ -175,7 +181,7 @@ Para comprobar la invertibilidad y calcular \(A^{-1}\):
 (4) Si el bloque izquierdo desarrolla una fila nula (no puede alcanzar \(I_n\)), detente: \(A\) es singular y no tiene inversa.
 [/CALLOUT]
 
-Ejecutemos [REF: gauss-jordan-inv | la inversión de Gauss-Jordan] sobre
+Apliquemos [REF: gauss-jordan-inv | el algoritmo] a
 \[
 A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & -1 \\ 2 & 5 & -2 \end{bmatrix}.
 \]
@@ -243,24 +249,27 @@ A = \begin{bmatrix} 1 & 0 & 2 \\ 2 & 1 & 5 \\ 0 & -1 & 0 \end{bmatrix}.
 (C) \(\begin{bmatrix} 5 & -2 & -2 \\ 0 & 0 & -1 \\ -2 & 1 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 5 & 2 & -2 \\ 0 & 0 & -1 \\ 2 & 1 & 1 \end{bmatrix}\)
 (E) \(A\) es singular y no tiene inversa
+[WHY]
+Al reducir \([A \mid I_3]\), el bloque izquierdo se convierte en \(I_3\) y el derecho en \(\begin{bmatrix} 5 & -2 & -2 \\ 0 & 0 & -1 \\ -2 & 1 & 1 \end{bmatrix}\). Una comprobación rápida separa a las candidatas. La fila \(3\) de \(A\) es \(\begin{bmatrix} 0 & -1 & 0 \end{bmatrix}\), así que cambia el signo de la segunda fila de la inversa, y el resultado debe ser \(\begin{bmatrix} 0 & 0 & 1 \end{bmatrix}\). Esa fila es entonces \(0, 0, -1\). Una entrada superior derecha igual a \(2\) también falla: la fila \(1\) daría \(2 + 2 = 4\) en lugar de \(0\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Resolver \(A\mathbf{x} = \mathbf{b}\) mediante \(A^{-1}\) frente a eliminación directa ===
 
-Cuando \(A\) es una matriz invertible \(n \times n\), resolver \(A\mathbf{x} = \mathbf{b}\) algebraicamente toma un solo paso: multiplica ambos lados por la izquierda por \(A^{-1}\) para obtener
+Si \(A\) es invertible, multiplica ambos lados de \(A\mathbf{x} = \mathbf{b}\) por la izquierda por \(A^{-1}\):
 \[
 \mathbf{x} = A^{-1} \mathbf{b}.
 \]
-Comprobar \(A(A^{-1}\mathbf{b}) = I_n \mathbf{b} = \mathbf{b}\) confirma que \(\mathbf{x} = A^{-1}\mathbf{b}\) es solución, y multiplicar cualquier solución \(A\mathbf{x} = \mathbf{b}\) por la izquierda por \(A^{-1}\) demuestra que es la única solución.
+Este vector es una solución, porque \(A(A^{-1}\mathbf{b}) = \mathbf{b}\). Es la única, porque el paso anterior se aplica a cualquier solución.
 
-Como \(\mathbf{x} = A^{-1}\mathbf{b}\) luce tan elegante en papel, quienes comienzan suelen suponer que la mejor forma de resolver un sistema lineal en computadora es calcular primero \(A^{-1}\) y luego multiplicar \(A^{-1}\mathbf{b}\). En la práctica numérica ocurre lo contrario: casi nunca debes calcular \(A^{-1}\) solo para resolver \(A\mathbf{x} = \mathbf{b}\).
+La fórmula sugiere calcular primero \(A^{-1}\) y después multiplicar. En la práctica, casi nunca es la mejor manera de resolver un sistema.
 
-¿Por qué? Compara el trabajo aritmético para un sistema grande \(n \times n\):
-- La eliminación gaussiana sobre \([A \mid \mathbf{b}]\) reduce \(A\) a forma triangular superior una sola vez (aproximadamente \(\frac{2}{3} n^3\) operaciones) y luego realiza sustitución hacia atrás sobre una columna \(\mathbf{b}\) (aproximadamente \(n^2\) operaciones).
-- La inversión de Gauss-Jordan sobre \([A \mid I_n]\) debe ejecutar eliminación tanto hacia adelante como hacia atrás a través de \(n\) columnas derechas simultáneamente —costando alrededor de \(2 n^3\) operaciones (tres veces más aritmética)—, seguidas de otras \(2 n^2\) operaciones para multiplicar \(A^{-1}\mathbf{b}\).
-- Incluso cuando necesitas resolver \(A\mathbf{x} = \mathbf{b}_j\) para muchos lados derechos distintos \(\mathbf{b}_1, \dots, \mathbf{b}_k\), conservar los factores triangulares de la eliminación gaussiana (la factorización \(LU\) desarrollada en una lección posterior) sigue costando solo \(\frac{2}{3} n^3\) al inicio más \(2 n^2\) por cada lado derecho, superando a la inversión explícita tanto en rapidez como en exactitud en punto flotante.
+Compara la cantidad de aritmética para un sistema grande \(n \times n\):
+- La eliminación en \([A \mid \mathbf{b}]\) requiere aproximadamente \(\frac{2}{3} n^3\) operaciones para llegar a la forma triangular, y la sustitución hacia atrás agrega solo alrededor de \(n^2\).
+- La inversión en \([A \mid I_n]\) lleva \(n\) columnas del lado derecho por ambas fases. Requiere aproximadamente \(2 n^3\) operaciones, el triple, y luego alrededor de \(2 n^2\) más para el producto \(A^{-1}\mathbf{b}\).
+- Con muchos lados derechos \(\mathbf{b}_1, \dots, \mathbf{b}_k\), la eliminación sigue siendo mejor. Una lección posterior muestra cómo guardar su trabajo como una factorización \(LU\): \(\frac{2}{3} n^3\) operaciones una vez, y luego alrededor de \(2 n^2\) por cada \(\mathbf{b}_j\), normalmente con errores de redondeo menores que con una inversa explícita.
 
-Calcula explícitamente \(A^{-1}\) cuando necesites genuinamente las entradas mismas de \(A^{-1}\) (por ejemplo, en deducciones simbólicas, matrices de covarianza en estadística o fórmulas de sensibilidad); en cualquier otro caso, resuelve \(A\mathbf{x} = \mathbf{b}\) directamente mediante eliminación o factorización triangular.
+Calcula \(A^{-1}\) cuando necesites sus entradas, como en algunas fórmulas de estadística. Para resolver \(A\mathbf{x} = \mathbf{b}\), usa la eliminación.
 
 [TABLE]
 Método para resolver \(A\mathbf{x} = \mathbf{b}\) | Costo aritmético aproximado (\(n\) grande) | Recomendación práctica
@@ -277,6 +286,9 @@ Supón que necesitas resolver un único sistema lineal \(500 \times 500\) \(A\ma
 (C) La eliminación gaussiana directa no requiere intercambios de filas, mientras que la inversión de Gauss-Jordan siempre requiere intercambios de filas
 (D) Calcular \(A^{-1}\mathbf{b}\) falla salvo que \(A\) sea simétrica
 (E) La eliminación de Gauss-Jordan no puede determinar si \(A\) es singular
+[WHY]
+La eliminación lleva una sola columna adicional, \(\mathbf{b}\), y cuesta alrededor de \(\frac{2}{3}n^3\) operaciones. La inversión lleva \(500\) columnas adicionales por ambas fases y cuesta alrededor de \(2n^3\), el triple, solo para multiplicarse por \(\mathbf{b}\) al final. La fórmula \(\mathbf{x} = A^{-1}\mathbf{b}\) es exacta para todo tamaño, así que la razón es el costo y el redondeo, no que la fórmula falle. Ambos métodos pueden necesitar intercambios de filas.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -292,6 +304,9 @@ A^2 - 3A + 2I_n = 0.
 (C) \(A\) es invertible, con \(A^{-1} = \frac{1}{2} A - \frac{3}{2} I_n\)
 (D) \(A\) es invertible, con \(A^{-1} = 3 I_n - A\)
 (E) La invertibilidad de \(A\) no puede determinarse sin conocer las entradas de \(A\)
+[WHY]
+Busca un producto igual a \(I_n\). Pasando términos, \(3A - A^2 = 2I_n\), así que \(A\left(\frac{3}{2}I_n - \frac{1}{2}A\right) = I_n\), y además los factores conmutan. Esa es la inversa, hallada sin conocer ninguna entrada de \(A\). La respuesta con los signos invertidos da \(-I_n\) al multiplicarla por \(A\), y \(3I_n - A\) da \(2I_n\), porque falta dividir entre \(2\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -303,4 +318,7 @@ Supón que \(A\) y \(B\) son matrices invertibles \(n \times n\) tales que \(A\)
 (C) \(A^{-1} B^{-1}\)
 (D) \(-(AB)^{-1}\)
 (E) \(-A^{-1} B^{-1}\)
+[WHY]
+El orden se invierte dos veces. Primero \((AB)^{-1} = B^{-1} A^{-1}\), y luego \((B^{-1} A^{-1})^T = (A^{-1})^T (B^{-1})^T\). Por [REF: inverse-laws.3 | la regla de la transpuesta], \((A^{-1})^T = (A^T)^{-1} = A^{-1}\) y \((B^{-1})^T = (-B)^{-1} = -B^{-1}\). El resultado es \(-A^{-1} B^{-1}\). La respuesta \(-B^{-1} A^{-1}\) tiene el signo correcto pero olvida la segunda inversión.
+[/WHY]
 [/BONUS]

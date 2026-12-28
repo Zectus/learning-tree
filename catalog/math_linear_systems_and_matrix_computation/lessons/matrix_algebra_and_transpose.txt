@@ -1,12 +1,12 @@
 === SECTION 1: Matrix addition, scalar multiplication, and matrix multiplication ===
 
-So far, matrices have served as bookkeeping tables for linear systems and as operators mapping an input vector \(\mathbf{x}\) to \(A\mathbf{x}\). Suppose now that we apply one matrix \(B\) to a vector \(\mathbf{x}\), producing \(B\mathbf{x}\), and immediately feed that output into a second matrix \(A\) to obtain \(A(B\mathbf{x})\). Can this two-step action be packaged into a single matrix \(AB\) satisfying \((AB)\mathbf{x} = A(B\mathbf{x})\) for every \(\mathbf{x}\)? Answering that question motivates the entire algebra of matrices—and explains why matrix multiplication is defined the way it is rather than entry by entry.
+A matrix \(B\) turns a vector \(\mathbf{x}\) into \(B\mathbf{x}\). Suppose we pass that result to a second matrix and get \(A(B\mathbf{x})\). Is there one matrix that does both steps at once, so that \((AB)\mathbf{x} = A(B\mathbf{x})\) for every \(\mathbf{x}\)? There is, and finding it tells us how matrices must be multiplied, and why the rule is not simply entry by entry.
 
-First, record the straightforward entrywise operations. Two matrices \(A\) and \(B\) are equal if they have the same dimensions \(m \times n\) and \(a_{ij} = b_{ij}\) for every \(i, j\). For two \(m \times n\) matrices \(A\) and \(B\) and any scalar \(c \in \mathbb{R}\), the sum \(A + B\) and scalar multiple \(cA\) are the \(m \times n\) matrices defined entrywise by
+The easy operations come first, and these do work entry by entry. Two matrices are equal when they have the same size and the same entries. For \(m \times n\) matrices \(A\) and \(B\) and a scalar \(c\), define
 \[
 (A + B)_{ij} = a_{ij} + b_{ij}, \qquad (cA)_{ij} = c\,a_{ij}.
 \]
-Because addition and scalar multiplication act entry by entry, they obey all familiar arithmetic laws: \(A + B = B + A\), \((A + B) + C = A + (B + C)\), \(A + 0 = A\) (where \(0\) denotes the \(m \times n\) zero matrix), and \(c(A + B) = cA + cB\).
+So the usual laws hold: \(A + B = B + A\), \((A + B) + C = A + (B + C)\), \(c(A + B) = cA + cB\), and \(A + 0 = A\), where \(0\) is the \(m \times n\) zero matrix.
 
 Now let \(A\) be an \(m \times n\) matrix and let \(B = \begin{bmatrix} \mathbf{b}_1 & \mathbf{b}_2 & \cdots & \mathbf{b}_p \end{bmatrix}\) be an \(n \times p\) matrix, so each column \(\mathbf{b}_j\) lives in \(\mathbb{R}^n\). Take any vector \(\mathbf{x} = \begin{bmatrix} x_1 \\ \vdots \\ x_p \end{bmatrix} \in \mathbb{R}^p\). By the column definition of the matrix-vector product and linearity of \(A\):
 \[
@@ -14,7 +14,7 @@ A(B\mathbf{x})
 = A(x_1 \mathbf{b}_1 + x_2 \mathbf{b}_2 + \dots + x_p \mathbf{b}_p)
 = x_1 (A\mathbf{b}_1) + x_2 (A\mathbf{b}_2) + \dots + x_p (A\mathbf{b}_p).
 \]
-Look at that right-hand side: it is literally a linear combination of the \(p\) vectors \(A\mathbf{b}_1, \dots, A\mathbf{b}_p \in \mathbb{R}^m\) with weights \(x_1, \dots, x_p\). That is the matrix-vector product of the \(m \times p\) matrix whose columns are \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) with \(\mathbf{x}\). This derivation forces the definition of \(AB\).
+The right side is a combination of the vectors \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) with weights \(x_1, \dots, x_p\). In other words, it is the matrix with columns \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) times \(\mathbf{x}\). So there is only one way to define \(AB\).
 
 [CALLOUT]
 id: matmul-def
@@ -29,9 +29,9 @@ AB = \begin{bmatrix} A\mathbf{b}_1 & A\mathbf{b}_2 & \cdots & A\mathbf{b}_p \end
 By construction, \((AB)\mathbf{x} = A(B\mathbf{x})\) holds for every \(\mathbf{x} \in \mathbb{R}^p\).
 [/CALLOUT]
 
-Always check dimensions before multiplying: \(AB\) is defined only when the number of columns of \(A\) equals the number of rows of \(B\). In symbols, \((m \times n)(n \times p) = m \times p\)—the inner \(n\)'s must match, and the outer dimensions give the size of \(AB\).
+Check the sizes before you multiply. The product \(AB\) exists only when \(A\) has as many columns as \(B\) has rows: \((m \times n)(n \times p) = m \times p\). The inner numbers must match, and the outer ones give the size of the result.
 
-From [REF: matmul-def | this single definition], three complementary computational viewpoints drop out immediately:
+[REF: matmul-def | The definition] can be read in three ways, and each is useful:
 
 1. Entrywise row-column dot product: the \((i, j)\) entry of \(AB\) is the \(i\)-th entry of column \(A\mathbf{b}_j\), which by the row-dot-product rule for matrix-vector multiplication equals
 \[
@@ -45,12 +45,12 @@ a_{i1}(\text{row } 1 \text{ of } B) + a_{i2}(\text{row } 2 \text{ of } B) + \dot
 \]
 a linear combination of the rows of \(B\) weighted by the entries of row \(i\) of \(A\).
 
-Let us verify all three views on \(A = \begin{bmatrix} 1 & 2 \\ -1 & 3 \end{bmatrix}\) and \(B = \begin{bmatrix} 2 & 0 \\ 1 & -4 \end{bmatrix}\):
+Check that all three agree for \(A = \begin{bmatrix} 1 & 2 \\ -1 & 3 \end{bmatrix}\) and \(B = \begin{bmatrix} 2 & 0 \\ 1 & -4 \end{bmatrix}\):
 - Column view: \(A\mathbf{b}_1 = 2\begin{bmatrix} 1 \\ -1 \end{bmatrix} + 1\begin{bmatrix} 2 \\ 3 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}\), and \(A\mathbf{b}_2 = 0\begin{bmatrix} 1 \\ -1 \end{bmatrix} - 4\begin{bmatrix} 2 \\ 3 \end{bmatrix} = \begin{bmatrix} -8 \\ -12 \end{bmatrix}\).
 - Row view: row \(1\) of \(AB\) is \(1\begin{bmatrix} 2 & 0 \end{bmatrix} + 2\begin{bmatrix} 1 & -4 \end{bmatrix} = \begin{bmatrix} 4 & -8 \end{bmatrix}\); row \(2\) is \(-1\begin{bmatrix} 2 & 0 \end{bmatrix} + 3\begin{bmatrix} 1 & -4 \end{bmatrix} = \begin{bmatrix} 1 & -12 \end{bmatrix}\).
 - Entrywise dot product: \((AB)_{22} = (-1)(0) + 3(-4) = -12\), matching the entry above.
 
-All three give \(AB = \begin{bmatrix} 4 & -8 \\ 1 & -12 \end{bmatrix}\). Notice a fourth, equally remarkable viewpoint—the outer-product sum—which decomposes \(AB\) as a sum of \(n\) rank-simple \(m \times p\) matrices: writing \(\mathbf{a}_k\) for column \(k\) of \(A\) (\(m \times 1\)) and \(\mathbf{r}_k\) for row \(k\) of \(B\) (\(1 \times p\)), the \((i, j)\) entry of \(\mathbf{a}_k \mathbf{r}_k\) is \(a_{ik} b_{kj}\), so summing over \(k = 1, \dots, n\) reproduces \((AB)_{ij} = \sum_{k=1}^n a_{ik} b_{kj}\) entry by entry:
+All three give \(AB = \begin{bmatrix} 4 & -8 \\ 1 & -12 \end{bmatrix}\). There is a fourth way, which will matter later: \(AB\) as a sum of \(n\) simple matrices. Let \(\mathbf{a}_k\) be column \(k\) of \(A\) (size \(m \times 1\)) and \(\mathbf{r}_k\) be row \(k\) of \(B\) (size \(1 \times p\)). The product \(\mathbf{a}_k \mathbf{r}_k\) is an \(m \times p\) matrix with \((i, j)\) entry \(a_{ik} b_{kj}\). Adding over \(k = 1, \dots, n\) gives \(\sum_{k=1}^n a_{ik} b_{kj} = (AB)_{ij}\), so
 \[
 AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{r}_k.
 \]
@@ -75,15 +75,18 @@ What is the matrix product \(AB\)?
 (C) \(\begin{bmatrix} 0 & -5 \\ 1 & 8 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 4 & 1 \\ -5 & 8 \end{bmatrix}\)
 (E) Undefined because the dimensions do not match
+[WHY]
+Take each row of \(A\) with each column of \(B\). Row 1 gives \(2 + 2 + 0 = 4\) and \(1 - 6 + 0 = -5\). Row 2 gives \(6 - 1 - 4 = 1\) and \(3 + 3 + 2 = 8\). The row \(9, 4\) appears if the \(-1\) at the end of row 2 is treated as \(+1\). Swapping the \(-5\) and the \(1\) gives the transpose of the product. The sizes do match: \((2 \times 3)(3 \times 2) = 2 \times 2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Associativity, identity matrices, and where scalar algebra fails ===
 
-Because [REF: matmul-def | matrix multiplication] was designed so that \((AB)\mathbf{x} = A(B\mathbf{x})\), proving associativity for three matrices requires no messy triple sums at all. Let \(A\) be \(m \times n\), \(B\) be \(n \times p\), and \(C\) be \(p \times q\). For any standard basis vector \(\mathbf{e}_j \in \mathbb{R}^q\) (which extracts the \(j\)-th column of any matrix it multiplies on the right), applying \((XY)\mathbf{v} = X(Y\mathbf{v})\) repeatedly gives:
+We built \(AB\) so that \((AB)\mathbf{x} = A(B\mathbf{x})\), and associativity follows from that with almost no work. Let \(A\) be \(m \times n\), \(B\) be \(n \times p\) and \(C\) be \(p \times q\). Multiplying a matrix by the standard basis vector \(\mathbf{e}_j\) gives its \(j\)-th column, so compare the \(j\)-th columns:
 \[
 ((AB)C)\mathbf{e}_j = (AB)(C\mathbf{e}_j) = A(B(C\mathbf{e}_j)) = A((BC)\mathbf{e}_j) = (A(BC))\mathbf{e}_j.
 \]
-Since \((AB)C\) and \(A(BC)\) have the exact same \(j\)-th column for every \(j = 1, \dots, q\), they are equal.
+Every column of \((AB)C\) equals the matching column of \(A(BC)\), so the two matrices are equal.
 
 [CALLOUT]
 id: mat-algebra-laws
@@ -100,9 +103,9 @@ Assuming all matrix sizes are compatible for the stated sums and products, and \
 (5) Identity property: \(I_m A = A\) and \(A I_n = A\) for any \(m \times n\) matrix \(A\), where \(I_k\) is the \(k \times k\) identity matrix with \(1\)'s on the main diagonal and \(0\)'s elsewhere.
 [/CALLOUT]
 
-Distributivity follows just as well by comparing the \(j\)-th columns: column \(j\) of \(A(B + C)\) is \(A(\mathbf{b}_j + \mathbf{c}_j) = A\mathbf{b}_j + A\mathbf{c}_j\), which is column \(j\) of \(AB + AC\); similarly, column \(j\) of \((A + B)C\) is \((A + B)\mathbf{c}_j = A\mathbf{c}_j + B\mathbf{c}_j\). For a square \(n \times n\) matrix \(A\), associativity also lets us define nonnegative integer powers unambiguously: \(A^0 = I_n\), \(A^1 = A\), and \(A^k = A \cdot A \cdots A\) (\(k\) factors) for every positive integer \(k\).
+Distributivity also comes from comparing columns. Column \(j\) of \(A(B + C)\) is \(A(\mathbf{b}_j + \mathbf{c}_j) = A\mathbf{b}_j + A\mathbf{c}_j\), which is column \(j\) of \(AB + AC\). Column \(j\) of \((A + B)C\) is \((A + B)\mathbf{c}_j = A\mathbf{c}_j + B\mathbf{c}_j\). For a square matrix, associativity means that a product of several copies of \(A\) needs no parentheses, so we can write powers: \(A^0 = I_n\), \(A^1 = A\), and \(A^k = A \cdot A \cdots A\) with \(k\) factors.
 
-Now comes the most important warning in matrix algebra: several rules that hold automatically for real numbers fail for matrices. Never assume a scalar-algebra identity holds for matrices until you check whether it secretly used commutativity or cancellation.
+The list of laws leaves out some familiar ones. Order can no longer be changed, and factors can no longer be cancelled. Any rule from ordinary algebra that quietly uses one of these may fail for matrices.
 
 [CALLOUT]
 id: scalar-pitfalls
@@ -116,14 +119,14 @@ tone: caution
 (4) Binomial expansion fails unless \(AB = BA\): \((A + B)^2 = A^2 + AB + BA + B^2\), which differs from \(A^2 + 2AB + B^2\) whenever \(AB \neq BA\).
 [/CALLOUT]
 
-Let us verify each failure with concrete \(2 \times 2\) counterexamples.
+Each failure needs only one counterexample, and \(2 \times 2\) matrices are enough.
 
-First, for non-commutativity, take a vertical reflection \(F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\) (which flips the \(x_2\)-coordinate) and a horizontal shear \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) (which adds \(x_2\) to \(x_1\)). Multiplying in both orders yields
+For the order of multiplication, take the reflection \(F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\), which changes the sign of \(x_2\), and the shear \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), which adds \(x_2\) to \(x_1\). The two orders give
 \[
 SF = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 1 & -1 \\ 0 & -1 \end{bmatrix}, \qquad
 FS = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix}.
 \]
-Geometrically, reflecting \(\mathbf{v} = (1, 1)\) first to \((1, -1)\) and then shearing lands at \(SF\mathbf{v} = (0, -1)\), whereas shearing first to \((2, 1)\) and then reflecting lands at \(FS\mathbf{v} = (2, -1)\)—two completely different points.
+Follow the vector \(\mathbf{v} = (1, 1)\). Reflecting first gives \((1, -1)\), and shearing then gives \(SF\mathbf{v} = (0, -1)\). Shearing first gives \((2, 1)\), and reflecting then gives \(FS\mathbf{v} = (2, -1)\). The order changes where the vector ends up.
 
 [GRAPH]
 type: parametric2d
@@ -143,19 +146,19 @@ point: 0, -1 | label: \(SF\mathbf{v}\) | color: #dc2626
 point: 2, -1 | label: \(FS\mathbf{v}\) | color: #059669
 [/GRAPH]
 
-Second, for zero-divisors and failure of cancellation, take
+For zero products and cancellation, take
 \[
 A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}, \qquad
 B = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}, \qquad
 C = \begin{bmatrix} 0 & 0 \\ 5 & 2 \end{bmatrix}.
 \]
-Here \(A \neq 0\) and \(B \neq 0\), yet \(AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = 0\). Moreover, \(AC = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = AB\), even though \(B \neq C\).
+Neither \(A\) nor \(B\) is zero, yet \(AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}\). Also \(AC = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = AB\), although \(B \neq C\), so \(A\) cannot be cancelled.
 
-Third, expand \((A + B)^2\) using [REF: mat-algebra-laws.2 | distributivity] carefully without swapping factors:
+For the binomial, expand with [REF: mat-algebra-laws.2 | distributivity] and keep every product in its order:
 \[
 (A + B)^2 = (A + B)(A + B) = A(A + B) + B(A + B) = A^2 + AB + BA + B^2.
 \]
-Only when \(A\) and \(B\) happen to commute (\(AB = BA\))—for instance, when \(B = c I_n\) is a scalar multiple of the identity matrix—does \(AB + BA\) combine into \(2AB\).
+The middle terms combine into \(2AB\) only when \(AB = BA\). That happens, for instance, when \(B = cI_n\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -166,11 +169,14 @@ For arbitrary \(n \times n\) real matrices \(A\) and \(B\), which of the followi
 (C) If \(AB = 0\), then \(A = 0\) or \(B = 0\)
 (D) \((AB)^2 = A^2 B^2\)
 (E) If \(AB = AC\) and \(A \neq 0\), then \(B = C\)
+[WHY]
+Expand \((A + 2I_n)(A - 2I_n) = A^2 - 2A + 2A - 4I_n\). The middle terms cancel because the identity commutes with every matrix. The tempting \((A + B)(A - B)\) expands to \(A^2 - AB + BA - B^2\), and \(-AB + BA\) vanishes only when \(AB = BA\). The same problem affects \((AB)^2 = ABAB\). The other two are [REF: scalar-pitfalls | rules that fail for matrices].
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The transpose, outer products, and symmetric matrices ===
 
-Rows and columns play dual roles in matrix algebra. Swapping their roles produces a fundamental operation called the transpose.
+Turning the rows of a matrix into columns gives a new matrix, called the transpose.
 
 [CALLOUT]
 id: transpose-def
@@ -189,19 +195,19 @@ A square \(n \times n\) matrix \(A\) is called:
 (2) skew-symmetric if \(A^T = -A\) (i.e., \(a_{ij} = -a_{ji}\) for all \(i, j\)).
 [/CALLOUT]
 
-Notice what [REF: transpose-def.2 | skew-symmetry] forces along the main diagonal: setting \(i = j\) gives \(a_{ii} = -a_{ii}\), hence \(2 a_{ii} = 0\), so every diagonal entry of a skew-symmetric matrix must be \(0\). For example,
+[REF: transpose-def.2 | Skew-symmetry] decides the diagonal. Setting \(i = j\) gives \(a_{ii} = -a_{ii}\), so every diagonal entry must be \(0\). For example,
 \[
 S = \begin{bmatrix} 3 & -2 & 5 \\ -2 & 0 & 4 \\ 5 & 4 & -1 \end{bmatrix} \quad (\text{symmetric}), \qquad
 K = \begin{bmatrix} 0 & -2 & 5 \\ 2 & 0 & -4 \\ -5 & 4 & 0 \end{bmatrix} \quad (\text{skew-symmetric}).
 \]
 
-The transpose also lets us write inner products and outer products of column vectors inside matrix multiplication. If \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^n\) are \(n \times 1\) column vectors, then \(\mathbf{u}^T\) is a \(1 \times n\) row vector, so:
+The transpose also lets us write two products of column vectors. For \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^n\), the row \(\mathbf{u}^T\) has size \(1 \times n\), so:
 - \(\mathbf{u}^T \mathbf{v} = \sum_{k=1}^n u_k v_k\) is a \(1 \times 1\) matrix (identified with the scalar dot product \(\mathbf{u} \cdot \mathbf{v}\)).
 - \(\mathbf{u}\mathbf{v}^T\) is an \(n \times n\) matrix whose \((i, j)\) entry is \(u_i v_j\) (the outer product of \(\mathbf{u}\) and \(\mathbf{v}\)).
 
-Using this notation, if \(A\) has columns \(\mathbf{a}_1, \dots, \mathbf{a}_n \in \mathbb{R}^m\) and \(B\) has rows \(\mathbf{b}_1^T, \dots, \mathbf{b}_n^T\) (where each \(\mathbf{b}_k \in \mathbb{R}^p\) is the \(k\)-th column of \(B^T\)), our outer-product expansion of \(AB\) from Section 1 reads concisely as \(AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{b}_k^T\).
+The sum from Section 1 now has a shorter form. If \(A\) has columns \(\mathbf{a}_1, \dots, \mathbf{a}_n\) and \(B\) has rows \(\mathbf{b}_1^T, \dots, \mathbf{b}_n^T\), then \(AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{b}_k^T\).
 
-How does transposition interact with matrix sums, scalar multiples, and matrix products? For sums and scalars it acts straight through, but for a product \(AB\) it reverses the order of multiplication.
+How does the transpose behave with sums and products? With sums and scalars nothing surprising happens. With a product, the order of the factors is reversed.
 
 [CALLOUT]
 id: transpose-props
@@ -216,13 +222,13 @@ Whenever the matrix sizes are compatible and \(c \in \mathbb{R}\):
 (3) Order reversal for products: \((AB)^T = B^T A^T\).
 [/CALLOUT]
 
-Let us prove [REF: transpose-props.3 | order reversal] carefully so it is never forgotten. Let \(A\) be \(m \times n\) and \(B\) be \(n \times p\). First check sizes: \(AB\) is \(m \times p\), so \((AB)^T\) is \(p \times m\). Meanwhile \(B^T\) is \(p \times n\) and \(A^T\) is \(n \times m\), so \(B^T A^T\) is \(p \times m\) (whereas \(A^T B^T\) is not even defined unless \(m = p\)). Now compare the \((i, j)\) entry of both sides for \(1 \le i \le p\) and \(1 \le j \le m\):
+Why does [REF: transpose-props.3 | the order] reverse? The sizes already suggest it. If \(A\) is \(m \times n\) and \(B\) is \(n \times p\), then \((AB)^T\) is \(p \times m\). So is \(B^T A^T\), while \(A^T B^T\) is not even defined unless \(m = p\). For the proof, compare the \((i, j)\) entries:
 \[
 \bigl((AB)^T\bigr)_{ij} = (AB)_{ji} = \sum_{k=1}^n a_{jk} b_{ki} = \sum_{k=1}^n b_{ki} a_{jk} = \sum_{k=1}^n (B^T)_{ik} (A^T)_{kj} = (B^T A^T)_{ij}.
 \]
-Notice the single crucial step in the middle: \(a_{jk}\) and \(b_{ki}\) are ordinary real numbers, so \(a_{jk} b_{ki} = b_{ki} a_{jk}\) commutes scalar-by-scalar, allowing us to recognize \((B^T)_{ik}(A^T)_{kj}\). Repeating this rule on a three-factor product gives \((ABC)^T = ((AB)C)^T = C^T (AB)^T = C^T B^T A^T\).
+The middle step swaps \(a_{jk}\) and \(b_{ki}\), which is allowed because they are numbers, not matrices. For three factors, apply the rule twice: \((ABC)^T = C^T (AB)^T = C^T B^T A^T\).
 
-An immediate, heavily used consequence of [REF: transpose-props.3 | order reversal] is that for any \(m \times n\) matrix \(A\) (even rectangular), both \(A^T A\) (size \(n \times n\)) and \(A A^T\) (size \(m \times m\)) are automatically symmetric:
+One consequence will be used often. For any \(m \times n\) matrix \(A\), square or not, both \(A^T A\) (size \(n \times n\)) and \(A A^T\) (size \(m \times m\)) are symmetric:
 \[
 (A^T A)^T = A^T (A^T)^T = A^T A, \qquad (A A^T)^T = (A^T)^T A^T = A A^T.
 \]
@@ -245,6 +251,9 @@ Let \(\mathbf{u} = \begin{bmatrix} 2 \\ -1 \\ 3 \end{bmatrix}\) and \(\mathbf{v}
 (C) \(\mathbf{u}^T \mathbf{v} = -8\) and \((\mathbf{u}\mathbf{v}^T)_{32} = -6\)
 (D) \(\mathbf{u}^T \mathbf{v} = -8\) and \((\mathbf{u}\mathbf{v}^T)_{32} = 12\)
 (E) \(\mathbf{u}^T \mathbf{v} = 12\) and \((\mathbf{u}\mathbf{v}^T)_{32} = -8\)
+[WHY]
+The first is a dot product: \(\mathbf{u}^T \mathbf{v} = 2 - 4 - 6 = -8\). The second is a \(3 \times 3\) matrix whose \((i, j)\) entry is \(u_i v_j\), so the \((3, 2)\) entry is \(u_3 v_2 = 3 \cdot 4 = 12\). The row number goes with \(\mathbf{u}\). Reversing the roles gives \(u_2 v_3 = (-1)(-2) = 2\), which is the \((2, 3)\) entry. The value \(-6\) is \(u_3 v_3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -256,6 +265,9 @@ Suppose \(A\) is an \(m \times n\) matrix and \(B\) is an \(n \times n\) skew-sy
 (C) \(B^2\)
 (D) \(A B^2 A^T\)
 (E) \(B + I_n\)
+[WHY]
+Transpose and [REF: transpose-props.3 | reverse the order]: \((ABA^T)^T = (A^T)^T B^T A^T = A(-B)A^T = -ABA^T\). That is skew-symmetry. With \(B^2\) the sign disappears: \((B^2)^T = (-B)(-B) = B^2\), so \(B^2\) and \(AB^2A^T\) are symmetric. The matrix \(B + I_n\) has \(1\)'s on its diagonal, and a skew-symmetric matrix must have zeros there.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -267,6 +279,9 @@ Suppose \(A\) is \(3 \times 4\), \(B\) is \(4 \times 2\), \(C\) is \(2 \times 4\
 (C) \(A B C\)
 (D) \(D A B\)
 (E) \(C^T D^T\)
+[WHY]
+Write the sizes next to each other. For \(B^T A^T D\) they are \((2 \times 4)(4 \times 3)(3 \times 2)\): the inner numbers match and the outer ones give \(2 \times 2\). The product \(ABC\) is also defined, \((3 \times 4)(4 \times 2)(2 \times 4)\), but its size is \(3 \times 4\). Both \(CAB\) and \(DAB\) fail at the first step, where a \(4\) or a \(2\) meets a \(3\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -282,4 +297,7 @@ what is the symmetric matrix \(S\) in this decomposition?
 (C) \(\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 4 & -3 \\ -3 & 2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 8 & 4 \\ 4 & 4 \end{bmatrix}\)
+[WHY]
+Transposing \(M = S + K\) gives \(M^T = S - K\). Adding the two, \(M + M^T = 2S\), so \(S = \frac{1}{2}\left(\begin{bmatrix} 4 & -3 \\ 7 & 2 \end{bmatrix} + \begin{bmatrix} 4 & 7 \\ -3 & 2 \end{bmatrix}\right) = \begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}\). The entry \(2\) is the average of \(-3\) and \(7\). The matrix \(\begin{bmatrix} 8 & 4 \\ 4 & 4 \end{bmatrix}\) forgets the \(\frac{1}{2}\), and \(\begin{bmatrix} 0 & -5 \\ 5 & 0 \end{bmatrix}\) is \(K\), the skew-symmetric part.
+[/WHY]
 [/BONUS]

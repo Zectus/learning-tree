@@ -1,23 +1,23 @@
 === SECTION 1: Partitioned matrices, block multiplication, and block transpose ===
 
-Large matrices in physics, engineering, and optimization rarely consist of unstructured numbers: they naturally split into meaningful submatrices—for instance, separating position variables from velocity variables, or separating interior grid nodes from boundary nodes. Drawing horizontal and vertical dividing lines partitions a matrix into blocks, letting us carry out matrix algebra and elimination at the block level rather than one scalar entry at a time.
+Large matrices often have parts with different meanings. In a mechanical model, for instance, some columns describe positions and others describe velocities. If we draw lines between those parts, the matrix becomes a small grid of blocks, and we can multiply and eliminate with whole blocks instead of single numbers.
 
-A partitioned (or block) matrix is written as a grid of submatrices, such as
+A block matrix, or partitioned matrix, is written as
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix},
 \]
-where all blocks in the same block-row share the same number of rows, and all blocks in the same block-column share the same number of columns. Specifically, if \(A\) is \(m_1 \times n_1\), \(B\) is \(m_1 \times n_2\), \(C\) is \(m_2 \times n_1\), and \(D\) is \(m_2 \times n_2\), then \(M\) is an \((m_1 + m_2) \times (n_1 + n_2)\) matrix.
+Blocks side by side must have the same number of rows, and blocks one above the other the same number of columns. If \(A\) is \(m_1 \times n_1\), \(B\) is \(m_1 \times n_2\), \(C\) is \(m_2 \times n_1\) and \(D\) is \(m_2 \times n_2\), then \(M\) is \((m_1 + m_2) \times (n_1 + n_2)\).
 
-How do we multiply two partitioned matrices \(M\) and \(N\)? Suppose \(M\) has column-block widths \(n_1, n_2\) and \(N\) has row-block heights \(n_1, n_2\) (we call such partitions conforming: the column split of the left factor matches the row split of the right factor). Write
+How do we multiply \(M\) by another block matrix \(N\)? The columns of \(M\) must be split in the same way as the rows of \(N\). When they are, the partitions are called conforming. Write
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}, \qquad
 N = \begin{bmatrix} E & F \\ G & H \end{bmatrix},
 \]
-where \(E, F\) have \(n_1\) rows and \(G, H\) have \(n_2\) rows. Look at any single entry \((i, j)\) in the upper-left block of the ordinary product \(MN\): its row-column dot product splits into the first \(n_1\) terms plus the remaining \(n_2\) terms:
+where \(E\) and \(F\) have \(n_1\) rows, and \(G\) and \(H\) have \(n_2\) rows. Take an entry in the upper-left block of \(MN\). Its dot product has \(n_1 + n_2\) terms, and we can separate the first \(n_1\) from the rest:
 \[
 (MN)_{ij} = \sum_{k=1}^{n_1} m_{ik} n_{kj} + \sum_{k=n_1+1}^{n_1+n_2} m_{ik} n_{kj} = (AE)_{ij} + (BG)_{ij} = (AE + BG)_{ij}.
 \]
-The exact same split holds in all four quadrants. Therefore block multiplication follows the exact same row-by-column formula as ordinary \(2 \times 2\) matrix multiplication—with one non-negotiable rule: keep the left-to-right order of every block product intact, because matrix blocks do not generally commute (\(AE \neq EA\)).
+The other three blocks work in the same way. So blocks are multiplied like the entries of a \(2 \times 2\) matrix, with one difference: the order inside each product must be kept, because \(AE\) and \(EA\) are usually different.
 
 [CALLOUT]
 id: block-rules
@@ -40,10 +40,10 @@ Let \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) and \(N = \begin{bmatri
 =
 \begin{bmatrix} A^T & C^T \\ B^T & D^T \end{bmatrix}.
 \]
-Notice that taking the transpose of a block matrix both transposes the block layout (swapping off-diagonal positions \(B\) and \(C\)) and transposes every individual submatrix inside.
+The transpose acts twice: \(B\) and \(C\) exchange places, and each block is itself transposed.
 [/CALLOUT]
 
-Why does [REF: block-rules.2 | the block transpose rule] require transposing every individual submatrix? Check dimensions. If \(B\) is \(m_1 \times n_2\) sitting in block position \((1, 2)\) of \(M\), then entry \((i, n_1 + j)\) of \(M\) moves to entry \((n_1 + j, i)\) of \(M^T\), which sits in block position \((2, 1)\) with row and column indices swapped—that is literally \(B^T\) (of size \(n_2 \times m_1\)). Leaving \(B\) untransposed in slot \((2, 1)\) would not even have the right dimensions when \(m_1 \neq n_2\).
+The sizes show why [REF: block-rules.2 | each block] must be transposed. The block \(B\) is \(m_1 \times n_2\). After transposing, it sits in the lower-left position, where there is room for an \(n_2 \times m_1\) block. That is the size of \(B^T\), not of \(B\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -54,13 +54,16 @@ Let \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) be a \(5 \times 5\) par
 (C) \(\begin{bmatrix} A^T & C^T \\ B^T & D^T \end{bmatrix}\)
 (D) \(\begin{bmatrix} D^T & B^T \\ C^T & A^T \end{bmatrix}\)
 (E) \(\begin{bmatrix} D^T & C^T \\ B^T & A^T \end{bmatrix}\)
+[WHY]
+By [REF: block-rules.2 | the transpose rule], \(B\) and \(C\) exchange places and every block is transposed. The sizes confirm it: the upper-right position of \(M^T\) must be \(2 \times 3\), and \(C^T\) is \(2 \times 3\). Transposing each block but leaving \(B^T\) in the upper right puts a \(3 \times 2\) block there, which does not fit. Moving \(C\) without transposing it fails for the same reason.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Inverting block diagonal and block triangular matrices ===
 
-Before tackling a general \(2 \times 2\) block matrix, let us derive exact inverse formulas for the two simplest structured block shapes: block diagonal and block triangular matrices, where the diagonal blocks \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square.
+Some block matrices are easy to invert. We begin with those that have a block of zeros, where the diagonal blocks \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square.
 
-First, consider a block diagonal matrix \(M = \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}\). If both \(A\) and \(D\) are invertible, direct block multiplication gives
+In a block diagonal matrix \(M = \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}\), the blocks do not interact. If both are invertible, invert each one:
 \[
 \begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix}
 \begin{bmatrix} A^{-1} & 0 \\ 0 & D^{-1} \end{bmatrix}
@@ -70,13 +73,13 @@ First, consider a block diagonal matrix \(M = \begin{bmatrix} A & 0 \\ 0 & D \en
 \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}
 = I_{p+q}.
 \]
-Conversely, if \(M\) is invertible with partitioned inverse \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\), then \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix} = \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}\) gives \(AW = I_p\) and \(DZ = I_q\). Because \(A\) and \(D\) are square, one-sided inverses guarantee that both \(A\) and \(D\) are invertible. Thus a block diagonal matrix is invertible if and only if every diagonal block is invertible.
+In the other direction, suppose \(M\) has an inverse \(\begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\). Then \(\begin{bmatrix} A & 0 \\ 0 & D \end{bmatrix} \begin{bmatrix} W & X \\ Y & Z \end{bmatrix} = \begin{bmatrix} AW & AX \\ DY & DZ \end{bmatrix}\) must be the identity, so \(AW = I_p\) and \(DZ = I_q\). Since \(A\) and \(D\) are square, one side is enough, and both are invertible.
 
-Second, consider a block upper-triangular matrix
+Next, a block upper-triangular matrix
 \[
 M = \begin{bmatrix} A & B \\ 0 & D \end{bmatrix},
 \]
-where \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square and invertible, and \(B\) is \(p \times q\). Instead of guessing its inverse, let us solve for the unknown blocks of \(M^{-1} = \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}\) directly from \(M M^{-1} = I_{p+q}\):
+with \(A\) and \(D\) square and invertible, and \(B\) of size \(p \times q\). We do not have to guess the inverse. Call its blocks \(W\), \(X\), \(Y\) and \(Z\), and require that the product be the identity:
 \[
 \begin{bmatrix} A & B \\ 0 & D \end{bmatrix}
 \begin{bmatrix} W & X \\ Y & Z \end{bmatrix}
@@ -85,17 +88,17 @@ where \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) are square and invertibl
 =
 \begin{bmatrix} I_p & 0 \\ 0 & I_q \end{bmatrix}.
 \]
-Solve from the bottom block-row upward:
+Solve from the bottom row up:
 1. \(DY = 0\): left-multiply by \(D^{-1}\) to get \(Y = 0\).
 2. \(DZ = I_q\): left-multiply by \(D^{-1}\) to get \(Z = D^{-1}\).
 3. \(AW + BY = I_p\): since \(Y = 0\), this simplifies to \(AW = I_p\), so \(W = A^{-1}\).
-4. \(AX + BZ = 0\): substitute \(Z = D^{-1}\) to get \(AX = -B D^{-1}\), then left-multiply by \(A^{-1}\) (preserving order carefully) to obtain
+4. \(AX + BZ = 0\): with \(Z = D^{-1}\) this says \(AX = -B D^{-1}\). Multiply on the left by \(A^{-1}\):
 \[
 X = -A^{-1} B D^{-1}.
 \]
-Notice the exact order: \(A^{-1}\) sits on the left of \(B\), and \(D^{-1}\) sits on the right of \(B\). Even when \(p = q\), reversing them to \(-D^{-1} B A^{-1}\) is generally wrong because matrices do not commute.
+The order matters: \(A^{-1}\) is on the left of \(B\) and \(D^{-1}\) is on the right. In general \(-D^{-1} B A^{-1}\) is wrong, and if \(p \neq q\) its sizes do not even match.
 
-An identical top-down derivation for a block lower-triangular matrix \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\) produces the lower-left block \(-D^{-1} C A^{-1}\).
+For a block lower-triangular matrix \(\begin{bmatrix} A & 0 \\ C & D \end{bmatrix}\), the same steps from the top down give the lower-left block \(-D^{-1} C A^{-1}\).
 
 [CALLOUT]
 id: block-tri-inv
@@ -123,25 +126,25 @@ Let \(A\) (\(p \times p\)) and \(D\) (\(q \times q\)) be square matrices. Each b
 =
 \begin{bmatrix} A^{-1} & 0 \\ -D^{-1} C A^{-1} & D^{-1} \end{bmatrix}.
 \]
-In particular, unit block-triangular matrices (with \(A = I_p\) and \(D = I_q\)) are always invertible, and inverting them simply negates the off-diagonal block:
+When \(A = I_p\) and \(D = I_q\), the inverse always exists, and only the sign of the off-diagonal block changes:
 \[
 \begin{bmatrix} I_p & B \\ 0 & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & -B \\ 0 & I_q \end{bmatrix}, \qquad
 \begin{bmatrix} I_p & 0 \\ C & I_q \end{bmatrix}^{-1} = \begin{bmatrix} I_p & 0 \\ -C & I_q \end{bmatrix}.
 \]
 [/CALLOUT]
 
-Let us verify [REF: block-tri-inv.2 | the block upper-triangular formula] on a \(4 \times 4\) example with \(2 \times 2\) blocks:
+Let us use [REF: block-tri-inv.2 | the upper-triangular formula] on a \(4 \times 4\) matrix with \(2 \times 2\) blocks:
 \[
 A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}, \qquad
 B = \begin{bmatrix} 1 & 0 \\ -1 & 2 \end{bmatrix}, \qquad
 D = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}.
 \]
-First invert the two small \(2 \times 2\) diagonal blocks:
+First invert the two diagonal blocks:
 \[
 A^{-1} = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix}, \qquad
 D^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}.
 \]
-Now compute \(-A^{-1} B D^{-1}\) in the exact order:
+Then compute \(-A^{-1} B D^{-1}\), keeping the order:
 \[
 A^{-1} B = \begin{bmatrix} 1 & -2 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 3 & -4 \\ -1 & 2 \end{bmatrix},
 \qquad
@@ -153,7 +156,7 @@ Therefore
 =
 \begin{bmatrix} 1 & -2 & -7 & 11 \\ 0 & 1 & 3 & -5 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & -1 & 2 \end{bmatrix}.
 \]
-We inverted a \(4 \times 4\) matrix using only two \(2 \times 2\) inverses and two \(2 \times 2\) multiplications.
+Two \(2 \times 2\) inverses and two \(2 \times 2\) products were enough to invert a \(4 \times 4\) matrix.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -170,17 +173,20 @@ What is the upper-right \(2 \times 2\) block of \(M^{-1}\)?
 (C) \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}\)
 (E) \(\begin{bmatrix} -2 & -1 \\ -1 & 0 \end{bmatrix}\)
+[WHY]
+By [REF: block-tri-inv.2 | the formula], the block is \(-A^{-1} B D^{-1}\). Here \(A^{-1}B = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}\). Multiplying by \(D^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) gives \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\), and the minus sign turns it into \(\begin{bmatrix} 1 & -1 \\ -1 & 0 \end{bmatrix}\). Without that sign you get \(\begin{bmatrix} -1 & 1 \\ 1 & 0 \end{bmatrix}\). The matrix \(\begin{bmatrix} -2 & 1 \\ 3 & -1 \end{bmatrix}\) is \(-D^{-1} B A^{-1}\), with the inverses on the wrong sides.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Block Gaussian elimination, Schur complements, and block LDU ===
 
-Now take a general \(2 \times 2\) block matrix
+Now no block has to be zero. Take
 \[
 M = \begin{bmatrix} A & B \\ C & D \end{bmatrix},
 \]
-where the leading diagonal block \(A\) (\(p \times p\)) is square and invertible, \(D\) is \(q \times q\), \(B\) is \(p \times q\), and \(C\) is \(q \times p\).
+where \(A\) is \(p \times p\) and invertible, \(D\) is \(q \times q\), \(B\) is \(p \times q\) and \(C\) is \(q \times p\).
 
-How do we eliminate the lower-left block \(C\)—just as scalar Gaussian elimination eliminates entry \(c\) below pivot \(a\) by subtracting \((c/a)\) times row \(1\) from row \(2\)? In block form, division on the right by \(a\) becomes right-multiplication by \(A^{-1}\), so the block multiplier is \(C A^{-1}\). Left-multiply \(M\) by the unit block lower-triangular matrix \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\):
+Let us eliminate the block \(C\). With numbers, we would clear an entry \(c\) below a pivot \(a\) by subtracting \(\frac{c}{a}\) times the first row. With blocks, dividing by \(a\) becomes multiplying by \(A^{-1}\) on the right, so the multiplier is \(CA^{-1}\):
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -189,13 +195,13 @@ How do we eliminate the lower-left block \(C\)—just as scalar Gaussian elimina
 =
 \begin{bmatrix} A & B \\ 0 & D - C A^{-1} B \end{bmatrix}.
 \]
-The lower-left block vanishes, and sitting in the lower-right corner is a \(q \times q\) matrix with a famous name:
+The block \(C\) is gone, and \(D\) has been updated to the \(q \times q\) matrix
 \[
 S = D - C A^{-1} B,
 \]
-called the Schur complement of \(A\) in \(M\).
+This is called the Schur complement of \(A\) in \(M\). It plays the role of the second pivot.
 
-Now take one more step. To clear the upper-right block \(B\) as well, right-multiply by the unit block upper-triangular matrix \(\begin{bmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{bmatrix}\):
+To clear \(B\) as well, multiply on the right:
 \[
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
@@ -206,7 +212,7 @@ Now take one more step. To clear the upper-right block \(B\) as well, right-mult
 =
 \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}.
 \]
-Look at what we just produced: moving the two outer unit block-triangular matrices to the right side using [REF: block-tri-inv | their sign-flip inverses] gives the exact block \(LDU\) factorization of \(M\):
+Now move the two outer matrices to the other side. [REF: block-tri-inv | Their inverses] only change a sign, so
 \[
 M =
 \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}
@@ -214,9 +220,9 @@ M =
 \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}.
 \]
 
-From that single factorization, both the invertibility criterion and the full \(2 \times 2\) block inverse formula fall straight into our lap.
-1. Invertibility criterion: the outer factors \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) and \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\) are always invertible. Therefore \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) is invertible if and only if the middle block-diagonal factor \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\) is invertible. Since \(A\) is already invertible, \(M\) is invertible if and only if the Schur complement \(S\) is invertible.
-2. Explicit \(2 \times 2\) block inverse: when \(S\) is invertible, invert \(M = L_B \begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix} U_B\) in reverse order:
+This is the block \(LDU\) factorization. Two results follow from it.
+1. When is \(M\) invertible? The outer factors, \(L_B = \begin{bmatrix} I_p & 0 \\ C A^{-1} & I_q \end{bmatrix}\) and \(U_B = \begin{bmatrix} I_p & A^{-1} B \\ 0 & I_q \end{bmatrix}\), always are. So everything depends on the middle factor \(\begin{bmatrix} A & 0 \\ 0 & S \end{bmatrix}\). Since \(A\) is invertible, \(M\) is invertible if and only if \(S\) is.
+2. What is the inverse? When \(S\) is invertible, invert the three factors in reverse order:
 \[
 M^{-1} = U_B^{-1} \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix} L_B^{-1}
 =
@@ -224,7 +230,7 @@ M^{-1} = U_B^{-1} \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix} L_B^{-1
 \begin{bmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{bmatrix}
 \begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}.
 \]
-Multiplying the first two factors gives \(\begin{bmatrix} A^{-1} & -A^{-1} B S^{-1} \\ 0 & S^{-1} \end{bmatrix}\), and multiplying by the third factor gives the exact \(2 \times 2\) block inverse:
+The first two factors multiply to \(\begin{bmatrix} A^{-1} & -A^{-1} B S^{-1} \\ 0 & S^{-1} \end{bmatrix}\). Multiplying by the third gives
 \[
 M^{-1} =
 \begin{bmatrix} A^{-1} + A^{-1} B S^{-1} C A^{-1} & -A^{-1} B S^{-1} \\ -S^{-1} C A^{-1} & S^{-1} \end{bmatrix}.
@@ -256,7 +262,7 @@ M^{-1} =
 \]
 [/CALLOUT]
 
-Notice how [REF: schur-theorem.3 | the explicit block inverse] generalizes the scalar \(2 \times 2\) inverse formula \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). When \(p = q = 1\), \(S = d - c a^{-1} b = (ad - bc)/a\), so \(S^{-1} = a/(ad - bc)\), \(-S^{-1} c a^{-1} = -c/(ad - bc)\), \(-a^{-1} b S^{-1} = -b/(ad - bc)\), and \(a^{-1} + a^{-1} b S^{-1} c a^{-1} = d/(ad - bc)\).
+For numbers, [REF: schur-theorem.3 | this formula] is the familiar \(\frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}\). If \(p = q = 1\), then \(S = d - \frac{bc}{a} = \frac{ad - bc}{a}\), so \(S^{-1} = \frac{a}{ad - bc}\). The two off-diagonal entries become \(\frac{-b}{ad - bc}\) and \(\frac{-c}{ad - bc}\), and the first entry is \(\frac{1}{a} + \frac{bc}{a(ad - bc)} = \frac{d}{ad - bc}\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -274,13 +280,16 @@ For which real values of \(k\) is \(M\) invertible?
 (C) Only \(k = 6\)
 (D) All real \(k \neq 6\)
 (E) All real \(k \neq 0\)
+[WHY]
+Since \(A\) is invertible, [REF: schur-theorem.2 | only \(S\) matters]. Here \(CA^{-1} = \begin{bmatrix} 1 & 1 \\ 2 & 1 \end{bmatrix}\) and \(CA^{-1}B = \begin{bmatrix} 3 & 2 \\ 4 & 4 \end{bmatrix}\), so \(S = \begin{bmatrix} 4 & 3 \\ 6 & k \end{bmatrix} - \begin{bmatrix} 3 & 2 \\ 4 & 4 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 2 & k - 4 \end{bmatrix}\). It is singular when \(1 \cdot (k - 4) - 1 \cdot 2 = 0\), that is, \(k = 6\). The value \(4\) makes one entry of \(S\) zero, but a matrix with a zero entry can still be invertible.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Reducing coupled block linear systems ===
 
-In practice, you rarely need to form the entire inverse \(M^{-1}\)—just as in ordinary \(LU\) factorization, block elimination solves a coupled block linear system directly by shrinking it to a smaller Schur-complement system.
+To solve a system we do not need \(M^{-1}\). Block elimination turns one large system into two smaller ones.
 
-Consider the coupled system
+Take the system
 \[
 \begin{bmatrix} A & B \\ C & D \end{bmatrix}
 \begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix}
@@ -292,16 +301,16 @@ A\mathbf{x} + B\mathbf{y} &= \mathbf{f}, \\
 C\mathbf{x} + D\mathbf{y} &= \mathbf{g},
 \end{aligned}
 \]
-where \(A\) is invertible (and often diagonal, triangular, or easy to solve with). Applying the block elimination matrix \(\begin{bmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{bmatrix}\) to both sides gives
+where \(A\) is invertible, and ideally easy to work with, such as a diagonal matrix. Eliminating \(C\) as before gives
 \[
 \begin{bmatrix} A & B \\ 0 & S \end{bmatrix}
 \begin{bmatrix} \mathbf{x} \\ \mathbf{y} \end{bmatrix}
 =
 \begin{bmatrix} \mathbf{f} \\ \mathbf{g} - C A^{-1} \mathbf{f} \end{bmatrix}.
 \]
-This decouples the system into two smaller solves:
-1. Solve the smaller \(q \times q\) Schur-complement system \(S \mathbf{y} = \mathbf{g} - C A^{-1} \mathbf{f}\) for \(\mathbf{y}\).
-2. Back-substitute \(\mathbf{y}\) into the first block equation and solve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) for \(\mathbf{x}\).
+The second row no longer contains \(\mathbf{x}\). So there are two steps:
+1. Solve the \(q \times q\) system \(S \mathbf{y} = \mathbf{g} - C A^{-1} \mathbf{f}\) for \(\mathbf{y}\).
+2. Put \(\mathbf{y}\) into the first row and solve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) for \(\mathbf{x}\).
 
 [TABLE]
 Stage of solving a coupled block system | Equation | Size
@@ -310,7 +319,7 @@ Stage of solving a coupled block system | Equation | Size
 3. Back-solve for \(\mathbf{x}\) | Solve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\) | \(p \times p\) system
 [/TABLE]
 
-Let us run all three stages on a concrete \(4 \times 4\) system with \(2 \times 2\) blocks:
+Here is a \(4 \times 4\) system with \(2 \times 2\) blocks:
 \[
 A = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}, \quad
 B = \begin{bmatrix} 2 & -2 \\ 1 & 0 \end{bmatrix}, \quad
@@ -319,7 +328,7 @@ D = \begin{bmatrix} 4 & 1 \\ 3 & 2 \end{bmatrix}, \quad
 \mathbf{f} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \quad
 \mathbf{g} = \begin{bmatrix} 7 \\ 5 \end{bmatrix}.
 \]
-Stage 1: Since \(A\) is diagonal, \(A^{-1} = \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix}\). Compute \(C A^{-1}\) first so we can reuse it on both \(B\) and \(\mathbf{f}\):
+Stage 1: since \(A\) is diagonal, \(A^{-1} = \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix}\). Compute \(C A^{-1}\) first, because it is needed twice:
 \[
 C A^{-1} = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 1/2 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}.
 \]
@@ -343,7 +352,7 @@ Stage 3: Back-solve \(A \mathbf{x} = \mathbf{f} - B \mathbf{y}\):
 \implies
 \mathbf{x} = A^{-1} \begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.
 \]
-Check in the original equations: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) and \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\). Exact.
+Check in the original equations: \(A\mathbf{x} + B\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \mathbf{f}\) and \(C\mathbf{x} + D\mathbf{y} = \begin{bmatrix} 2 \\ 0 \end{bmatrix} + \begin{bmatrix} 5 \\ 5 \end{bmatrix} = \begin{bmatrix} 7 \\ 5 \end{bmatrix} = \mathbf{g}\).
 
 [QUESTION 4]
 [ANSWER: A]
@@ -363,6 +372,9 @@ What is the solution pair \((\mathbf{x}, \mathbf{y})\)?
 (C) \(\mathbf{x} = \begin{bmatrix} -2 \\ -6 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}\)
 (D) \(\mathbf{x} = \begin{bmatrix} 1 \\ -1 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}\)
 (E) \(\mathbf{x} = \begin{bmatrix} -1 \\ -1 \end{bmatrix},\; \mathbf{y} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}\)
+[WHY]
+With \(CA^{-1} = \begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix}\), we get \(S = \begin{bmatrix} 6 & 3 \\ 2 & 3 \end{bmatrix} - \begin{bmatrix} 5 & 2 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}\) and \(\mathbf{g} - CA^{-1}\mathbf{f} = \begin{bmatrix} 11 - 7 \\ 7 - 2 \end{bmatrix} = \begin{bmatrix} 4 \\ 5 \end{bmatrix}\). Solving \(S\mathbf{y}\) equal to that gives \(\mathbf{y} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}\). Then \(A\mathbf{x} = \mathbf{f} - B\mathbf{y} = \begin{bmatrix} -2 \\ -6 \end{bmatrix}\), and dividing the second entry by \(3\) gives \(\mathbf{x} = \begin{bmatrix} -2 \\ -2 \end{bmatrix}\). The vector \(\begin{bmatrix} -2 \\ -6 \end{bmatrix}\) is \(A\mathbf{x}\), so the last solve is missing.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -378,6 +390,9 @@ What is the exact necessary and sufficient condition for \(M\) to be invertible?
 (C) \(\mathbf{v}^T A^{-1} \mathbf{u} \neq 0\)
 (D) \(\mathbf{u}^T A^{-1} \mathbf{v} = 0\)
 (E) \(M\) is always singular because its lower-right entry is \(0\)
+[WHY]
+Here the Schur complement is a single number: \(S = 0 - \mathbf{v}^T A^{-1} \mathbf{u}\). By [REF: schur-theorem.2 | the criterion], \(M\) is invertible exactly when it is not zero. The condition \(\mathbf{v}^T \mathbf{u} \neq 0\) is correct for \(A = I_n\), but it ignores \(A\) in general. Nonzero vectors are not enough either: with \(A = I_2\), \(\mathbf{u} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}\) and \(\mathbf{v} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}\), the number is \(0\). The zero in the corner does no harm by itself.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -389,4 +404,7 @@ Suppose \(M = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\) has square diagonal
 (C) \(\begin{bmatrix} I_p & 0 \\ -C D^{-1} & I_q \end{bmatrix}\); Schur complement \(A - C D^{-1} B\)
 (D) \(\begin{bmatrix} I_p & -B D^{-1} \\ 0 & I_q \end{bmatrix}\); Schur complement \(D - C A^{-1} B\)
 (E) \(\begin{bmatrix} I_p & -B D^{-1} \\ 0 & I_q \end{bmatrix}\); Schur complement \(A - B D^{-1} C\)
+[WHY]
+To clear \(B\), subtract a multiple of the second block row from the first. We need a matrix \(K\) with \(B - KD = 0\), so \(K = BD^{-1}\). Then the upper-left block becomes \(A - BD^{-1}C\). Writing \(D^{-1}B\) puts the inverse on the wrong side: if \(p \neq q\), the sizes do not match. The expression \(D - CA^{-1}B\) is the complement of \(A\), and it needs \(A^{-1}\), which may not exist here.
+[/WHY]
 [/BONUS]

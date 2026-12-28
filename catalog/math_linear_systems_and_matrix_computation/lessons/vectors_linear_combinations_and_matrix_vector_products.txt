@@ -1,6 +1,6 @@
 === SECTION 1: Vectors in \(\mathbb{R}^n\) and linear combinations ===
 
-In two- and three-dimensional coordinate geometry, a point or displacement is listed as an ordered pair or triple of real numbers. When a linear system has \(n\) unknowns or \(m\) equations, it is far more illuminating to package those \(n\) numbers into a single object—a column vector—so that an entire system of equations can be read as one geometric question about combining vectors.
+In the plane, a point or a displacement is a pair of numbers, and in space it is a triple. A linear system with \(n\) unknowns has \(n\) numbers in its solution, so it is natural to keep them together as one object, a column vector. A whole system then becomes a single geometric question: can these vectors be combined to reach that one?
 
 [CALLOUT]
 id: vector-ops-def
@@ -20,9 +20,9 @@ c\mathbf{u} = \begin{bmatrix} c u_1 \\ c u_2 \\ \vdots \\ c u_n \end{bmatrix}.
 The vector whose entries are all zero is the zero vector \(\mathbf{0} \in \mathbb{R}^n\).
 [/CALLOUT]
 
-Notice that addition is defined only between vectors of the same size \(n\): you cannot add a vector in \(\mathbb{R}^2\) to a vector in \(\mathbb{R}^3\). Because both operations act independently on each coordinate, the familiar arithmetic laws of real numbers carry over immediately to \(\mathbb{R}^n\): addition is commutative (\(\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}\)) and associative (\((\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})\)), \(\mathbf{u} + \mathbf{0} = \mathbf{u}\), and scalar multiplication distributes over both vector addition and scalar addition: \(c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}\) and \((c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}\).
+Only vectors of the same size can be added: a vector in \(\mathbb{R}^2\) plus a vector in \(\mathbb{R}^3\) has no meaning. Since both operations work on each entry separately, the laws of real numbers carry over. Addition is commutative, \(\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}\), and associative, \((\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})\). Also \(\mathbf{u} + \mathbf{0} = \mathbf{u}\), and scaling distributes: \(c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}\) and \((c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}\).
 
-Combining scaling and addition across several vectors produces the single most important construction in linear algebra: a linear combination.
+Now use both operations at once: scale several vectors and add the results. Almost everything in linear algebra is built from this one construction.
 
 [CALLOUT]
 id: lincomb-span-def
@@ -46,7 +46,7 @@ To see a linear combination geometrically in \(\mathbb{R}^2\), take \(\mathbf{v}
 \[
 2\mathbf{v}_1 + 1\mathbf{v}_2 = \begin{bmatrix} 4 \\ 2 \end{bmatrix} + \begin{bmatrix} -1 \\ 2 \end{bmatrix} = \begin{bmatrix} 3 \\ 4 \end{bmatrix}.
 \]
-The graph below displays this tip-to-tail construction; drag the slider \(s\) to watch how varying the weight on \(\mathbf{v}_2\) sweeps \(2\mathbf{v}_1 + s\mathbf{v}_2\) along a line parallel to \(\mathbf{v}_2\).
+The graph shows this construction, with the second arrow starting where the first one ends. Drag the slider \(s\) to change the weight on \(\mathbf{v}_2\): the endpoint \(2\mathbf{v}_1 + s\mathbf{v}_2\) moves along a line parallel to \(\mathbf{v}_2\).
 
 [GRAPH]
 type: parametric2d
@@ -66,14 +66,14 @@ point: 4 - s, 2 + 2*s | label: \(2\mathbf{v}_1 + s\mathbf{v}_2\)
 slider: s | range: -1.5, 2 | init: 1 | step: 0.25
 [/GRAPH]
 
-What geometric shapes can \(\operatorname{Span}\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\) take inside \(\mathbb{R}^2\) and \(\mathbb{R}^3\)? First observe that \(\mathbf{0}\) belongs to every span, because choosing all weights \(c_1 = \dots = c_k = 0\) always gives \(\mathbf{0}\). Beyond the origin:
+What shapes can a span take? It always contains \(\mathbf{0}\), since all the weights may be \(0\). Beyond that, it depends on the vectors:
 - For a single nonzero vector \(\mathbf{v} \in \mathbb{R}^2\) or \(\mathbb{R}^3\), \(\operatorname{Span}\{\mathbf{v}\} = \{c\mathbf{v} : c \in \mathbb{R}\}\) is the line through the origin in the direction of \(\mathbf{v}\).
 - For two vectors \(\mathbf{v}_1, \mathbf{v}_2\) in \(\mathbb{R}^2\): if neither is a scalar multiple of the other (they are not collinear), then every target point in \(\mathbb{R}^2\) can be reached by traveling along \(\mathbf{v}_1\) and then along \(\mathbf{v}_2\), so \(\operatorname{Span}\{\mathbf{v}_1, \mathbf{v}_2\} = \mathbb{R}^2\). If one is a scalar multiple of the other—say \(\mathbf{v}_2 = -2\mathbf{v}_1\) with \(\mathbf{v}_1 \neq \mathbf{0}\)—then \(c_1\mathbf{v}_1 + c_2(-2\mathbf{v}_1) = (c_1 - 2c_2)\mathbf{v}_1\) never leaves the line \(\operatorname{Span}\{\mathbf{v}_1\}\).
 - For two non-collinear vectors \(\mathbf{v}_1, \mathbf{v}_2\) in \(\mathbb{R}^3\), \(\operatorname{Span}\{\mathbf{v}_1, \mathbf{v}_2\}\) is the flat plane through the origin containing both \(\mathbf{v}_1\) and \(\mathbf{v}_2\). Adding a third vector \(\mathbf{v}_3\) enlarges the span to all of \(\mathbb{R}^3\) if \(\mathbf{v}_3\) points out of that plane, but leaves the span unchanged as that same plane if \(\mathbf{v}_3\) already lies inside \(\operatorname{Span}\{\mathbf{v}_1, \mathbf{v}_2\}\).
 
-Notice the key lesson: counting how many vectors are listed is not enough to know the shape of their span. You must ask whether each new vector actually points in a direction not already reachable from the others.
+So the number of vectors in the list does not tell you the shape of the span. What matters is whether each new vector points in a direction the others could not already reach.
 
-How do we test concretely whether a target vector \(\mathbf{b}\) belongs to \(\operatorname{Span}\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\)? We ask whether there exist scalars \(c_1, \dots, c_k\) solving the vector equation
+How do we test whether a vector \(\mathbf{b}\) belongs to \(\operatorname{Span}\{\mathbf{v}_1, \dots, \mathbf{v}_k\}\)? We look for scalars \(c_1, \dots, c_k\) that solve the vector equation
 \[
 c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \dots + c_k \mathbf{v}_k = \mathbf{b}.
 \]
@@ -98,6 +98,9 @@ Let \(\mathbf{v}_1 = \begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix}\) and \(\mathbf{
 (C) \(h = 9\)
 (D) \(h = 11\)
 (E) No real value of \(h\)
+[WHY]
+We need \(c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{b}\). The first entries give \(c_1 = 2\). The second entries give \(2(2) + c_2 = 7\), so \(c_2 = 3\). Now the third entry has no freedom left: \(h = -c_1 + 3c_2 = -2 + 9 = 7\). The value \(11\) comes from losing the minus sign in \(\mathbf{v}_1\) and computing \(2 + 9\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -109,6 +112,9 @@ Let \(\mathbf{u} = \begin{bmatrix} 1 \\ -2 \\ 3 \end{bmatrix}\), \(\mathbf{v} = 
 (C) A plane through the origin in \(\mathbb{R}^3\)
 (D) All of \(\mathbb{R}^3\)
 (E) A line in \(\mathbb{R}^3\) that does not pass through the origin
+[WHY]
+Check whether each vector adds a new direction. Here \(\mathbf{v} = -2\mathbf{u}\) and \(\mathbf{w} = 3\mathbf{u}\), so every combination \(a\mathbf{u} + b\mathbf{v} + c\mathbf{w}\) equals \((a - 2b + 3c)\mathbf{u}\). That is a multiple of \(\mathbf{u}\), and the span is a line. Three vectors do not have to fill space: that would need three directions, and here there is one. A span always contains \(\mathbf{0}\), so the line passes through the origin.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The matrix-vector product \(A\mathbf{x}\) ===
@@ -117,7 +123,7 @@ When we collect \(n\) column vectors \(\mathbf{a}_1, \mathbf{a}_2, \dots, \mathb
 \[
 A = \begin{bmatrix} \mathbf{a}_1 & \mathbf{a}_2 & \cdots & \mathbf{a}_n \end{bmatrix}.
 \]
-Taking a linear combination of those columns with weights \(x_1, x_2, \dots, x_n\)—the entries of a vector \(\mathbf{x} \in \mathbb{R}^n\)—occurs so constantly that we give it its own multiplication notation.
+We will combine those columns all the time, with weights \(x_1, x_2, \dots, x_n\) taken from a vector \(\mathbf{x} \in \mathbb{R}^n\). So the combination gets a notation of its own, written as a product.
 
 [CALLOUT]
 id: matvec-def
@@ -131,32 +137,32 @@ A\mathbf{x} = x_1 \mathbf{a}_1 + x_2 \mathbf{a}_2 + \dots + x_n \mathbf{a}_n.
 \]
 [/CALLOUT]
 
-Check the sizes carefully: \(A\mathbf{x}\) is defined only when the number of columns of \(A\) equals the number of entries of \(\mathbf{x}\). An \(m \times n\) matrix multiplies an \(n \times 1\) column vector to produce an \(m \times 1\) column vector—the inner dimensions \(n\) match and disappear, leaving \(m\).
+Check the sizes first. Each column needs exactly one weight, so \(A\mathbf{x}\) is defined only when the number of columns of \(A\) equals the number of entries of \(\mathbf{x}\). An \(m \times n\) matrix times a vector in \(\mathbb{R}^n\) gives a vector in \(\mathbb{R}^m\).
 
-Let us compute an example by the column rule:
+Here is an example:
 \[
 \begin{bmatrix} 1 & -2 & 4 \\ 3 & 0 & -1 \end{bmatrix} \begin{bmatrix} 2 \\ 5 \\ -1 \end{bmatrix}
 = 2 \begin{bmatrix} 1 \\ 3 \end{bmatrix} + 5 \begin{bmatrix} -2 \\ 0 \end{bmatrix} + (-1) \begin{bmatrix} 4 \\ -1 \end{bmatrix}
 = \begin{bmatrix} 2 - 10 - 4 \\ 6 + 0 + 1 \end{bmatrix}
 = \begin{bmatrix} -12 \\ 7 \end{bmatrix}.
 \]
-Notice one especially useful special case of [REF: matvec-def | the column definition]. Let \(\mathbf{e}_j \in \mathbb{R}^n\) denote the \(j\)-th standard basis vector—the vector with \(1\) in entry \(j\) and \(0\) in every other entry. Then
+One special case of [REF: matvec-def | the definition] is worth remembering. Let \(\mathbf{e}_j \in \mathbb{R}^n\) be the \(j\)-th standard basis vector, with \(1\) in entry \(j\) and \(0\) everywhere else. Then
 \[
 A\mathbf{e}_j = 0\mathbf{a}_1 + \dots + 1\mathbf{a}_j + \dots + 0\mathbf{a}_n = \mathbf{a}_j.
 \]
-Multiplying \(A\) by \(\mathbf{e}_j\) simply extracts the \(j\)-th column of \(A\).
+So multiplying \(A\) by \(\mathbf{e}_j\) picks out the \(j\)-th column of \(A\).
 
 There is a second, equivalent way to compute \(A\mathbf{x}\) one entry at a time. Write out the \(i\)-th coordinate of the sum \(x_1 \mathbf{a}_1 + \dots + x_n \mathbf{a}_n\): since the \(i\)-th entry of column \(\mathbf{a}_j\) is \(a_{ij}\), the \(i\)-th entry of \(A\mathbf{x}\) is
 \[
 (A\mathbf{x})_i = x_1 a_{i1} + x_2 a_{i2} + \dots + x_n a_{in} = \sum_{j=1}^n a_{ij} x_j.
 \]
-That sum is precisely the dot product of the \(i\)-th row of \(A\) with the column vector \(\mathbf{x}\). We have thus proved that the column-combination rule and the row-by-column dot-product rule always produce the exact same vector.
+This is the dot product of the \(i\)-th row of \(A\) with \(\mathbf{x}\). So combining columns and taking row-by-column dot products always give the same vector.
 
 In the example above, the row-dot-product rule gives:
 - Row \(1\) dotted with \(\mathbf{x}\): \(1(2) + (-2)(5) + 4(-1) = 2 - 10 - 4 = -12\).
 - Row \(2\) dotted with \(\mathbf{x}\): \(3(2) + 0(5) + (-1)(-1) = 6 + 0 + 1 = 7\).
 
-Both viewpoints are valuable for different reasons. The row-by-column rule is fast when computing individual numeric entries by hand, while the column-combination definition immediately reveals what \(A\mathbf{x}\) means geometrically and algebraically: the set of all possible outputs \(A\mathbf{x}\) as \(\mathbf{x}\) varies over \(\mathbb{R}^n\) is literally \(\operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\}\).
+Each view has its use. Dot products are quick when you need numbers. Columns show what \(A\mathbf{x}\) means: as \(\mathbf{x}\) runs over \(\mathbb{R}^n\), the outputs \(A\mathbf{x}\) fill exactly \(\operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\}\).
 
 [TABLE]
 Perspective | Formula | Best used for
@@ -178,11 +184,14 @@ What is the product \(A\mathbf{x}\)?
 (C) \(\begin{bmatrix} -2 \\ 4 \\ -12 \end{bmatrix}\)
 (D) \(\begin{bmatrix} -2 \\ 0 \\ -12 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 2 \\ -4 \\ 12 \end{bmatrix}\)
+[WHY]
+Combine the columns with weights \(1, 0, -1, 2\): \(\begin{bmatrix} 2 \\ 0 \\ -1 \end{bmatrix} - \begin{bmatrix} 4 \\ -2 \\ 5 \end{bmatrix} + 2\begin{bmatrix} 0 \\ 1 \\ -3 \end{bmatrix} = \begin{bmatrix} -2 \\ 4 \\ -12 \end{bmatrix}\). The weight \(0\) removes the second column altogether. A middle entry of \(0\) comes from computing \(-(-2)\) as \(-2\). A last entry of \(-6\) forgets the final term, \(2(-3) = -6\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Linearity of \(A\mathbf{x}\) and the three-way equivalence ===
 
-Why does matrix-vector multiplication sit at the center of linear algebra? Because for any fixed \(m \times n\) matrix \(A\), the operation \(\mathbf{x} \mapsto A\mathbf{x}\) obeys two exact algebraic rules called linearity.
+Fix an \(m \times n\) matrix \(A\) and think of \(\mathbf{x} \mapsto A\mathbf{x}\) as a machine: a vector goes in, a vector comes out. This machine respects addition and scaling, a property called linearity.
 
 [CALLOUT]
 id: matvec-linearity
@@ -212,9 +221,9 @@ A(c\mathbf{u})
 = c \sum_{j=1}^n u_j \mathbf{a}_j
 = c(A\mathbf{u}).
 \]
-Setting \(c = 0\) gives \(A\mathbf{0} = 0(A\mathbf{u}) = \mathbf{0}\). Notice how powerful [REF: matvec-linearity | linearity] is: even if you are never told a single entry of \(A\), knowing \(A\mathbf{u}\) and \(A\mathbf{v}\) immediately determines \(A(c\mathbf{u} + d\mathbf{v})\) for every linear combination of \(\mathbf{u}\) and \(\mathbf{v}\).
+Taking \(c = 0\) gives \(A\mathbf{0} = 0(A\mathbf{u}) = \mathbf{0}\). [REF: matvec-linearity | Linearity] lets you work without seeing the matrix. If you know \(A\mathbf{u}\) and \(A\mathbf{v}\), you know \(A(c\mathbf{u} + d\mathbf{v})\) for every \(c\) and \(d\), even if nobody tells you a single entry of \(A\).
 
-We can now unite the two languages we have built—linear systems of equations and linear combinations of column vectors—into a single three-way equivalence.
+We now have two languages, systems of equations and combinations of columns. They say the same thing.
 
 [CALLOUT]
 id: three-way-equiv
@@ -240,9 +249,9 @@ A\mathbf{x} = \mathbf{b}.
 Consequently, the matrix equation \(A\mathbf{x} = \mathbf{b}\) is consistent if and only if \(\mathbf{b} \in \operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\}\).
 [/CALLOUT]
 
-The proof is already in our hands. By [REF: matvec-def | the column definition], \(A\mathbf{x}\) and \(x_1 \mathbf{a}_1 + \dots + x_n \mathbf{a}_n\) are literally the same vector, so (2) and (3) are identical. By the row-dot-product formula proved in Section 2, the \(i\)-th entry of \(A\mathbf{x}\) is \(a_{i1} x_1 + \dots + a_{in} x_n\); since two vectors in \(\mathbb{R}^m\) are equal if and only if all \(m\) of their entries agree, \(A\mathbf{x} = \mathbf{b}\) holds if and only if every equation in (1) holds. Finally, by [REF: lincomb-span-def | the definition of span], weights \(x_1, \dots, x_n\) solving (2) exist if and only if \(\mathbf{b} \in \operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\}\).
+We have already done the work. By [REF: matvec-def | the definition], \(A\mathbf{x}\) and \(x_1 \mathbf{a}_1 + \dots + x_n \mathbf{a}_n\) are the same vector, so (2) and (3) are the same equation. By the dot-product formula of Section 2, the \(i\)-th entry of \(A\mathbf{x}\) is \(a_{i1} x_1 + \dots + a_{in} x_n\). Two vectors are equal when all their entries agree, so \(A\mathbf{x} = \mathbf{b}\) says exactly that every equation in (1) holds. Finally, weights that solve (2) exist precisely when \(\mathbf{b}\) is in [REF: lincomb-span-def | the span] of the columns.
 
-Look at what this equivalence achieves conceptually. Consider the \(2 \times 2\) matrix \(A = \begin{bmatrix} 1 & -2 \\ 2 & -4 \end{bmatrix}\). Its second column is \(-2\) times its first column, so \(\operatorname{Span}\{\mathbf{a}_1, \mathbf{a}_2\}\) is just the line through the origin along \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\). By [REF: three-way-equiv | the three-way equivalence], the system \(A\mathbf{x} = \mathbf{b}\) is consistent if and only if \(\mathbf{b}\) lies on that line (for example, \(\mathbf{b} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}\) works, whereas \(\mathbf{b} = \begin{bmatrix} 3 \\ 5 \end{bmatrix}\) fails).
+This gives a way to see consistency. Take \(A = \begin{bmatrix} 1 & -2 \\ 2 & -4 \end{bmatrix}\). Its second column is \(-2\) times the first, so the span of the columns is only the line through the origin along \(\begin{bmatrix} 1 \\ 2 \end{bmatrix}\). By [REF: three-way-equiv | the equivalence], \(A\mathbf{x} = \mathbf{b}\) is consistent only when \(\mathbf{b}\) lies on that line. The vector \(\mathbf{b} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}\) does, and \(\mathbf{b} = \begin{bmatrix} 3 \\ 5 \end{bmatrix}\) does not.
 
 [GRAPH]
 type: parametric2d
@@ -259,7 +268,7 @@ point: 3, 6 | label: \((3, 6)\) | color: #059669
 point: 3, 5 | label: \((3, 5)\) | color: #dc2626
 [/GRAPH]
 
-Every question about solving a linear system can now be translated back and forth between equations, column spans, and matrix-vector multiplication—a bridge we will use throughout the rest of linear algebra.
+From here on we will switch freely between the three forms, equations, columns and \(A\mathbf{x} = \mathbf{b}\), and use whichever makes the question easiest.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -274,6 +283,9 @@ What is \(A(2\mathbf{u} - 3\mathbf{v})\)?
 (C) \(\begin{bmatrix} 12 \\ 10 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 \\ 3 \end{bmatrix}\)
 (E) It cannot be determined without knowing the entries of \(A\)
+[WHY]
+By [REF: matvec-linearity | linearity], \(A(2\mathbf{u} - 3\mathbf{v}) = 2A\mathbf{u} - 3A\mathbf{v} = \begin{bmatrix} 6 \\ -2 \end{bmatrix} - \begin{bmatrix} -6 \\ 12 \end{bmatrix} = \begin{bmatrix} 12 \\ -14 \end{bmatrix}\). The entries of \(A\) are never needed, because the two outputs already carry the information. A first entry of \(0\) comes from computing \(6 - 6\) instead of \(6 - (-6)\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -285,6 +297,9 @@ Let \(A = \begin{bmatrix} \mathbf{a}_1 & \mathbf{a}_2 & \mathbf{a}_3 \end{bmatri
 (C) \(\begin{bmatrix} 1 \\ 2 \\ -1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 2 \\ -1 \\ -1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 2 \\ 1 \\ -1 \end{bmatrix}\)
+[WHY]
+Move everything to one side: \(2\mathbf{a}_1 - \mathbf{a}_2 - \mathbf{a}_3 = \mathbf{0}\). By [REF: matvec-def | the definition of \(A\mathbf{x}\)], the weights on the columns are the entries of \(\mathbf{x}\), so \(\mathbf{x} = \begin{bmatrix} 2 \\ -1 \\ -1 \end{bmatrix}\). With \(1\) as the last entry, the sum would be \(2\mathbf{a}_1 - \mathbf{a}_2 + \mathbf{a}_3 = 2\mathbf{a}_3\), which need not be zero. The sign of \(\mathbf{a}_3\) changes when it crosses the equals sign.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -296,4 +311,7 @@ Suppose \(A\) is a \(3 \times n\) matrix such that both systems \(A\mathbf{x} = 
 (C) \(\begin{bmatrix} 3 \\ 4 \\ 7 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}\)
+[WHY]
+If \(A\mathbf{u} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}\) and \(A\mathbf{v} = \begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}\), then \(A(3\mathbf{u} - 2\mathbf{v}) = \begin{bmatrix} 3 \\ 4 \\ 7 \end{bmatrix}\), so this vector is always reached. In fact every combination \(\begin{bmatrix} a \\ 2a+b \\ 3a+b \end{bmatrix}\) has its third entry equal to the sum of the first two, and \(7 = 3 + 4\). The other vectors fail that test. If the two given vectors are the only columns of \(A\), none of the others can be reached.
+[/WHY]
 [/BONUS]

@@ -1,19 +1,19 @@
 === SECTION 1: How exact algebra fails in finite precision ===
 
-In exact arithmetic, Gaussian elimination only requires a row swap when a pivot is literally \(0\). On a real computer—which stores every number to a fixed number of significant digits (such as \(7\) decimal digits in single precision or about \(16\) in double precision)—a tiny nonzero pivot can be far more dangerous than a zero pivot. A zero pivot halts the algorithm loudly; a tiny pivot silently destroys every digit of the answer.
+With exact numbers, elimination needs a row swap only when a pivot is \(0\). A computer does not work with exact numbers. It keeps a fixed number of significant digits, about \(7\) in single precision and \(16\) in double precision, and rounds after every operation. Then a pivot that is tiny but not zero can be worse than a zero. A zero pivot stops the method, so you notice it. A tiny one lets the method finish with a wrong answer.
 
-Watch this catastrophe happen in \(3\)-significant-digit rounding arithmetic on a completely ordinary, well-behaved \(2 \times 2\) system:
+Let us see it happen with \(3\) significant digits, on an ordinary \(2 \times 2\) system:
 \[
 \begin{bmatrix} 0.0001 & 1 \\ 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
 \]
-First find the exact solution for comparison. Subtracting \(10000\) times row \(1\) from row \(2\) yields \(-9999 x_2 = -9998\), so
+First, the exact solution. Subtracting \(10000\) times row \(1\) from row \(2\) gives \(-9999 x_2 = -9998\), so
 \[
 x_2 = \frac{9998}{9999} \approx 0.999900, \qquad
 x_1 = \frac{1 - x_2}{0.0001} = \frac{10000}{9999} \approx 1.000100.
 \]
 Rounded to \(3\) significant digits, the true answer is \((x_1, x_2) = (1.00, 1.00)\).
 
-Now run Gaussian elimination without pivoting, rounding the result of every arithmetic operation to \(3\) significant digits (standard floating-point model):
+Now do the elimination without swapping rows, rounding every result to \(3\) significant digits:
 1. Multiplier: \(l_{21} = 1 / 0.0001 = 10000 = 1.00 \times 10^4\).
 2. Update entry \((2, 2)\): \(1 - 10000(1) = -9999 \xrightarrow{\text{3 sig figs}} -1.00 \times 10^4\).
 3. Update right-hand side \(b_2\): \(2 - 10000(1) = -9998 \xrightarrow{\text{3 sig figs}} -1.00 \times 10^4\).
@@ -25,9 +25,9 @@ The reduced system in \(3\)-digit arithmetic is
 - From row \(2\): \(\hat{x}_2 = (-1.00 \times 10^4) / (-1.00 \times 10^4) = 1.00\).
 - From row \(1\): \(0.0001 \hat{x}_1 + 1.00(1.00) = 1.00 \implies 0.0001 \hat{x}_1 = 0.00 \implies \hat{x}_1 = 0.00\).
 
-Look at that disaster: \(\hat{x}_1 = 0.00\) instead of \(1.00\)—a \(100\%\) error. Notice the exact mechanism that wiped out the answer: dividing by the tiny pivot \(0.0001\) created a massive multiplier \(l_{21} = 10^4\). When \(1 - 10^4\) and \(2 - 10^4\) were rounded to \(3\) digits, the numbers \(1\) and \(2\) from the second equation were completely swamped and erased, leaving row \(2\) carrying zero information about the original \(x_1 + x_2 = 2\).
+The computed \(\hat{x}_1\) is \(0.00\), and the true value is \(1.00\). Where did it go wrong? The tiny pivot produced the huge multiplier \(10^4\). In \(1 - 10^4\) and \(2 - 10^4\), the numbers \(1\) and \(2\) were too small to survive the rounding. They were all that the second equation, \(x_1 + x_2 = 2\), had to say, so its information was lost.
 
-Now solve the exact same system in the exact same \(3\)-significant-digit arithmetic, except swap rows \(1\) and \(2\) first so the larger entry \(1\) becomes the pivot:
+Now swap the two rows first, so that the pivot is \(1\), and use the same arithmetic:
 \[
 \begin{bmatrix} 1 & 1 \\ 0.0001 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.
 \]
@@ -36,13 +36,13 @@ Now solve the exact same system in the exact same \(3\)-significant-digit arithm
 3. Update \(b_2\): \(1 - 0.0001(2) = 0.9998 \xrightarrow{\text{3 sig figs}} 1.00\).
 4. Back-substitute: \(\hat{x}_2 = 1.00 / 1.00 = 1.00\), and \(\hat{x}_1 = 2.00 - 1.00 = 1.00\).
 
-Every single significant digit is now exact. Simply swapping rows before eliminating prevented the huge multiplier and saved the computation.
+This answer is correct to all three digits. The only change was the order of the rows, which kept the multiplier small.
 
 [QUESTION 1]
 [ANSWER: C]
 Consider the system
 \[
-\begin{bmatrix} 0.0002 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 4 \end{bmatrix},
+\begin{bmatrix} 0.0001 & 1 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 1 \\ 4 \end{bmatrix},
 \]
 whose exact solution rounded to \(3\) significant digits is \((2.00, 1.00)\). Using \(3\)-significant-digit rounding arithmetic after every operation, what computed pairs \((\hat{x}_1, \hat{x}_2)\) are produced without pivoting versus with a row swap \(R_1 \leftrightarrow R_2\)?
 
@@ -51,11 +51,14 @@ whose exact solution rounded to \(3\) significant digits is \((2.00, 1.00)\). Us
 (C) Without pivoting: \((0.00, 1.00)\); with swap: \((2.00, 1.00)\)
 (D) Without pivoting: \((1.00, 0.00)\); with swap: \((1.00, 2.00)\)
 (E) Without pivoting: \((0.00, 0.00)\); with swap: \((2.00, 1.00)\)
+[WHY]
+Without a swap the multiplier is \(10^4\). Then \(2 - 10^4\) and \(4 - 10^4\) both round to \(-1.00 \times 10^4\), so \(\hat{x}_2 = 1.00\), and the first row leaves \(0.0001\hat{x}_1 = 0\). With the swap the multiplier is \(0.0001\), both updates round to \(1.00\), and \(\hat{x}_1 = 4.00 - 2(1.00) = 2.00\). The error is in \(\hat{x}_1\): it is found by dividing by the tiny pivot, after the rounding has erased what it depended on.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Partial pivoting and scaled partial pivoting in \(PA = LU\) ===
 
-In the \(PA = LU\) lesson, we swapped rows only when a pivot was \(0\). To prevent large multipliers from destroying digits in finite precision, standard numerical solvers always pivot—even when the current diagonal entry is nonzero.
+In the \(PA = LU\) lesson, we swapped rows only to avoid a zero. In practice, solvers look for a good pivot at every step, even when the current one is not zero.
 
 [CALLOUT]
 id: partial-pivoting-def
@@ -73,7 +76,7 @@ At elimination step \(k\) (clearing column \(k\) below row \(k\)):
 (2) Scaled partial pivoting: first compute each row's scale factor \(s_i = \max_{1 \le j \le n} \lvert a_{ij} \rvert\) (the largest magnitude in row \(i\) of the original matrix \(A\)). At step \(k\), choose the row \(p \ge k\) maximizing the relative ratio \(\lvert a_{ik} \rvert / s_i\) (comparing each candidate pivot against the size of its own row), and swap rows \(k\) and \(p\) (along with their scale factors \(s_k\) and \(s_p\)).
 [/CALLOUT]
 
-Let us execute \(PA = LU\) with [REF: partial-pivoting-def.1 | partial pivoting] on a concrete \(3 \times 3\) matrix:
+Here is \(PA = LU\) with [REF: partial-pivoting-def.1 | partial pivoting] for
 \[
 A = \begin{bmatrix} 1 & 2 & 1 \\ -4 & 1 & 2 \\ 2 & -3 & 5 \end{bmatrix}.
 \]
@@ -102,20 +105,20 @@ P = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}.
 \]
 Verify \(LU = PA\): row \(1\) of \(LU\) is \(\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} = R_2(A)\); row \(2\) is \((-0.5)\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} + \begin{bmatrix} 0 & -2.5 & 6 \end{bmatrix} = \begin{bmatrix} 2 & -3 & 5 \end{bmatrix} = R_3(A)\); row \(3\) is \((-0.25)\begin{bmatrix} -4 & 1 & 2 \end{bmatrix} + (-0.9)\begin{bmatrix} 0 & -2.5 & 6 \end{bmatrix} + \begin{bmatrix} 0 & 0 & 6.9 \end{bmatrix} = \begin{bmatrix} 1 & 2 & 1 \end{bmatrix} = R_1(A)\). Exact.
 
-Why does [REF: partial-pivoting-def.2 | scaled partial pivoting] exist if plain partial pivoting already guarantees \(\lvert l_{ik} \rvert \le 1\)? Because row scaling can fool plain partial pivoting. Take our Section 1 system and simply multiply equation \(1\) by \(10^5\) (changing units, say from meters to \(10^{-5}\) meters):
+Partial pivoting keeps every multiplier at most \(1\) in size. Why would we need [REF: partial-pivoting-def.2 | the scaled version]? Because the size of an entry depends on the units of its equation. Take the system from Section 1 and multiply the first equation by \(10^5\), which does not change its solutions:
 \[
 \begin{bmatrix} 10 & 10^5 \\ 1 & 1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 10^5 \\ 2 \end{bmatrix}.
 \]
-Plain partial pivoting compares \(\lvert 10 \rvert = 10\) against \(\lvert 1 \rvert = 1\), decides \(10 > 1\), does not swap, uses multiplier \(l_{21} = 0.1 \le 1\)—and still suffers the exact same catastrophe in \(3\)-digit arithmetic: \(u_{22} = \operatorname{fl}(1 - 0.1 \cdot 10^5) = -1.00 \times 10^4\), \(\tilde{b}_2 = \operatorname{fl}(2 - 0.1 \cdot 10^5) = -1.00 \times 10^4\), yielding \(\hat{x}_2 = 1.00\) and \(\hat{x}_1 = 0.00\). Even though \(\lvert l_{21} \rvert = 0.1\) looked small, the entry \(10\) was still tiny relative to \(10^5\) in its own row.
+Partial pivoting compares \(10\) with \(1\) and does not swap. The multiplier is only \(0.1\), but the same failure returns. In \(3\)-digit arithmetic, \(1 - 0.1 \cdot 10^5\) and \(2 - 0.1 \cdot 10^5\) both round to \(-1.00 \times 10^4\), so \(\hat{x}_2 = 1.00\) and \(\hat{x}_1 = 0.00\). The entry \(10\) looks large next to \(1\), but it is tiny next to the \(10^5\) in its own row.
 
-Now apply scaled partial pivoting:
+Scaled partial pivoting compares each entry with its own row:
 - Row scales: \(s_1 = \max(10, 10^5) = 10^5\), \(s_2 = \max(1, 1) = 1\).
 - Relative ratios in column \(1\):
 \[
 \text{Row 1: } \frac{\lvert 10 \rvert}{10^5} = 10^{-4}, \qquad
 \text{Row 2: } \frac{\lvert 1 \rvert}{1} = 1.
 \]
-Because \(1 > 10^{-4}\), scaled partial pivoting immediately sees that row \(1\)'s entry is tiny on its own row's scale, swaps \(R_1 \leftrightarrow R_2\), and recovers \((\hat{x}_1, \hat{x}_2) = (1.00, 1.00)\) accurately.
+Since \(1 > 10^{-4}\), it swaps \(R_1 \leftrightarrow R_2\), and the computed answer is again \((1.00, 1.00)\).
 
 [QUESTION 2]
 [ANSWER: D]
@@ -130,6 +133,9 @@ to produce \(PA = LU\) (with unit lower-triangular \(L\)). What are the permutat
 (C) \(P = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ 0.5 & 1 & 0 \\ -0.25 & -0.5 & 1 \end{bmatrix}\)
 (D) \(P = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 0.25 & 0.5 & 1 \end{bmatrix}\)
 (E) \(P = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix},\; L = \begin{bmatrix} 1 & 0 & 0 \\ -0.5 & 1 & 0 \\ 0.25 & 0.5 & 1 \end{bmatrix}\)
+[WHY]
+The largest entry of column \(1\) is \(-4\), so row \(3\) moves up. The multipliers are \(\frac{-1}{-4} = 0.25\) for the second row and \(\frac{2}{-4} = -0.5\) for the third. In column \(2\) the candidates are now \(2\) and \(4\), so rows \(2\) and \(3\) swap, together with their multipliers: \(-0.5\) is now above \(0.25\). Finally \(l_{32} = \frac{2}{4} = 0.5\). Leaving \(0.25\) above \(-0.5\) forgets to move the multipliers. A multiplier of \(2\) shows that the second swap was skipped.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -145,25 +151,28 @@ which row is chosen as the pivot row by plain partial pivoting, and which row is
 (C) Plain partial pivoting: Row \(3\); scaled partial pivoting: Row \(1\)
 (D) Plain partial pivoting: Row \(1\); scaled partial pivoting: Row \(1\)
 (E) Plain partial pivoting: Row \(2\); scaled partial pivoting: Row \(3\)
+[WHY]
+Plain pivoting compares \(5\), \(3\) and \(2\), and picks row \(1\). Scaled pivoting divides each by the largest entry of its row: \(\frac{5}{5000} = 0.001\), \(\frac{3}{6} = 0.5\) and \(\frac{2}{2} = 1\). Row \(3\) wins. Row \(2\) is tempting because \(3 > 2\), but once row \(1\) is set aside it is still the ratios that count, not the sizes.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Ill-conditioned systems and the small-residual trap ===
 
-In Section 1, the system \(\begin{bmatrix} 0.0001 & 1 \\ 1 & 1 \end{bmatrix} \mathbf{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}\) was completely well-conditioned: its two equations represent nearly perpendicular lines (slopes \(-0.0001\) and \(-1\)), so tiny changes in the input data produce tiny changes in the exact solution. The failure without pivoting was algorithmic instability—a bad elimination order, completely cured by pivoting.
+In Section 1 the system itself was healthy. Its two lines have slopes \(-0.0001\) and \(-1\), so they cross at an angle of about \(45^\circ\), and a small change in the numbers moves the crossing point only a little. The trouble came from the order of the steps, and a swap fixed it.
 
-Now contrast that with an intrinsically ill-conditioned system, where the problem itself is hypersensitive to tiny changes in \(A\) or \(\mathbf{b}\), even in exact arithmetic. Consider the \(2 \times 2\) system
+Other systems are sensitive in themselves: a tiny change in \(A\) or \(\mathbf{b}\) moves the exact solution a long way. They are called ill-conditioned. Consider
 \[
 \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}.
 \]
-The two lines \(x_1 + x_2 = 2\) (slope \(-1\)) and \(x_1 + 1.05 x_2 = 2.05\) (slope \(-1/1.05 \approx -0.952\)) are nearly parallel. At \(d = 0\), the exact intersection is \((x_1, x_2) = (1, 1)\).
+The lines \(x_1 + x_2 = 2\) and \(x_1 + 1.05 x_2 = 2.05\) have slopes \(-1\) and about \(-0.952\), so they are almost parallel. They cross at \((1, 1)\).
 
-Now perturb the second right-hand-side entry by a tiny amount \(d\): \(\mathbf{b}(d) = \begin{bmatrix} 2 \\ 2.05 + d \end{bmatrix}\). Subtracting equation \(1\) from equation \(2\) gives \(0.05 x_2 = 0.05 + d\), so the exact solution of the perturbed system is
+Now change the second constant by a small amount \(d\), to \(2.05 + d\). Subtracting the first equation from the second gives \(0.05 x_2 = 0.05 + d\), so the exact solution is
 \[
 x_2 = 1 + 20 d, \qquad x_1 = 1 - 20 d.
 \]
-Every tiny perturbation \(d\) is amplified by a factor of \(20\). Setting \(d = 0.05\) changes \(b_2\) by less than \(2.5\%\) (from \(2.05\) to \(2.10\)), yet shifts the exact intersection from \((1, 1)\) all the way to \((0, 2)\)—a \(100\%\) change in both coordinates. And if \(1.05\) were \(1.001\), the amplification factor would jump from \(20\) to \(1000\).
+The change \(d\) is multiplied by \(20\). With \(d = 0.05\), the constant moves from \(2.05\) to \(2.10\), less than \(2.5\%\), but the solution jumps from \((1, 1)\) to \((0, 2)\). If the entry \(1.05\) were \(1.001\), the factor would be \(1000\).
 
-Drag the slider \(d\) below: watch how the second line barely appears to move, while the intersection shoots wildly along the first line.
+Drag the slider \(d\). The second line hardly moves, but the crossing point slides far along the first line.
 
 [GRAPH]
 type: function2d
@@ -181,9 +190,9 @@ segment: 1, 1, 1 - 20*d, 1 + 20*d | color: #6b7280 | dashed: true
 slider: d | range: -0.05, 0.05 | init: 0.04 | step: 0.01
 [/GRAPH]
 
-No pivoting strategy can erase intrinsic ill-conditioning: pivoting prevents the algorithm from injecting unnecessary extra error, but once input measurements or rounding introduce even a tiny perturbation into \(A\) or \(\mathbf{b}\), the exact solution of the perturbed problem has already moved drastically. (Formal quantitative measurement of this sensitivity via matrix-norm condition numbers \(\kappa(A)\) and singular values is developed in later numerical linear algebra and inner-product modules.)
+Pivoting cannot repair this. It avoids adding unnecessary error, but here the exact solution itself moves when the data change slightly. Later courses measure this sensitivity with a number, the condition number \(\kappa(A)\).
 
-Ill-conditioning also produces one of the most dangerous traps in practical computation: trusting the residual blindly.
+Ill-conditioning also makes a natural check unreliable. We usually test an approximate solution by substituting it and looking at what is left over, called the residual.
 
 [CALLOUT]
 id: small-residual-trap
@@ -195,17 +204,17 @@ Given a candidate solution \(\hat{\mathbf{x}}\) to \(A\mathbf{x} = \mathbf{b}\),
 \[
 \mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}} = A\mathbf{x} - A\hat{\mathbf{x}} = A\mathbf{e}.
 \]
-When \(A\) is ill-conditioned (close to a singular matrix), there exist large nonzero vectors \(\mathbf{e}\) that \(A\) nearly annihilates, making \(A\mathbf{e}\) tiny even when \(\mathbf{e}\) is huge. Therefore a small residual \(\mathbf{r}\) proves only that \(\hat{\mathbf{x}}\) solves a nearby problem \(A\hat{\mathbf{x}} = \mathbf{b} - \mathbf{r}\)—not that \(\hat{\mathbf{x}}\) is close to the true solution \(\mathbf{x}\).
+If \(A\) is close to a singular matrix, there are large vectors \(\mathbf{e}\) for which \(A\mathbf{e}\) is tiny. So a small residual shows that \(\hat{\mathbf{x}}\) solves the nearby system \(A\hat{\mathbf{x}} = \mathbf{b} - \mathbf{r}\) exactly. It does not show that \(\hat{\mathbf{x}}\) is close to \(\mathbf{x}\).
 [/CALLOUT]
 
-See [REF: small-residual-trap | this trap] in action on our exact \(2 \times 2\) system \(A = \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix}\), \(\mathbf{b} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}\) (true solution \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\)). Suppose someone hands you the terribly inaccurate approximation \(\hat{\mathbf{x}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\) (with huge error \(\mathbf{e} = \mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\), \(100\%\) off in every component). Compute its residual:
+Here is [REF: small-residual-trap | the trap] with \(A = \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix}\) and \(\mathbf{b} = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix}\), whose solution is \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). Suppose someone proposes \(\hat{\mathbf{x}} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}\). The error is \(\mathbf{e} = \mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\), as large as the solution itself. But the residual is
 \[
 \mathbf{r} = \mathbf{b} - A\hat{\mathbf{x}}
 = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix} - \begin{bmatrix} 1 & 1 \\ 1 & 1.05 \end{bmatrix} \begin{bmatrix} 0 \\ 2 \end{bmatrix}
 = \begin{bmatrix} 2 \\ 2.05 \end{bmatrix} - \begin{bmatrix} 2 \\ 2.10 \end{bmatrix}
 = \begin{bmatrix} 0 \\ -0.05 \end{bmatrix}.
 \]
-The residual is \(20\) times smaller than the true error because \(\mathbf{e} = \begin{bmatrix} 1 \\ -1 \end{bmatrix}\) lies right in the null space of the nearby singular matrix \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\). Plugging \(\hat{\mathbf{x}}\) back into \(A\mathbf{x} = \mathbf{b}\) and seeing a tiny discrepancy can lull an unwary solver into trusting a completely wrong answer.
+The largest entry of the residual is \(20\) times smaller than that of the error. The reason is that \(\begin{bmatrix} 1 \\ -1 \end{bmatrix}\) is in the null space of \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\), a singular matrix very close to \(A\). Someone who looked only at the residual would accept a wrong answer.
 
 [TABLE]
 Failure mode | Root cause | Diagnostic clue | Remedy
@@ -228,6 +237,9 @@ whose exact solution is \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). A
 (C) \(\mathbf{r} = \begin{bmatrix} 0 \\ -0.01 \end{bmatrix}\); because \(\mathbf{r} \neq \mathbf{0}\), the matrix \(A\) must be singular
 (D) \(\mathbf{r} = \begin{bmatrix} -2 \\ 1 \end{bmatrix}\); the residual always equals the true error \(\mathbf{x} - \hat{\mathbf{x}}\)
 (E) \(\mathbf{r} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}\); the system has infinitely many solutions
+[WHY]
+Substitute: \(A\hat{\mathbf{x}} = \begin{bmatrix} 3 \\ 3 \end{bmatrix}\), so \(\mathbf{r} = \begin{bmatrix} 3 \\ 3.01 \end{bmatrix} - \begin{bmatrix} 3 \\ 3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0.01 \end{bmatrix}\). The error is \(\mathbf{x} - \hat{\mathbf{x}} = \begin{bmatrix} 1 \\ 1 \end{bmatrix} - \begin{bmatrix} 3 \\ 0 \end{bmatrix} = \begin{bmatrix} -2 \\ 1 \end{bmatrix}\), hundreds of times larger. Expecting the error to be about \(0.01\) as well would be right if \(A\) were not nearly singular. Here the rows are almost equal, and \(A\) sends \(\begin{bmatrix} -2 \\ 1 \end{bmatrix}\) almost to zero. This is [REF: small-residual-trap | the small-residual trap].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -243,6 +255,9 @@ whose exact solution is \(\mathbf{x} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}\). I
 (C) \(\begin{bmatrix} 2 \\ 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 0 \\ 2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 0.5 \\ 1.5 \end{bmatrix}\)
+[WHY]
+The new second equation is \(x_1 + 1.005x_2 = 2.01\). Subtracting the first leaves \(0.005 x_2 = 0.01\), so \(x_2 = 2\) and \(x_1 = 0\). A change of half a percent in one entry has moved the solution from \((1, 1)\) to \((0, 2)\). Answers such as \((0.995, 1.005)\) assume that a small change in the data gives a small change in the solution, which fails for nearly parallel lines.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -254,4 +269,7 @@ Suppose an invertible \(n \times n\) matrix \(A\) is factored as \(PA = LU\) usi
 (C) Partial pivoting guarantees that every diagonal pivot entry of \(U\) satisfies \(\lvert u_{ii} \rvert \ge 1\)
 (D) Partial pivoting guarantees that whenever the residual \(\mathbf{b} - A\hat{\mathbf{x}}\) is small, the solution error \(\mathbf{x} - \hat{\mathbf{x}}\) must also be small
 (E) Partial pivoting is only needed when a literal \(0\) appears in a pivot position; any nonzero pivot yields identical floating-point accuracy
+[WHY]
+Choosing the largest entry in the column as pivot makes every multiplier at most \(1\) in size. That controls the error added by the method. It cannot change how sensitive the system is: if \(A\) is ill-conditioned, small changes in the data still move the solution a lot. Nor does it bound the pivots from below, since all the entries of a column may be small. And [REF: small-residual-trap | a small residual] still proves little.
+[/WHY]
 [/BONUS]

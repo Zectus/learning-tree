@@ -1,6 +1,6 @@
 === SECTION 1: Linear equations and systems over the reals ===
 
-Many problems in science, engineering, and data analysis ask for several unknown numbers that must satisfy a collection of simultaneous constraints. When every constraint combines the unknowns only by scaling and adding—never multiplying unknowns together, raising them to powers, or feeding them into nonlinear functions—the collection is a system of linear equations. Although the rules for solving two equations in two unknowns are familiar from high school, real applications routinely involve dozens or thousands of equations and unknowns. To handle arbitrary sizes systematically without losing track of solutions, we need a precise language for linear systems, a compact matrix representation, and a small set of algebraic moves guaranteed never to create or destroy solutions.
+Many problems ask for several unknown numbers at once, each tied to the others by a list of conditions. When the conditions only scale the unknowns and add them, never multiplying two unknowns, raising them to powers or putting them inside other functions, the list is a system of linear equations. You already know how to solve two equations in two unknowns. Real applications have dozens or thousands, so we need three things: a precise language for systems, a compact way to write them, and a few moves that never create or destroy a solution.
 
 [CALLOUT]
 id: linear-system-def
@@ -26,7 +26,7 @@ a_{m1} x_1 + a_{m2} x_2 + \dots + a_{mn} x_n &= b_m.
 A solution of the system is an ordered \(n\)-tuple \((s_1, s_2, \dots, s_n)\) of real numbers that makes every equation true when \(x_1 = s_1, \dots, x_n = s_n\) are substituted simultaneously. The collection of all solutions is called the solution set of the system.
 [/CALLOUT]
 
-Pay attention to the double-subscript convention \(a_{ij}\): the first index \(i\) names the equation (row) from \(1\) to \(m\), and the second index \(j\) names the unknown (column) from \(1\) to \(n\). For instance, \(a_{23}\) is the coefficient of \(x_3\) in the second equation. Throughout this course we work primarily over the real numbers \(\mathbb{R}\), though every algebraic step in this lesson—adding equations, scaling by nonzero constants, and rewriting systems as matrices—works identically over the complex numbers \(\mathbb{C}\) whenever complex coefficients appear.
+The two subscripts in \(a_{ij}\) have fixed jobs. The first, \(i\), names the equation (row), from \(1\) to \(m\). The second, \(j\), names the unknown (column), from \(1\) to \(n\). So \(a_{23}\) is the coefficient of \(x_3\) in the second equation. In this course the numbers are mostly real, but every step in this lesson works in the same way over the complex numbers \(\mathbb{C}\).
 
 What makes an equation linear is how the unknowns enter, not how complicated the constants look. In \(x_1, x_2, x_3\), the equation
 \[
@@ -47,17 +47,20 @@ Which of the following equations is linear in the unknowns \(x_1, x_2, x_3\)?
 (C) \(3 x_1 - x_2^2 + 4 x_3 = 0\)
 (D) \(x_1 + \frac{2}{x_2} - x_3 = 1\)
 (E) \(2 x_1 + \sin(x_2) - x_3 = 4\)
+[WHY]
+Look only at what happens to the unknowns. In \(\sqrt{2}\,x_1 - \pi x_2 + \frac{1}{3} x_3 = \sin(1)\) each one is multiplied by a constant and the results are added. The numbers \(\sqrt{2}\), \(\pi\) and \(\sin(1)\) look unusual, but they are constants, so the equation is linear. Compare \(\sin(x_2)\), where the unknown is inside the sine. A product \(x_2 x_3\), a square and a quotient \(\frac{2}{x_2}\) also break the pattern.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Consistency and geometric meaning in \(\mathbb{R}^2\) and \(\mathbb{R}^3\) ===
 
-When we solve a linear system, how many solutions can it have? For a single equation in two unknowns \(a_1 x_1 + a_2 x_2 = b\) (with \(a_1, a_2\) not both zero), the solution set is a straight line in the \(x_1 x_2\)-plane \(\mathbb{R}^2\). A system of two equations in two unknowns asks for all points \((x_1, x_2)\) lying on both lines at once. Two lines in a plane can sit in only three ways:
+How many solutions can a linear system have? Start with one equation in two unknowns, \(a_1 x_1 + a_2 x_2 = b\), where \(a_1\) and \(a_2\) are not both zero. Its solutions form a straight line in the plane \(\mathbb{R}^2\). A system of two such equations asks for the points that lie on both lines at once, and two lines in a plane can sit in only three ways:
 
 1. They cross at a single point, giving a unique solution. For example, \(x_1 + x_2 = 3\) and \(2x_1 - x_2 = 0\) meet exclusively at \((1, 2)\).
 2. They are distinct parallel lines, never meeting, giving no solution at all. For example, \(x_1 - 2x_2 = 2\) and \(x_1 - 2x_2 = -4\) have the same slope \(1/2\) but different intercepts.
 3. They coincide as the exact same line, giving infinitely many solutions. For example, \(x_1 - 2x_2 = 2\) and \(-3x_1 + 6x_2 = -6\) describe the same line, so every point \((2 + 2t, t)\) with \(t \in \mathbb{R}\) is a solution.
 
-Notice that two straight lines in \(\mathbb{R}^2\) can never meet at exactly two points or exactly three points: if two distinct points lie on both lines, the entire line through those two points must lie on both.
+Exactly two solutions is impossible. Two distinct points determine a line, so if both points lie on both lines, the two lines are the same one.
 
 [GRAPH]
 type: function2d
@@ -74,12 +77,12 @@ trace: 0.5*x + 2 | label: \(x_1 - 2x_2 = -4\) | color: #f97316
 point: 1, 2 | label: \((1, 2)\)
 [/GRAPH]
 
-In \(\mathbb{R}^3\), each linear equation \(a_1 x_1 + a_2 x_2 + a_3 x_3 = b\) (with not all coefficients zero) defines a flat plane. A system of three equations in three unknowns seeks the common intersection of three planes. Although planes in space have more geometric arrangements than lines in the plane, the possible counts of solutions remain the exact same three:
+In \(\mathbb{R}^3\), a linear equation \(a_1 x_1 + a_2 x_2 + a_3 x_3 = b\) whose coefficients are not all zero describes a plane. A system of three equations in three unknowns asks where three planes meet. Planes can be arranged in more ways than lines, but the number of solutions still falls into the same three cases:
 - No solution: for instance, two planes may be parallel and distinct, or the three planes may meet pairwise in three parallel lines forming an open triangular prism.
 - Exactly one solution: the three planes intersect in a single corner point, such as the three coordinate planes \(x_1 = 0\), \(x_2 = 0\), \(x_3 = 0\) meeting at \((0, 0, 0)\).
 - Infinitely many solutions: the three planes may share a common line of intersection (like pages of an open book), or all three equations may describe the very same plane.
 
-Remarkably, this three-way split holds for every \(m \times n\) linear system over \(\mathbb{R}\) (and over \(\mathbb{C}\)), regardless of size. We will prove this algebraic structure in full generality once we study homogeneous systems; for now we record the fundamental vocabulary that classifies every linear system.
+The same three cases cover every \(m \times n\) linear system over \(\mathbb{R}\) or \(\mathbb{C}\), whatever its size. The proof comes with homogeneous systems, a few lessons from now. For the moment we only need names for the cases.
 
 [CALLOUT]
 id: consistency-def
@@ -115,11 +118,14 @@ consistent?
 (C) \(k = 0\)
 (D) \(k = -9\)
 (E) Every real number \(k \neq -3\)
+[WHY]
+Divide the first equation by \(-3\): it becomes \(-x_1 + 2x_2 = -3\). The second equation has the same left side, so the two agree only if \(k = -3\), and then both describe the same line. For any other \(k\) the lines are parallel and distinct, and the system has no solution. The value \(3\) comes from dividing \(9\) by \(3\) and forgetting the sign.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Coefficient matrices and augmented matrices ===
 
-Writing the variable names \(x_1, x_2, \dots, x_n\), plus signs, and equals signs over and over during algebra is tedious and invites copying errors. Notice that once we agree on a fixed ordering of the unknowns—\(x_1\) first, \(x_2\) second, up to \(x_n\) last—every piece of information in an \(m \times n\) linear system lives in the rectangular grid of coefficients \(a_{ij}\) and right-hand constants \(b_i\).
+Copying the variable names, plus signs and equals signs at every step is slow and invites mistakes. Once we fix the order of the unknowns, \(x_1\) first and \(x_n\) last, those symbols carry no information. Everything that matters is in the grid of coefficients \(a_{ij}\) and constants \(b_i\).
 
 [CALLOUT]
 id: augmented-matrix-def
@@ -148,7 +154,7 @@ a_{m1} & a_{m2} & \cdots & a_{mn} & b_m
 abbreviated \([A \mid \mathbf{b}]\).
 [/CALLOUT]
 
-The vertical bar inside \([A \mid \mathbf{b}]\) is purely a visual reminder of where the equals signs sit; it separates the \(n\) columns belonging to \(x_1, \dots, x_n\) from the final column of right-hand constants. Whenever a variable is absent from an equation, we must enter \(0\) in its column so the remaining coefficients do not shift left into the wrong variable's slot.
+The vertical bar in \([A \mid \mathbf{b}]\) only marks where the equals signs were. It separates the \(n\) columns of \(x_1, \dots, x_n\) from the column of constants. If an unknown is missing from an equation, its coefficient is \(0\), and that \(0\) must be written. Otherwise the coefficients after it shift into the wrong columns.
 
 For example, consider the \(3 \times 3\) system
 \[
@@ -163,11 +169,11 @@ Aligning all three unknowns explicitly gives \(0 x_1\) in equation \(2\) and \(0
 A = \begin{bmatrix} 2 & -1 & 4 \\ 0 & 3 & -1 \\ -1 & 0 & 5 \end{bmatrix}, \qquad
 [A \mid \mathbf{b}] = \left[\begin{array}{ccc|c} 2 & -1 & 4 & 7 \\ 0 & 3 & -1 & -2 \\ -1 & 0 & 5 & 0 \end{array}\right].
 \]
-Reading in reverse works just as directly: each row \(\begin{bmatrix} c_1 & c_2 & c_3 & \mid & d \end{bmatrix}\) translates back into the equation \(c_1 x_1 + c_2 x_2 + c_3 x_3 = d\). Before writing down an augmented matrix, always move every term containing an unknown to the left-hand side and every pure constant to the right-hand side. For instance, \(x_1 = 4x_2 - 3\) must be rewritten as \(x_1 - 4x_2 = -3\) before entering the row \(\begin{bmatrix} 1 & -4 & \mid & -3 \end{bmatrix}\).
+You can also read a matrix back into equations: the row \(\begin{bmatrix} c_1 & c_2 & c_3 & \mid & d \end{bmatrix}\) means \(c_1 x_1 + c_2 x_2 + c_3 x_3 = d\). Before you write a matrix, move every unknown to the left side and every constant to the right. For instance, \(x_1 = 4x_2 - 3\) becomes \(x_1 - 4x_2 = -3\), and its row is \(\begin{bmatrix} 1 & -4 & \mid & -3 \end{bmatrix}\).
 
 === SECTION 4: Elementary row operations and the equivalence theorem ===
 
-In high school, you solved a \(2 \times 2\) system by rearranging equations, multiplying an equation by a nonzero number, or adding a multiple of one equation to another to eliminate a variable. In the augmented matrix \([A \mid \mathbf{b}]\), each equation is simply a row, so those exact equation manipulations become operations directly on rows.
+To solve a \(2 \times 2\) system by elimination, you reorder the equations, multiply one by a nonzero number, or add a multiple of one to the other. In \([A \mid \mathbf{b}]\) each equation is a row, so these three moves become operations on rows.
 
 [CALLOUT]
 id: ero-def
@@ -184,7 +190,7 @@ Let \(R_1, R_2, \dots, R_m\) denote the rows of a matrix. The three elementary r
 Two matrices \(M\) and \(N\) are called row-equivalent, written \(M \sim N\), if \(N\) can be obtained from \(M\) by a finite sequence of elementary row operations.
 [/CALLOUT]
 
-Let us watch these operations simplify a \(2 \times 2\) system while keeping track of every row. Start with
+Here are the operations at work on a \(2 \times 2\) system. Start with
 \[
 \begin{aligned}
 2x_1 + 4x_2 &= 10, \\
@@ -211,7 +217,7 @@ Finally, apply \(R_1 \leftarrow R_1 - 2 R_2\) to eliminate \(x_2\) from the firs
 \]
 Translating the final matrix back into equations reads \(x_1 = 1\) and \(x_2 = 2\). Substituting \((1, 2)\) into the original equations confirms \(2(1) + 4(2) = 10\) and \(3(1) - 2 = 1\).
 
-Why are we certain that \((1, 2)\) is the only solution of the original system—that no hidden solution was lost or spurious solution created along the way? The guarantee rests on a single structural property: every elementary row operation is completely reversible by another elementary row operation.
+How do we know that \((1, 2)\) is the only solution of the original system? A row operation might have lost a solution or added a false one along the way. Neither can happen, because every elementary row operation can be undone by another elementary row operation.
 
 [TABLE]
 Forward operation | Inverse operation | Check that applying both restores the rows
@@ -220,7 +226,7 @@ Forward operation | Inverse operation | Check that applying both restores the ro
 \(R_i \leftarrow R_i + c R_j\) (\(i \neq j\)) | \(R_i \leftarrow R_i - c R_j\) | \((R_i + c R_j) - c R_j = R_i\) because \(R_j\) did not change
 [/TABLE]
 
-Notice why both restrictions in [REF: ero-def | the definition] are indispensable for reversibility. In row scaling, if \(c = 0\), then \(1/c\) does not exist: multiplying a row by \(0\) wipes out its coefficients permanently so no row operation can ever recover it. In row replacement, requiring \(i \neq j\) ensures \(R_j\) remains intact after the step; if you replaced \(R_i\) by \(R_i + c R_i = (1 + c)R_i\) with \(c = -1\), that would secretly be multiplying \(R_i\) by \(0\).
+Both restrictions in [REF: ero-def | the definition] are there to keep the operations reversible. Scaling by \(c = 0\) erases the row, and nothing can bring it back. Replacement needs \(i \neq j\) so that \(R_j\) is still there, unchanged, when we want to subtract it again. Without that condition, \(R_i \leftarrow R_i + c R_i\) with \(c = -1\) would be scaling by \(0\) in disguise.
 
 [CALLOUT]
 id: equivalence-theorem
@@ -242,11 +248,11 @@ First, we show \(S_{\text{old}} \subseteq S_{\text{new}}\) (no solutions are los
 
 In all three cases, \(\mathbf{x} \in S_{\text{new}}\). Therefore \(S_{\text{old}} \subseteq S_{\text{new}}\).
 
-Second, we show \(S_{\text{new}} \subseteq S_{\text{old}}\) (no extraneous solutions are introduced). As verified in the table above, the old augmented matrix can be obtained from the new augmented matrix by applying the corresponding inverse elementary row operation. Applying the exact same forward argument we just proved to that inverse step shows that every solution of the new system must satisfy the old system; hence \(S_{\text{new}} \subseteq S_{\text{old}}\).
+Second, we show \(S_{\text{new}} \subseteq S_{\text{old}}\) (no false solutions appear). By the table above, an elementary row operation takes the new matrix back to the old one. The argument we just gave applies to that operation too, so every solution of the new system is a solution of the old one.
 
 Since \(S_{\text{old}} \subseteq S_{\text{new}}\) and \(S_{\text{new}} \subseteq S_{\text{old}}\), we conclude \(S_{\text{old}} = S_{\text{new}}\).
 
-Notice how reversibility works for a multi-step sequence, too: if a matrix \(M\) is transformed into \(N\) by operations \(O_1\), then \(O_2\), then \(O_3\), undoing the chain back to \(M\) requires applying the inverse operations in reverse order—first undo \(O_3\), then undo \(O_2\), and finally undo \(O_1\)—just like taking off shoes before socks.
+A sequence of operations can be undone as well, but in reverse order. If \(M\) becomes \(N\) by \(O_1\), then \(O_2\), then \(O_3\), you return to \(M\) by undoing \(O_3\) first, then \(O_2\), then \(O_1\). It is the same with shoes and socks: the last thing you put on is the first to come off.
 
 [CALLOUT]
 id: invalid-ops-caution
@@ -259,7 +265,7 @@ tone: caution
 (3) Combining two rows into one without keeping either original row (for example, writing \(R_1 \leftarrow R_1 + R_2\) and simultaneously \(R_2 \leftarrow R_1 + R_2\)) discards information and is not reversible.
 [/CALLOUT]
 
-Systematic algorithms for choosing which row operations to apply in what order—leading to Row Echelon Form and Reduced Row Echelon Form—are developed in the next lesson. Before moving on, check that you can track row operations in reverse and diagnose operations that violate equivalence.
+The next lesson turns these operations into an algorithm: which one to apply, and in what order. First, check that you can undo a sequence of operations and spot a step that changes the solutions.
 
 [QUESTION 3]
 [ANSWER: D]
@@ -275,6 +281,9 @@ Which sequence of elementary row operations transforms \(N\) back into \(M\)?
 (C) \(R_2 \leftarrow 2 R_2\), then \(R_1 \leftrightarrow R_2\), then \(R_1 \leftarrow R_1 + 3 R_2\)
 (D) \(R_2 \leftarrow 2 R_2\), then \(R_1 \leftrightarrow R_2\), then \(R_2 \leftarrow R_2 + 3 R_1\)
 (E) \(R_2 \leftarrow \frac{1}{2} R_2\), then \(R_1 \leftrightarrow R_2\), then \(R_2 \leftarrow R_2 + 3 R_1\)
+[WHY]
+Undo the last step first. The inverse of \(R_2 \leftarrow \frac{1}{2} R_2\) is \(R_2 \leftarrow 2R_2\). The swap undoes itself. The inverse of \(R_2 \leftarrow R_2 - 3R_1\) is \(R_2 \leftarrow R_2 + 3R_1\). Starting with \(R_2 \leftarrow R_2 + 3R_1\) uses the right inverses in the wrong order. Writing the last step as \(R_1 \leftarrow R_1 + 3R_2\) forgets that the swap has already put the rows back in their places.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -286,6 +295,9 @@ Suppose a consistent \(3 \times 3\) linear system has solution set \(S\), and no
 (C) Replacing \(R_1\) with \(0 \cdot R_1\)
 (D) Replacing \(R_3\) with \(-\frac{1}{4} R_3\)
 (E) Adding \(2\) to every entry of \(R_1\)
+[WHY]
+Multiplying \(R_1\) by \(0\) turns its equation into \(0 = 0\). The other two equations stay, so every solution in \(S\) still works. The lost equation was not redundant, so some points it used to exclude are now solutions. Swaps, nonzero scalings and replacements keep \(S\) exactly as it was. Adding \(2\) to every entry [REF: invalid-ops-caution.2 | also breaks the system], but it replaces the equation with a different one, so solutions in \(S\) may stop working.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -304,6 +316,9 @@ Which choice for the third equation makes the system inconsistent?
 (C) \(3x_1 + 2x_3 = 5\)
 (D) \(x_3 = 0\)
 (E) \(x_1 + 2x_2 + x_3 = 4\)
+[WHY]
+Add the two given equations: \(3x_1 + 2x_3 = 3\). Any solution must satisfy this, so asking for \(3x_1 + 2x_3 = 5\) as well is a contradiction. The version with \(3\) on the right only repeats what is already known, and leaves infinitely many solutions. So does \(x_1 - 2x_2 = -1\), which is the second equation minus the first.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -319,4 +334,7 @@ What was the second equation of the original system represented by \(M\)?
 (C) \(-2x_1 + 9x_2 = -16\)
 (D) \(2x_1 - x_2 = 4\)
 (E) \(-2x_1 - 5x_2 = 10\)
+[WHY]
+Undo the steps from last to first. Negating \(R_2\) gives \(\begin{bmatrix} 0 & -5 & \mid & 10 \end{bmatrix}\). Subtracting \(2R_1 = \begin{bmatrix} 2 & -4 & \mid & 6 \end{bmatrix}\) gives \(\begin{bmatrix} -2 & -1 & \mid & 4 \end{bmatrix}\), which is \(-2x_1 - x_2 = 4\). The equation \(-2x_1 + 9x_2 = -16\) appears if you subtract \(2R_1\) right away and never undo the change of sign.
+[/WHY]
 [/BONUS]

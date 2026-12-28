@@ -1,6 +1,6 @@
 === SECTION 1: Matrices elementales y el puente de la multiplicación por la izquierda ===
 
-Hasta ahora, la eliminación gaussiana y la multiplicación matricial han vivido en habitaciones separadas: las operaciones por fila parecían pasos procedimentales ejecutados a mano sobre un arreglo, mientras que la multiplicación matricial era una operación algebraica que obedecía la asociatividad y la distributividad. Unificar estos dos mundos —expresar cada operación elemental por fila sobre una matriz \(A\) como una multiplicación por la izquierda por una matriz específica \(E\)— convierte la eliminación en álgebra y desbloquea la inversión matricial, la factorización \(LU\) y la teoría estructural de los espacios matriciales.
+Las operaciones por fila han sido pasos hechos a mano, y la multiplicación de matrices ha sido álgebra con sus propias leyes. Esta lección las une: toda operación elemental por fila sobre \(A\) equivale a multiplicar \(A\) por la izquierda por cierta matriz \(E\). Una vez que la eliminación se escribe como un producto, podemos usar álgebra con ella. De aquí salen las inversas y la factorización \(LU\).
 
 [CALLOUT]
 id: elem-matrix-def
@@ -11,7 +11,7 @@ tone: key
 Una matriz \(m \times m\) \(E\) se denomina matriz elemental si se obtiene a partir de la matriz identidad \(m \times m\) \(I_m\) aplicando una única operación elemental por fila.
 [/CALLOUT]
 
-Existen tres familias de matrices elementales \(m \times m\), correspondientes a las tres operaciones elementales por fila. Para \(m = 3\), he aquí un ejemplar concreto de cada tipo:
+Hay tres tipos de operación por fila, así que hay tres tipos de matriz elemental. Aquí tienes una de cada tipo para \(m = 3\):
 - Intercambio de filas \(R_1 \leftrightarrow R_3\) aplicado a \(I_3\):
 \[
 E_{\text{interc}} = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \end{bmatrix}.
@@ -24,9 +24,9 @@ E_{\text{esc}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{bmatri
 \[
 E_{\text{reemp}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix}.
 \]
-Nota que realizar dos operaciones elementales por fila distintas sobre \(I_3\) —por ejemplo, modificar dos entradas fuera de la diagonal para obtener \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\)— produce un producto de dos matrices elementales, no una sola matriz elemental.
+La palabra «sola» importa. La matriz \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -4 & 0 & 1 \end{bmatrix}\) necesita dos operaciones, una por cada entrada fuera de la diagonal. Es un producto de dos matrices elementales, pero ella misma no es elemental.
 
-Ahora llega el teorema puente que convierte la reducción por filas en álgebra matricial.
+¿Qué ocurre cuando multiplicamos una matriz por \(E\)?
 
 [CALLOUT]
 id: left-mult-bridge
@@ -37,7 +37,7 @@ tone: key
 Sea \(E\) la matriz elemental \(m \times m\) obtenida al aplicar una única operación elemental por fila a \(I_m\). Entonces, para toda matriz \(m \times n\) \(A\), el producto \(EA\) es exactamente la matriz obtenida al aplicar esa misma operación elemental por fila a \(A\).
 [/CALLOUT]
 
-La demostración utiliza directamente el punto de vista de combinación de filas de la multiplicación matricial. Recuerda que para cualquier producto \(EA\), la fila \(k\) de \(EA\) es la combinación lineal de las filas \(\mathbf{r}_1, \dots, \mathbf{r}_m\) de \(A\) cuyos pesos son las entradas de la fila \(k\) de \(E\):
+Para ver por qué, lee el producto por filas. La fila \(k\) de \(EA\) es una combinación de las filas \(\mathbf{r}_1, \dots, \mathbf{r}_m\) de \(A\), con pesos tomados de la fila \(k\) de \(E\):
 \[
 \text{fila } k \text{ de } (EA) = e_{k1} \mathbf{r}_1 + e_{k2} \mathbf{r}_2 + \dots + e_{km} \mathbf{r}_m.
 \]
@@ -46,15 +46,15 @@ Verifica cada una de las tres operaciones por fila:
 2. Escalamiento de fila \(R_i \leftarrow c R_i\) (\(c \neq 0\)): la fila \(i\) de \(E\) tiene \(c\) en la posición \(i\) y \(0\) en el resto, de modo que la fila \(i\) de \(EA\) es \(c \mathbf{r}_i\), mientras que toda otra fila \(k \neq i\) permanece como \(\mathbf{r}_k\).
 3. Reemplazo de fila \(R_i \leftarrow R_i + c R_j\) (\(i \neq j\)): la fila \(i\) de \(E\) tiene \(1\) en la posición \(i\), \(c\) en la posición \(j\) y \(0\) en el resto, de modo que la fila \(i\) de \(EA\) es \(\mathbf{r}_i + c \mathbf{r}_j\), mientras que toda otra fila \(k \neq i\) permanece como \(\mathbf{r}_k\).
 
-En los tres casos, multiplicar \(A\) por la izquierda por \(E\) ejecuta exactamente la operación por fila.
+Así que en cada caso \(EA\) es \(A\) después de la operación por fila.
 
-Verifiquemos en una matriz \(3 \times 2\) \(A = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}\) usando \(E_{\text{reemp}}\) para \(R_3 \leftarrow R_3 - 2 R_1\):
+Compruébalo en \(A = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}\) con \(E_{\text{rep}}\), que representa \(R_3 \leftarrow R_3 - 2 R_1\):
 \[
 E_{\text{reemp}} A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -2 & 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 & 5 \end{bmatrix}
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 3 - 2(1) & 5 - 2(4) \end{bmatrix}
 = \begin{bmatrix} 1 & 4 \\ 2 & -1 \\ 1 & -3 \end{bmatrix}.
 \]
-¿Qué sucede si en cambio multiplicamos \(A\) por la derecha por una matriz elemental \(n \times n\) \(E\)? Por el punto de vista de combinación de columnas, la columna \(k\) de \(AE\) es una combinación lineal de las columnas de \(A\) ponderadas por la columna \(k\) de \(E\). Así, multiplicar por la derecha por una matriz elemental ejecuta una operación elemental por columna sobre \(A\). Ten cuidado con el reemplazo por la derecha: si \(E\) tiene \(c\) en la posición \((i, j)\) (\(i \neq j\)), entonces \(EA\) realiza \(R_i \leftarrow R_i + c R_j\), mientras que \(AE\) lee la columna \(j\) de \(E\) (que tiene \(1\) en el lugar \(j\) y \(c\) en el lugar \(i\)) y por lo tanto realiza \(C_j \leftarrow C_j + c C_i\): los dos índices intercambian sus papeles.
+Multiplicar por la derecha actúa, en cambio, sobre las columnas. La columna \(k\) de \(AE\) es una combinación de las columnas de \(A\), con pesos de la columna \(k\) de \(E\). En un reemplazo, los dos índices cambian de papel. Supón que \(E\) tiene \(c\) en la posición \((i, j)\). Entonces \(EA\) realiza \(R_i \leftarrow R_i + c R_j\). En \(AE\), sin embargo, la columna \(j\) de \(E\) tiene \(1\) en la posición \(j\) y \(c\) en la posición \(i\), así que la operación es \(C_j \leftarrow C_j + c C_i\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -69,6 +69,9 @@ E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -4 & 1 \end{bmatrix}.
 (C) Reemplaza la fila \(3\) de \(A\) por \(R_3 - 4 R_2\)
 (D) Escala la fila \(3\) de \(A\) por \(-4\)
 (E) Reemplaza la fila \(3\) de \(A\) por \(R_3 + 4 R_2\)
+[WHY]
+La fila \(3\) de \(E\) es \(\begin{bmatrix} 0 & -4 & 1 \end{bmatrix}\), así que la fila \(3\) de \(EA\) es \(-4\) veces la fila \(2\) de \(A\) más la fila \(3\): la operación \(R_3 \leftarrow R_3 - 4R_2\). Las demás filas de \(E\) coinciden con la identidad y no cambian nada. En la posición \((3, 2)\), el primer número nombra la fila que cambia y el segundo la fila que se usa. Invertirlos da \(R_2 - 4R_3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -80,11 +83,14 @@ E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -4 & 1 \end{bmatrix}.
 (C) \(\begin{bmatrix} 1 & 0 & 5 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 3 & 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix}\)
+[WHY]
+Una [REF: elem-matrix-def | matriz elemental] es la identidad después de exactamente una operación por fila. La matriz con \(2\) y \(3\) en su primera columna necesita dos: \(R_2 \leftarrow R_2 + 2R_1\) y \(R_3 \leftarrow R_3 + 3R_1\). Las demás necesitan una cada una: un intercambio, un escalamiento por \(-3\) y dos reemplazos. Las entradas \(5\) y \(-2\) sobre la diagonal son válidas, porque una fila inferior puede sumarse a una superior.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Inversas de matrices elementales ===
 
-Como toda operación elemental por fila es reversible mediante otra operación elemental por fila, toda matriz elemental \(E\) tiene una matriz elemental compañera explícita \(E^{-1}\) que deshace su acción —es decir, \(E^{-1} E = I_m\) y \(E E^{-1} = I_m\)—.
+Toda operación por fila puede deshacerse con otra operación por fila. Así que toda matriz elemental \(E\) tiene una compañera \(E^{-1}\), también elemental, con \(E^{-1} E = I_m\) y \(E E^{-1} = I_m\).
 
 [CALLOUT]
 id: elem-inverse
@@ -99,7 +105,7 @@ Toda matriz elemental \(m \times m\) \(E\) posee una única inversa elemental \(
 (3) Si \(E\) reemplaza \(R_i\) por \(R_i + c R_j\) (\(i \neq j\)), entonces \(E^{-1}\) reemplaza \(R_i\) por \(R_i - c R_j\) (basta con cambiar el signo de la entrada fuera de la diagonal \(c\)).
 [/CALLOUT]
 
-¿Por qué se cumple \(E^{-1} E = I_m\) en los tres casos? Por [REF: left-mult-bridge | el teorema de multiplicación por la izquierda], \(E^{-1} E\) es el resultado de aplicar la operación inversa por fila a \(E\), lo cual deshace la operación que convirtió \(I_m\) en \(E\), devolviendo \(I_m\). Del mismo modo, \(E E^{-1}\) aplica la operación directa a \(E^{-1}\), deshaciendo la operación inversa y devolviendo \(I_m\). Comprobémoslo también directamente multiplicando matrices de reemplazo de fila \(2 \times 2\):
+La razón es [REF: left-mult-bridge | el teorema anterior]. La matriz \(E\) es \(I_m\) después de una operación, y multiplicar por \(E^{-1}\) deshace esa operación, así que \(E^{-1} E = I_m\). El mismo argumento con los papeles intercambiados da \(E E^{-1} = I_m\). Para un reemplazo \(2 \times 2\) puedes comprobarlo multiplicando:
 \[
 \begin{bmatrix} 1 & 0 \\ c & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ -c & 1 \end{bmatrix}
 = \begin{bmatrix} 1 & 0 \\ c - c & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}, \qquad
@@ -107,7 +113,7 @@ Toda matriz elemental \(m \times m\) \(E\) posee una única inversa elemental \(
 = \begin{bmatrix} 1 & 0 \\ -c + c & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.
 \]
 
-Geométricamente, para \(m = 2\) esta reversibilidad es visible en el cuadrado unitario. La matriz de cizalla elemental \(E = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\) (que representa \(R_2 \leftarrow R_2 + 2 R_1\)) envía \((1, 0) \mapsto (1, 2)\) y \((0, 1) \mapsto (0, 1)\), inclinando verticalmente el cuadrado unitario en un paralelogramo. Su inversa \(E^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) aplica una cizalla vertical en sentido opuesto por \(-2\), devolviendo cada vértice exactamente sobre el cuadrado unitario original.
+El cuadrado unitario muestra lo mismo. La matriz \(E = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\), de \(R_2 \leftarrow R_2 + 2 R_1\), lleva \((1, 0)\) a \((1, 2)\) y deja \((0, 1)\) donde está. El cuadrado se desliza hasta formar un paralelogramo. La inversa \(E^{-1} = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\) desliza la misma cantidad en sentido opuesto y devuelve cada vértice a su lugar.
 
 [GRAPH]
 type: parametric2d
@@ -139,7 +145,7 @@ Operación por fila | Ejemplo \(E\) (\(3 \times 3\)) | Inversa \(E^{-1}\)
 
 === SECTION 3: Secuencias de operaciones por fila como factorización matricial ===
 
-Ahora rastreemos lo que ocurre cuando realizamos una secuencia de \(k\) operaciones elementales por fila sobre una matriz \(m \times n\) \(A\), con sus matrices elementales correspondientes \(E_1, E_2, \dots, E_k\).
+Ahora aplica \(k\) operaciones por fila a una matriz \(A\) de \(m \times n\), una tras otra, con matrices elementales \(E_1, E_2, \dots, E_k\).
 
 1. Tras el paso \(1\), \(A\) se convierte en \(E_1 A\).
 2. Tras el paso \(2\), multiplicamos \(E_1 A\) por la izquierda por \(E_2\), obteniendo \(E_2 (E_1 A) = (E_2 E_1) A\).
@@ -147,13 +153,13 @@ Ahora rastreemos lo que ocurre cuando realizamos una secuencia de \(k\) operacio
 \[
 B = E_k \cdots E_2 E_1 A = PA, \qquad \text{donde } P = E_k \cdots E_2 E_1.
 \]
-Observa con cuidado el orden de los factores en \(P\): la primera operación \(E_1\) queda en el extremo derecho, más cerca de \(A\), y la última operación \(E_k\) queda en el extremo izquierdo. Más aún, como \(P = P I_m = E_k \cdots E_2 E_1 I_m\), ni siquiera necesitas multiplicar \(k\) matrices a mano para hallar \(P\): simplemente aplica exactamente las mismas \(k\) operaciones por fila en el mismo orden a \(I_m\), y el resultado es \(P\).
+Es fácil equivocarse con el orden. La primera operación, \(E_1\), está junto a \(A\), en el extremo derecho, y la última está en el extremo izquierdo. No hace falta multiplicar estas matrices para hallar \(P\). Como \(P = P I_m = E_k \cdots E_2 E_1 I_m\), aplica las mismas operaciones, en el mismo orden, a \(I_m\).
 
-También podemos invertir la cadena algebraicamente para expresar \(A\) de vuelta en términos de \(B\). Partiendo de \(E_k \cdots E_2 E_1 A = B\), despega las matrices elementales una por una desde la izquierda multiplicando por la izquierda por \(E_k^{-1}\), luego \(E_{k-1}^{-1}\), hasta llegar a \(E_1^{-1}\):
+La cadena puede revertirse. Parte de \(E_k \cdots E_2 E_1 A = B\) y multiplica por la izquierda por \(E_k^{-1}\), luego por \(E_{k-1}^{-1}\), y así hasta \(E_1^{-1}\):
 \[
 A = E_1^{-1} E_2^{-1} \cdots E_k^{-1} B.
 \]
-Nota nuevamente el orden inverso: para deshacer \(E_k \cdots E_1\), el producto inverso es \(P^{-1} = E_1^{-1} E_2^{-1} \cdots E_k^{-1}\). Verifícalo directamente por asociatividad:
+Así que \(P^{-1} = E_1^{-1} E_2^{-1} \cdots E_k^{-1}\), con el orden invertido. Para comprobarlo, multiplica por \(P\). Los factores se cancelan por pares desde el centro:
 \[
 (E_1^{-1} \cdots E_{k-1}^{-1} E_k^{-1})(E_k E_{k-1} \cdots E_1) = E_1^{-1} \cdots E_{k-1}^{-1} I_m E_{k-1} \cdots E_1 = \dots = I_m.
 \]
@@ -171,7 +177,7 @@ B = PA.
 En particular, si una secuencia de operaciones por fila \(E_1, \dots, E_k\) reduce \(A\) a una forma escalonada \(R\), entonces \(E_k \cdots E_1 A = R\) y \(A = E_1^{-1} \cdots E_k^{-1} R\).
 [/CALLOUT]
 
-Desarrollemos un ejemplo completo. Toma \(A = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix}\) y redúcela a forma escalonada triangular superior \(U\):
+Este es un ejemplo completo. Reduce \(A = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix}\) a una matriz triangular superior \(U\):
 1. Intercambia \(R_1 \leftrightarrow R_2\) (\(E_1 = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}\)): \(\begin{bmatrix} 1 & 5 \\ 2 & 4 \end{bmatrix}\).
 2. Reemplaza \(R_2 \leftarrow R_2 - 2 R_1\) (\(E_2 = \begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\)): \(U = \begin{bmatrix} 1 & 5 \\ 0 & -6 \end{bmatrix}\).
 
@@ -185,7 +191,7 @@ A = E_1^{-1} E_2^{-1} U = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bm
 \]
 Multiplicar las dos primeras matrices da \(\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix}\), y \(\begin{bmatrix} 2 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 5 \\ 0 & -6 \end{bmatrix} = \begin{bmatrix} 2 & 4 \\ 1 & 5 \end{bmatrix} = A\).
 
-Este motor de factorización \(E_k \cdots E_1 A = R\) es el fundamento exacto para la inversión matricial de Gauss-Jordan, las factorizaciones \(LU\) y \(PA = LU\), y la demostración de propiedades de invariancia de los espacios matriciales en las lecciones siguientes.
+Las próximas lecciones usan la ecuación \(E_k \cdots E_1 A = R\) una y otra vez: para calcular inversas, para factorizar \(A\) como \(LU\) y para mostrar qué dejan sin cambios las operaciones por fila.
 
 [QUESTION 3]
 [ANSWER: B]
@@ -201,6 +207,9 @@ Una matriz \(2 \times 3\) \(A\) se reduce a una matriz \(R\) aplicando en orden 
 (C) \(\begin{bmatrix} -2 & 1 \\ 3 & 0 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 6 & 3 \\ 1 & 0 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 3 & 0 \\ -2 & 1 \end{bmatrix}\)
+[WHY]
+Aplica las tres operaciones a \(I_2\) en el mismo orden. El reemplazo da \(\begin{bmatrix} 1 & 0 \\ -2 & 1 \end{bmatrix}\), el intercambio da \(\begin{bmatrix} -2 & 1 \\ 1 & 0 \end{bmatrix}\) y triplicar la fila \(1\) da \(\begin{bmatrix} -6 & 3 \\ 1 & 0 \end{bmatrix}\). El escalamiento viene después del intercambio, así que actúa sobre la fila que acaba de llegar arriba. Triplicar en cambio la fila \(1, 0\) da \(\begin{bmatrix} -2 & 1 \\ 3 & 0 \end{bmatrix}\), que escala la primera fila original.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -212,6 +221,9 @@ Supón que \(E_2 E_1 A = R\) para una matriz \(2 \times 4\) \(A\), donde \(E_1\)
 (C) \(\begin{bmatrix} 1 & 0 \\ 3 & 2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 \\ -3/2 & 1/2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 \\ 3/2 & 1/2 \end{bmatrix}\)
+[WHY]
+Despejar \(A\) en \(E_2 E_1 A = R\) da \(A = E_1^{-1} E_2^{-1} R\). Entonces \(Q = \begin{bmatrix} 1 & 0 \\ -3 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ -3 & 2 \end{bmatrix}\). Multiplicar en el otro orden, \(E_2^{-1} E_1^{-1}\), da \(-6\) en lugar de \(-3\). La inversa de cada factor es correcta, pero falta invertir el orden.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -227,6 +239,9 @@ E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}.
 (C) Reemplaza la columna \(2\) por \(\mathbf{a}_2 - 5 \mathbf{a}_3\)
 (D) Reemplaza la columna \(2\) por \(\mathbf{a}_2 + 5 \mathbf{a}_3\)
 (E) Multiplica la columna \(2\) por \(5\)
+[WHY]
+La columna \(k\) de \(AE\) combina las columnas de \(A\) con los pesos de la columna \(k\) de \(E\). Solo la columna \(2\) de \(E\) difiere de la identidad. Es \((0, 1, 5)\), así que la columna \(2\) se convierte en \(\mathbf{a}_2 + 5\mathbf{a}_3\). Multiplicada por la izquierda, la misma matriz realizaría \(R_3 \leftarrow R_3 + 5R_2\). Por eso es tentador cambiar la columna \(3\), pero por la derecha los índices intercambian sus papeles.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -238,4 +253,7 @@ E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}.
 (C) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 1/2 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix} \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\)
+[WHY]
+Reduce \(A\) a \(I\): \(R_2 \leftarrow R_2 - 2R_1\) da \(\begin{bmatrix} 1 & 3 \\ 0 & 2 \end{bmatrix}\), luego \(R_2 \leftarrow \frac{1}{2}R_2\) y luego \(R_1 \leftarrow R_1 - 3R_2\). Al deshacerlas con la primera operación a la izquierda, \(A = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}\begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\). El producto que contiene \(-2\), \(\frac{1}{2}\) y \(-3\) en el mismo orden usa las operaciones mismas, no sus inversas, así que no reconstruye \(A\).
+[/WHY]
 [/BONUS]

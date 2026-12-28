@@ -1,12 +1,12 @@
 === SECTION 1: Suma de matrices, multiplicación por escalar y multiplicación matricial ===
 
-Hasta ahora, las matrices han servido como tablas de registro para sistemas lineales y como operadores que envían un vector de entrada \(\mathbf{x}\) a \(A\mathbf{x}\). Supón ahora que aplicamos una matriz \(B\) a un vector \(\mathbf{x}\), produciendo \(B\mathbf{x}\), e introducimos de inmediato esa salida en una segunda matriz \(A\) para obtener \(A(B\mathbf{x})\). ¿Puede empaquetarse esta acción en dos pasos en una única matriz \(AB\) que satisfaga \((AB)\mathbf{x} = A(B\mathbf{x})\) para todo \(\mathbf{x}\)? Responder a esa pregunta motiva toda el álgebra de matrices —y explica por qué la multiplicación matricial se define como se define en lugar de hacerse entrada por entrada—.
+Una matriz \(B\) convierte un vector \(\mathbf{x}\) en \(B\mathbf{x}\). Supón que pasamos ese resultado a una segunda matriz y obtenemos \(A(B\mathbf{x})\). ¿Hay una sola matriz que haga los dos pasos a la vez, de modo que \((AB)\mathbf{x} = A(B\mathbf{x})\) para todo \(\mathbf{x}\)? La hay, y al buscarla descubrimos cómo deben multiplicarse las matrices, y por qué la regla no es simplemente entrada por entrada.
 
-Primero, registramos las operaciones sencillas entrada por entrada. Dos matrices \(A\) y \(B\) son iguales si tienen las mismas dimensiones \(m \times n\) y \(a_{ij} = b_{ij}\) para todo \(i, j\). Para dos matrices \(m \times n\) \(A\) y \(B\) y cualquier escalar \(c \in \mathbb{R}\), la suma \(A + B\) y el múltiplo escalar \(cA\) son las matrices \(m \times n\) definidas entrada por entrada mediante
+Primero, las operaciones sencillas, que sí funcionan entrada por entrada. Dos matrices son iguales cuando tienen el mismo tamaño y las mismas entradas. Para matrices \(A\) y \(B\) de \(m \times n\) y un escalar \(c\), define
 \[
 (A + B)_{ij} = a_{ij} + b_{ij}, \qquad (cA)_{ij} = c\,a_{ij}.
 \]
-Como la suma y la multiplicación por escalar actúan entrada por entrada, obedecen todas las leyes aritméticas familiares: \(A + B = B + A\), \((A + B) + C = A + (B + C)\), \(A + 0 = A\) (donde \(0\) denota la matriz nula \(m \times n\)) y \(c(A + B) = cA + cB\).
+Por eso se cumplen las leyes habituales: \(A + B = B + A\), \((A + B) + C = A + (B + C)\), \(c(A + B) = cA + cB\) y \(A + 0 = A\), donde \(0\) es la matriz nula \(m \times n\).
 
 Ahora sea \(A\) una matriz \(m \times n\) y sea \(B = \begin{bmatrix} \mathbf{b}_1 & \mathbf{b}_2 & \cdots & \mathbf{b}_p \end{bmatrix}\) una matriz \(n \times p\), de modo que cada columna \(\mathbf{b}_j\) vive en \(\mathbb{R}^n\). Toma cualquier vector \(\mathbf{x} = \begin{bmatrix} x_1 \\ \vdots \\ x_p \end{bmatrix} \in \mathbb{R}^p\). Por la definición por columnas del producto matriz-vector y la linealidad de \(A\):
 \[
@@ -14,7 +14,7 @@ A(B\mathbf{x})
 = A(x_1 \mathbf{b}_1 + x_2 \mathbf{b}_2 + \dots + x_p \mathbf{b}_p)
 = x_1 (A\mathbf{b}_1) + x_2 (A\mathbf{b}_2) + \dots + x_p (A\mathbf{b}_p).
 \]
-Observa ese lado derecho: es literalmente una combinación lineal de los \(p\) vectores \(A\mathbf{b}_1, \dots, A\mathbf{b}_p \in \mathbb{R}^m\) con pesos \(x_1, \dots, x_p\). Eso es el producto matriz-vector de la matriz \(m \times p\) cuyas columnas son \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) con \(\mathbf{x}\). Esta deducción impone la definición de \(AB\).
+El lado derecho es una combinación de los vectores \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) con pesos \(x_1, \dots, x_p\). En otras palabras, es la matriz con columnas \(A\mathbf{b}_1, \dots, A\mathbf{b}_p\) multiplicada por \(\mathbf{x}\). Así que solo hay una manera de definir \(AB\).
 
 [CALLOUT]
 id: matmul-def
@@ -29,9 +29,9 @@ AB = \begin{bmatrix} A\mathbf{b}_1 & A\mathbf{b}_2 & \cdots & A\mathbf{b}_p \end
 Por construcción, \((AB)\mathbf{x} = A(B\mathbf{x})\) se cumple para todo \(\mathbf{x} \in \mathbb{R}^p\).
 [/CALLOUT]
 
-Verifica siempre las dimensiones antes de multiplicar: \(AB\) está definido únicamente cuando el número de columnas de \(A\) es igual al número de filas de \(B\). En símbolos, \((m \times n)(n \times p) = m \times p\): las \(n\) internas deben coincidir, y las dimensiones externas dan el tamaño de \(AB\).
+Revisa los tamaños antes de multiplicar. El producto \(AB\) existe solo cuando \(A\) tiene tantas columnas como filas tiene \(B\): \((m \times n)(n \times p) = m \times p\). Los números interiores deben coincidir, y los exteriores dan el tamaño del resultado.
 
-A partir de [REF: matmul-def | esta única definición], surgen de inmediato tres puntos de vista computacionales complementarios:
+[REF: matmul-def | La definición] puede leerse de tres maneras, y cada una es útil:
 
 1. Producto escalar fila por columna entrada a entrada: la entrada \((i, j)\) de \(AB\) es la \(i\)-ésima entrada de la columna \(A\mathbf{b}_j\), la cual por la regla del producto escalar por filas para la multiplicación matriz-vector es igual a
 \[
@@ -45,12 +45,12 @@ a_{i1}(\text{fila } 1 \text{ de } B) + a_{i2}(\text{fila } 2 \text{ de } B) + \d
 \]
 una combinación lineal de las filas de \(B\) ponderada por las entradas de la fila \(i\) de \(A\).
 
-Verifiquemos las tres perspectivas en \(A = \begin{bmatrix} 1 & 2 \\ -1 & 3 \end{bmatrix}\) y \(B = \begin{bmatrix} 2 & 0 \\ 1 & -4 \end{bmatrix}\):
+Comprueba que las tres coinciden para \(A = \begin{bmatrix} 1 & 2 \\ -1 & 3 \end{bmatrix}\) y \(B = \begin{bmatrix} 2 & 0 \\ 1 & -4 \end{bmatrix}\):
 - Perspectiva por columnas: \(A\mathbf{b}_1 = 2\begin{bmatrix} 1 \\ -1 \end{bmatrix} + 1\begin{bmatrix} 2 \\ 3 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}\), y \(A\mathbf{b}_2 = 0\begin{bmatrix} 1 \\ -1 \end{bmatrix} - 4\begin{bmatrix} 2 \\ 3 \end{bmatrix} = \begin{bmatrix} -8 \\ -12 \end{bmatrix}\).
 - Perspectiva por filas: la fila \(1\) de \(AB\) es \(1\begin{bmatrix} 2 & 0 \end{bmatrix} + 2\begin{bmatrix} 1 & -4 \end{bmatrix} = \begin{bmatrix} 4 & -8 \end{bmatrix}\); la fila \(2\) es \(-1\begin{bmatrix} 2 & 0 \end{bmatrix} + 3\begin{bmatrix} 1 & -4 \end{bmatrix} = \begin{bmatrix} 1 & -12 \end{bmatrix}\).
 - Producto escalar entrada por entrada: \((AB)_{22} = (-1)(0) + 3(-4) = -12\), coincidiendo con la entrada anterior.
 
-Las tres dan \(AB = \begin{bmatrix} 4 & -8 \\ 1 & -12 \end{bmatrix}\). Nota un cuarto punto de vista igualmente notable —la suma de productos exteriores—, que descompone \(AB\) como una suma de \(n\) matrices \(m \times p\) de rango simple: escribiendo \(\mathbf{a}_k\) para la columna \(k\) de \(A\) (\(m \times 1\)) y \(\mathbf{r}_k\) para la fila \(k\) de \(B\) (\(1 \times p\)), la entrada \((i, j)\) de \(\mathbf{a}_k \mathbf{r}_k\) es \(a_{ik} b_{kj}\), de modo que sumar sobre \(k = 1, \dots, n\) reproduce \((AB)_{ij} = \sum_{k=1}^n a_{ik} b_{kj}\) entrada por entrada:
+Las tres dan \(AB = \begin{bmatrix} 4 & -8 \\ 1 & -12 \end{bmatrix}\). Hay una cuarta manera, que será importante más adelante: \(AB\) como suma de \(n\) matrices sencillas. Sea \(\mathbf{a}_k\) la columna \(k\) de \(A\) (tamaño \(m \times 1\)) y \(\mathbf{r}_k\) la fila \(k\) de \(B\) (tamaño \(1 \times p\)). El producto \(\mathbf{a}_k \mathbf{r}_k\) es una matriz \(m \times p\) con entrada \((i, j)\) igual a \(a_{ik} b_{kj}\). Sumar sobre \(k = 1, \dots, n\) da \(\sum_{k=1}^n a_{ik} b_{kj} = (AB)_{ij}\), así que
 \[
 AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{r}_k.
 \]
@@ -75,15 +75,18 @@ B = \begin{bmatrix} 2 & 1 \\ -1 & 3 \\ 4 & -2 \end{bmatrix}.
 (C) \(\begin{bmatrix} 0 & -5 \\ 1 & 8 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 4 & 1 \\ -5 & 8 \end{bmatrix}\)
 (E) Indefinido porque las dimensiones no coinciden
+[WHY]
+Toma cada fila de \(A\) con cada columna de \(B\). La fila 1 da \(2 + 2 + 0 = 4\) y \(1 - 6 + 0 = -5\). La fila 2 da \(6 - 1 - 4 = 1\) y \(3 + 3 + 2 = 8\). La fila \(9, 4\) aparece si el \(-1\) del final de la fila 2 se trata como \(+1\). Intercambiar el \(-5\) y el \(1\) da la transpuesta del producto. Los tamaños sí coinciden: \((2 \times 3)(3 \times 2) = 2 \times 2\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Asociatividad, matrices identidad y dónde falla el álgebra escalar ===
 
-Como [REF: matmul-def | la multiplicación matricial] se diseñó de manera que \((AB)\mathbf{x} = A(B\mathbf{x})\), demostrar la asociatividad para tres matrices no requiere ninguna triple suma engorrosa. Sea \(A\) de \(m \times n\), \(B\) de \(n \times p\) y \(C\) de \(p \times q\). Para cualquier vector de la base estándar \(\mathbf{e}_j \in \mathbb{R}^q\) (que extrae la \(j\)-ésima columna de cualquier matriz a la que multiplica por la derecha), aplicar \((XY)\mathbf{v} = X(Y\mathbf{v})\) repetidamente da:
+Construimos \(AB\) para que \((AB)\mathbf{x} = A(B\mathbf{x})\), y la asociatividad sale de ahí casi sin trabajo. Sea \(A\) de \(m \times n\), \(B\) de \(n \times p\) y \(C\) de \(p \times q\). Multiplicar una matriz por el vector \(\mathbf{e}_j\) de la base estándar da su \(j\)-ésima columna, así que compara las \(j\)-ésimas columnas:
 \[
 ((AB)C)\mathbf{e}_j = (AB)(C\mathbf{e}_j) = A(B(C\mathbf{e}_j)) = A((BC)\mathbf{e}_j) = (A(BC))\mathbf{e}_j.
 \]
-Como \((AB)C\) y \(A(BC)\) tienen exactamente la misma \(j\)-ésima columna para todo \(j = 1, \dots, q\), son iguales.
+Cada columna de \((AB)C\) es igual a la columna correspondiente de \(A(BC)\), así que las dos matrices son iguales.
 
 [CALLOUT]
 id: mat-algebra-laws
@@ -100,9 +103,9 @@ Suponiendo que todos los tamaños de las matrices son compatibles para las sumas
 (5) Propiedad de la identidad: \(I_m A = A\) y \(A I_n = A\) para cualquier matriz \(m \times n\) \(A\), donde \(I_k\) es la matriz identidad \(k \times k\) con \(1\) en la diagonal principal y \(0\) en el resto.
 [/CALLOUT]
 
-La distributividad se sigue con la misma limpieza comparando las \(j\)-ésimas columnas: la columna \(j\) de \(A(B + C)\) es \(A(\mathbf{b}_j + \mathbf{c}_j) = A\mathbf{b}_j + A\mathbf{c}_j\), que es la columna \(j\) de \(AB + AC\); de forma análoga, la columna \(j\) de \((A + B)C\) es \((A + B)\mathbf{c}_j = A\mathbf{c}_j + B\mathbf{c}_j\). Para una matriz cuadrada \(n \times n\) \(A\), la asociatividad también nos permite definir potencias enteras no negativas sin ambigüedad: \(A^0 = I_n\), \(A^1 = A\) y \(A^k = A \cdot A \cdots A\) (\(k\) factores) para todo entero positivo \(k\).
+La distributividad también sale de comparar columnas. La columna \(j\) de \(A(B + C)\) es \(A(\mathbf{b}_j + \mathbf{c}_j) = A\mathbf{b}_j + A\mathbf{c}_j\), que es la columna \(j\) de \(AB + AC\). La columna \(j\) de \((A + B)C\) es \((A + B)\mathbf{c}_j = A\mathbf{c}_j + B\mathbf{c}_j\). Para una matriz cuadrada, la asociatividad hace que un producto de varias copias de \(A\) no necesite paréntesis, así que podemos escribir potencias: \(A^0 = I_n\), \(A^1 = A\) y \(A^k = A \cdot A \cdots A\) con \(k\) factores.
 
-Ahora llega la advertencia más importante del álgebra matricial: varias reglas que se cumplen automáticamente para los números reales fallan para las matrices. Nunca asumas que una identidad del álgebra escalar vale para matrices sin comprobar antes si usó en secreto la conmutatividad o la cancelación.
+En la lista de leyes faltan algunas conocidas. Ya no se puede cambiar el orden, ni cancelar factores. Cualquier regla del álgebra habitual que use en silencio una de estas ideas puede fallar con matrices.
 
 [CALLOUT]
 id: scalar-pitfalls
@@ -116,14 +119,14 @@ tone: caution
 (4) El desarrollo binomial falla salvo que \(AB = BA\): \((A + B)^2 = A^2 + AB + BA + B^2\), lo cual difiere de \(A^2 + 2AB + B^2\) siempre que \(AB \neq BA\).
 [/CALLOUT]
 
-Verifiquemos cada fallo con contraejemplos concretos \(2 \times 2\).
+Cada falla necesita un solo contraejemplo, y bastan las matrices \(2 \times 2\).
 
-Primero, para la no conmutatividad, toma una reflexión vertical \(F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\) (que invierte el signo de la coordenada \(x_2\)) y una cizalla horizontal \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\) (que suma \(x_2\) a \(x_1\)). Multiplicar en ambos órdenes produce
+Para el orden de la multiplicación, toma la reflexión \(F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\), que cambia el signo de \(x_2\), y el cizallamiento \(S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}\), que suma \(x_2\) a \(x_1\). Los dos órdenes dan
 \[
 SF = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 1 & -1 \\ 0 & -1 \end{bmatrix}, \qquad
 FS = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & -1 \end{bmatrix}.
 \]
-Geométricamente, reflejar \(\mathbf{v} = (1, 1)\) primero a \((1, -1)\) y luego aplicar la cizalla cae en \(SF\mathbf{v} = (0, -1)\), mientras que aplicar la cizalla primero a \((2, 1)\) y luego reflejar cae en \(FS\mathbf{v} = (2, -1)\): dos puntos completamente distintos.
+Sigue al vector \(\mathbf{v} = (1, 1)\). Reflejar primero da \((1, -1)\), y luego cizallar da \(SF\mathbf{v} = (0, -1)\). Cizallar primero da \((2, 1)\), y luego reflejar da \(FS\mathbf{v} = (2, -1)\). El orden cambia el lugar donde termina el vector.
 
 [GRAPH]
 type: parametric2d
@@ -143,19 +146,19 @@ point: 0, -1 | label: \(SF\mathbf{v}\) | color: #dc2626
 point: 2, -1 | label: \(FS\mathbf{v}\) | color: #059669
 [/GRAPH]
 
-Segundo, para divisores de cero y fallo de la cancelación, toma
+Para los productos nulos y la cancelación, toma
 \[
 A = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}, \qquad
 B = \begin{bmatrix} 0 & 0 \\ 1 & 0 \end{bmatrix}, \qquad
 C = \begin{bmatrix} 0 & 0 \\ 5 & 2 \end{bmatrix}.
 \]
-Aquí \(A \neq 0\) y \(B \neq 0\), pero \(AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = 0\). Además, \(AC = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = AB\), aunque \(B \neq C\).
+Ni \(A\) ni \(B\) son cero, y sin embargo \(AB = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}\). Además \(AC = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = AB\), aunque \(B \neq C\), así que \(A\) no se puede cancelar.
 
-Tercero, desarrolla \((A + B)^2\) usando [REF: mat-algebra-laws.2 | la distributividad] con cuidado sin intercambiar factores:
+Para el binomio, desarrolla con [REF: mat-algebra-laws.2 | la distributividad] y conserva cada producto en su orden:
 \[
 (A + B)^2 = (A + B)(A + B) = A(A + B) + B(A + B) = A^2 + AB + BA + B^2.
 \]
-Únicamente cuando \(A\) y \(B\) conmutan (\(AB = BA\)) —por ejemplo, cuando \(B = c I_n\) es un múltiplo escalar de la matriz identidad— se combina \(AB + BA\) en \(2AB\).
+Los términos centrales se combinan en \(2AB\) solo cuando \(AB = BA\). Eso ocurre, por ejemplo, cuando \(B = cI_n\).
 
 [QUESTION 2]
 [ANSWER: B]
@@ -166,11 +169,14 @@ Para matrices reales \(n \times n\) arbitrarias \(A\) y \(B\), ¿cuál de las si
 (C) Si \(AB = 0\), entonces \(A = 0\) o \(B = 0\)
 (D) \((AB)^2 = A^2 B^2\)
 (E) Si \(AB = AC\) y \(A \neq 0\), entonces \(B = C\)
+[WHY]
+Desarrolla \((A + 2I_n)(A - 2I_n) = A^2 - 2A + 2A - 4I_n\). Los términos centrales se cancelan porque la identidad conmuta con toda matriz. El tentador \((A + B)(A - B)\) se desarrolla como \(A^2 - AB + BA - B^2\), y \(-AB + BA\) se anula solo cuando \(AB = BA\). El mismo problema afecta a \((AB)^2 = ABAB\). Las otras dos son [REF: scalar-pitfalls | reglas que fallan para matrices].
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: La transpuesta, productos exteriores y matrices simétricas ===
 
-Las filas y las columnas desempeñan papeles duales en el álgebra matricial. Intercambiar sus papeles produce una operación fundamental llamada transposición.
+Convertir las filas de una matriz en columnas da una matriz nueva, llamada transpuesta.
 
 [CALLOUT]
 id: transpose-def
@@ -189,19 +195,19 @@ Una matriz cuadrada \(n \times n\) \(A\) se dice:
 (2) antisimétrica si \(A^T = -A\) (es decir, \(a_{ij} = -a_{ji}\) para todos \(i, j\)).
 [/CALLOUT]
 
-Nota lo que [REF: transpose-def.2 | la antisimetría] impone sobre la diagonal principal: tomar \(i = j\) da \(a_{ii} = -a_{ii}\), de donde \(2 a_{ii} = 0\), por lo que toda entrada diagonal de una matriz antisimétrica debe ser \(0\). Por ejemplo,
+[REF: transpose-def.2 | La antisimetría] decide la diagonal. Tomar \(i = j\) da \(a_{ii} = -a_{ii}\), así que toda entrada de la diagonal debe ser \(0\). Por ejemplo,
 \[
 S = \begin{bmatrix} 3 & -2 & 5 \\ -2 & 0 & 4 \\ 5 & 4 & -1 \end{bmatrix} \quad (\text{simétrica}), \qquad
 K = \begin{bmatrix} 0 & -2 & 5 \\ 2 & 0 & -4 \\ -5 & 4 & 0 \end{bmatrix} \quad (\text{antisimétrica}).
 \]
 
-La transpuesta también nos permite escribir productos internos y productos exteriores de vectores columna con limpieza dentro de la multiplicación matricial. Si \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^n\) son vectores columna \(n \times 1\), entonces \(\mathbf{u}^T\) es un vector fila \(1 \times n\), de modo que:
+La transpuesta también permite escribir dos productos de vectores columna. Para \(\mathbf{u}, \mathbf{v} \in \mathbb{R}^n\), la fila \(\mathbf{u}^T\) tiene tamaño \(1 \times n\), así que:
 - \(\mathbf{u}^T \mathbf{v} = \sum_{k=1}^n u_k v_k\) es una matriz \(1 \times 1\) (identificada con el producto escalar \(\mathbf{u} \cdot \mathbf{v}\)).
 - \(\mathbf{u}\mathbf{v}^T\) es una matriz \(n \times n\) cuya entrada \((i, j)\) es \(u_i v_j\) (el producto exterior de \(\mathbf{u}\) y \(\mathbf{v}\)).
 
-Con esta notación, si \(A\) tiene columnas \(\mathbf{a}_1, \dots, \mathbf{a}_n \in \mathbb{R}^m\) y \(B\) tiene filas \(\mathbf{b}_1^T, \dots, \mathbf{b}_n^T\) (donde cada \(\mathbf{b}_k \in \mathbb{R}^p\) es la \(k\)-ésima columna de \(B^T\)), nuestra expansión en productos exteriores de \(AB\) de la Sección 1 se lee concisamente como \(AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{b}_k^T\).
+La suma de la Sección 1 tiene ahora una forma más corta. Si \(A\) tiene columnas \(\mathbf{a}_1, \dots, \mathbf{a}_n\) y \(B\) tiene filas \(\mathbf{b}_1^T, \dots, \mathbf{b}_n^T\), entonces \(AB = \sum_{k=1}^n \mathbf{a}_k \mathbf{b}_k^T\).
 
-¿Cómo interactúa la transposición con las sumas matriciales, los múltiplos escalares y los productos de matrices? Para sumas y escalares actúa directamente, pero para un producto \(AB\) invierte el orden de la multiplicación.
+¿Cómo se comporta la transpuesta con sumas y productos? Con sumas y escalares no hay sorpresas. Con un producto, el orden de los factores se invierte.
 
 [CALLOUT]
 id: transpose-props
@@ -216,13 +222,13 @@ Siempre que los tamaños matriciales sean compatibles y \(c \in \mathbb{R}\):
 (3) Inversión del orden para productos: \((AB)^T = B^T A^T\).
 [/CALLOUT]
 
-Demostremos [REF: transpose-props.3 | la inversión del orden] con cuidado para no olvidarla jamás. Sea \(A\) de \(m \times n\) y \(B\) de \(n \times p\). Primero revisa los tamaños: \(AB\) es \(m \times p\), así que \((AB)^T\) es \(p \times m\). Mientras tanto, \(B^T\) es \(p \times n\) y \(A^T\) es \(n \times m\), por lo que \(B^T A^T\) es \(p \times m\) (en cambio, \(A^T B^T\) ni siquiera está definida salvo que \(m = p\)). Ahora compara la entrada \((i, j)\) de ambos lados para \(1 \le i \le p\) y \(1 \le j \le m\):
+¿Por qué se invierte [REF: transpose-props.3 | el orden]? Los tamaños ya lo sugieren. Si \(A\) es \(m \times n\) y \(B\) es \(n \times p\), entonces \((AB)^T\) es \(p \times m\). También lo es \(B^T A^T\), mientras que \(A^T B^T\) ni siquiera está definido salvo que \(m = p\). Para la demostración, compara las entradas \((i, j)\):
 \[
 \bigl((AB)^T\bigr)_{ij} = (AB)_{ji} = \sum_{k=1}^n a_{jk} b_{ki} = \sum_{k=1}^n b_{ki} a_{jk} = \sum_{k=1}^n (B^T)_{ik} (A^T)_{kj} = (B^T A^T)_{ij}.
 \]
-Observa el único paso crucial en medio: \(a_{jk}\) y \(b_{ki}\) son números reales ordinarios, por lo que \(a_{jk} b_{ki} = b_{ki} a_{jk}\) conmuta escalar por escalar, permitiéndonos reconocer \((B^T)_{ik}(A^T)_{kj}\). Repetir esta regla en un producto de tres factores da \((ABC)^T = ((AB)C)^T = C^T (AB)^T = C^T B^T A^T\).
+El paso central intercambia \(a_{jk}\) y \(b_{ki}\), lo cual está permitido porque son números, no matrices. Para tres factores, aplica la regla dos veces: \((ABC)^T = C^T (AB)^T = C^T B^T A^T\).
 
-Una consecuencia inmediata y muy utilizada de [REF: transpose-props.3 | la inversión del orden] es que para cualquier matriz \(m \times n\) \(A\) (incluso rectangular), tanto \(A^T A\) (de tamaño \(n \times n\)) como \(A A^T\) (de tamaño \(m \times m\)) son automáticamente simétricas:
+Una consecuencia se usará a menudo. Para cualquier matriz \(A\) de \(m \times n\), cuadrada o no, tanto \(A^T A\) (tamaño \(n \times n\)) como \(A A^T\) (tamaño \(m \times m\)) son simétricas:
 \[
 (A^T A)^T = A^T (A^T)^T = A^T A, \qquad (A A^T)^T = (A^T)^T A^T = A A^T.
 \]
@@ -245,6 +251,9 @@ Sean \(\mathbf{u} = \begin{bmatrix} 2 \\ -1 \\ 3 \end{bmatrix}\) y \(\mathbf{v} 
 (C) \(\mathbf{u}^T \mathbf{v} = -8\) y \((\mathbf{u}\mathbf{v}^T)_{32} = -6\)
 (D) \(\mathbf{u}^T \mathbf{v} = -8\) y \((\mathbf{u}\mathbf{v}^T)_{32} = 12\)
 (E) \(\mathbf{u}^T \mathbf{v} = 12\) y \((\mathbf{u}\mathbf{v}^T)_{32} = -8\)
+[WHY]
+El primero es un producto escalar: \(\mathbf{u}^T \mathbf{v} = 2 - 4 - 6 = -8\). El segundo es una matriz \(3 \times 3\) cuya entrada \((i, j)\) es \(u_i v_j\), así que la entrada \((3, 2)\) es \(u_3 v_2 = 3 \cdot 4 = 12\). El número de fila va con \(\mathbf{u}\). Invertir los papeles da \(u_2 v_3 = (-1)(-2) = 2\), que es la entrada \((2, 3)\). El valor \(-6\) es \(u_3 v_3\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -256,6 +265,9 @@ Supón que \(A\) es una matriz \(m \times n\) y \(B\) es una matriz \(n \times n
 (C) \(B^2\)
 (D) \(A B^2 A^T\)
 (E) \(B + I_n\)
+[WHY]
+Transpón e [REF: transpose-props.3 | invierte el orden]: \((ABA^T)^T = (A^T)^T B^T A^T = A(-B)A^T = -ABA^T\). Eso es antisimetría. Con \(B^2\) el signo desaparece: \((B^2)^T = (-B)(-B) = B^2\), así que \(B^2\) y \(AB^2A^T\) son simétricas. La matriz \(B + I_n\) tiene unos en la diagonal, y una matriz antisimétrica debe tener ceros ahí.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -267,6 +279,9 @@ Supón que \(A\) es \(3 \times 4\), \(B\) es \(4 \times 2\), \(C\) es \(2 \times
 (C) \(A B C\)
 (D) \(D A B\)
 (E) \(C^T D^T\)
+[WHY]
+Escribe los tamaños uno junto a otro. Para \(B^T A^T D\) son \((2 \times 4)(4 \times 3)(3 \times 2)\): los números interiores coinciden y los exteriores dan \(2 \times 2\). El producto \(ABC\) también está definido, \((3 \times 4)(4 \times 2)(2 \times 4)\), pero su tamaño es \(3 \times 4\). Tanto \(CAB\) como \(DAB\) fallan en el primer paso, donde un \(4\) o un \(2\) se encuentra con un \(3\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -282,4 +297,7 @@ M = \begin{bmatrix} 4 & -3 \\ 7 & 2 \end{bmatrix},
 (C) \(\begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}\)
 (D) \(\begin{bmatrix} 4 & -3 \\ -3 & 2 \end{bmatrix}\)
 (E) \(\begin{bmatrix} 8 & 4 \\ 4 & 4 \end{bmatrix}\)
+[WHY]
+Transponer \(M = S + K\) da \(M^T = S - K\). Al sumar ambas, \(M + M^T = 2S\), así que \(S = \frac{1}{2}\left(\begin{bmatrix} 4 & -3 \\ 7 & 2 \end{bmatrix} + \begin{bmatrix} 4 & 7 \\ -3 & 2 \end{bmatrix}\right) = \begin{bmatrix} 4 & 2 \\ 2 & 2 \end{bmatrix}\). La entrada \(2\) es el promedio de \(-3\) y \(7\). La matriz \(\begin{bmatrix} 8 & 4 \\ 4 & 4 \end{bmatrix}\) olvida el \(\frac{1}{2}\), y \(\begin{bmatrix} 0 & -5 \\ 5 & 0 \end{bmatrix}\) es \(K\), la parte antisimétrica.
+[/WHY]
 [/BONUS]

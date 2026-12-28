@@ -1,8 +1,8 @@
 === SECTION 1: The Invertible Matrix Theorem ===
 
-Across the previous lessons, we have accumulated many seemingly different questions about a square \(n \times n\) matrix \(A\): Does \(A^{-1}\) exist? Does \(A\) reduce to \(I_n\)? Does \(A\mathbf{x} = \mathbf{0}\) have only the trivial solution? Are its columns linearly independent? Do its columns span \(\mathbb{R}^n\)? Does \(A\) have a left inverse or a right inverse? Is \(A^T\) invertible?
+We have asked many questions about a square matrix \(A\). Does \(A^{-1}\) exist? Does \(A\) reduce to \(I_n\)? Does \(A\mathbf{x} = \mathbf{0}\) have only the trivial solution? Are the columns independent? Do they span \(\mathbb{R}^n\)? Does \(A\) have a left inverse, or a right inverse? Is \(A^T\) invertible?
 
-For a rectangular matrix with \(m \neq n\), these questions split apart—columns can be independent without spanning \(\mathbb{R}^m\), or span \(\mathbb{R}^m\) without being independent. For a square \(n \times n\) matrix, something extraordinary happens: all ten of these properties collapse into a single all-or-nothing equivalence. Either every one of them holds for \(A\), or every single one of them fails.
+For a rectangular matrix, the answers can differ: its columns may be independent without spanning, or span without being independent. For a square matrix, all these questions have the same answer. If one of the properties holds, they all hold.
 
 [CALLOUT]
 id: imt-theorem
@@ -24,19 +24,19 @@ Let \(A\) be a square \(n \times n\) matrix. The following ten statements are lo
 (10) \(A^T\) is invertible.
 [/CALLOUT]
 
-Notice the scope of [REF: imt-theorem | this theorem]: later courses add further characterizations involving determinants (\(\det(A) \neq 0\)), nonzero eigenvalues, and abstract linear-map isomorphisms, but the ten computational and linear-system statements above can be proved completely right now using only row reduction, linearity, and elementary matrices.
+Later courses add more conditions to [REF: imt-theorem | this list], about determinants and eigenvalues. The ten here need only what we already have: row reduction, linearity and elementary matrices.
 
-Let us prove the full web of implications in three short chains.
+We do not have to prove each pair separately. If the implications form a loop, each statement leads to all the others. We need three short chains.
 
 Chain 1: \((1) \implies (8) \implies (4) \implies (3) \implies (2) \implies (7) \implies (1)\).
 - \((1) \implies (8)\): If \(A\) is invertible, take \(C = A^{-1}\); then \(CA = I_n\).
 - \((8) \implies (4)\): Suppose \(CA = I_n\) and \(A\mathbf{x} = \mathbf{0}\). Left-multiplying by \(C\) gives \(\mathbf{x} = I_n \mathbf{x} = (CA)\mathbf{x} = C(A\mathbf{x}) = C\mathbf{0} = \mathbf{0}\), so \(A\mathbf{x} = \mathbf{0}\) has only the trivial solution.
 - \((4) \implies (3)\): If \(A\mathbf{x} = \mathbf{0}\) has only the trivial solution, there are no free variables, so every one of the \(n\) columns of \(A\) contains a pivot; hence \(A\) has \(n\) pivot positions.
-- \((3) \implies (2)\): An \(n \times n\) matrix in RREF with \(n\) pivots has one leading \(1\) in every row and every column, moving strictly rightward down the main diagonal \((1,1), (2,2), \dots, (n,n)\), with zeros everywhere above and below each leading \(1\). That matrix is literally \(I_n\).
+- \((3) \implies (2)\): With \(n\) pivots in \(n\) rows and \(n\) columns, every row and every column of the RREF holds a leading \(1\). The leading \(1\)'s must move right at each step down, so they fill the diagonal, and everything else is \(0\). That matrix is \(I_n\).
 - \((2) \implies (7)\): Since \(\operatorname{RREF}(A) = I_n\), there exist elementary matrices \(E_1, \dots, E_k\) with \(E_k \cdots E_1 A = I_n\). Multiplying on the left by \(E_1^{-1} \cdots E_k^{-1}\) expresses \(A = E_1^{-1} \cdots E_k^{-1}\), a product of elementary matrices.
 - \((7) \implies (1)\): Every elementary matrix is invertible, and a product of invertible matrices is invertible (with inverse obtained by reversing and inverting each factor). Thus \(A\) is invertible.
 
-That single loop already proves \((1), (2), (3), (4), (7), (8)\) are all equivalent.
+This loop shows that \((1), (2), (3), (4), (7)\) and \((8)\) are equivalent.
 
 Chain 2: Connecting \((1), (6), (5), (9)\) back into the loop.
 - \((1) \implies (6) \implies (5)\): If \(A\) is invertible, \(\mathbf{x} = A^{-1}\mathbf{b}\) is the unique solution of \(A\mathbf{x} = \mathbf{b}\) for every \(\mathbf{b} \in \mathbb{R}^n\), so in particular \(A\mathbf{x} = \mathbf{b}\) is always consistent.
@@ -48,11 +48,11 @@ Chain 2: Connecting \((1), (6), (5), (9)\) back into the loop.
 whose bottom row is \(\begin{bmatrix} 0 & \cdots & 0 & \mid & 1 \end{bmatrix}\). Therefore \(A\mathbf{x} = \mathbf{b}\) is inconsistent, so (5) fails.
 
 Chain 3: \((1) \iff (10)\).
-We already proved in the previous lesson that if \(A\) is invertible then \(A^T\) is invertible with \((A^T)^{-1} = (A^{-1})^T\). Conversely, if \(A^T\) is invertible, applying the exact same fact to \(A^T\) shows \((A^T)^T = A\) is invertible.
+The previous lesson showed that if \(A\) is invertible, so is \(A^T\), with \((A^T)^{-1} = (A^{-1})^T\). Applying the same fact to \(A^T\) gives the other direction, because \((A^T)^T = A\).
 
-Every single implication is now complete.
+All ten statements are now connected.
 
-Geometrically in \(\mathbb{R}^2\), the equivalence between [REF: imt-theorem.4 | column independence (4)] and [REF: imt-theorem.5 | column span (5)] is immediately visible. Compare the invertible matrix \(A_1 = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}\) with the singular matrix \(A_2 = \begin{bmatrix} 2 & -1 \\ 1 & -0.5 \end{bmatrix}\). For \(A_1\), the two non-collinear columns are independent and span all of \(\mathbb{R}^2\), reaching \(\mathbf{b} = (1, 3)\) uniquely as \(1\mathbf{a}_1 + 1\mathbf{a}_2\). The moment the second column becomes parallel to the first (as in \(A_2\)), independence and spanning break at the exact same instant: the columns collapse onto the single line \(x_2 = \frac{1}{2} x_1\), leaving \(\mathbf{b} = (1, 3)\) completely unreachable while producing nontrivial dependence \(\mathbf{a}_1 + 2\mathbf{a}_2 = \mathbf{0}\).
+In \(\mathbb{R}^2\) we can see why [REF: imt-theorem.4 | independence] and [REF: imt-theorem.5 | spanning] go together. The columns of \(A_1 = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}\) point in different directions. They are independent, and they reach every point of the plane in exactly one way: for example, \((1, 3) = \mathbf{a}_1 + \mathbf{a}_2\). In \(A_2 = \begin{bmatrix} 2 & -1 \\ 1 & -0.5 \end{bmatrix}\) the second column is parallel to the first. That one change breaks both properties. The columns are dependent, \(\mathbf{a}_1 + 2\mathbf{a}_2 = \mathbf{0}\), and they reach only the line \(x_2 = \frac{1}{2} x_1\), which misses \((1, 3)\).
 
 [GRAPH]
 type: parametric2d
@@ -79,11 +79,14 @@ Let \(A\) be a \(4 \times 4\) matrix, and suppose that for one particular vector
 (C) \(A^T\) is invertible even though \(A\) is not
 (D) \(A\) has a right inverse \(D\) satisfying \(AD = I_4\), but no left inverse
 (E) \(A\) must be the \(4 \times 4\) zero matrix
+[WHY]
+If \(A\) were invertible, \(A\mathbf{x} = \mathbf{b}_0\) would have exactly one solution. It has two, so \(A\) is singular and every condition in [REF: imt-theorem | the theorem] fails, including consistency for every right side. So some \(\mathbf{c}\) has no solution. That does not say every nonzero \(\mathbf{c}\) fails: if \(\mathbf{b}_0 \neq \mathbf{0}\), it is a nonzero vector that does have solutions. For a square matrix, a right inverse and \(A^T\) being invertible fail together with the rest.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: One-sided inverses and products of square matrices ===
 
-Look closely at [REF: imt-theorem.8 | condition (8)] and [REF: imt-theorem.9 | condition (9)] of the Invertible Matrix Theorem. They deliver one of the biggest time-saving payoffs in matrix algebra:
+Conditions [REF: imt-theorem.8 | (8)] and [REF: imt-theorem.9 | (9)] save a lot of work. The definition of inverse asks for two products, but for square matrices one is enough:
 
 [CALLOUT]
 id: one-sided-square
@@ -96,13 +99,13 @@ Let \(A\) and \(B\) be square \(n \times n\) matrices.
 (2) If \(AB\) is invertible, then both square factors \(A\) and \(B\) are individually invertible.
 [/CALLOUT]
 
-Let us verify both parts right from [REF: imt-theorem | the Invertible Matrix Theorem].
+Both parts come straight from [REF: imt-theorem | the theorem].
 - For [REF: one-sided-square.1 | part (1)]: if \(BA = I_n\), then \(A\) has a left inverse, so by [REF: imt-theorem.8 | (8) \(\implies\) (1)], \(A\) is invertible. Right-multiplying \(BA = I_n\) by \(A^{-1}\) then yields \(B = B(A A^{-1}) = (BA)A^{-1} = I_n A^{-1} = A^{-1}\). Hence \(AB = A A^{-1} = I_n\) automatically.
 - For [REF: one-sided-square.2 | part (2)]: suppose \(AB\) is invertible, and set \(M = (AB)^{-1}\). Then:
   - \((AB)M = I_n \implies A(BM) = I_n\), so \(A\) has a right inverse \(BM\), hence \(A\) is invertible.
   - \(M(AB) = I_n \implies (MA)B = I_n\), so \(B\) has a left inverse \(MA\), hence \(B\) is invertible.
 
-Never apply [REF: one-sided-square | this corollary] to non-square (rectangular) matrices. Here is a concrete counterexample showing why squareness is essential. Take
+[REF: one-sided-square | This result] is false for rectangular matrices. Take
 \[
 A = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix} \quad (2 \times 3), \qquad
 D = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix} \quad (3 \times 2).
@@ -111,11 +114,11 @@ Multiplying in one order gives
 \[
 AD = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = I_2,
 \]
-so \(A\) does have a right inverse \(D\) (and therefore \(A\mathbf{x} = \mathbf{b}\) is consistent for every \(\mathbf{b} \in \mathbb{R}^2\)). Yet reversing the order gives
+so \(D\) is a right inverse of \(A\), and \(A\mathbf{x} = \mathbf{b}\) is consistent for every \(\mathbf{b} \in \mathbb{R}^2\). In the other order,
 \[
 DA = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix} \neq I_3.
 \]
-In fact, \(A\) cannot have any left inverse \(C\) (of size \(3 \times 2\)): the nonzero vector \(\mathbf{v} = \begin{bmatrix} -2 \\ 1 \\ 1 \end{bmatrix}\) satisfies \(A\mathbf{v} = \mathbf{0}\), so if \(CA = I_3\) existed we would get \(\mathbf{v} = I_3 \mathbf{v} = C(A\mathbf{v}) = C\mathbf{0} = \mathbf{0}\), a contradiction.
+No other matrix can serve as a left inverse either. The vector \(\mathbf{v} = \begin{bmatrix} -2 \\ 1 \\ 1 \end{bmatrix}\) satisfies \(A\mathbf{v} = \mathbf{0}\). If some \(C\) had \(CA = I_3\), then \(\mathbf{v} = C(A\mathbf{v}) = C\mathbf{0} = \mathbf{0}\), which is false.
 
 [QUESTION 2]
 [ANSWER: A]
@@ -126,6 +129,9 @@ Suppose \(A\), \(B\), and \(C\) are square \(n \times n\) matrices satisfying \(
 (C) \(A\) and \(C\) are invertible, but \(B\) may be singular
 (D) \(A\) and \(B\) must commute (\(AB = BA\))
 (E) \(A\), \(B\), and \(C\) must all be diagonal matrices
+[WHY]
+Group the product as \(A(BC) = I_n\). By [REF: one-sided-square.1 | the one-sided result], \(BC\) is the inverse of \(A\), so \((BC)A = I_n\) too. Regroup: \(B(CA) = I_n\), and therefore \(B^{-1} = CA\). Reading \(B^{-1} = AC\) from the original equation keeps the letters in the order they were written, but it is \(CA\) that ends up next to \(B\). Commuting is never needed.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -142,11 +148,14 @@ Notice that \(AD = I_2\). Which statement is true?
 (C) \(A\mathbf{x} = \mathbf{0}\) has only the trivial solution \(\mathbf{x} = \mathbf{0}\)
 (D) \(A\mathbf{x} = \mathbf{b}\) has a unique solution for every \(\mathbf{b} \in \mathbb{R}^2\)
 (E) \(D\mathbf{y} = \mathbf{c}\) is consistent for every \(\mathbf{c} \in \mathbb{R}^3\)
+[WHY]
+Given \(\mathbf{b}\), take \(\mathbf{x} = D\mathbf{b}\). Then \(A\mathbf{x} = (AD)\mathbf{b} = \mathbf{b}\), so the system is always consistent. But \(A\) has three columns and only two pivots, so \(A\mathbf{x} = \mathbf{0}\) has nontrivial solutions such as \((-2, 1, 1)\). That rules out uniqueness and any left inverse. Concluding \(DA = I_3\) from \(AD = I_2\) uses [REF: one-sided-square | a rule for square matrices], and these are not square.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Choosing the fastest invertibility test ===
 
-In practice, [REF: imt-theorem | the Invertible Matrix Theorem] lets you pick whichever criterion answers a problem in the fewest steps rather than blindly running full Gauss-Jordan inversion on \([A \mid I_n]\).
+[REF: imt-theorem | The theorem] gives you ten ways to test invertibility. Use the one that fits what you know. Reducing \([A \mid I_n]\) all the way is rarely the shortest.
 
 [TABLE]
 Given information about \(n \times n\) matrix \(A\) | Fastest IMT criterion to apply | Verdict
@@ -157,11 +166,11 @@ An algebraic identity like \(A(A^2 + 3I_n) = I_n\) is known | One-sided inverse 
 Upper- or lower-triangular matrix | Pivot count along the diagonal (criterion (3)) | Invertible iff every diagonal entry is nonzero
 [/TABLE]
 
-Let us apply the fastest-test mindset to a concrete parameter problem: for which values of \(k\) is
+Here is a problem with a parameter. For which values of \(k\) is
 \[
 M = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 4 & k \end{bmatrix}
 \]
-invertible? Instead of computing \(M^{-1}\), simply reduce \(M\) to REF and count pivots.
+invertible? There is no need to compute \(M^{-1}\). Reduce \(M\) to REF and count pivots:
 \[
 \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 3 \\ 1 & 4 & k \end{bmatrix}
 \xrightarrow{\substack{R_2 \leftarrow R_2 - 2 R_1 \\ R_3 \leftarrow R_3 - R_1}}
@@ -169,9 +178,9 @@ invertible? Instead of computing \(M^{-1}\), simply reduce \(M\) to REF and coun
 \xrightarrow{R_3 \leftarrow R_3 - 2 R_2}
 \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & k - 3 \end{bmatrix}.
 \]
-The matrix has \(3\) pivot positions if and only if \(k - 3 \neq 0\), i.e., \(k \neq 3\). By [REF: imt-theorem.3 | criterion (3)], \(M\) is invertible for all \(k \neq 3\) and singular when \(k = 3\). Notice we never touched \(I_3\) or the backward elimination phase.
+There are three pivots exactly when \(k - 3 \neq 0\). By [REF: imt-theorem.3 | condition (3)], \(M\) is invertible for every \(k \neq 3\) and singular for \(k = 3\). The backward phase was not needed.
 
-Be careful not to jump to a conclusion too early during elimination: if a zero appears on the diagonal in an intermediate step, check the entries below it in the same column before declaring the matrix singular—a row swap might bring a nonzero pivot right into place.
+A zero on the diagonal in the middle of the work does not mean that the matrix is singular. Look at the entries below it first: if one is nonzero, a row swap brings it into place.
 
 [QUESTION 4]
 [ANSWER: C]
@@ -186,6 +195,9 @@ invertible?
 (C) All real numbers \(k \neq -2\)
 (D) Only \(k = -2\)
 (E) All real numbers \(k\)
+[WHY]
+Subtracting \(2R_1\) from \(R_2\) gives \(\begin{bmatrix} 0 & 0 & k + 2 \end{bmatrix}\). The zero in the middle is not a problem: swap with \(R_3 = \begin{bmatrix} 0 & 1 & 2 \end{bmatrix}\), and the pivots are \(1\), \(1\) and \(k + 2\). The matrix is invertible exactly when \(k \neq -2\). Calling it singular for every \(k\) stops at that zero without looking below it. The value \(2\) comes from computing \(k - 2\) instead of \(k - 2(-1)\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -197,6 +209,9 @@ Suppose \(A\), \(B\), and \(C\) are square \(n \times n\) matrices such that \(A
 (C) \(A\) and \(C\) are singular, and \(B\) is invertible
 (D) \(B\) is invertible, while either \(A\) or \(C\) (or both) could be invertible
 (E) All three matrices \(A\), \(B\), and \(C\) must be singular
+[WHY]
+Since \(AB\) is invertible, [REF: one-sided-square.2 | both factors] are: \(A\) and \(B\) are invertible. If \(C\) were invertible too, \(AC\) would be a product of invertible matrices, and so invertible. It is singular, so \(C\) is singular. It may seem that the blame for \(AC\) could fall on either factor, but the first product has already cleared \(A\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -208,4 +223,7 @@ Suppose \(A\) is a \(3 \times 3\) matrix such that the homogeneous equation \(A^
 (C) The columns of \(A\) span \(\mathbb{R}^3\)
 (D) \(A + I_3\) is invertible
 (E) \(A^2\) is invertible
+[WHY]
+The condition says that \(A^T\) is invertible, so \(A\) is too, and [REF: imt-theorem | the theorem] gives unique solutions, elementary factors and spanning columns. Also \(A^2\) is a product of invertible matrices. Sums are different. If \(A = -I_3\), then \(A\) is invertible, but \(A + I_3 = 0\) is not. Nothing in the theorem says anything about adding matrices.
+[/WHY]
 [/BONUS]
