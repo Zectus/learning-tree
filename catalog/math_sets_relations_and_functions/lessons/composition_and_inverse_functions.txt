@@ -1,6 +1,6 @@
 === SECTION 1: Function composition, associativity, and non-commutativity ===
 
-Functions rarely act in isolation: we routinely feed the output of one function directly into the input of a second function, building pipelines from simpler maps. Set-theoretically, this chaining operation is function composition.
+We often feed the output of one function into another, building a longer process out of simpler steps. This operation is called composition.
 
 [CALLOUT]
 id: composition-def
@@ -16,9 +16,9 @@ Let \(f : A \to B\) and \(g : B \to C\) be functions such that the codomain of \
 
 Read the order carefully: in \(g \circ f\), the right-hand function \(f\) acts first, taking \(a \in A\) to \(f(a) \in B\), and the left-hand function \(g\) acts second, taking \(f(a) \in B\) to \(g(f(a)) \in C\). (This matches the relation composition convention \(S \circ R\) from our earlier study of binary relations.)
 
-Notice the domain-codomain compatibility requirement: for \(g \circ f\) to be defined as a function \(A \to C\), every output of \(f\) must be a valid input to \(g\), which is guaranteed by matching \(\operatorname{codomain}(f) = \operatorname{domain}(g) = B\). (More generally, if \(f : A \to B_1\) and \(g : B_2 \to C\) with \(\operatorname{im}(f) \subseteq B_2\), the formula \(g(f(a))\) still makes sense, though in strict typed notation we match \(B_1 = B_2\) first—for instance by composing with the inclusion map \(B_1 \hookrightarrow B_2\).)
+For \(g \circ f\) to be defined as a function \(A \to C\), every output of \(f\) must be a valid input for \(g\). Asking that \(\operatorname{codomain}(f) = \operatorname{domain}(g) = B\) guarantees this. (If \(f : A \to B_1\) and \(g : B_2 \to C\) with \(\operatorname{im}(f) \subseteq B_2\), the formula \(g(f(a))\) still makes sense; to fit the definition, we first regard \(f\) as a function into \(B_2\).)
 
-Two basic algebraic laws govern composition—and one familiar arithmetic law fails.
+Composition obeys two familiar laws of arithmetic and breaks a third.
 
 [CALLOUT]
 id: composition-laws
@@ -59,6 +59,9 @@ Let \(f : \mathbb{Z} \to \mathbb{N}\) be defined by \(f(n) = n^2\), let \(g : \m
 (C) \((h \circ g \circ f)(-2) = \frac{3}{5}\), and \(h \circ g \circ f\) has domain \(\mathbb{Z}\) and codomain \(\mathbb{R}\)
 (D) \((g \circ h \circ f)(-2)\) is defined and equals \(\frac{3}{5}\)
 (E) \((h \circ g \circ f)(-2) = \frac{3}{5}\), and \(h \circ g \circ f\) has domain \(\mathbb{N}\) and codomain \(\mathbb{Q}\)
+[WHY]
+Work from the right: \(f(-2) = 4\), then \(g(4) = \frac{4}{5}\), then \(h(\frac{4}{5}) = \frac{8}{5} - 1 = \frac{3}{5}\). The composite starts where \(f\) starts, at \(\mathbb{Z}\), and ends where \(h\) ends, at \(\mathbb{R}\). One option has the right value but gives \(\mathbb{N}\) and \(\mathbb{Q}\), which are the middle stops. And \(g \circ h\) is not defined here, since \(h\) lands in \(\mathbb{R}\) while \(g\) takes only natural numbers.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: How injectivity and surjectivity interact with composition ===
@@ -67,7 +70,7 @@ Suppose we chain two functions \(f : A \to B\) and \(g : B \to C\) into \(g \cir
 - Forward direction: if \(f\) and \(g\) are injective (or surjective, or bijective), does \(g \circ f\) inherit that property?
 - Backward direction: if the composite \(g \circ f\) is injective (or surjective), what must be true about \(f\) and \(g\) individually?
 
-The backward direction carries a notorious asymmetry: injectivity of \(g \circ f\) constrains the inner map \(f\), whereas surjectivity of \(g \circ f\) constrains the outer map \(g\).
+The backward direction is not symmetric: if \(g \circ f\) is injective, we learn something about the inner map \(f\); if \(g \circ f\) is surjective, we learn something about the outer map \(g\).
 
 [CALLOUT]
 id: comp-inj-surj
@@ -84,7 +87,7 @@ Let \(f : A \to B\) and \(g : B \to C\) be functions.
 (5) If \(g \circ f\) is surjective, then \(g\) must be surjective (but \(f\) need not be surjective).
 [/CALLOUT]
 
-Let us prove every positive claim and construct sharp counterexamples for the two negative remarks.
+We prove each claim and give one counterexample that covers both "need not be" remarks.
 
 Proof of (1): Assume \(f\) and \(g\) are injective. Let \(a_1, a_2 \in A\) satisfy \((g \circ f)(a_1) = (g \circ f)(a_2)\), i.e., \(g(f(a_1)) = g(f(a_2))\). Since \(g\) is injective, \(f(a_1) = f(a_2)\). Since \(f\) is injective, \(a_1 = a_2\). Hence \(g \circ f\) is injective.
 
@@ -114,6 +117,9 @@ Let \(f : A \to B\) and \(g : B \to C\) be functions. Suppose that \(g \circ f\)
 (C) \(g\) is bijective, while \(f\) must be surjective but need not be injective
 (D) \(f\) is injective and \(g\) is surjective, but neither is forced to be bijective
 (E) \(A\), \(B\), and \(C\) must all be finite sets
+[WHY]
+Since \(g \circ f\) is injective, [REF: comp-inj-surj.4 | \(f\) is injective]; it is also surjective by hypothesis, so \(f\) is bijective and has an inverse. Then \(g = (g \circ f) \circ f^{-1}\) is a composition of bijections, so \(g\) is bijective too. Without the extra hypothesis, \(g\) could collide at points that \(f\) never visits; a surjective \(f\) leaves no such points.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Two-sided inverses and the bijection characterization ===
@@ -133,13 +139,13 @@ g \circ f = \operatorname{id}_A \qquad \text{and} \qquad f \circ g = \operatorna
 Explicitly, \(g(f(a)) = a\) for all \(a \in A\), and \(f(g(b)) = b\) for all \(b \in B\). If such a \(g\) exists, we say \(f\) is invertible.
 [/CALLOUT]
 
-Before asking when an inverse exists, let us prove that if a two-sided inverse exists, it is unique—and notice how easily [REF: composition-laws | associativity and identity laws] do the work. Suppose \(g_1 : B \to A\) and \(g_2 : B \to A\) are both two-sided inverses of \(f\). Then
+If a two-sided inverse exists, it is unique, and [REF: composition-laws | the associativity and identity laws] are all we need to see it. Suppose \(g_1 : B \to A\) and \(g_2 : B \to A\) are both two-sided inverses of \(f\). Then
 \[
 g_1 = g_1 \circ \operatorname{id}_B = g_1 \circ (f \circ g_2) = (g_1 \circ f) \circ g_2 = \operatorname{id}_A \circ g_2 = g_2.
 \]
 Because the two-sided inverse is unique whenever it exists, we may denote it unambiguously by \(f^{-1} : B \to A\). (Be careful not to confuse this inverse function \(f^{-1} : B \to A\) with the set-valued preimage operation \(f^{-1}(T)\) from earlier lessons; when \(f\) is invertible, the two agree via \(f^{-1}(\{b\}) = \{f^{-1}(b)\}\).)
 
-Now we prove the central theorem linking invertibility and bijections.
+When does an inverse exist? Exactly when \(f\) is a bijection.
 
 [CALLOUT]
 id: inverse-bijection-thm
@@ -175,7 +181,7 @@ Proof of (3): We know \(g \circ f\) is bijective by [REF: comp-inj-surj.3 | comp
 \]
 Why does the order reverse? To undo "put on socks (\(f\)), then put on shoes (\(g\))," you must first take off shoes (\(g^{-1}\)), then take off socks (\(f^{-1}\)).
 
-Geometrically, for a real bijection \(f : A \to B\) with \(A, B \subseteq \mathbb{R}\), the graph of \(f^{-1}\) is obtained by swapping coordinates \((a, b) \leftrightarrow (b, a)\)—reflecting the graph of \(f\) across the diagonal line \(y = x\). Drag the slider \(a\) below for the bijection \(f : [0, \infty) \to [0, \infty)\), \(f(x) = x^2\), and its inverse \(f^{-1}(x) = \sqrt{x}\), watching the paired points \((a, a^2)\) and \((a^2, a)\) reflect across \(y = x\).
+For a real bijection \(f : A \to B\) with \(A, B \subseteq \mathbb{R}\), the graph of \(f^{-1}\) is obtained by swapping coordinates \((a, b) \leftrightarrow (b, a)\), which reflects the graph of \(f\) across the line \(y = x\). In the graph below, \(f : [0, \infty) \to [0, \infty)\) is \(f(x) = x^2\) and its inverse is \(f^{-1}(x) = \sqrt{x}\). Drag the slider \(a\) to see the points \((a, a^2)\) and \((a^2, a)\) stay mirror images of each other.
 
 [GRAPH]
 type: function2d
@@ -203,11 +209,14 @@ Let \(f : \mathbb{R} \to \mathbb{R}\) be \(f(x) = 2x - 3\) and let \(g : \mathbb
 (C) \(15\)
 (D) \(\frac{5}{2}\)
 (E) \(126\)
+[WHY]
+Undo the last step first: \(g(y) = 9\) means \(y^3 = 8\), so \(y = 2\). Then \(f(x) = 2\) means \(2x = 5\), so \(x = \frac{5}{2}\). A check: \(2 \cdot \frac{5}{2} - 3 = 2\) and \(2^3 + 1 = 9\). Skipping the cube root and solving \(2x - 3 = 8\) gives \(\frac{11}{2}\), and \(15\) is \(f(9)\), which goes forward instead of back.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: One-sided inverses — left inverses and right inverses ===
 
-What if a function \(f : A \to B\) is injective but not surjective, or surjective but not injective? Then it cannot have a two-sided inverse, yet we can still undo it from one side.
+A function that is injective but not surjective, or surjective but not injective, has no two-sided inverse. It can still be undone from one side.
 
 [CALLOUT]
 id: one-sided-inverse-def
@@ -221,7 +230,7 @@ Let \(f : A \to B\) be a function.
 (2) A function \(s : B \to A\) is a right inverse (or section) of \(f\) if \(f \circ s = \operatorname{id}_B\).
 [/CALLOUT]
 
-Look how cleanly one-sided inverses characterize injectivity and surjectivity:
+Each kind of one-sided inverse corresponds to one of the two properties:
 
 [CALLOUT]
 id: one-sided-inverse-thm
@@ -236,7 +245,7 @@ Let \(f : A \to B\) be a function.
 (3) Compatibility: if \(f\) has both a left inverse \(r : B \to A\) and a right inverse \(s : B \to A\), then \(r = s\), and this common function is the unique two-sided inverse \(f^{-1}\).
 [/CALLOUT]
 
-Let us examine all three parts carefully, including the edge case \(A = \emptyset\) and the role of choice.
+We prove the three parts, paying attention to the case \(A = \emptyset\) and to where a choice is made.
 
 Proof of (1):
 - (\(\implies\)): If \(r \circ f = \operatorname{id}_A\), then \(r \circ f\) is injective, so by [REF: comp-inj-surj.4 | our composition theorem], \(f\) is injective. (This direction does not even need \(A \ne \emptyset\).)
@@ -247,7 +256,7 @@ Proof of (1):
 
 Why did we require \(A \ne \emptyset\) in (1)? If \(A = \emptyset\) and \(B \ne \emptyset\), the empty function \(f : \emptyset \to B\) is vacuously injective, yet no function \(r : B \to \emptyset\) exists at all.
 
-Notice also that when \(f\) is injective but not surjective (and \(A\) has at least two elements), the left inverse \(r\) is not unique: you are free to assign any element of \(A\) to each missed element \(b \in B \setminus \operatorname{im}(f)\). For example, take the doubling map \(f : \mathbb{Z} \to \mathbb{Z}\) defined by \(f(n) = 2n\). It is injective (not surjective). Both
+When \(f\) is injective but not surjective (and \(A\) has at least two elements), the left inverse \(r\) is not unique: each missed element \(b \in B \setminus \operatorname{im}(f)\) can be sent to any element of \(A\). For example, the doubling map \(f : \mathbb{Z} \to \mathbb{Z}\), \(f(n) = 2n\), is injective and not surjective. Both
 \[
 r_1(m) = \begin{cases} m/2 & \text{if } m \text{ is even}, \\ 0 & \text{if } m \text{ is odd} \end{cases}
 \qquad\text{and}\qquad
@@ -259,7 +268,7 @@ Proof of (2):
 - (\(\implies\)): If \(f \circ s = \operatorname{id}_B\), then \(f \circ s\) is surjective, so by [REF: comp-inj-surj.5 | our composition theorem], \(f\) is surjective.
 - (\(\Longleftarrow\)): Assume \(f : A \to B\) is surjective. Then for every \(b \in B\), the preimage fiber \(f^{-1}(\{b\})\) is nonempty. To build a right inverse \(s : B \to A\), we must select one element \(s(b) \in f^{-1}(\{b\})\) for each \(b \in B\). Once chosen, \(f(s(b)) = b\) holds automatically for all \(b \in B\), giving \(f \circ s = \operatorname{id}_B\).
 
-Pause on that selection step. For concrete domains like \(\mathbb{R}\) or \(\mathbb{N}\), we can usually write down an explicit rule that picks one preimage per fiber without ambiguity:
+The selection step deserves a closer look. For familiar domains like \(\mathbb{R}\) or \(\mathbb{N}\), we can usually write an explicit rule that picks one preimage per fiber:
 - For the surjective map \(f : \mathbb{R} \to [0, \infty)\) given by \(f(x) = x^2\), every fiber \(f^{-1}(\{y\}) = \{-\sqrt{y}, \sqrt{y}\}\) is nonempty, and we have explicit right inverses \(s_1(y) = \sqrt{y}\), \(s_2(y) = -\sqrt{y}\), and even piecewise choices such as \(s_3(y) = \sqrt{y}\) for \(y \in \mathbb{Q} \cap [0, \infty)\) and \(s_3(y) = -\sqrt{y}\) for irrational \(y > 0\).
 - For an arbitrary surjection \(f : A \to B\) between completely unstructured infinite sets, however, there may be no explicit formula to pick one element simultaneously from infinitely many nonempty fibers \(f^{-1}(\{b\})\). Guaranteeing that such a selection function \(s\) exists in full generality relies on a set-theoretic choice principle (the Axiom of Choice).
 
@@ -267,7 +276,7 @@ Finally, proof of (3): If \(r \circ f = \operatorname{id}_A\) and \(f \circ s = 
 \[
 r = r \circ \operatorname{id}_B = r \circ (f \circ s) = (r \circ f) \circ s = \operatorname{id}_A \circ s = s.
 \]
-So the moment both a left inverse and a right inverse exist, they collapse into the exact same unique two-sided inverse.
+So once both a left inverse and a right inverse exist, they are the same function, and it is the two-sided inverse.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -278,6 +287,9 @@ Consider the function \(f : \mathbb{Z} \to \mathbb{N}\) defined by \(f(n) = |n|\
 (C) \(f\) has infinitely many left inverses, and no right inverse
 (D) \(f\) has a two-sided inverse because \(f(k) = k\) for all \(k \in \mathbb{N}\)
 (E) \(f\) has neither a left inverse nor a right inverse
+[WHY]
+A right inverse must pick, for each \(k\), a number with absolute value \(k\). For every \(k \ge 1\) there are two choices, \(k\) or \(-k\), made independently, so there are infinitely many. There is no left inverse, because \(f(1) = f(-1)\): no function of the output can tell which one went in. The rule \(s(k) = k\) is only the most natural choice, not the only one.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -289,6 +301,9 @@ Let \(f : A \to B\) be a function, where \(A\) has at least two elements. Suppos
 (C) \(A\) and \(B\) must be finite
 (D) \(f\) is injective, but \(B \setminus \operatorname{im}(f)\) can be any finite set
 (E) \(f\) must be bijective (so \(r\) is also its right inverse)
+[WHY]
+Having a left inverse makes \(f\) injective. If some \(b \in B\) were missed by \(f\), we could send \(b\) to either of two different elements of \(A\) and get two left inverses. So uniqueness forces \(B \setminus \operatorname{im}(f) = \emptyset\), and \(f\) is bijective. Even one missed element is too many, since \(A\) has at least two possible values for it.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -304,6 +319,9 @@ Which property of \(f\) is equivalent to \(f\) being left-cancelable?
 (C) \(f\) is injective
 (D) \(f\) is constant
 (E) \(A\) is nonempty
+[WHY]
+If \(f\) is injective, \(f(g_1(x)) = f(g_2(x))\) gives \(g_1(x) = g_2(x)\) for every \(x\), so \(f\) can be cancelled. Conversely, if \(f(a_1) = f(a_2)\), let \(X\) have one point and let \(g_1, g_2\) send it to \(a_1\) and \(a_2\); cancelling gives \(a_1 = a_2\). Surjectivity is the property needed to cancel on the other side, in \(g_1 \circ f = g_2 \circ f\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -315,4 +333,7 @@ Suppose \(f : A \to A\) is a function satisfying \(f \circ f = f\) (an idempoten
 (C) \(f\) must be bijective, so \(f^{-1} = f\)
 (D) If \(f\) is surjective then \(f = \operatorname{id}_A\), but \(f\) can be injective without equaling \(\operatorname{id}_A\)
 (E) \(\operatorname{im}(f)\) can contain at most one element
+[WHY]
+If \(y = f(x)\), then \(f(y) = f(f(x)) = f(x) = y\), so points of the image do not move. If \(f\) is surjective, every point is in the image, so \(f = \operatorname{id}_A\). If \(f\) is injective, \(f(f(a)) = f(a)\) gives \(f(a) = a\), again the identity. The option that lets \(f\) be injective without being the identity misses this second argument, and the floor function shows \(f\) need not be the identity in general.
+[/WHY]
 [/BONUS]

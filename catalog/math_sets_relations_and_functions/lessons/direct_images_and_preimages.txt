@@ -1,6 +1,6 @@
 === SECTION 1: Lifting a function from elements to subsets ===
 
-A function \(f : A \to B\) maps individual elements of \(A\) to individual elements of \(B\). In almost every branch of mathematics, however, we need to push entire subsets of \(A\) forward through \(f\), or pull entire subsets of \(B\) backward through \(f\). In analysis, continuity is defined by pulling open sets backward; in algebra, kernels are pullbacks of the identity element; in probability, events are pullbacks of numerical intervals. These two subset-level operations are the direct image and the preimage.
+A function \(f : A \to B\) sends individual elements of \(A\) to individual elements of \(B\). Often we need to do the same with whole subsets: push a subset of \(A\) forward through \(f\), or pull a subset of \(B\) backward. Solving an inequality such as \(0 \le f(x) \le 3\), for example, means pulling the interval \([0, 3]\) backward. These two operations are the direct image and the preimage.
 
 [CALLOUT]
 id: image-preimage-def
@@ -20,11 +20,11 @@ f^{-1}(T) = \{x \in A : f(x) \in T\}.
 \]
 [/CALLOUT]
 
-Read the two membership equivalences carefully, because every proof in this lesson flows directly from them:
+Every proof in this lesson starts from one of these two membership tests:
 - For any \(y \in B\) and \(S \subseteq A\): \(y \in f(S) \iff \exists x \in S,\; f(x) = y\).
 - For any \(x \in A\) and \(T \subseteq B\): \(x \in f^{-1}(T) \iff f(x) \in T\).
 
-Notice two immediate special cases. Taking \(S = A\) gives \(f(A) = \operatorname{im}(f)\), the image (range) of \(f\); taking \(S = \emptyset\) gives \(f(\emptyset) = \emptyset\). On the preimage side, taking \(T = B\) gives \(f^{-1}(B) = A\) (every \(x \in A\) satisfies \(f(x) \in B\)), while \(f^{-1}(\emptyset) = \emptyset\). Even more importantly, \(f^{-1}(T)\) can be empty for a nonempty subset \(T \subseteq B\): specifically, \(f^{-1}(T) = \emptyset\) whenever \(T\) misses \(\operatorname{im}(f)\) completely (\(T \cap \operatorname{im}(f) = \emptyset\)).
+Some special cases follow at once. Taking \(S = A\) gives \(f(A) = \operatorname{im}(f)\), the image (range) of \(f\), and \(S = \emptyset\) gives \(f(\emptyset) = \emptyset\). For preimages, \(T = B\) gives \(f^{-1}(B) = A\), since every \(x \in A\) satisfies \(f(x) \in B\), and \(f^{-1}(\emptyset) = \emptyset\). But \(f^{-1}(T)\) can be empty even when \(T\) is not: this happens exactly when \(T\) misses the image, \(T \cap \operatorname{im}(f) = \emptyset\).
 
 [CALLOUT]
 id: preimage-not-inverse
@@ -68,7 +68,7 @@ point: -1, 0 | color: #dc2626
 point: 1, 0 | color: #dc2626
 [/GRAPH]
 
-Be careful when finding \(f(S)\) for a non-monotonic function. It is not enough to plug in the endpoints of an interval \(S\). For the same function \(f(x) = x^2 - 1\), take \(S = [-1, 2]\). The endpoints give \(f(-1) = 0\) and \(f(2) = 3\), which might tempt you to guess \([0, 3]\). Yet \(0 \in [-1, 2]\) gives \(f(0) = -1\), the true minimum on \(S\), so \(f([-1, 2]) = [-1, 3]\). Always track all values \(f(x)\) attained as \(x\) ranges over \(S\).
+Endpoints are not enough when \(f\) goes down and up. For the same function \(f(x) = x^2 - 1\), take \(S = [-1, 2]\). The endpoints give \(f(-1) = 0\) and \(f(2) = 3\), which suggests \([0, 3]\). But \(0 \in [-1, 2]\) gives \(f(0) = -1\), the minimum on \(S\), so \(f([-1, 2]) = [-1, 3]\). To find \(f(S)\), follow all the values \(f(x)\) as \(x\) runs over \(S\).
 
 [QUESTION 1]
 [ANSWER: C]
@@ -79,15 +79,18 @@ Let \(f : \mathbb{R} \to \mathbb{R}\) be defined by \(f(x) = (x - 1)^2\). What a
 (C) \(f([-1, 2]) = [0, 4]\) and \(f^{-1}([1, 9]) = [-2, 0] \cup [2, 4]\)
 (D) \(f([-1, 2]) = [1, 4]\) and \(f^{-1}([1, 9]) = [-2, 0] \cup [2, 4]\)
 (E) \(f([-1, 2]) = [0, 1]\) and \(f^{-1}([1, 9]) = [-3, -1] \cup [1, 3]\)
+[WHY]
+On \([-1, 2]\) the parabola falls from \(f(-1) = 4\) to its minimum \(f(1) = 0\) and rises to \(f(2) = 1\), so the image is \([0, 4]\); using only the endpoints would give \([1, 4]\) and miss the minimum. For the preimage, \(1 \le (x - 1)^2 \le 9\) means \(1 \le |x - 1| \le 3\), which gives \([2, 4]\) on the right of \(1\) and \([-2, 0]\) on the left. Keeping only \([2, 4]\) forgets the negative values of \(x - 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Preimages preserve all set operations ===
 
-A remarkable asymmetry separates preimages from direct images: preimages commute with every set operation—arbitrary unions, arbitrary intersections, set differences, and complements—for every function \(f : A \to B\), with zero extra assumptions on \(f\). Why? Look back at [REF: image-preimage-def.2 | the membership test for a preimage]:
+Preimages behave better than direct images: for every function \(f : A \to B\), with no extra assumptions, they respect arbitrary unions, arbitrary intersections, set differences, and complements. The reason is in [REF: image-preimage-def.2 | the membership test for a preimage]:
 \[
 x \in f^{-1}(T) \iff f(x) \in T.
 \]
-No new quantifier appears. Testing whether \(x\) belongs to a preimage simply tests whether the single element \(f(x)\) satisfies the set condition in \(B\). Consequently, every logical connective (\(\exists\), \(\forall\), \(\land\), \(\lor\), \(\neg\)) passes straight through \(f^{-1}\) without distortion.
+No new quantifier appears. To test whether \(x\) belongs to a preimage, we test the single element \(f(x)\) in \(B\). So any statement built from "and", "or", "not", "for all" and "there exists" about \(f(x)\) becomes the same statement about \(x\).
 
 [CALLOUT]
 id: preimage-algebra
@@ -104,7 +107,7 @@ Let \(f : A \to B\) be any function, let \(T, T_1, T_2 \subseteq B\), and let \(
 (5) Complements: \(f^{-1}(T^c) = \bigl(f^{-1}(T)\bigr)^c\) (where \(T^c = B \setminus T\) and \((f^{-1}(T))^c = A \setminus f^{-1}(T)\)).
 [/CALLOUT]
 
-Let us write out the element-chasing proofs of (2), (3), and (4) so the quantifier mechanics are completely transparent.
+Here are the element-chasing proofs of (2), (3), and (4), with every quantifier written out.
 
 Proof of (2): Let \(x \in A\) be arbitrary. Then
 \[
@@ -116,7 +119,7 @@ x \in f^{-1}\!\left(\bigcup_{i \in I} T_i\right)
 &\iff x \in \bigcup_{i \in I} f^{-1}(T_i).
 \end{aligned}
 \]
-Because every step is a biconditional (\(\iff\)), extensionality gives equality directly in a single chain.
+Every step is a biconditional (\(\iff\)), so extensionality gives equality in one chain.
 
 Proof of (3): Let \(x \in A\) be arbitrary. Then
 \[
@@ -142,7 +145,7 @@ x \in f^{-1}(T_1 \setminus T_2)
 \]
 [REF: preimage-algebra.5 | Part (5)] is immediate from (4) by taking \(T_1 = B\) and \(T_2 = T\), since \(f^{-1}(B) = A\). [REF: preimage-algebra.1 | Part (1)] is just as short: if \(T_1 \subseteq T_2\) and \(x \in f^{-1}(T_1)\), then \(f(x) \in T_1 \subseteq T_2\), so \(x \in f^{-1}(T_2)\).
 
-Why are these identities so useful in practice? Often computing \(f^{-1}(T_i)\) separately for each \(i\) is messy, whereas combining the \(T_i\) first inside \(B\) collapses the problem to a single elementary equation. For instance, if \(f(x) = \sin(\pi x)\) and \(T_n = [1/n, 1]\) for \(n \in \mathbb{Z}^+\), finding each \(f^{-1}(T_n)\) requires inverse sine intervals, but [REF: preimage-algebra.2 | the union law] says
+These identities save work: instead of computing each \(f^{-1}(T_i)\), we can combine the \(T_i\) first inside \(B\) and solve one problem. For instance, if \(f(x) = \sin(\pi x)\) and \(T_n = [1/n, 1]\) for \(n \in \mathbb{Z}^+\), finding each \(f^{-1}(T_n)\) requires inverse sines, but [REF: preimage-algebra.2 | the union law] says
 \[
 \bigcup_{n=1}^{\infty} f^{-1}\!\left(\left[\frac{1}{n}, 1\right]\right) = f^{-1}\!\left(\bigcup_{n=1}^{\infty} \left[\frac{1}{n}, 1\right]\right) = f^{-1}((0, 1]) = \{x \in \mathbb{R} : \sin(\pi x) > 0\},
 \]
@@ -157,17 +160,20 @@ Let \(f : \mathbb{R} \to \mathbb{R}\) be defined by \(f(x) = x^2 - 4\), and for 
 (C) \(\{2\}\)
 (D) \(\{-2, 2\}\)
 (E) \([-2, 2]\)
+[WHY]
+By [REF: preimage-algebra.3 | the intersection law], first intersect the \(T_n\): the only number in every \((-1/n, 1/n)\) is \(0\). So the set is \(f^{-1}(\{0\})\), the solutions of \(x^2 - 4 = 0\), which are \(-2\) and \(2\). Answering \(\{0\}\) stops in \(B\) and forgets to pull back, and \(\{2\}\) loses the negative root.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Direct images — exact on unions, one-sided on intersections ===
 
-Now try the exact same element-chasing on direct images. Recall [REF: image-preimage-def.1 | the membership equivalence for a direct image]:
+Now try the same with direct images. Recall [REF: image-preimage-def.1 | the membership test for a direct image]:
 \[
 y \in f(S) \iff \exists x \in S,\; f(x) = y.
 \]
-Here an existential quantifier \(\exists x\) is introduced. How does \(\exists x\) interact with another existential quantifier (from a union) versus a universal quantifier (from an intersection)?
-- Two existential quantifiers commute freely: \(\exists x\, \exists i\) is logically equivalent to \(\exists i\, \exists x\). Therefore direct images preserve arbitrary unions with exact equality.
-- An existential quantifier and a universal quantifier do not commute: \(\exists x\, \forall i\) implies \(\forall i\, \exists x\) (one single \(x\) that works for all \(i\) certainly supplies an \(x\) for each \(i\)), but \(\forall i\, \exists x\) does not imply \(\exists x\, \forall i\) (different indices \(i\) may use different witnesses \(x_i\) that all happen to share the same output \(y\)). Therefore direct images give only a one-sided inclusion for intersections.
+Here a quantifier \(\exists x\) does appear. What happens when it meets the existential quantifier of a union, or the universal quantifier of an intersection?
+- Two existential quantifiers can be swapped: \(\exists x \exists i\) is equivalent to \(\exists i \exists x\). So direct images preserve arbitrary unions, with equality.
+- An existential and a universal quantifier cannot. \(\exists x \forall i\) implies \(\forall i \exists x\), because one \(x\) that works for all \(i\) works for each of them. But \(\forall i \exists x\) does not imply \(\exists x \forall i\): different indices \(i\) may use different elements \(x_i\) that happen to share the output \(y\). So for intersections we get only one inclusion.
 
 [CALLOUT]
 id: direct-image-algebra
@@ -189,7 +195,7 @@ f\!\left(\bigcap_{i \in I} S_i\right) \subseteq \bigcap_{i \in I} f(S_i).
 In general, the reverse inclusion \(\bigcap_{i \in I} f(S_i) \subseteq f(\bigcap_{i \in I} S_i)\) fails.
 [/CALLOUT]
 
-Let us prove (2) and (3) explicitly and then build a minimal counterexample to the reverse of (3).
+We prove (2) and (3), and then look for the smallest counterexample to the reverse of (3).
 
 Proof of (2): Let \(y \in B\) be arbitrary. Then
 \[
@@ -203,7 +209,7 @@ y \in f\!\left(\bigcup_{i \in I} S_i\right)
 \end{aligned}
 \]
 
-Proof of (3): Let \(y \in f\bigl(\bigcap_{i \in I} S_i\bigr)\). Then there exists one element \(x \in \bigcap_{i \in I} S_i\) such that \(f(x) = y\). Since \(x \in \bigcap_{i \in I} S_i\), we have \(x \in S_i\) for every \(i \in I\). Hence for every \(i \in I\), \(y = f(x) \in f(S_i)\), which means \(y \in \bigcap_{i \in I} f(S_i)\). (Notice how cleanly monotonicity also proves (3): for every \(j \in I\), \(\bigcap_{i \in I} S_i \subseteq S_j\), so \(f(\bigcap_{i \in I} S_i) \subseteq f(S_j)\) for all \(j \in I\), hence \(f(\bigcap_{i \in I} S_i) \subseteq \bigcap_{j \in I} f(S_j)\).)
+Proof of (3): Let \(y \in f(\bigcap_{i \in I} S_i)\). Then there is one element \(x \in \bigcap_{i \in I} S_i\) with \(f(x) = y\). This \(x\) lies in \(S_i\) for every \(i \in I\), so \(y = f(x) \in f(S_i)\) for every \(i \in I\), which means \(y \in \bigcap_{i \in I} f(S_i)\). (Monotonicity gives another proof: for every \(j \in I\), \(\bigcap_{i \in I} S_i \subseteq S_j\), so \(f(\bigcap_{i \in I} S_i) \subseteq f(S_j)\), and therefore \(f(\bigcap_{i \in I} S_i) \subseteq \bigcap_{j \in I} f(S_j)\).)
 
 Where does the reverse inclusion fail? Whenever two distinct inputs \(x_1 \in S_1\) and \(x_2 \in S_2\) collide at the same output \(f(x_1) = f(x_2) = y\). Take \(f : \mathbb{R} \to \mathbb{R}\) given by \(f(x) = x^2\), with \(S_1 = \{-1\}\) and \(S_2 = \{1\}\):
 - \(S_1 \cap S_2 = \emptyset\), so \(f(S_1 \cap S_2) = f(\emptyset) = \emptyset\).
@@ -212,7 +218,7 @@ Thus \(f(S_1 \cap S_2) = \emptyset \subsetneq \{1\} = f(S_1) \cap f(S_2)\).
 
 Even when \(S_1\) and \(S_2\) overlap, strict inclusion still occurs: with \(f(x) = x^2\), \(S_1 = [-2, 0]\), and \(S_2 = [0, 2]\), we get \(S_1 \cap S_2 = \{0\}\), so \(f(S_1 \cap S_2) = \{0\}\), whereas \(f(S_1) \cap f(S_2) = [0, 4] \cap [0, 4] = [0, 4]\).
 
-Let us summarize the comparison we have established so far across unions, intersections, and monotonicity:
+Here is the comparison so far for monotonicity, unions, and intersections:
 
 [TABLE]
 Operation | Preimage \(f^{-1}\) on subsets of \(B\) | Direct image \(f\) on subsets of \(A\)
@@ -222,7 +228,7 @@ Arbitrary intersection | \(f^{-1}(\bigcap_{i \in I} T_i) = \bigcap_{i \in I} f^{
 Empty set | \(f^{-1}(\emptyset) = \emptyset\) (also \(f^{-1}(T) = \emptyset\) if \(T \cap \operatorname{im}(f) = \emptyset\)) | \(f(\emptyset) = \emptyset\) (and \(f(S) = \emptyset \iff S = \emptyset\))
 [/TABLE]
 
-What about set difference under direct images—comparing \(f(S_1 \setminus S_2)\) with \(f(S_1) \setminus f(S_2)\)? Element chasing (and testing a small colliding example like \(f(x) = x^2\)) settles which inclusion holds in general.
+What about set difference? To compare \(f(S_1 \setminus S_2)\) with \(f(S_1) \setminus f(S_2)\), chase an element in each direction, and test a small example with a collision, such as \(f(x) = x^2\).
 
 [QUESTION 3]
 [ANSWER: C]
@@ -233,11 +239,14 @@ Let \(f : A \to B\) be an arbitrary function and let \(S_1, S_2 \subseteq A\). W
 (C) \(f(S_1) \setminus f(S_2) \subseteq f(S_1 \setminus S_2)\) always holds, while the reverse inclusion can fail
 (D) Neither \(f(S_1 \setminus S_2) \subseteq f(S_1) \setminus f(S_2)\) nor \(f(S_1) \setminus f(S_2) \subseteq f(S_1 \setminus S_2)\) holds in general
 (E) \(f(S_1 \setminus S_2) = f(S_1) \setminus f(S_2)\) holds whenever \(S_2 \subseteq S_1\)
+[WHY]
+Let \(y \in f(S_1) \setminus f(S_2)\). Then \(y = f(x)\) with \(x \in S_1\), and \(x \notin S_2\), since otherwise \(y\) would be in \(f(S_2)\). So \(y \in f(S_1 \setminus S_2)\). The other inclusion fails when an element that stays collides with one that is removed: for \(f(x) = x^2\), \(S_1 = \{-1, 1\}\), \(S_2 = \{1\}\), we get \(f(S_1 \setminus S_2) = \{1\}\) but \(f(S_1) \setminus f(S_2) = \emptyset\). There \(S_2 \subseteq S_1\), so that condition does not help either.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Round trips — pushing forward and pulling back ===
 
-What happens when we apply \(f\) and \(f^{-1}\) one after the other? Starting with \(S \subseteq A\), we can push forward to \(f(S) \subseteq B\) and pull back to \(f^{-1}(f(S)) \subseteq A\). Starting with \(T \subseteq B\), we can pull back to \(f^{-1}(T) \subseteq A\) and push forward to \(f(f^{-1}(T)) \subseteq B\). Neither round trip returns the original subset in general—instead, they point in opposite inclusion directions.
+What happens when we apply \(f\) and \(f^{-1}\) one after the other? Starting with \(S \subseteq A\), we can push forward to \(f(S) \subseteq B\) and pull back to \(f^{-1}(f(S)) \subseteq A\). Starting with \(T \subseteq B\), we can pull back to \(f^{-1}(T) \subseteq A\) and push forward to \(f(f^{-1}(T)) \subseteq B\). In general neither round trip returns the original subset: the first can add elements and the second can lose them.
 
 [CALLOUT]
 id: round-trip-inclusions
@@ -258,11 +267,11 @@ f\bigl(f^{-1}(T)\bigr) \subseteq T.
 More precisely, \(f\bigl(f^{-1}(T)\bigr) = T \cap \operatorname{im}(f)\).
 [/CALLOUT]
 
-Let us prove both parts directly by element chasing, and see why the exact equality in (2) is even more informative than the inclusion alone.
+Both parts follow by element chasing. The equality in (2) also says exactly what is lost.
 
 Proof of (1): Let \(x \in S\). By definition of direct image, \(f(x) \in f(S)\). By [REF: image-preimage-def.2 | definition of preimage], \(f(x) \in f(S)\) means precisely that \(x \in f^{-1}(f(S))\). Thus \(S \subseteq f^{-1}(f(S))\).
 
-Why can \(f^{-1}(f(S))\) be strictly larger than \(S\)? Because pulling back \(f(S)\) collects every input in \(A\) whose output lands in \(f(S)\)—including outsiders \(x' \in A \setminus S\) that happen to collide with some \(x \in S\) (i.e., \(f(x') = f(x)\)). On \(f : \mathbb{R} \to \mathbb{R}\) with \(f(x) = x^2\), take \(S = [0, 2]\). Pushing forward gives \(f([0, 2]) = [0, 4]\); pulling back gives \(f^{-1}([0, 4]) = [-2, 2] \supsetneq [0, 2]\). Every negative number in \([-2, 0)\) was dragged into the pullback because its square matched the square of a point in \(S\).
+Why can \(f^{-1}(f(S))\) be strictly larger than \(S\)? Pulling back \(f(S)\) collects every input in \(A\) whose output lands in \(f(S)\), including elements \(x' \in A \setminus S\) that share their output with some \(x \in S\). For \(f : \mathbb{R} \to \mathbb{R}\) with \(f(x) = x^2\), take \(S = [0, 2]\). Pushing forward gives \(f([0, 2]) = [0, 4]\); pulling back gives \(f^{-1}([0, 4]) = [-2, 2] \supsetneq [0, 2]\). The numbers in \([-2, 0)\) come in because their squares match squares of points in \(S\).
 
 Proof of (2): We prove \(f(f^{-1}(T)) = T \cap \operatorname{im}(f)\) directly (from which \(f(f^{-1}(T)) \subseteq T\) follows immediately):
 - (\(\subseteq\)): Let \(y \in f(f^{-1}(T))\). Then \(y = f(x)\) for some \(x \in f^{-1}(T)\). Since \(x \in A\), we have \(y = f(x) \in \operatorname{im}(f)\); since \(x \in f^{-1}(T)\), we have \(y = f(x) \in T\). Hence \(y \in T \cap \operatorname{im}(f)\).
@@ -270,10 +279,10 @@ Proof of (2): We prove \(f(f^{-1}(T)) = T \cap \operatorname{im}(f)\) directly (
 
 Why can \(f(f^{-1}(T))\) be strictly smaller than \(T\)? Because any element of \(T\) that lies outside \(\operatorname{im}(f)\) has no preimage at all, so it is lost on the pullback and cannot be recovered on the push-forward. On \(f : \mathbb{R} \to \mathbb{R}\) with \(f(x) = x^2\), take \(T = [-1, 4]\). Pulling back gives \(f^{-1}([-1, 4]) = [-2, 2]\) (the negative values in \([-1, 0)\) have no real square roots); pushing forward gives \(f([-2, 2]) = [0, 4] \subsetneq [-1, 4]\).
 
-Notice the clean structural symmetry between the two failures:
+So each inclusion can fail to be an equality for its own reason:
 - \(S \subseteq f^{-1}(f(S))\) becomes strict when distinct inputs collide (the failure of one-to-oneness).
 - \(f(f^{-1}(T)) \subseteq T\) becomes strict when outputs in \(B\) are missed by \(f\) (the failure of ontoness).
-In the next lesson, we will turn these two observations into exact biconditional characterizations of injectivity and surjectivity.
+The next lesson turns these two observations into exact descriptions of injectivity and surjectivity.
 
 [QUESTION 4]
 [ANSWER: B]
@@ -284,6 +293,9 @@ Define \(f : \mathbb{Z} \to \mathbb{Z}\) by setting \(f(n)\) equal to the remain
 (C) \(f^{-1}(f(S)) = \{n \in \mathbb{Z} : n \equiv 1 \text{ or } 2 \pmod{4}\}\) and \(f(f^{-1}(T)) = \{1, 5\}\)
 (D) \(f^{-1}(f(S)) = \{1, 2, 5, 6\}\) and \(f(f^{-1}(T)) = \{1\}\)
 (E) \(f^{-1}(f(S)) = \{n \in \mathbb{Z} : n \equiv 1 \text{ or } 2 \pmod{4}\}\) and \(f(f^{-1}(T)) = \emptyset\)
+[WHY]
+\(f(S) = \{1, 2\}\), and pulling back collects every integer with remainder \(1\) or \(2\), not only those near \(S\): for instance \(-3\) and \(9\) have remainder \(1\). For \(T\), no input has output \(5\), so \(f^{-1}(T)\) is the integers with remainder \(1\), and pushing forward gives \(\{1\}\). This is [REF: round-trip-inclusions.2 | \(T \cap \operatorname{im}(f)\)]. Answering \(\{1, 5\}\) assumes the trip always comes back complete.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -295,6 +307,9 @@ Let \(f : A \to B\) be any function, and let \(S \subseteq A\) and \(T \subseteq
 (C) \(f(S) \cap f(A \setminus f^{-1}(T))\)
 (D) \(T \setminus f(S)\)
 (E) \(f(S)\) whenever \(T \ne \emptyset\)
+[WHY]
+\(y \in f(S \cap f^{-1}(T))\) means \(y = f(x)\) with \(x \in S\) and \(f(x) \in T\). The second condition is just \(y \in T\), so \(y \in f(S) \cap T\), and the steps reverse. Intersections usually give only one inclusion for direct images, but here membership in \(f^{-1}(T)\) depends only on the output, so a collision cannot cause trouble.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -306,6 +321,9 @@ Let \(f : A \to B\) be any function, \(S \subseteq A\), and \(T \subseteq B\). C
 (C) \(f^{-1}(f(f^{-1}(T))) = f^{-1}(T)\) always holds, but \(f(f^{-1}(f(S))) \supsetneq f(S)\) can occur
 (D) Both \(f\bigl(f^{-1}(f(S))\bigr) = f(S)\) and \(f^{-1}\bigl(f(f^{-1}(T))\bigr) = f^{-1}(T)\) always hold
 (E) Neither equality holds unless \(f(A) = B\)
+[WHY]
+Use [REF: round-trip-inclusions.2 | \(f(f^{-1}(T)) = T \cap \operatorname{im}(f)\)]. With \(T = f(S)\), already inside the image, nothing is lost, so \(f(f^{-1}(f(S))) = f(S)\). For the other, \(f^{-1}(T \cap \operatorname{im}(f)) = f^{-1}(T) \cap A = f^{-1}(T)\). A single round trip may change the set, which makes strict inclusions look plausible, but the first pass already makes all the change there is.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -317,4 +335,7 @@ Let \(f : \mathbb{R} \to \mathbb{R}\) be defined by \(f(x) = \lfloor x \rfloor\)
 (C) \(f\bigl(\bigcap_{n=1}^{\infty} S_n\bigr) = \{0\}\) and \(\bigcap_{n=1}^{\infty} f(S_n) = \{0, 1\}\)
 (D) \(f\bigl(\bigcap_{n=1}^{\infty} S_n\bigr) = \emptyset\) and \(\bigcap_{n=1}^{\infty} f(S_n) = \{0, 1\}\)
 (E) \(f\bigl(\bigcap_{n=1}^{\infty} S_n\bigr) = \emptyset\) and \(\bigcap_{n=1}^{\infty} f(S_n) = \{0\}\)
+[WHY]
+No positive number is below every \(1/n\), so \(\bigcap S_n = \emptyset\) and its image is \(\emptyset\). On the other side, each \(S_n\) is a nonempty part of \((0, 1)\), where the floor is \(0\), so every \(f(S_n) = \{0\}\) and the intersection is \(\{0\}\). This is the strict case of [REF: direct-image-algebra.3 | the one-sided inclusion]: each \(S_n\) reaches \(0\) with some element, but no single element works for all \(n\).
+[/WHY]
 [/BONUS]

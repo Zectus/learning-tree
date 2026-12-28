@@ -2,7 +2,7 @@
 
 Elementary set algebra combines two sets \(A\) and \(B\)—or by repetition, any finite number \(A_1, A_2, \dots, A_k\). In analysis, topology, and probability, however, we routinely take the union or intersection of infinitely many sets at once: for instance, shrinking intervals \((-1/n, 1/n)\) for every positive integer \(n\), or a collection of intervals indexed by every real number \(t > 0\). To handle finite, countably infinite, and uncountable collections in a single unified framework, we index the sets by an arbitrary index set \(I\).
 
-An indexed family of sets is a collection \(\{A_i\}_{i \in I}\) (also written \((A_i)_{i \in I}\)) that assigns to each index \(i \in I\) a set \(A_i\). Notice that different indices are allowed to name the same set: for example, with \(I = \mathbb{Z}\), the family \(A_n = \{n^2\}\) has \(A_{-2} = A_2 = \{4\}\). What matters is that each \(i \in I\) specifies a set \(A_i\).
+An indexed family of sets is a collection \(\{A_i\}_{i \in I}\) (also written \((A_i)_{i \in I}\)) that assigns to each index \(i \in I\) a set \(A_i\). Different indices may name the same set: with \(I = \mathbb{Z}\), the family \(A_n = \{n^2\}\) has \(A_{-2} = A_2 = \{4\}\). All that is required is that each \(i \in I\) specifies one set \(A_i\).
 
 How do we generalize union and intersection from two sets to an arbitrary indexed family? For two sets, \(x \in A_1 \cup A_2\) means \(x\) belongs to at least one of the two sets, while \(x \in A_1 \cap A_2\) means \(x\) belongs to both sets. Replacing "at least one" by an existential quantifier (\(\exists\)) and "all" by a universal quantifier (\(\forall\)) gives the general definition.
 
@@ -26,13 +26,13 @@ Let \(\{A_i\}_{i \in I}\) be an indexed family of subsets of a fixed ambient uni
 
 When the index set is \(I = \{1, 2, \dots, n\}\), we often write \(\bigcup_{i=1}^n A_i\) and \(\bigcap_{i=1}^n A_i\); when \(I = \mathbb{Z}^+ = \{1, 2, 3, \dots\}\), we write \(\bigcup_{n=1}^\infty A_n\) and \(\bigcap_{n=1}^\infty A_n\). Do not mistake the symbol \(\infty\) for an element of the index set. There is no set "\(A_\infty\)" in the family: the notation \(\bigcup_{n=1}^\infty A_n\) simply means \(\bigcup_{n \in \mathbb{Z}^+} A_n\), so \(x \in \bigcup_{n=1}^\infty A_n\) means there exists a finite positive integer \(n \ge 1\) such that \(x \in A_n\).
 
-The direct translation into quantifiers immediately tells us how to prove or refute membership in an arbitrary union or intersection:
+Read as quantifiers, the definitions tell us how to prove or refute membership in an arbitrary union or intersection:
 - To prove \(x \in \bigcup_{i \in I} A_i\): exhibit one specific index \(i_0 \in I\) for which \(x \in A_{i_0}\).
 - To prove \(x \notin \bigcup_{i \in I} A_i\): show that for every \(i \in I\), \(x \notin A_i\).
 - To prove \(x \in \bigcap_{i \in I} A_i\): let \(i \in I\) be arbitrary and show \(x \in A_i\).
 - To prove \(x \notin \bigcap_{i \in I} A_i\): exhibit one specific index \(i_0 \in I\) for which \(x \notin A_{i_0}\).
 
-What happens in the edge case where the index set itself is empty, \(I = \emptyset\)? We do not need to guess; the quantifier definitions in [REF: arbitrary-union-inter | the definition above] determine the answer automatically.
+What happens when the index set itself is empty, \(I = \emptyset\)? There is no need for a special convention: the quantifiers in [REF: arbitrary-union-inter | the definition above] already decide the answer.
 
 [CALLOUT]
 id: empty-index-set
@@ -46,7 +46,7 @@ Let \(\{A_i\}_{i \in I}\) be a family of subsets of a fixed ambient universe \(U
 (2) Empty intersection (inside \(U\)): \(\bigcap_{i \in \emptyset} A_i = \{x \in U : \forall i \in \emptyset,\, x \in A_i\} = U\), because for every \(x \in U\) the universal statement \(\forall i,\,(i \in \emptyset \implies x \in A_i)\) is vacuously true.
 [/CALLOUT]
 
-Why is \(\bigcap_{i \in \emptyset} A_i = U\) sensible rather than paradoxical? Think about shrinking a set by intersecting with more and more constraints: starting from all of \(U\), every additional set \(A_i\) you intersect with can only restrict the elements further. When you impose zero constraints (\(I = \emptyset\)), no elements of \(U\) are eliminated, so every element of \(U\) remains. Just as adding zero numbers gives the additive identity \(0\) and multiplying zero numbers gives the multiplicative identity \(1\), taking the union of zero sets gives the union identity \(\emptyset\), and taking the intersection of zero subsets of \(U\) gives the intersection identity \(U\). Note that this also explains why an ambient universe \(U\) is required to make the empty intersection well-defined: without specifying \(U\), there is no "universal set of everything."
+Why is \(\bigcap_{i \in \emptyset} A_i = U\) reasonable? Start from all of \(U\): each set \(A_i\) you intersect with is a condition that can only remove elements. With zero conditions nothing is removed, so all of \(U\) remains. In the same way, adding zero numbers gives \(0\) and multiplying zero numbers gives \(1\): an empty operation returns the element that changes nothing, which is \(\emptyset\) for unions and \(U\) for intersections. This is also why the universe \(U\) must be fixed first; there is no "set of everything" to fall back on.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -57,13 +57,16 @@ For each \(i \in I = \{2, 3, 4, \dots\}\), define \(A_i = \{n \in \mathbb{Z}^+ :
 (C) \(\mathbb{Z}^+ \setminus \{1\}\)
 (D) The set of all prime numbers
 (E) \(\mathbb{Z}^+\)
+[WHY]
+Every integer \(n \ge 2\) is a multiple of itself, so \(n \in A_n\) and \(n\) is in the union. The number \(1\) is a multiple of no \(i \ge 2\), so it is in none of the sets. The union is therefore \(\mathbb{Z}^+ \setminus \{1\}\). Answering with the primes goes wrong because a composite number such as \(4\) also lies in some \(A_i\): \(4 \in A_2\) and \(4 \in A_4\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Infinite families of real intervals and boundary behavior ===
 
-Finite unions of open intervals are open, and finite intersections of open intervals are open. Infinite operations shatter that comfort: an infinite intersection of open intervals can collapse to a single closed point (or to \(\emptyset\)), and an infinite union of closed intervals can form an open interval. Watching how boundary points behave under infinite unions and intersections is one of the most important skills in mathematics.
+When finitely many open intervals are intersected, the result is an open interval or empty. With infinitely many this can fail: an intersection of open intervals can collapse to a single point (or to \(\emptyset\)), and a union of closed intervals can turn out to be open. The question to ask each time is what happens to the boundary points.
 
-Let us compute three canonical infinite families of real intervals rigorously by double inclusion, using the Archimedean property of \(\mathbb{R}\) (for every real number \(x > 0\), there exists \(n \in \mathbb{Z}^+\) such that \(1/n < x\), or equivalently \(n > 1/x\)).
+We compute three such families by double inclusion, using the Archimedean property of \(\mathbb{R}\): for every real number \(x > 0\), there exists \(n \in \mathbb{Z}^+\) such that \(1/n < x\), or equivalently \(n > 1/x\).
 
 Example 1: Consider \(I_n = (-1/n, 1/n)\) for \(n \in \mathbb{Z}^+\). We claim
 \[
@@ -72,7 +75,7 @@ Example 1: Consider \(I_n = (-1/n, 1/n)\) for \(n \in \mathbb{Z}^+\). We claim
 - Inclusion \(\{0\} \subseteq \bigcap_{n=1}^\infty (-1/n, 1/n)\): For every \(n \in \mathbb{Z}^+\), we have \(-1/n < 0 < 1/n\), so \(0 \in (-1/n, 1/n)\). Hence \(0\) belongs to the intersection.
 - Inclusion \(\bigcap_{n=1}^\infty (-1/n, 1/n) \subseteq \{0\}\): We prove the contrapositive—if \(x \in \mathbb{R}\) and \(x \ne 0\), then \(x \notin \bigcap_{n=1}^\infty (-1/n, 1/n)\). Since \(x \ne 0\), we have \(|x| > 0\). Choose a positive integer \(n_0\) such that \(n_0 > 1/|x|\) (for instance, any integer strictly larger than \(1/|x|\)). Then \(1/n_0 < |x|\), so \(x \notin (-1/n_0, 1/n_0)\). Because we found one index \(n_0 \in \mathbb{Z}^+\) whose interval excludes \(x\), we conclude \(x \notin \bigcap_{n=1}^\infty (-1/n, 1/n)\).
 
-Notice how a single point \(\{0\}\) survives even though every interval \((-1/n, 1/n)\) is open and shrinks toward zero length. Now shift the left endpoint from \(-1/n\) to \(0\).
+The point \(0\) survives because it lies strictly inside every interval; every other point is eventually left outside. Now shift the left endpoint from \(-1/n\) to \(0\), so that \(0\) is no longer inside.
 
 Example 2: Consider \(J_n = (0, 1/n)\) for \(n \in \mathbb{Z}^+\). We claim
 \[
@@ -90,7 +93,7 @@ Example 3: Consider the expanding closed intervals \(K_n = [1/n, 1 - 1/n]\) for 
 - Inclusion \(\bigcup_{n=2}^\infty [1/n, 1 - 1/n] \subseteq (0, 1)\): Let \(x \in \bigcup_{n=2}^\infty [1/n, 1 - 1/n]\). Then there exists some \(n \ge 2\) such that \(1/n \le x \le 1 - 1/n\). Since \(0 < 1/n\) and \(1 - 1/n < 1\), we have \(0 < x < 1\), so \(x \in (0, 1)\).
 - Inclusion \((0, 1) \subseteq \bigcup_{n=2}^\infty [1/n, 1 - 1/n]\): Let \(x \in (0, 1)\). Then both \(x > 0\) and \(1 - x > 0\). Let \(d = \min(x, 1 - x) > 0\), which is the distance from \(x\) to the nearer endpoint of \((0, 1)\). Choose an integer \(n_0 \ge 2\) such that \(1/n_0 < d\). Then \(1/n_0 < x\) and \(1/n_0 < 1 - x\) (which rearranges to \(x < 1 - 1/n_0\)). Hence \(x \in [1/n_0, 1 - 1/n_0]\), so \(x \in \bigcup_{n=2}^\infty [1/n, 1 - 1/n]\).
 
-In the graph below, drag the slider \(n\) to watch the closed interval \([1/n, 1 - 1/n]\) grow inside the open target \((0, 1)\) and simultaneously watch the shrinking open interval \((-1/n, 1/n)\) squeeze onto \(0\). Because a finite plot cannot distinguish an open endpoint from a closed endpoint visually without extra conventions, the vertical markers show the boundary locations while the definitions above specify which endpoints are included.
+In the graph below, drag the slider \(n\): the closed interval \([1/n, 1 - 1/n]\) grows inside \((0, 1)\) while the open interval \((-1/n, 1/n)\) shrinks onto \(0\). A plot cannot show whether an endpoint is included, so the vertical markers only locate the boundaries; the definitions above say which endpoints belong.
 
 [GRAPH]
 type: function2d
@@ -109,7 +112,7 @@ point: 0, 0.7 | label: \(0\) | color: #16a34a
 slider: n | range: 2, 20 | init: 3 | step: 1
 [/GRAPH]
 
-Notice the contrast at the endpoints of Example 3: \(0\) never enters \([1/n, 1 - 1/n]\) for any finite \(n\), because \(0 < 1/n\) for every \(n \ge 2\). To enter an infinite union, an element must appear at some finite stage \(n_0\); merely being approached in the limit does not put an element into the union.
+In Example 3, \(0\) never enters \([1/n, 1 - 1/n]\) for any \(n\), because \(0 < 1/n\) for every \(n \ge 2\). To belong to an infinite union, an element must already belong to the set at some finite stage \(n_0\); being approached in the limit is not enough.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -120,11 +123,14 @@ For each positive integer \(n \in \mathbb{Z}^+\), let \(A_n = [-1/n, 2 + 1/n)\) 
 (C) \([0, 2)\) and \((0, 3]\)
 (D) \((0, 2]\) and \([0, 3)\)
 (E) \(\emptyset\) and \((0, 3)\)
+[WHY]
+Check the endpoints one at a time. Since \(-1/n \le 0\) and \(2 < 2 + 1/n\) for every \(n\), both \(0\) and \(2\) lie in all the \(A_n\), and anything outside \([0, 2]\) is eventually excluded. In the union, \(0\) is never in \((1/n, 3 - 1/n]\) and neither is \(3\), since \(3 - 1/n < 3\). The round bracket in \(2 + 1/n)\) and the square one in \(3 - 1/n]\) do not carry over: they belong to each stage, not to the limit.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Generalized De Morgan's laws and distributivity ===
 
-Now we lift the core Boolean set identities from pairs of sets to arbitrary indexed families \(\{A_i\}_{i \in I}\). The proofs use the exact same element-chasing strategy as before, powered by two fundamental rules of first-order logic:
+The Boolean identities also hold for arbitrary indexed families \(\{A_i\}_{i \in I}\). The proofs use the same element chasing as before, together with two rules about quantifiers:
 - Quantifier negation: \(\lnot(\exists i \in I,\, P(i)) \iff \forall i \in I,\, \lnot P(i)\), and \(\lnot(\forall i \in I,\, P(i)) \iff \exists i \in I,\, \lnot P(i)\).
 - Pulling a quantifier-free statement across a quantifier: when \(Q\) does not depend on \(i\),
 \[
@@ -171,7 +177,7 @@ Now let us prove the second distributive law in [REF: generalized-laws.2 | gener
 - Forward inclusion \(\subseteq\): Let \(x \in B \cup \bigl(\bigcap_{i \in I} A_i\bigr)\). Then \(x \in B\) or \(x \in \bigcap_{i \in I} A_i\). To show \(x \in \bigcap_{i \in I} (B \cup A_i)\), let \(i \in I\) be arbitrary. If \(x \in B\), then \(x \in B \cup A_i\). If \(x \in \bigcap_{i \in I} A_i\), then in particular \(x \in A_i\), so again \(x \in B \cup A_i\). Since \(i \in I\) was arbitrary, \(x \in \bigcap_{i \in I} (B \cup A_i)\).
 - Reverse inclusion \(\supseteq\): Let \(x \in \bigcap_{i \in I} (B \cup A_i)\). We want to show \(x \in B\) or \(x \in \bigcap_{i \in I} A_i\). If \(x \in B\), we are immediately done. Otherwise, assume \(x \notin B\). Let \(i \in I\) be arbitrary. Because \(x \in \bigcap_{j \in I} (B \cup A_j)\), we have \(x \in B \cup A_i\). Since \(x \notin B\), this forces \(x \in A_i\). As \(i \in I\) was arbitrary, \(x \in \bigcap_{i \in I} A_i\), and hence \(x \in B \cup \bigl(\bigcap_{i \in I} A_i\bigr)\).
 
-Look closely at the reverse inclusion proof above: splitting on "\(x \in B\) or \(x \notin B\)" is the clean, canonical way to prove a disjunction \(P \lor Q\) (assuming \(\lnot P\) and deducing \(Q\)).
+The reverse inclusion used a standard way to prove a disjunction \(P \lor Q\): either \(P\) holds and there is nothing left to do, or we assume \(\lnot P\) and deduce \(Q\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -182,6 +188,9 @@ Let \(\{A_i\}_{i \in I}\) be an indexed family of subsets of a universe \(U\), a
 (C) \(B \cap \left(\bigcap_{i \in I} A_i^c\right)\)
 (D) \(\bigcup_{i \in I} (B \setminus A_i)\)
 (E) \(\left(\bigcup_{i \in I} B\right) \setminus \left(\bigcup_{i \in I} A_i\right)\)
+[WHY]
+Rewrite the difference and apply [REF: generalized-laws.1 | De Morgan]: \(B \cap (\bigcap A_i)^c = B \cap \bigcup A_i^c\), and distributing gives \(\bigcup (B \setminus A_i)\). The reason is that \(x\) fails to be in the intersection as soon as it misses one \(A_i\). The tempting \(\bigcap (B \setminus A_i)\) keeps the big \(\cap\) and asks \(x\) to miss every \(A_i\), which is \(B \setminus \bigcup A_i\) when \(I \ne \emptyset\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Uncountable index sets, monotonicity, and nested index sets ===
@@ -219,6 +228,9 @@ For each real number \(t \in I = [1, \infty)\), define \(D_t = (-t, 1/t]\). What
 (C) \((-\infty, 1]\) and \((-1, 0)\)
 (D) \((-\infty, 0]\) and \((-1, 1]\)
 (E) \(\mathbb{R}\) and \(\{0\}\)
+[WHY]
+For the union, left ends \(-t\) go down without bound and the largest right end is \(1/1 = 1\), reached at \(t = 1\), so we get \((-\infty, 1]\). For the intersection, \(x > -t\) is strictest at \(t = 1\), giving \(x > -1\), and \(x \le 1/t\) for all \(t\) gives \(x \le 0\). The value \(0\) stays in, because \(0 \le 1/t\) always; dropping it to get \((-1, 0)\) is the usual slip.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -230,6 +242,9 @@ Let \(\{A_i\}_{i \in I}\) and \(\{B_i\}_{i \in I}\) be two families of sets inde
 (C) \(\bigcup_{i \in I} (A_i \cup B_i) = \left(\bigcup_{i \in I} A_i\right) \cup \left(\bigcup_{i \in I} B_i\right)\)
 (D) \(\left(\bigcap_{i \in I} A_i\right) \cup \left(\bigcap_{i \in I} B_i\right) \subseteq \bigcap_{i \in I} (A_i \cup B_i)\)
 (E) \(\left(\bigcup_{i \in I} A_i\right) \cap \left(\bigcup_{i \in I} B_i\right) \subseteq \bigcup_{i \in I} (A_i \cap B_i)\)
+[WHY]
+On the left, \(x\) may lie in some \(A_i\) and in some \(B_j\) with \(i \ne j\); on the right, one index must serve both. With \(I = \{1, 2\}\), \(A_1 = \{0\}\), \(A_2 = \emptyset\), \(B_1 = \emptyset\), \(B_2 = \{0\}\), the left side is \(\{0\}\) and the right side is \(\emptyset\). The reverse inclusion is safe, because an index that works for \(A_i \cap B_i\) works for each union separately.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -241,6 +256,9 @@ For each \(n \in \mathbb{Z}^+\), let \(E_n = \left\{x \in \mathbb{R} : x^2 < 1 +
 (C) \([-1, 1]\)
 (D) \(\{0\}\)
 (E) \([0, 1]\)
+[WHY]
+To be in every \(E_n\), \(x\) needs \(x^2 < 1 + 1/n\) for all \(n\). That holds exactly when \(x^2 \le 1\): if \(x^2 > 1\), some \(1/n\) is smaller than \(x^2 - 1\) and \(x\) drops out. So the intersection is \([-1, 1]\). Copying the strict sign to get \((-1, 1)\) loses the endpoints, which do belong, since \(1 < 1 + 1/n\) for every \(n\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -252,4 +270,7 @@ Let \(\{A_i\}_{i \in I}\) be a family of subsets of a universe \(U\), and suppos
 (C) \(\bigcup_{i \in I} A_i \subseteq \bigcup_{j \in J} A_j\)
 (D) \(\left(\bigcap_{j \in J} A_j\right)^c \supseteq \left(\bigcap_{i \in I} A_i\right)^c\)
 (E) \(\bigcap_{i \in I} A_i = \bigcap_{j \in J} A_j\) whenever \(I \setminus J\) is finite
+[WHY]
+With fewer indices the union can only be smaller: \(\bigcup_{j \in J} A_j \subseteq \bigcup_{i \in I} A_i\). Taking complements [REF: generalized-laws.1 | reverses the inclusion], which gives the statement with \((\bigcup_{i \in I} A_i)^c\) on the left. For intersections it is the other way: more sets mean more conditions, so \(\bigcap_{i \in I} A_i \subseteq \bigcap_{j \in J} A_j\), and the options that reverse this fail as soon as one extra set removes an element.
+[/WHY]
 [/BONUS]

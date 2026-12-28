@@ -1,6 +1,6 @@
 === SECTION 1: Partial orders and strict partial orders ===
 
-Equivalence relations capture the idea of "sameness." A second fundamental class of relations captures the idea of "preceding" or "being at most": \(x \le y\) on the real line, \(a \mid b\) on positive integers, \(S \subseteq T\) on subsets of a set, or task \(A\) being a prerequisite for task \(B\). Notice what changes when we move from sameness to ordering: symmetry disappears, and in its place stands antisymmetry—two elements cannot each precede the other unless they are equal.
+Equivalence relations describe "sameness." Other relations describe one thing coming before another, or being at most another: \(x \le y\) on the real line, \(a \mid b\) on positive integers, \(S \subseteq T\) on subsets of a set, or task \(A\) being a prerequisite for task \(B\). Two of the three properties stay the same. What changes is symmetry, which is replaced by antisymmetry: two elements cannot each precede the other unless they are equal.
 
 [CALLOUT]
 id: poset-def
@@ -19,12 +19,12 @@ A set equipped with a partial order, written \((P, \preceq)\), is called a parti
 
 Why is it called a partial order? Because we do not require every pair of elements \(x, y \in P\) to be comparable. We say \(x\) and \(y\) are comparable if \(x \preceq y\) or \(y \preceq x\); otherwise they are incomparable.
 
-Let us inspect three canonical posets across mathematics:
+Three posets will come up again and again:
 1. Standard numerical ordering \((\mathbb{R}, \le)\): reflexive (\(x \le x\)), antisymmetric (\(x \le y \land y \le x \implies x = y\)), and transitive (\(x \le y \land y \le z \implies x \le z\)). Here every pair of real numbers is comparable.
 2. Divisibility on positive integers \((\mathbb{Z}^+, \mid)\): as verified in the lesson on binary relations, \(a \mid b\) is reflexive, antisymmetric on \(\mathbb{Z}^+\), and transitive. Here \(2\) and \(3\) are incomparable because \(2 \nmid 3\) and \(3 \nmid 2\). (Remember: on all of \(\mathbb{Z}\), divisibility is not a partial order because \(2 \mid -2\) and \(-2 \mid 2\) while \(2 \ne -2\).)
 3. Subset inclusion \((\mathcal{P}(X), \subseteq)\): for any set \(X\), inclusion on \(\mathcal{P}(X)\) is reflexive (\(A \subseteq A\)), antisymmetric (\(A \subseteq B \land B \subseteq A \implies A = B\) by extensionality), and transitive (\(A \subseteq B \land B \subseteq C \implies A \subseteq C\)). Whenever \(X\) has at least two elements \(a \ne b\), the singletons \(\{a\}\) and \(\{b\}\) are incomparable.
 
-Every non-strict order \(\preceq\) (like \(\le\) or \(\subseteq\)) has a strict twin \(\prec\) (like \(<\) or \(\subsetneq\)). Rather than treating strict orders as a separate universe, we formalize them and prove a clean one-to-one correspondence between the two.
+Every non-strict order \(\preceq\) (like \(\le\) or \(\subseteq\)) has a strict version \(\prec\) (like \(<\) or \(\subsetneq\)). We define strict orders on their own and then show that the two kinds correspond one to one.
 
 [CALLOUT]
 id: strict-order-def
@@ -38,7 +38,7 @@ A binary relation \(\prec\) on a set \(P\) is a strict partial order on \(P\) if
 (2) Transitivity: if \(x \prec y\) and \(y \prec z\), then \(x \prec z\).
 [/CALLOUT]
 
-Notice that every strict partial order is automatically asymmetric (meaning \(x \prec y \implies y \not\prec x\)): if both \(x \prec y\) and \(y \prec x\) held, transitivity would force \(x \prec x\), contradicting [REF: strict-order-def.1 | irreflexivity].
+A strict partial order is automatically asymmetric, meaning \(x \prec y \implies y \not\prec x\). If both \(x \prec y\) and \(y \prec x\) held, transitivity would force \(x \prec x\), contradicting [REF: strict-order-def.1 | irreflexivity].
 
 Now let us check the canonical correspondence between partial orders \(\preceq\) and strict partial orders \(\prec\) on \(P\):
 - Given a partial order \(\preceq\), define \(\prec\) by
@@ -62,11 +62,14 @@ Which of the following pairs \((P, R)\) is a partially ordered set?
 (C) \((\mathbb{N}, R)\), where \(m \mathrel{R} n \iff (m \le n \text{ and } m \equiv n \pmod 2)\)
 (D) \((\mathcal{P}(\{1, 2, 3\}), R)\), where \(A \mathrel{R} B \iff |A| \le |B|\)
 (E) \((\mathbb{R}, <)\), with strict inequality
+[WHY]
+Reflexivity and transitivity pass from \(\le\) and from congruence, and if \(m \le n\) and \(n \le m\), then \(m = n\), so antisymmetry holds. The options that compare \(x + y\) or \(|A|\) fail antisymmetry: \((0, 1)\) and \((1, 0)\) have the same sum but are different points, just as \(\{1\}\) and \(\{2\}\) have the same size. On all of \(\mathbb{Z}\), \(2 \mid -2\) and \(-2 \mid 2\), and \(<\) is not reflexive.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Total orders, chains, and antichains ===
 
-Among posets, the ones that line up into a single file with no incomparable elements deserve a special name.
+Some posets have no incomparable elements at all, so their elements line up in a single file. These, and the subsets that behave this way inside a larger poset, have their own names.
 
 [CALLOUT]
 id: total-chain-antichain
@@ -89,7 +92,7 @@ Let us examine chains and antichains inside two concrete posets:
   - The powers of \(2\), \(C = \{1, 2, 4, 8, 16, \dots\}\), form an infinite chain.
   - The set of all prime numbers \(A = \{2, 3, 5, 7, 11, \dots\}\) forms an infinite antichain, because no prime divides a different prime.
 
-Watch out for one easy edge case: any empty subset \(\emptyset\) and any one-element subset \(\{x\}\) of \(P\) is simultaneously both a chain and an antichain. Why? Because there are no pairs of distinct elements in \(\emptyset\) or \(\{x\}\), so both definitions hold vacuously.
+One edge case: the empty subset \(\emptyset\) and any one-element subset \(\{x\}\) of \(P\) are both chains and antichains at the same time, because they contain no pair of distinct elements and both definitions hold vacuously.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -104,11 +107,14 @@ ordered by divisibility. Which of the following subsets of \(D_{30}\) is an anti
 (C) \(\{2, 5, 10\}\)
 (D) \(\{3, 6, 15\}\)
 (E) \(\{1, 5, 15\}\)
+[WHY]
+In an [REF: total-chain-antichain.3 | antichain] no element divides a different one. The primes \(2, 3, 5\) satisfy this. In \(\{3, 6, 15\}\), the numbers \(6\) and \(15\) are incomparable, which makes the set look right, but \(3 \mid 6\) is enough to spoil it: every pair has to be checked. Any set containing \(1\) and another divisor fails as well, since \(1\) divides everything.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Product orders and lexicographic orders ===
 
-Suppose we already have two posets \((P, \preceq_P)\) and \((Q, \preceq_Q)\). How can we put a partial order on their Cartesian product \(P \times Q\)? Two canonical constructions behave very differently—especially regarding comparability.
+Suppose we already have two posets \((P, \preceq_P)\) and \((Q, \preceq_Q)\). How can we order their Cartesian product \(P \times Q\)? There are two natural ways, and they differ in which pairs become comparable.
 
 [CALLOUT]
 id: product-and-lex
@@ -135,11 +141,11 @@ Let us verify that both are genuine partial orders, and then compare their behav
   - Antisymmetric: suppose \((p_1, q_1) \preceq_{\text{lex}} (p_2, q_2)\) and \((p_2, q_2) \preceq_{\text{lex}} (p_1, q_1)\). Notice that we cannot have \(p_1 \prec_P p_2\) (since the second inequality gives \(p_2 \preceq_P p_1\), contradicting asymmetry of \(\prec_P\)) nor \(p_2 \prec_P p_1\). Hence \(p_1 = p_2\), which reduces both inequalities to \(q_1 \preceq_Q q_2\) and \(q_2 \preceq_Q q_1\), forcing \(q_1 = q_2\) by antisymmetry of \(\preceq_Q\).
   - Transitive: suppose \((p_1, q_1) \preceq_{\text{lex}} (p_2, q_2)\) and \((p_2, q_2) \preceq_{\text{lex}} (p_3, q_3)\). Then \(p_1 \preceq_P p_2 \preceq_P p_3\), so \(p_1 \preceq_P p_3\). If \(p_1 \prec_P p_3\), we are done immediately. Otherwise \(p_1 = p_3\); since \(p_1 \preceq_P p_2 \preceq_P p_1\), antisymmetry forces \(p_1 = p_2 = p_3\). That puts both original inequalities in the tie-breaker clause: \(q_1 \preceq_Q q_2\) and \(q_2 \preceq_Q q_3\), so \(q_1 \preceq_Q q_3\) by transitivity of \(\preceq_Q\).
 
-Now see the dramatic contrast between the two orders when \(P = Q = \mathbb{R}\) with the standard total order \(\le\).
+The two orders behave differently when \(P = Q = \mathbb{R}\) with the usual total order \(\le\).
 - Under the product order on \(\mathbb{R} \times \mathbb{R}\): \((1, 5)\) and \((2, 0)\) are incomparable, because \(1 < 2\) in the first coordinate while \(5 > 0\) in the second. So even when both \((P, \preceq_P)\) and \((Q, \preceq_Q)\) are total orders (with at least two elements each), the product order is never a total order.
 - Under the lexicographic order on \(\mathbb{R} \times \mathbb{R}\): \((1, 5) \prec_{\text{lex}} (2, 0)\), because \(1 < 2\) already settles the comparison in the first coordinate—just like "az" comes before "ba" in a dictionary. In general, if \((P, \preceq_P)\) and \((Q, \preceq_Q)\) are both total orders, then the lexicographic order on \(P \times Q\) is a total order: for any \((p_1, q_1)\) and \((p_2, q_2)\), totality of \(P\) gives \(p_1 \prec_P p_2\), \(p_2 \prec_P p_1\), or \(p_1 = p_2\), and in the tie case \(p_1 = p_2\), totality of \(Q\) compares \(q_1\) and \(q_2\).
 
-Notice also that \((p_1, q_1) \preceq_{\text{prod}} (p_2, q_2)\) always implies \((p_1, q_1) \preceq_{\text{lex}} (p_2, q_2)\) (if \(p_1 \preceq_P p_2\) and \(q_1 \preceq_Q q_2\), then either \(p_1 \prec_P p_2\), or \(p_1 = p_2\) and \(q_1 \preceq_Q q_2\)), so \({\preceq_{\text{prod}}} \subseteq {\preceq_{\text{lex}}}\).
+The two are related in one direction: \((p_1, q_1) \preceq_{\text{prod}} (p_2, q_2)\) always implies \((p_1, q_1) \preceq_{\text{lex}} (p_2, q_2)\), because if \(p_1 \preceq_P p_2\) and \(q_1 \preceq_Q q_2\), then either \(p_1 \prec_P p_2\), or \(p_1 = p_2\) and \(q_1 \preceq_Q q_2\). So \({\preceq_{\text{prod}}} \subseteq {\preceq_{\text{lex}}}\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -150,11 +156,14 @@ Let \(P = \{1, 2, 3\}\) and \(Q = \{1, 2, 3\}\), both equipped with the usual or
 (C) \(v \prec_{\text{lex}} u \prec_{\text{lex}} w \prec_{\text{lex}} z\)
 (D) \(u\) and \(z\) are incomparable under \(\preceq_{\text{prod}}\), while \(u \prec_{\text{lex}} v \prec_{\text{lex}} w \prec_{\text{lex}} z\)
 (E) \(\{u, v, w, z\}\) is a chain under \(\preceq_{\text{prod}}\)
+[WHY]
+For the product order both coordinates must agree: \(u = (1, 3)\) and \(z = (3, 1)\) have \(1 < 3\) but \(3 > 1\), so they are incomparable. For the lexicographic order the first coordinate decides, giving \(u\) before \(v\) and \(w\), and those before \(z\); the tie between \(v\) and \(w\) is settled by \(1 < 2\). Claiming \(u \preceq_{\text{prod}} v\) looks only at \(1 < 2\) and forgets \(3 > 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Cover relations and Hasse diagrams ===
 
-If you draw the full directed graph of a finite poset—say, the \(6\) divisors of \(12\) ordered by divisibility—the picture quickly becomes a tangle of clutter: \(6\) self-loops (from reflexivity) plus diagonal shortcut arrows like \(1 \to 4\), \(1 \to 6\), \(1 \to 12\), \(2 \to 12\), and \(3 \to 12\) (all forced by transitivity). Since every poset is reflexive and transitive, those loops and transitive shortcuts carry zero new information. Stripping them away leaves only the immediate "one-step-up" links, called the cover relation.
+Draw the full directed graph of a finite poset, say the \(6\) divisors of \(12\) ordered by divisibility, and the picture is crowded: \(6\) self-loops from reflexivity, plus shortcut arrows such as \(1 \to 4\), \(1 \to 6\), \(1 \to 12\), \(2 \to 12\), and \(3 \to 12\), all forced by transitivity. Every poset is reflexive and transitive, so those arrows tell us nothing new. Removing them leaves only the "one step up" links, called the cover relation.
 
 [CALLOUT]
 id: cover-hasse-def
@@ -170,12 +179,12 @@ Let \((P, \preceq)\) be a poset and let \(x, y \in P\).
 - no self-loops are drawn, and no edge is drawn between \(x\) and \(y\) unless \(y\) covers \(x\).
 [/CALLOUT]
 
-Look at how clean the cover relation makes \((D_{12}, \mid)\), where \(D_{12} = \{1, 2, 3, 4, 6, 12\}\):
+For \((D_{12}, \mid)\), where \(D_{12} = \{1, 2, 3, 4, 6, 12\}\):
 - Does \(4\) cover \(1\)? No, because \(1 \mid 2 \mid 4\) puts \(2\) strictly between \(1\) and \(4\).
 - Does \(2\) cover \(1\)? Yes: no divisor of \(12\) lies strictly between \(1\) and \(2\).
 - Checking all pairs, the cover relations are exactly: \(1 \lessdot 2\), \(1 \lessdot 3\), \(2 \lessdot 4\), \(2 \lessdot 6\), \(3 \lessdot 6\), \(4 \lessdot 12\), and \(6 \lessdot 12\).
 
-Below is the Hasse diagram of \((D_{12}, \mid)\). Notice that every edge slopes upward, and there are only \(7\) edges instead of the \(18\) ordered pairs in the full divisibility relation.
+Below is the Hasse diagram of \((D_{12}, \mid)\). Every edge slopes upward, and there are only \(7\) edges instead of the \(18\) ordered pairs in the full divisibility relation.
 
 [GRAPH]
 type: parametric2d
@@ -206,7 +215,7 @@ For instance, in the Hasse diagram of \((D_{12}, \mid)\) above:
 - Is \(1 \mid 12\)? Yes, via the upward path \(1 \to 2 \to 4 \to 12\) (or \(1 \to 3 \to 6 \to 12\)).
 - Is \(3 \mid 4\)? No. Even though \(4\) sits higher on the page than \(3\), there is no strictly upward path from \(3\) to \(4\) (you would have to go down from \(3\) to \(1\) or from \(6\) to \(2\)). Vertical height alone never implies comparability; only an upward path does.
 
-Why does this recovery theorem ("\(x \prec y \iff\) there is a finite upward chain of covers from \(x\) to \(y\)") always work for finite posets, yet can fail for infinite posets? On a finite poset, if \(x \prec y\) and \(y\) does not cover \(x\), insert an intermediate element \(z\) with \(x \prec z \prec y\) and repeat; because \(P\) is finite, this refinement must terminate in a finite chain of covers \(x = c_0 \lessdot c_1 \lessdot \dots \lessdot c_k = y\). On an infinite dense poset like \((\mathbb{Q}, \le)\) or \((\mathbb{R}, \le)\), between any \(x < y\) lies their midpoint \((x + y)/2\), so no element covers any other element at all—the cover relation is completely empty. That is why Hasse diagrams are a tool specifically for finite (or locally finite, like \(\mathbb{Z}\)) posets.
+Why does this always work for finite posets? If \(x \prec y\) and \(y\) does not cover \(x\), insert an element \(z\) with \(x \prec z \prec y\) and repeat. Because \(P\) is finite, the process stops at a finite chain of covers \(x = c_0 \lessdot c_1 \lessdot \dots \lessdot c_k = y\). In an infinite poset it may never stop. In \((\mathbb{Q}, \le)\) or \((\mathbb{R}, \le)\), the midpoint \((x + y)/2\) always lies between \(x < y\), so no element covers any other and the cover relation is empty. That is why Hasse diagrams are used for finite posets (or locally finite ones, like \(\mathbb{Z}\)).
 
 [QUESTION 4]
 [ANSWER: A]
@@ -217,6 +226,9 @@ In the Hasse diagram of a finite poset \((P, \preceq)\), which of the following 
 (C) If \(x \prec y\), then there must be a single edge directly connecting \(x\) and \(y\).
 (D) If there is an upward path from \(x\) to \(y\) and an upward path from \(y\) to \(x\) (with \(x \ne y\)), then \(x\) and \(y\) are incomparable.
 (E) A Hasse diagram can represent any reflexive and transitive relation, even one that is not antisymmetric.
+[WHY]
+Each upward edge is a cover, so a path upward gives \(x \prec y\) by transitivity; conversely, in a finite poset any \(x \prec y\) can be filled in with covers until it becomes such a path. Height alone is not enough: in the diagram of \(D_{12}\), \(4\) is drawn above \(3\), yet \(3 \nmid 4\). And \(x \prec y\) need not be a single edge, since \(1 \mid 12\) passes through other divisors.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -228,6 +240,9 @@ How many edges are in the Hasse diagram of the power-set poset \((\mathcal{P}(\{
 (C) \(9\)
 (D) \(10\)
 (E) \(12\)
+[WHY]
+\(B\) covers \(A\) exactly when \(B\) is \(A\) with one extra element. Count upward edges: \(\emptyset\) has \(3\), each of the three singletons has \(2\), each of the three pairs has \(1\), and the full set has none. The total is \(3 + 6 + 3 = 12\). The number \(8\) is the count of vertices, not edges.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -239,6 +254,9 @@ Consider the poset \((\mathbb{Z}, \preceq)\) where \(m \preceq n\) if and only i
 (C) \(2\) and \(3\)
 (D) \(2, 3,\) and \(4\)
 (E) No element covers \(0\)
+[WHY]
+Above \(0\) are the integers \(n \ge 2\). For \(n \ge 4\), the element \(2\) lies strictly between, since \(0 + 2 \le 2\) and \(2 + 2 \le n\), so \(n\) does not cover \(0\). For \(n = 2\) and \(n = 3\), an element \(z\) between would need \(z \ge 2\) and \(z \le n - 2 \le 1\), which is impossible. Stopping at \(2\) assumes \(2 \prec 3\), but \(2 + 2 > 3\), so \(2\) and \(3\) are incomparable.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -250,4 +268,7 @@ Let \((P, \preceq)\) be a poset and let \(C\) be a chain in \(P\) and \(A\) be a
 (C) \(2\)
 (D) It depends on the size of \(P\) and can be arbitrarily large
 (E) \(\min(|C|, |A|)\)
+[WHY]
+Suppose \(x\) and \(y\) both lie in \(C \cap A\). Being in the chain makes them comparable, and being in the antichain means comparable elements must be equal, so \(x = y\). Hence there is at most one element, and one is possible, for example \(C = A = \{x\}\). Larger sizes of \(C\) or \(A\) do not help, because the argument uses only two elements.
+[/WHY]
 [/BONUS]

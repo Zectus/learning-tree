@@ -1,8 +1,8 @@
 === SECTION 1: Functions as relations — existence and uniqueness ===
 
-In school mathematics, a function is usually introduced informally as a "formula" like \(f(x) = x^2 + 1\) or a "rule" that sends inputs to outputs. That informal view breaks down as soon as a function has no simple algebraic formula, or is defined piecewise, or acts on sets of equivalence classes, or when two different formulas produce the exact same input-output pairing. Using binary relations, we can define a function with complete set-theoretic rigor.
+In school a function is usually introduced as a "formula" like \(f(x) = x^2 + 1\), or a "rule" that sends inputs to outputs. That view runs into trouble when a function has no simple formula, when it acts on equivalence classes, or when two different formulas produce the same input-output pairs. With binary relations we can say exactly what a function is.
 
-What turns an arbitrary binary relation \(R \subseteq A \times B\) into a function from \(A\) to \(B\)? Every input \(a \in A\) must be paired with at least one output in \(B\) (so the rule never fails to produce a value), and with at most one output in \(B\) (so the output is completely unambiguous). Combining "at least one" and "at most one" is the unique-existence quantifier \(\exists!\) ("there exists a unique").
+What turns a binary relation \(R \subseteq A \times B\) into a function from \(A\) to \(B\)? Every input \(a \in A\) must be paired with at least one output in \(B\), so that a value always exists, and with at most one output, so that the value is unambiguous. "At least one" together with "at most one" is the unique-existence quantifier \(\exists!\) ("there exists a unique").
 
 [CALLOUT]
 id: function-def
@@ -45,7 +45,7 @@ point: 0.6, -0.8 | label: \((0.6, -0.8)\) | color: #ef4444
 point: 0.6, -0.64 | label: \((0.6, -0.64)\) | color: #2563eb | offset: 26, 6
 [/GRAPH]
 
-Notice the sharp distinction between codomain and image (range):
+The codomain and the image (range) are different things:
 - The codomain \(B\) is part of the specification of \(f : A \to B\)—the target space where outputs are declared to live. It does not need to be filled completely.
 - The image \(\operatorname{im}(f) \subseteq B\) is the subset of \(B\) that \(f\) actually hits. For example, if \(f : \mathbb{Z} \to \mathbb{Z}\) is defined by \(f(n) = 2n\), its codomain is \(\mathbb{Z}\), while its image is the proper subset \(2\mathbb{Z} = \{\dots, -4, -2, 0, 2, 4, \dots\} \subsetneq \mathbb{Z}\).
 
@@ -60,6 +60,9 @@ Let \(A = \{1, 2, 3\}\) and \(B = \{u, v, w\}\). Which of the following subsets 
 (C) \(\{(1, u), (1, v), (2, w), (3, u)\}\)
 (D) \(\{(u, 1), (v, 2), (w, 3)\}\)
 (E) \(\{(1, u), (2, v), (3, w), (2, u)\}\)
+[WHY]
+Check that each of \(1, 2, 3\) appears exactly once as a first coordinate. In \(\{(1, v), (2, v), (3, v)\}\) it does. Repeating the output \(v\) is allowed, because the condition limits outputs per input and not inputs per output; this is a constant function. The set \(\{(1, u), (2, v)\}\) gives \(3\) no value, the ones with \(1\) or \(2\) twice give two values, and \(\{(u, 1), \dots\}\) is not even a subset of \(A \times B\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Function equality and testing well-definedness ===
@@ -79,15 +82,15 @@ Two functions \(f : A_1 \to B_1\) and \(g : A_2 \to B_2\) are equal (written \(f
 (3) Same values (same graph): \(f(a) = g(a)\) for every \(a \in A_1\).
 [/CALLOUT]
 
-Pause on [REF: function-equality-def.2 | condition (2)]—it surprises many students at first. Compare the two functions
+[REF: function-equality-def.2 | Condition (2)] is the one that is easy to overlook. Compare the two functions
 \[
 f : \mathbb{R} \to \mathbb{R}, \quad f(x) = x^2, \qquad\text{and}\qquad g : \mathbb{R} \to [0, \infty), \quad g(x) = x^2.
 \]
-They share the exact same domain \(\mathbb{R}\) and the exact same set of ordered pairs \(\{(x, x^2) : x \in \mathbb{R}\}\), yet \(f \ne g\) because their codomains differ (\(\mathbb{R} \ne [0, \infty)\)). Why does mathematics insist on distinguishing them? Because properties you will study shortly—such as whether a function hits every point of its codomain—depend directly on which codomain was declared: \(g\) hits every point of \([0, \infty)\), while \(f\) misses every negative real number in \(\mathbb{R}\).
+They share the domain \(\mathbb{R}\) and the set of ordered pairs \(\{(x, x^2) : x \in \mathbb{R}\}\), yet \(f \ne g\) because their codomains differ (\(\mathbb{R} \ne [0, \infty)\)). The distinction is useful because some properties depend on the declared codomain. One of them is whether a function hits every point of it: \(g\) hits every point of \([0, \infty)\), while \(f\) misses every negative number in \(\mathbb{R}\).
 
 Meanwhile, two completely different-looking formulas can define the exact same function. For instance, \(f : \mathbb{R} \to \mathbb{R}\) given by \(f(x) = |x|\) and \(g : \mathbb{R} \to \mathbb{R}\) given by \(g(x) = \sqrt{x^2}\) have the same domain \(\mathbb{R}\), the same codomain \(\mathbb{R}\), and \(f(x) = g(x)\) for every \(x \in \mathbb{R}\), so \(f = g\).
 
-When someone proposes a rule to define a function \(f : A \to B\), how do we test whether it is actually well-defined? Four concrete checks cover every failure mode:
+When someone proposes a rule for a function \(f : A \to B\), how do we test whether it is well-defined? There are four things to check:
 
 [CALLOUT]
 id: welldefined-checklist
@@ -103,7 +106,7 @@ A proposed rule defines a genuine function \(f : A \to B\) if and only if all fo
 (4) Independence of representation: if elements of \(A\) can be written in more than one way (such as fractions \(p/q \in \mathbb{Q}\) or equivalence classes \([a]\)), the rule gives the same output for every representation of the same element.
 [/CALLOUT]
 
-Let us watch each of the four failure modes happen on concrete examples.
+Here is one example of each failure.
 - Failure of (1) domain coverage: \(f : \mathbb{R} \to \mathbb{R}\) by \(f(x) = \frac{1}{x - 2}\) fails at \(x = 2 \in \mathbb{R}\).
 - Failure of (2) target membership: \(f : \mathbb{Z} \to \mathbb{N}\) by \(f(n) = n - 1\) fails at \(n = 0 \in \mathbb{Z}\), because \(f(0) = -1 \notin \mathbb{N}\).
 - Failure of (3) overlap consistency: consider \(f : \mathbb{R} \to \mathbb{R}\) proposed by
@@ -122,6 +125,9 @@ Which of the following proposed rules defines a well-defined function?
 (C) \(h : \mathbb{Z} \to \mathbb{Z}^+\) defined by \(h(n) = n^2\)
 (D) \(k : \mathbb{R} \to \mathbb{R}\) defined by \(k(x) = \frac{x^2 - 1}{x - 1}\)
 (E) \(m : \mathbb{Q} \to \mathbb{Q}\) defined by \(m(p/q) = \frac{p^2}{p^2 + q^2}\) for \(p \in \mathbb{Z},\; q \in \mathbb{Z} \setminus \{0\}\)
+[WHY]
+Replace \(p/q\) by \(kp/kq\): the factor \(k^2\) cancels in \(\frac{k^2 p^2}{k^2 p^2 + k^2 q^2}\), and the denominator is never \(0\) since \(q \ne 0\). So \(m\) passes. The others fail one check each: \(f(1/2) = 1\) but \(f(2/4) = 2\); at \(x = 2\) the branches give \(4\) and \(5\); \(h(0) = 0 \notin \mathbb{Z}^+\); and \(k\) is undefined at \(x = 1\), even though it simplifies to \(x + 1\) elsewhere.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -139,11 +145,14 @@ Which of the following equalities holds?
 (C) \(f_1 = f_4\)
 (D) \(f_1 = f_2 = f_4\)
 (E) No two of these four functions are equal
+[WHY]
+\(f_1\) and \(f_4\) share domain \(\mathbb{R}\) and codomain \(\mathbb{R}\), and \(|x|^2 = x^2\) for every real \(x\), so [REF: function-equality-def | all three conditions] hold even though the formulas look different. The pair \(f_1, f_2\) has the same formula and the same domain, which makes equality tempting, but the codomains \(\mathbb{R}\) and \([0, \infty)\) differ. For \(f_2, f_3\) it is the domain that differs.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Canonical maps — identity, inclusion, restriction, extension, and indicators ===
 
-Five simple families of functions recur constantly throughout set theory, algebra, and analysis. Knowing their exact domains, codomains, and notation lets us manipulate functions in proofs.
+Five simple kinds of function appear throughout set theory, algebra, and analysis, so it helps to know their domains, codomains, and notation.
 
 [CALLOUT]
 id: canonical-maps
@@ -163,18 +172,18 @@ Let \(A\) and \(B\) be sets, and let \(S \subseteq A\) be a subset.
 \]
 [/CALLOUT]
 
-Notice the subtle difference between [REF: canonical-maps.1 | the identity map \(\operatorname{id}_S : S \to S\)] and [REF: canonical-maps.2 | the inclusion map \(\iota_S : S \to A\)]: when \(S \subsetneq A\), they have the same domain \(S\) and the same formula \(s \mapsto s\), yet \(\operatorname{id}_S \ne \iota_S\) because their codomains differ (\(S \ne A\)).
+[REF: canonical-maps.1 | The identity map \(\operatorname{id}_S : S \to S\)] and [REF: canonical-maps.2 | the inclusion map \(\iota_S : S \to A\)] look alike: they have the same domain \(S\) and the same formula \(s \mapsto s\). But when \(S \subsetneq A\) their codomains differ, so \(\operatorname{id}_S \ne \iota_S\).
 
-Notice also the asymmetry between [REF: canonical-maps.3 | restriction] and [REF: canonical-maps.4 | extension]:
+[REF: canonical-maps.3 | Restriction] and [REF: canonical-maps.4 | extension] are not symmetric:
 - Given \(f : A \to B\) and \(S \subseteq A\), the restriction \(f|_S : S \to B\) is unique (we simply shrink the domain to \(S\) while keeping the codomain \(B\) and all values on \(S\)).
 - Given \(g : S \to B\) and a larger set \(A \supseteq S\), an extension \(f : A \to B\) is typically not unique. Whenever \(A \setminus S \ne \emptyset\) and \(B\) has at least two elements, we are completely free to assign any element of \(B\) to each \(a \in A \setminus S\). For example, \(g : \mathbb{R} \setminus \{1\} \to \mathbb{R}\) given by \(g(x) = \frac{x^2 - 1}{x - 1} = x + 1\) can be extended to all of \(\mathbb{R}\) by defining \(f(1) = 2\) (the continuous extension), or by defining \(f(1) = 0\), or by setting \(f(1) = 17\)—all three are valid set-theoretic extensions of \(g\).
 
-Finally, look at [REF: canonical-maps.5 | the indicator function \(\chi_S : A \to \{0, 1\}\)]: it turns set operations on subsets of \(A\) into ordinary arithmetic on \(0\)s and \(1\)s. Let us verify three handy identities for any \(S, T \subseteq A\) and any \(x \in A\):
+Finally, [REF: canonical-maps.5 | the indicator function \(\chi_S : A \to \{0, 1\}\)] turns set operations on subsets of \(A\) into arithmetic with \(0\)s and \(1\)s. For any \(S, T \subseteq A\) and any \(x \in A\):
 - Complement: \(\chi_{S^c}(x) = 1 - \chi_S(x)\) (if \(x \in S\), both sides are \(0\); if \(x \notin S\), both sides are \(1\)).
 - Intersection: \(\chi_{S \cap T}(x) = \chi_S(x) \cdot \chi_T(x)\) (a product of two numbers in \(\{0, 1\}\) equals \(1\) iff both factors equal \(1\)).
 - Union: \(\chi_{S \cup T}(x) = \chi_S(x) + \chi_T(x) - \chi_S(x)\chi_T(x)\) (check all four cases of \((\chi_S(x), \chi_T(x)) \in \{0, 1\}^2\): \((0, 0) \mapsto 0\), \((1, 0) \mapsto 1\), \((0, 1) \mapsto 1\), \((1, 1) \mapsto 1 + 1 - 1 = 1\)).
 
-Notice also that \(\chi_S = \chi_T\) holds if and only if \(S = T\): the indicator function encodes the subset \(S\) completely with zero loss of information.
+Also, \(\chi_S = \chi_T\) holds if and only if \(S = T\), so the indicator function determines the subset completely.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -185,6 +194,9 @@ Let \(S\) and \(T\) be subsets of a universe \(U\), with indicator functions \(\
 (C) \(\chi_S(x) - \chi_T(x)\)
 (D) \(1 - \chi_S(x)\chi_T(x)\)
 (E) \(\chi_S(x)\bigl(1 - \chi_T(x)\bigr)\)
+[WHY]
+Test the four cases of \((\chi_S, \chi_T)\). For \((0, 0)\) the formula gives \(0\), for \((1, 0)\) and \((0, 1)\) it gives \(1\), and for \((1, 1)\) it gives \(1 + 1 - 2 = 0\): exactly "in one but not both". Subtracting the product only once gives \(1\) in the last case, which is the indicator of the union. The difference \(\chi_S - \chi_T\) even takes the value \(-1\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -196,6 +208,9 @@ Let \(A = \{1, 2, 3, 4\}\), \(S = \{1, 2\}\), and \(B = \{u, v, w\}\). Suppose \
 (C) \(6\)
 (D) \(9\)
 (E) \(81\)
+[WHY]
+The values at \(1\) and \(2\) are fixed by \(g\). Each of \(3\) and \(4\) can go to any of \(u, v, w\), independently, so there are \(3 \cdot 3 = 9\) extensions. Outputs may repeat, so nothing is used up; counting \(3 \cdot 2 = 6\) assumes they must be different. And \(81 = 3^4\) forgets that two of the values were already decided.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -207,6 +222,9 @@ Let \(f : \mathbb{R} \to \mathbb{R}\) be a function and let \(S \subseteq \mathb
 (C) \(f|_S\) has codomain \(\operatorname{im}(f|_S)\)
 (D) If \(S \subsetneq \mathbb{R}\), then \(\operatorname{im}(f|_S) \subsetneq \operatorname{im}(f)\)
 (E) \(f|_S\) can have multiple extensions to \(\mathbb{R}\) only if \(S = \emptyset\)
+[WHY]
+Restricting keeps exactly the pairs \((x, f(x))\) with \(x \in S\), which is \(\Gamma_f \cap (S \times \mathbb{R})\), and fewer inputs can only give fewer or equal outputs. The strict claim fails because the lost inputs may repeat outputs that survive: for \(f(x) = x^2\) and \(S = [0, \infty)\), both images are \([0, \infty)\). The codomain also stays \(\mathbb{R}\); [REF: canonical-maps.3 | restriction] changes only the domain.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -218,4 +236,7 @@ Let \(S, T \subseteq U\). Which algebraic condition on the indicator functions \
 (C) \(\chi_S(x) \le \chi_T(x)\) for all \(x \in U\)
 (D) \(\chi_S(x)\chi_T(x) = 0\) for all \(x \in U\)
 (E) \(\chi_S(x) - \chi_T(x) = 0\) for all \(x \in U\)
+[WHY]
+\(S \subseteq T\) says that whenever \(\chi_S(x) = 1\), also \(\chi_T(x) = 1\). The only forbidden case is \(\chi_S(x) = 1\) with \(\chi_T(x) = 0\), and that is exactly the only case where \(\chi_S(x) \le \chi_T(x)\) fails. The reversed inequality describes \(T \subseteq S\). Product equal to \(0\) means disjoint, and difference equal to \(0\) means \(S = T\).
+[/WHY]
 [/BONUS]

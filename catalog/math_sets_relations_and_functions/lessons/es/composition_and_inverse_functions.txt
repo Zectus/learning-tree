@@ -1,6 +1,6 @@
 === SECTION 1: Composición de funciones, asociatividad y no conmutatividad ===
 
-Las funciones rara vez actúan aisladas: habitualmente introducimos la salida de una función directamente como entrada de una segunda función, construyendo cadenas a partir de aplicaciones más simples. En términos conjuntistas, esta operación de encadenamiento es la composición de funciones.
+A menudo pasamos la salida de una función a otra y construimos un proceso más largo con pasos más sencillos. Esta operación se llama composición.
 
 [CALLOUT]
 id: composition-def
@@ -16,9 +16,9 @@ Sean \(f : A \to B\) y \(g : B \to C\) funciones tales que el codominio de \(f\)
 
 Lee el orden con cuidado: en \(g \circ f\), la función de la derecha \(f\) actúa primero, llevando \(a \in A\) a \(f(a) \in B\), y la función de la izquierda \(g\) actúa después, llevando \(f(a) \in B\) a \(g(f(a)) \in C\). (Esto concuerda con la convención de composición de relaciones \(S \circ R\) de nuestro estudio previo de las relaciones binarias.)
 
-Observa el requisito de compatibilidad entre dominio y codominio: para que \(g \circ f\) esté definida como función \(A \to C\), toda salida de \(f\) debe ser una entrada válida para \(g\), lo cual queda garantizado al igualar \(\operatorname{codominio}(f) = \operatorname{dominio}(g) = B\). (Más en general, si \(f : A \to B_1\) y \(g : B_2 \to C\) con \(\operatorname{im}(f) \subseteq B_2\), la fórmula \(g(f(a))\) sigue teniendo sentido, aunque en notación tipada estricta emparejamos primero \(B_1 = B_2\) —por ejemplo, componiendo con la aplicación de inclusión \(B_1 \hookrightarrow B_2\).)
+Para que \(g \circ f\) esté definida como función \(A \to C\), toda salida de \(f\) debe ser una entrada válida para \(g\). Pedir que el codominio de \(f\) sea igual al dominio de \(g\), es decir, \(B\), lo garantiza. (Si \(f : A \to B_1\) y \(g : B_2 \to C\) con \(\operatorname{im}(f) \subseteq B_2\), la fórmula \(g(f(a))\) sigue teniendo sentido; para ajustarnos a la definición, vemos primero \(f\) como una función hacia \(B_2\).)
 
-Dos leyes algebraicas básicas rigen la composición —y una ley aritmética familiar falla.
+La composición cumple dos leyes conocidas de la aritmética e incumple una tercera.
 
 [CALLOUT]
 id: composition-laws
@@ -59,6 +59,9 @@ Sea \(f : \mathbb{Z} \to \mathbb{N}\) definida por \(f(n) = n^2\), sea \(g : \ma
 (C) \((h \circ g \circ f)(-2) = \frac{3}{5}\), y \(h \circ g \circ f\) tiene dominio \(\mathbb{Z}\) y codominio \(\mathbb{R}\)
 (D) \((g \circ h \circ f)(-2)\) está definida y es igual a \(\frac{3}{5}\)
 (E) \((h \circ g \circ f)(-2) = \frac{3}{5}\), y \(h \circ g \circ f\) tiene dominio \(\mathbb{N}\) y codominio \(\mathbb{Q}\)
+[WHY]
+Trabaja desde la derecha: \(f(-2) = 4\), luego \(g(4) = \frac{4}{5}\), luego \(h(\frac{4}{5}) = \frac{8}{5} - 1 = \frac{3}{5}\). La compuesta empieza donde empieza \(f\), en \(\mathbb{Z}\), y termina donde termina \(h\), en \(\mathbb{R}\). Una opción tiene el valor correcto pero indica \(\mathbb{N}\) y \(\mathbb{Q}\), que son paradas intermedias. Y \(g \circ h\) no está definida aquí, porque \(h\) llega a \(\mathbb{R}\) y \(g\) solo acepta números naturales.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Cómo interactúan la inyectividad y la sobreyectividad con la composición ===
@@ -67,7 +70,7 @@ Supongamos que encadenamos dos funciones \(f : A \to B\) y \(g : B \to C\) en \(
 - Sentido directo: si \(f\) y \(g\) son inyectivas (o sobreyectivas, o biyectivas), ¿hereda \(g \circ f\) esa propiedad?
 - Sentido inverso: si la compuesta \(g \circ f\) es inyectiva (o sobreyectiva), ¿qué debe cumplirse sobre \(f\) y \(g\) individualmente?
 
-El sentido inverso conlleva una asimetría célebre: la inyectividad de \(g \circ f\) restringe a la aplicación interior \(f\), mientras que la sobreyectividad de \(g \circ f\) restringe a la aplicación exterior \(g\).
+La dirección hacia atrás no es simétrica: si \(g \circ f\) es inyectiva, aprendemos algo sobre la función interior \(f\); si \(g \circ f\) es sobreyectiva, aprendemos algo sobre la función exterior \(g\).
 
 [CALLOUT]
 id: comp-inj-surj
@@ -84,7 +87,7 @@ Sean \(f : A \to B\) y \(g : B \to C\) funciones.
 (5) Si \(g \circ f\) es sobreyectiva, entonces \(g\) debe ser sobreyectiva (pero \(f\) no tiene por qué ser sobreyectiva).
 [/CALLOUT]
 
-Demostremos cada afirmación positiva y construyamos contraejemplos precisos para las dos observaciones negativas.
+Demostramos cada afirmación y damos un contraejemplo que cubre los dos comentarios del tipo «no necesariamente».
 
 Demostración de (1): Supongamos que \(f\) y \(g\) son inyectivas. Sean \(a_1, a_2 \in A\) tales que \((g \circ f)(a_1) = (g \circ f)(a_2)\), es decir, \(g(f(a_1)) = g(f(a_2))\). Como \(g\) es inyectiva, \(f(a_1) = f(a_2)\). Como \(f\) es inyectiva, \(a_1 = a_2\). Por tanto, \(g \circ f\) es inyectiva.
 
@@ -114,6 +117,9 @@ Sean \(f : A \to B\) y \(g : B \to C\) funciones. Supongamos que \(g \circ f\) e
 (C) \(g\) es biyectiva, mientras que \(f\) debe ser sobreyectiva pero no necesariamente inyectiva
 (D) \(f\) es inyectiva y \(g\) es sobreyectiva, pero ninguna está forzada a ser biyectiva
 (E) \(A\), \(B\) y \(C\) deben ser todos conjuntos finitos
+[WHY]
+Como \(g \circ f\) es inyectiva, [REF: comp-inj-surj.4 | \(f\) es inyectiva]; además es sobreyectiva por hipótesis, así que \(f\) es biyectiva y tiene inversa. Entonces \(g = (g \circ f) \circ f^{-1}\) es una composición de biyecciones, y \(g\) también es biyectiva. Sin la hipótesis adicional, \(g\) podría tener colisiones en puntos que \(f\) nunca visita; una \(f\) sobreyectiva no deja puntos así.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Inversas bilaterales y caracterización mediante biyecciones ===
@@ -133,13 +139,13 @@ g \circ f = \operatorname{id}_A \qquad \text{y} \qquad f \circ g = \operatorname
 Explícitamente, \(g(f(a)) = a\) para todo \(a \in A\), y \(f(g(b)) = b\) para todo \(b \in B\). Si existe tal \(g\), decimos que \(f\) es invertible.
 [/CALLOUT]
 
-Antes de preguntar cuándo existe una inversa, demostremos que si existe una inversa bilateral, es única —y observa con qué soltura hacen el trabajo las [REF: composition-laws | leyes de asociatividad e identidad]. Supongamos que \(g_1 : B \to A\) y \(g_2 : B \to A\) son ambas inversas bilaterales de \(f\). Entonces
+Si existe una inversa bilateral, es única, y para verlo bastan las [REF: composition-laws | leyes de asociatividad e identidad]. Supongamos que \(g_1 : B \to A\) y \(g_2 : B \to A\) son ambas inversas bilaterales de \(f\). Entonces
 \[
 g_1 = g_1 \circ \operatorname{id}_B = g_1 \circ (f \circ g_2) = (g_1 \circ f) \circ g_2 = \operatorname{id}_A \circ g_2 = g_2.
 \]
 Como la inversa bilateral es única siempre que existe, podemos denotarla sin ambigüedad por \(f^{-1} : B \to A\). (Ten cuidado de no confundir esta función inversa \(f^{-1} : B \to A\) con la operación de preimagen sobre conjuntos \(f^{-1}(T)\) de lecciones anteriores; cuando \(f\) sí es invertible, ambas concuerdan mediante \(f^{-1}(\{b\}) = \{f^{-1}(b)\}\).)
 
-Demostremos ahora el teorema central que vincula invertibilidad y biyecciones.
+¿Cuándo existe una inversa? Exactamente cuando \(f\) es una biyección.
 
 [CALLOUT]
 id: inverse-bijection-thm
@@ -175,7 +181,7 @@ Demostración de (3): Sabemos que \(g \circ f\) es biyectiva por [REF: comp-inj-
 \]
 ¿Por qué se invierte el orden? Para deshacer «ponerse los calcetines (\(f\)) y después ponerse los zapatos (\(g\))», primero hay que quitarse los zapatos (\(g^{-1}\)) y después quitarse los calcetines (\(f^{-1}\)).
 
-Geométricamente, para una biyección real \(f : A \to B\) con \(A, B \subseteq \mathbb{R}\), el grafo de \(f^{-1}\) se obtiene intercambiando coordenadas \((a, b) \leftrightarrow (b, a)\) —reflejando el grafo de \(f\) respecto a la recta diagonal \(y = x\). Arrastra el deslizador \(a\) más abajo para la biyección \(f : [0, \infty) \to [0, \infty)\), \(f(x) = x^2\), y su inversa \(f^{-1}(x) = \sqrt{x}\), observando cómo los puntos emparejados \((a, a^2)\) y \((a^2, a)\) se reflejan respecto a \(y = x\).
+Para una biyección real \(f : A \to B\) con \(A, B \subseteq \mathbb{R}\), la gráfica de \(f^{-1}\) se obtiene intercambiando coordenadas \((a, b) \leftrightarrow (b, a)\), lo que refleja la gráfica de \(f\) respecto a la recta \(y = x\). En el gráfico de abajo, \(f : [0, \infty) \to [0, \infty)\) es \(f(x) = x^2\) y su inversa es \(f^{-1}(x) = \sqrt{x}\). Arrastra el control deslizante \(a\) para ver que los puntos \((a, a^2)\) y \((a^2, a)\) son siempre reflejos uno del otro.
 
 [GRAPH]
 type: function2d
@@ -203,11 +209,14 @@ Sea \(f : \mathbb{R} \to \mathbb{R}\) dada por \(f(x) = 2x - 3\) y sea \(g : \ma
 (C) \(15\)
 (D) \(\frac{5}{2}\)
 (E) \(126\)
+[WHY]
+Deshaz primero el último paso: \(g(y) = 9\) significa \(y^3 = 8\), así que \(y = 2\). Luego \(f(x) = 2\) significa \(2x = 5\), así que \(x = \frac{5}{2}\). Comprobación: \(2 \cdot \frac{5}{2} - 3 = 2\) y \(2^3 + 1 = 9\). Saltarse la raíz cúbica y resolver \(2x - 3 = 8\) da \(\frac{11}{2}\), y \(15\) es \(f(9)\), que va hacia delante en lugar de hacia atrás.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Inversas unilaterales — inversas por la izquierda e inversas por la derecha ===
 
-¿Qué ocurre si una función \(f : A \to B\) es inyectiva pero no sobreyectiva, o sobreyectiva pero no inyectiva? Entonces no puede tener una inversa bilateral, aunque todavía podemos deshacerla desde un lado.
+Una función inyectiva pero no sobreyectiva, o sobreyectiva pero no inyectiva, no tiene inversa bilateral. Aun así se puede deshacer por un lado.
 
 [CALLOUT]
 id: one-sided-inverse-def
@@ -221,7 +230,7 @@ Sea \(f : A \to B\) una función.
 (2) Una función \(s : B \to A\) es una inversa por la derecha (o sección) de \(f\) si \(f \circ s = \operatorname{id}_B\).
 [/CALLOUT]
 
-Observa cuán limpiamente caracterizan las inversas unilaterales la inyectividad y la sobreyectividad:
+Cada tipo de inversa unilateral corresponde a una de las dos propiedades:
 
 [CALLOUT]
 id: one-sided-inverse-thm
@@ -236,7 +245,7 @@ Sea \(f : A \to B\) una función.
 (3) Compatibilidad: si \(f\) posee tanto una inversa por la izquierda \(r : B \to A\) como una inversa por la derecha \(s : B \to A\), entonces \(r = s\), y esta función común es la única inversa bilateral \(f^{-1}\).
 [/CALLOUT]
 
-Examinemos las tres partes con cuidado, incluido el caso límite \(A = \emptyset\) y el papel del principio de elección.
+Demostramos las tres partes, prestando atención al caso \(A = \emptyset\) y al punto en que se hace una elección.
 
 Demostración de (1):
 - (\(\implies\)): Si \(r \circ f = \operatorname{id}_A\), entonces \(r \circ f\) es inyectiva, de modo que por [REF: comp-inj-surj.4 | nuestro teorema de composición], \(f\) es inyectiva. (Esta dirección ni siquiera necesita \(A \ne \emptyset\).)
@@ -247,7 +256,7 @@ Demostración de (1):
 
 ¿Por qué exigimos \(A \ne \emptyset\) en (1)? Si \(A = \emptyset\) y \(B \ne \emptyset\), la función vacía \(f : \emptyset \to B\) es inyectiva por vacuidad, pero no existe función alguna \(r : B \to \emptyset\).
 
-Advierte también que cuando \(f\) es inyectiva pero no sobreyectiva (y \(A\) tiene al menos dos elementos), la inversa por la izquierda \(r\) no es única: se tiene libertad de asignar cualquier elemento de \(A\) a cada elemento omitido \(b \in B \setminus \operatorname{im}(f)\). Por ejemplo, toma la aplicación de duplicación \(f : \mathbb{Z} \to \mathbb{Z}\) definida por \(f(n) = 2n\). Es inyectiva (no sobreyectiva). Tanto
+Cuando \(f\) es inyectiva pero no sobreyectiva (y \(A\) tiene al menos dos elementos), la inversa por la izquierda \(r\) no es única: cada elemento no alcanzado \(b \in B \setminus \operatorname{im}(f)\) puede enviarse a cualquier elemento de \(A\). Por ejemplo, la función de duplicar \(f : \mathbb{Z} \to \mathbb{Z}\), \(f(n) = 2n\), es inyectiva y no sobreyectiva. Tanto
 \[
 r_1(m) = \begin{cases} m/2 & \text{si } m \text{ es par}, \\ 0 & \text{si } m \text{ es impar} \end{cases}
 \qquad\text{como}\qquad
@@ -259,7 +268,7 @@ Demostración de (2):
 - (\(\implies\)): Si \(f \circ s = \operatorname{id}_B\), entonces \(f \circ s\) es sobreyectiva, de modo que por [REF: comp-inj-surj.5 | nuestro teorema de composición], \(f\) es sobreyectiva.
 - (\(\Longleftarrow\)): Supón que \(f : A \to B\) es sobreyectiva. Entonces, para todo \(b \in B\), la fibra de preimagen \(f^{-1}(\{b\})\) es no vacía. Para construir una inversa por la derecha \(s : B \to A\), debemos escoger un elemento \(s(b) \in f^{-1}(\{b\})\) para cada \(b \in B\). Una vez elegido, \(f(s(b)) = b\) se cumple automáticamente para todo \(b \in B\), dando \(f \circ s = \operatorname{id}_B\).
 
-Detente en ese paso de elección. Para dominios concretos como \(\mathbb{R}\) o \(\mathbb{N}\), normalmente podemos escribir una regla explícita que elija una preimagen por cada fibra sin ambigüedad:
+El paso de elección merece una mirada más atenta. Para dominios conocidos como \(\mathbb{R}\) o \(\mathbb{N}\), normalmente podemos escribir una regla explícita que elija una preimagen por fibra:
 - Para la aplicación sobreyectiva \(f : \mathbb{R} \to [0, \infty)\) dada por \(f(x) = x^2\), cada fibra \(f^{-1}(\{y\}) = \{-\sqrt{y}, \sqrt{y}\}\) es no vacía, y tenemos inversas por la derecha explícitas \(s_1(y) = \sqrt{y}\), \(s_2(y) = -\sqrt{y}\), e incluso elecciones a trozos como \(s_3(y) = \sqrt{y}\) para \(y \in \mathbb{Q} \cap [0, \infty)\) y \(s_3(y) = -\sqrt{y}\) para \(y > 0\) irracional.
 - Sin embargo, para una sobreyección arbitraria \(f : A \to B\) entre conjuntos infinitos completamente carentes de estructura, puede no existir fórmula explícita alguna para elegir un elemento simultáneamente de infinitas fibras no vacías \(f^{-1}(\{b\})\). Garantizar la existencia de tal función de selección \(s\) en toda generalidad requiere un principio conjuntista de elección (el Axioma de Elección).
 
@@ -267,7 +276,7 @@ Por último, demostración de (3): Si \(r \circ f = \operatorname{id}_A\) y \(f 
 \[
 r = r \circ \operatorname{id}_B = r \circ (f \circ s) = (r \circ f) \circ s = \operatorname{id}_A \circ s = s.
 \]
-Así que en cuanto existen tanto una inversa por la izquierda como una inversa por la derecha, ambas colapsan en exactamente la misma única inversa bilateral.
+Así que, cuando existen una inversa por la izquierda y otra por la derecha, son la misma función, y es la inversa bilateral.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -278,6 +287,9 @@ Considera la función \(f : \mathbb{Z} \to \mathbb{N}\) definida por \(f(n) = |n
 (C) \(f\) tiene infinitas inversas por la izquierda, y ninguna inversa por la derecha
 (D) \(f\) tiene una inversa bilateral porque \(f(k) = k\) para todo \(k \in \mathbb{N}\)
 (E) \(f\) no tiene ni inversa por la izquierda ni inversa por la derecha
+[WHY]
+Una inversa por la derecha debe elegir, para cada \(k\), un número con valor absoluto \(k\). Para cada \(k \ge 1\) hay dos opciones, \(k\) o \(-k\), que se eligen de forma independiente, así que hay infinitas. No hay inversa por la izquierda, porque \(f(1) = f(-1)\): ninguna función de la salida puede saber cuál entró. La regla \(s(k) = k\) es solo la elección más natural, no la única.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -289,6 +301,9 @@ Sea \(f : A \to B\) una función, donde \(A\) tiene al menos dos elementos. Supo
 (C) \(A\) y \(B\) deben ser finitos
 (D) \(f\) es inyectiva, pero \(B \setminus \operatorname{im}(f)\) puede ser cualquier conjunto finito
 (E) \(f\) debe ser biyectiva (por lo que \(r\) es también su inversa por la derecha)
+[WHY]
+Tener una inversa por la izquierda hace inyectiva a \(f\). Si \(f\) no alcanzara algún \(b \in B\), podríamos enviar \(b\) a cualquiera de dos elementos distintos de \(A\) y obtener dos inversas por la izquierda. La unicidad obliga entonces a \(B \setminus \operatorname{im}(f) = \emptyset\), y \(f\) es biyectiva. Incluso un solo elemento sin alcanzar es demasiado, porque \(A\) ofrece al menos dos valores para él.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -304,6 +319,9 @@ f \circ g_1 = f \circ g_2 \implies g_1 = g_2.
 (C) \(f\) es inyectiva
 (D) \(f\) es constante
 (E) \(A\) es no vacío
+[WHY]
+Si \(f\) es inyectiva, \(f(g_1(x)) = f(g_2(x))\) da \(g_1(x) = g_2(x)\) para todo \(x\), así que \(f\) se puede cancelar. Recíprocamente, si \(f(a_1) = f(a_2)\), toma \(X\) con un solo punto y \(g_1, g_2\) que lo envíen a \(a_1\) y \(a_2\); cancelar da \(a_1 = a_2\). La sobreyectividad es la propiedad que hace falta para cancelar por el otro lado, en \(g_1 \circ f = g_2 \circ f\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -315,4 +333,7 @@ Supongamos que \(f : A \to A\) es una función que satisface \(f \circ f = f\) (
 (C) \(f\) debe ser biyectiva, luego \(f^{-1} = f\)
 (D) Si \(f\) es sobreyectiva entonces \(f = \operatorname{id}_A\), pero \(f\) puede ser inyectiva sin ser igual a \(\operatorname{id}_A\)
 (E) \(\operatorname{im}(f)\) puede contener a lo sumo un elemento
+[WHY]
+Si \(y = f(x)\), entonces \(f(y) = f(f(x)) = f(x) = y\), así que los puntos de la imagen no se mueven. Si \(f\) es sobreyectiva, todo punto está en la imagen, así que \(f = \operatorname{id}_A\). Si \(f\) es inyectiva, \(f(f(a)) = f(a)\) da \(f(a) = a\), otra vez la identidad. La opción que permite que \(f\) sea inyectiva sin ser la identidad pasa por alto este segundo argumento, y la parte entera muestra que en general \(f\) no tiene por qué ser la identidad.
+[/WHY]
 [/BONUS]

@@ -1,6 +1,6 @@
 === SECTION 1: Order-preserving maps, order embeddings, and order isomorphisms ===
 
-For plain sets with no extra structure, two sets are "structurally identical" whenever there is a bijection between them. Once we equip sets with partial orders \((P, \preceq_P)\) and \((Q, \preceq_Q)\), however, a bare bijection ignores the ordering completely. To compare ordered structures faithfully, we need functions that interact with \(\preceq_P\) and \(\preceq_Q\). Three nested levels of order compatibility do the work.
+Two plain sets count as the same size when there is a bijection between them. If the sets carry partial orders \((P, \preceq_P)\) and \((Q, \preceq_Q)\), a bijection says nothing about the order. To compare ordered sets we need functions that respect \(\preceq_P\) and \(\preceq_Q\), and there are three levels of respect, each stronger than the one before.
 
 [CALLOUT]
 id: order-maps-def
@@ -21,16 +21,16 @@ x \preceq_P y \iff f(x) \preceq_Q f(y).
 (3) Order isomorphism: \(f\) is a bijective order embedding. Equivalently, \(f\) is a bijection such that both \(f : P \to Q\) and \(f^{-1} : Q \to P\) are order-preserving.
 [/CALLOUT]
 
-Check two immediate consequences of [REF: order-maps-def | this definition]:
+Two consequences of [REF: order-maps-def | this definition]:
 - Every order embedding \(f : P \to Q\) is automatically injective. Proof: suppose \(f(x) = f(y)\). By reflexivity of \(\preceq_Q\), we have both \(f(x) \preceq_Q f(y)\) and \(f(y) \preceq_Q f(x)\). Because \(f\) is an order embedding (reverse implication), this yields both \(x \preceq_P y\) and \(y \preceq_P x\). By antisymmetry of \(\preceq_P\), \(x = y\).
 - An order embedding \(f : P \to Q\) need not be surjective (for instance, \(n \mapsto 2n\) is an order embedding of \((\mathbb{Z}, \le)\) into \((\mathbb{Z}, \le)\)); it makes \(P\) order-isomorphic to the subposet \(\operatorname{im}(f) \subseteq Q\).
 
-Now confront the single most important pitfall in comparing posets.
+It is easy to assume that a bijection which preserves order must be an isomorphism. It need not be.
 
 [CALLOUT]
 id: bijective-monotone-trap
 label: Common pitfall
-title: A bijective order-preserving map need not be an order isomorphism.
+title: A bijective order-preserving map need not be an order isomorphism
 tone: caution
 
 For general posets, a bijection \(f : P \to Q\) that is order-preserving (\(x \preceq_P y \implies f(x) \preceq_Q f(y)\)) can fail to be an order isomorphism—because \(f\) is allowed to add new order comparisons that did not exist in \(P\).
@@ -41,7 +41,7 @@ Concrete finite counterexample: let \(P = \{a, b\}\) carry the discrete antichai
 - Yet \(f\) is not an order isomorphism: \(f(a) = 1 \le 2 = f(b)\) in \(Q\), while \(a \npreceq_P b\) in \(P\). Equivalently, \(f^{-1} : Q \to P\) fails to be order-preserving because \(1 \le 2\) while \(f^{-1}(1) = a \npreceq_P b = f^{-1}(2)\).
 [/CALLOUT]
 
-What if the domain \((P, \preceq_P)\) is a total (linear) order? Then that trap vanishes.
+What if the domain \((P, \preceq_P)\) is a total (linear) order? Then this cannot happen.
 
 Theorem (Total-Order Upgrade): If \((P, \preceq_P)\) is a total order, then every bijective order-preserving map \(f : P \to Q\) is automatically an order isomorphism.
 
@@ -56,11 +56,14 @@ Let \(P = \{1, 2, 3, 6\}\) ordered by divisibility (\(a \mid b\)), and let \(Q =
 (C) \(f\) is an order embedding, but not surjective
 (D) \(f\) is a bijective order-preserving map, but not an order isomorphism
 (E) \(f^{-1}\) is order-preserving, but \(f\) is not
+[WHY]
+Every divisibility in \(P\) becomes a true inequality: \(1 \le 2, 3, 4\) and \(2, 3 \le 4\), so \(f\) preserves order, and it is clearly a bijection. But \(f(2) = 2 \le 3 = f(3)\) while \(2 \nmid 3\): the target has a comparison that \(P\) lacks. This is [REF: bijective-monotone-trap | the trap from this section]. \(Q\) is a chain and \(P\) is not, so no isomorphism can exist between them.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Order-isomorphism invariants and classifying posets ===
 
-When two posets \((P, \preceq_P)\) and \((Q, \preceq_Q)\) are order-isomorphic (written \(P \cong Q\)), they have the exact same order structure—their Hasse diagrams are identical up to relabeling vertices. Let us list the structural properties preserved by every order isomorphism, because any mismatch in these invariants proves \(P \not\cong Q\) immediately.
+When two posets \((P, \preceq_P)\) and \((Q, \preceq_Q)\) are order-isomorphic (written \(P \cong Q\)), they have the same order structure: their Hasse diagrams are identical up to relabeling vertices. Every order isomorphism preserves the properties below, so if two posets differ in any one of them, then \(P \not\cong Q\).
 
 [CALLOUT]
 id: iso-invariants
@@ -76,12 +79,12 @@ Let \(f : (P, \preceq_P) \to (Q, \preceq_Q)\) be an order isomorphism. Then:
 (4) Bounds, suprema, and infima: for any \(S \subseteq P\) and \(u \in P\), \(u\) is an upper bound (resp. lower bound, supremum, infimum) of \(S\) in \(P\) if and only if \(f(u)\) is an upper bound (resp. lower bound, supremum, infimum) of \(f(S)\) in \(Q\).
 [/CALLOUT]
 
-Let us verify [REF: iso-invariants.4 | part (4)] for suprema—notice how clean the proof is using [REF: order-maps-def.2 | the biconditional \(x \preceq_P y \iff f(x) \preceq_Q f(y)\)]. Suppose \(u = \sup_P S\).
+We prove [REF: iso-invariants.4 | part (4)] for suprema, using [REF: order-maps-def.2 | the biconditional \(x \preceq_P y \iff f(x) \preceq_Q f(y)\)] in both directions. Suppose \(u = \sup_P S\).
 - First, is \(f(u)\) an upper bound of \(f(S)\) in \(Q\)? Take any \(f(s) \in f(S)\) (with \(s \in S\)). Since \(s \preceq_P u\), order-preservation gives \(f(s) \preceq_Q f(u)\).
 - Second, is \(f(u)\) the least upper bound of \(f(S)\)? Let \(v \in Q\) be any upper bound of \(f(S)\). Because \(f\) is surjective, write \(v = f(w)\) for a unique \(w \in P\). For every \(s \in S\), we have \(f(s) \preceq_Q f(w)\), which by order-reflection implies \(s \preceq_P w\). Thus \(w\) is an upper bound of \(S\) in \(P\). Since \(u = \sup_P S\), we get \(u \preceq_P w\), and applying \(f\) yields \(f(u) \preceq_Q f(w) = v\).
 Hence \(f(\sup_P S) = \sup_Q f(S)\) (and dually \(f(\inf_P S) = \inf_Q f(S)\)).
 
-Now let us use both explicit isomorphisms and [REF: iso-invariants | these invariants] to classify concrete finite and infinite posets.
+To show that two posets are isomorphic, we give an isomorphism; to show that they are not, we use one of [REF: iso-invariants | these invariants]. Three examples:
 
 1. Divisor poset \((D_{30}, \mid)\) versus power set \((\mathcal{P}(\{2, 3, 5\}), \subseteq)\):
    Here \(D_{30} = \{1, 2, 3, 5, 6, 10, 15, 30\}\) consists of all positive divisors of \(30 = 2 \cdot 3 \cdot 5\) (a product of three distinct primes). Define \(f : \mathcal{P}(\{2, 3, 5\}) \to D_{30}\) by
@@ -115,11 +118,14 @@ Which pair of posets is order-isomorphic?
 (C) \((D_{18}, \mid)\) and \((D_{12}, \mid)\)
 (D) \((D_{24}, \mid)\) and \((D_{30}, \mid)\)
 (E) \((\mathbb{Z}, \le)\) and \((\mathbb{Q}, \le)\)
+[WHY]
+\(18 = 2 \cdot 3^2\) and \(12 = 2^2 \cdot 3\) have the same exponents with the primes swapped, so \(2^a 3^b \mapsto 3^a 2^b\) is an isomorphism. Equal size is not enough: \(D_{24}\) and \(D_{30}\) both have \(8\) elements, but \(24 = 2^3 \cdot 3\) gives a chain \(1, 2, 4, 8, 24\) of length \(5\), while the longest chains in \(D_{30}\) have \(4\) elements. Likewise \(D_8\) is a chain and \(D_{10}\) is not.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Lattices — joins and meets everywhere ===
 
-In our earlier lesson on suprema and infima, we saw that in some posets (like \((\mathbb{Q}, \le)\) or deleted divisor posets), subsets may fail to have a least upper bound or greatest lower bound. A particularly important class of posets—central to logic, algebra, and computer science—guarantees that every pair of elements has both a supremum and an infimum.
+In the lesson on suprema and infima we saw posets in which some subsets have no least upper bound or greatest lower bound. The posets in which every pair of elements has both are especially useful in logic, algebra, and computer science, and they have a name.
 
 [CALLOUT]
 id: lattice-def
@@ -133,7 +139,7 @@ A partially ordered set \((L, \preceq)\) is a lattice if for every pair of eleme
 (2) A greatest lower bound (infimum), called the meet of \(a\) and \(b\) and denoted \(a \land b = \inf\{a, b\}\).
 [/CALLOUT]
 
-Because suprema and infima are unique whenever they exist, \(\lor\) and \(\land\) are well-defined binary operations \(L \times L \to L\) on any lattice. Check our three canonical families of lattices:
+Because suprema and infima are unique whenever they exist, \(\lor\) and \(\land\) are well-defined binary operations \(L \times L \to L\) on any lattice. Three families of examples:
 
 1. Every total order \((T, \le)\) is a lattice: for any \(a, b \in T\), they are comparable, so
 \[
@@ -152,7 +158,7 @@ a \lor b = \operatorname{lcm}(a, b) \qquad \text{and} \qquad a \land b = \gcd(a,
 \]
 Likewise, for any positive integer \(N\), the divisor poset \((D_N, \mid)\) is a finite lattice, because if \(a \mid N\) and \(b \mid N\), then both \(\gcd(a, b) \mid N\) and \(\operatorname{lcm}(a, b) \mid N\).
 
-Now look at two different ways a finite poset can fail to be a lattice:
+A finite poset can fail to be a lattice in two ways:
 
 - Failure 1 (missing upper or lower bound): take \(P_1 = \{2, 3, 4, 6\}\) ordered by divisibility. Here \(2\) and \(3\) have no common lower bound in \(P_1\) (since \(1 \notin P_1\)), so \(2 \land 3\) does not exist; and \(4\) and \(6\) have no common upper bound in \(P_1\) (since \(12 \notin P_1\)), so \(4 \lor 6\) does not exist.
 
@@ -171,11 +177,14 @@ Which of the following posets is a lattice?
 (C) \(P_3 = \mathcal{P}(\{1, 2, 3\}) \setminus \{\emptyset\}\) ordered by \(\subseteq\)
 (D) \(P_4 = \{1, 2, 3, 12, 18, 36\}\) ordered by divisibility
 (E) \(P_5 = \{2, 3, 6, 12\}\) ordered by divisibility
+[WHY]
+In \(\{1, 2, 3, 6, 12\}\) the only incomparable pair is \(2, 3\), with join \(6\) and meet \(1\), so every pair has both. In \(\{1, 2, 3, 4, 6\}\), \(4\) and \(6\) have no common multiple. In \(\{1, 2, 3, 12, 18, 36\}\), \(2\) and \(3\) have the two minimal upper bounds \(12\) and \(18\). In the other two, a pair such as \(2, 3\) or \(\{1\}, \{2\}\) has no common lower bound.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Algebraic laws of lattices and preservation under isomorphisms ===
 
-In every lattice \((L, \preceq)\), the join \(\lor\) and meet \(\land\) automatically obey clean algebraic laws—remember how union/intersection on \(\mathcal{P}(X)\) and \(\operatorname{lcm}\)/\(\gcd\) on \(\mathbb{Z}^+\) obey the exact same identities.
+In every lattice \((L, \preceq)\), join and meet obey the laws you already know for \(\cup\) and \(\cap\) on \(\mathcal{P}(X)\). They also hold for \(\operatorname{lcm}\) and \(\gcd\) on \(\mathbb{Z}^+\), because the proofs use only the definitions of \(\sup\) and \(\inf\).
 
 [CALLOUT]
 id: lattice-laws
@@ -192,7 +201,7 @@ Let \((L, \preceq)\) be any lattice, and let \(a, b, c \in L\). Then:
 (5) Absorption: \(a \lor (a \land b) = a\) and \(a \land (a \lor b) = a\).
 [/CALLOUT]
 
-Let us prove [REF: lattice-laws.1 | order recovery] and [REF: lattice-laws.5 | absorption] straight from the definition of \(\sup\) and \(\inf\):
+We prove [REF: lattice-laws.1 | order recovery] and [REF: lattice-laws.5 | absorption] from the definitions of \(\sup\) and \(\inf\):
 - Order recovery (\(a \preceq b \iff a \lor b = b\)):
   - If \(a \preceq b\), then \(b\) is an upper bound of \(\{a, b\}\) (since \(a \preceq b\) and \(b \preceq b\)), and any upper bound \(u\) of \(\{a, b\}\) satisfies \(b \preceq u\); thus \(b = \sup\{a, b\} = a \lor b\).
   - Conversely, if \(a \lor b = b\), then because \(a \preceq a \lor b\), we get \(a \preceq b\).
@@ -222,6 +231,9 @@ Let \(L_1\) and \(L_2\) be lattices, and let \(f : L_1 \to L_2\) be a bijection 
 (C) \(f\) need not even be order-preserving
 (D) \(f\) is an order isomorphism only when \(L_1\) and \(L_2\) are total orders
 (E) \(f\) reverses the order (\(a \preceq b \iff f(b) \preceq f(a)\))
+[WHY]
+The join alone encodes the order: \(a \preceq b\) means \(a \lor b = b\). Applying \(f\), which is injective and respects joins, this is equivalent to \(f(a) \lor f(b) = f(b)\), that is, \(f(a) \preceq f(b)\). So \(f\) is an order isomorphism, and those preserve meets as well. Asking for meets as an extra hypothesis is natural but unnecessary; the bijection does that work.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -233,6 +245,9 @@ Let \((L, \preceq)\) be a finite nonempty lattice. What can you always conclude 
 (C) \(L\) can have multiple minimal elements as long as every pair has a meet
 (D) \(L\) must have both a unique least element and a unique greatest element
 (E) \(L\) has a least and greatest element only if \(|L|\) is a power of \(2\)
+[WHY]
+List the elements and take joins one after another: \((\dots((a_1 \lor a_2) \lor a_3)\dots) \lor a_n\) is above all of them, so it is the greatest element; meets give the least. Several minimal elements are impossible: if \(m_1\) and \(m_2\) were both minimal, \(m_1 \land m_2\) lies below each, so it equals each and \(m_1 = m_2\). The divisors of \(12\) form a lattice with \(6\) elements, so a power of \(2\) is not required.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -244,6 +259,9 @@ For any poset \((P, \preceq)\), its dual poset \(P^{\mathrm{op}} = (P, \succeq)\
 (C) \((\mathbb{Z}, \le)\) (and also \((\mathcal{P}(X), \subseteq)\) for every set \(X\))
 (D) \((\mathbb{Z}^+, \mid)\)
 (E) \((\mathbb{N} \times \mathbb{N}, \le_{\mathrm{lex}})\)
+[WHY]
+On \(\mathbb{Z}\), \(n \mapsto -n\) reverses the order and is a bijection, so it is an isomorphism onto the dual; on \(\mathcal{P}(X)\), complement does the same. The dual swaps least and greatest, so a poset with only one of the two cannot match its dual. That rules out the rest: \(\mathbb{N}\), \([0, 1)\), \((\mathbb{Z}^+, \mid)\) and the lexicographic \(\mathbb{N} \times \mathbb{N}\) each have a least element and no greatest.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -262,4 +280,7 @@ How many of these \(5\) isomorphism classes are lattices?
 (C) \(3\)
 (D) \(2\)
 (E) Only \(1\) (the \(3\)-element chain)
+[WHY]
+A finite lattice needs a least and a greatest element, since every pair must have a meet and a join. The V-poset has no greatest: \(b\) and \(c\) have no common upper bound. The inverted V has no least, for the same reason with \(a\) and \(b\). The antichain and the chain with an isolated point have neither. Only the chain remains. The V and its inverse are tempting because each has one of the two operations, but both are required.
+[/WHY]
 [/BONUS]

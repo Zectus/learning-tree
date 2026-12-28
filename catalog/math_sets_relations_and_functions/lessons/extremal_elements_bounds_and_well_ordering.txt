@@ -1,6 +1,6 @@
 === SECTION 1: Minimal, maximal, least, and greatest elements ===
 
-In a total order like \((\mathbb{R}, \le)\), being "at the bottom" means only one thing: being smaller than or equal to every other element. Once a poset contains incomparable elements, however, "at the bottom" splits into two sharply distinct concepts: having nothing strictly below you, versus sitting below every element of the poset. Confusing these two notions is the single most common error in order theory.
+In a total order like \((\mathbb{R}, \le)\), being "at the bottom" means only one thing: being smaller than or equal to every other element. Once a poset has incomparable elements, the phrase can mean two different things: having nothing strictly below you, or sitting below every element of the poset. Keeping them apart is the main point of this section.
 
 [CALLOUT]
 id: extremal-elements-def
@@ -16,11 +16,11 @@ Let \((P, \preceq)\) be a partially ordered set and let \(a \in P\).
 (4) Greatest (maximum) element: \(a\) is the greatest element of \(P\) if \(x \preceq a\) for every \(x \in P\).
 [/CALLOUT]
 
-Notice the contrast in the Hasse diagram of a finite poset:
+In the Hasse diagram of a finite poset the difference is visible:
 - A minimal element is any vertex with no downward edges leaving it. There can be several minimal elements.
 - A least element is a single bottom vertex from which every vertex in the entire poset is reachable by an upward path (or equals it).
 
-Let us see all four behaviors on concrete posets:
+Different posets show different combinations:
 1. \(P_1 = \{2, 3, 4, 6, 12\}\) ordered by divisibility (taking \(D_{12}\) and deleting \(1\)):
    - Minimal elements: both \(2\) and \(3\), since no element of \(P_1\) strictly divides \(2\) or \(3\).
    - Least element: none, because \(2 \nmid 3\) and \(3 \nmid 2\).
@@ -31,7 +31,7 @@ Let us see all four behaviors on concrete posets:
 3. \((\mathbb{Z}, \le)\): no minimal element, no least element, no maximal element, no greatest element.
 4. \(((0, 1), \le)\): even though bounded between \(0\) and \(1\), this open interval has no minimal, no least, no maximal, and no greatest element inside \((0, 1)\).
 
-How do least and minimal elements relate logically? Two short theorems settle the exact relationship—and a surprise counterexample guards against a seductive false converse.
+How are least and minimal elements related? A least element is always minimal, and it is the only one. The converse is false in general, as a counterexample below shows.
 
 [CALLOUT]
 id: extremal-uniqueness
@@ -52,7 +52,7 @@ Proof of (2): Suppose \(a\) is the least element of \(P\). First, is \(a\) minim
 [CALLOUT]
 id: unique-minimal-trap
 label: Common pitfall
-title: A unique minimal element need not be a least element.
+title: A unique minimal element need not be a least element
 tone: caution
 
 On a finite poset, having a unique minimal element does force it to be the least element (if \(x \in P\) were not above the unique minimal element \(m\), descending through strictly smaller elements in a finite set would eventually hit a second minimal element).
@@ -72,6 +72,9 @@ Consider the poset \(P = \mathcal{P}(\{1, 2, 3\}) \setminus \{\emptyset, \{1, 2,
 (C) It has no minimal elements and no maximal elements.
 (D) It has \(3\) minimal elements, \(3\) maximal elements, no least element, and no greatest element.
 (E) It has \(3\) minimal elements and \(3\) maximal elements, and its least element is \(\emptyset\).
+[WHY]
+The poset has the three singletons and the three pairs. Nothing in it lies strictly inside a singleton, so all three are minimal; nothing strictly contains a pair, so all three pairs are maximal. No singleton is contained in the other two, so there is no least element, and no pair contains all the others, so no greatest. Calling \(\emptyset\) the least element forgets that it was removed from \(P\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Upper bounds, lower bounds, suprema, and infima ===
@@ -96,9 +99,9 @@ Let \((P, \preceq)\) be a poset and let \(S \subseteq P\).
 - for every lower bound \(\ell \in P\) of \(S\), \(\ell \preceq \ell_0\).
 [/CALLOUT]
 
-Notice immediately: because \(\sup S\) is defined as the least element of the poset \(U(S)\) of upper bounds of \(S\) (and \(\inf S\) is the greatest element of the poset \(L(S)\) of lower bounds of \(S\)), [REF: extremal-uniqueness.1 | uniqueness of least and greatest elements] proves at once that whenever \(\sup S\) exists, it is unique, and whenever \(\inf S\) exists, it is unique. Note also that \(\sup S\) and \(\inf S\) are required to lie in the ambient poset \(P\), not necessarily inside \(S\). (When \(\sup S \in S\), it is the greatest element of \(S\); when \(\inf S \in S\), it is the least element of \(S\).)
+Because \(\sup S\) is defined as the least element of the set of upper bounds of \(S\) (and \(\inf S\) as the greatest element of the set of lower bounds), [REF: extremal-uniqueness.1 | uniqueness of least and greatest elements] shows that each is unique whenever it exists. Both must lie in the ambient poset \(P\), but not necessarily in \(S\). When \(\sup S \in S\), it is the greatest element of \(S\); when \(\inf S \in S\), it is the least element of \(S\).
 
-Let us translate \(\sup\) and \(\inf\) into familiar operations across four major posets—this is where order theory unifies ideas from sets, number theory, and real analysis.
+In familiar posets, \(\sup\) and \(\inf\) turn out to be operations you already know.
 
 1. Power-set poset \((\mathcal{P}(X), \subseteq)\): Let \(\mathcal{F} \subseteq \mathcal{P}(X)\) be any collection of subsets of \(X\).
    - A subset \(U \subseteq X\) is an upper bound of \(\mathcal{F}\) iff \(A \subseteq U\) for every \(A \in \mathcal{F}\), which holds iff \(\bigcup_{A \in \mathcal{F}} A \subseteq U\). Therefore
@@ -118,7 +121,7 @@ Let us translate \(\sup\) and \(\inf\) into familiar operations across four majo
 \[
 \inf\{a, b\} = \gcd(a, b).
 \]
-   For example, in \((\mathbb{Z}^+, \mid)\), \(\sup\{12, 18\} = 36\) and \(\inf\{12, 18\} = 6\). Watch out if we shrink the ambient poset. In the finite subposet \(P = \{1, 2, 3, 4, 6, 12, 18\}\) under divisibility, the subset \(S = \{4, 6\}\) has upper bound \(12\) (and \(12\) only), so \(\sup\{4, 6\} = 12\); whereas in \(Q = \{1, 2, 3, 4, 6, 12, 18, 24, 36\}\) with \(12\) removed, the upper bounds of \(\{4, 6\}\) are \(24\) and \(36\)—neither divides the other, so \(\{4, 6\}\) has two minimal upper bounds and no supremum.
+For example, in \((\mathbb{Z}^+, \mid)\), \(\sup\{12, 18\} = 36\) and \(\inf\{12, 18\} = 6\). The answer depends on the ambient poset. In \(P = \{1, 2, 3, 4, 6, 12, 18\}\) under divisibility, the only upper bound of \(S = \{4, 6\}\) is \(12\), so \(\sup\{4, 6\} = 12\). In \(Q = \{1, 2, 3, 4, 6, 18, 24, 36\}\), which does not contain \(12\), the upper bounds of \(\{4, 6\}\) are \(24\) and \(36\). Neither divides the other, so there are two minimal upper bounds and no supremum.
 3. Rational numbers \((\mathbb{Q}, \le)\) versus real numbers \((\mathbb{R}, \le)\): Consider the bounded nonempty set
 \[
 S = \{q \in \mathbb{Q} : q > 0 \text{ and } q^2 < 2\}.
@@ -135,7 +138,7 @@ Poset \((P, \preceq)\) | Subset \(S \subseteq P\) | \(\sup S\) (if it exists) | 
 \((P, \preceq)\) with least \(0_P\) and greatest \(1_P\) | Empty subset \(S = \emptyset\) | \(0_P\) (least element of \(P\)) | \(1_P\) (greatest element of \(P\))
 [/TABLE]
 
-Look again at that last row of the table. For \(S = \emptyset\), every \(u \in P\) is vacuously an upper bound of \(\emptyset\) (since \(\forall s \in \emptyset,\, s \preceq u\) is vacuously true). So the set of upper bounds of \(\emptyset\) is all of \(P\), whose least element—if \(P\) has one—is the least element of \(P\). Thus \(\sup \emptyset\) is the least element of \(P\), and dually \(\inf \emptyset\) is the greatest element of \(P\).
+The last row deserves an explanation. For \(S = \emptyset\), every \(u \in P\) is an upper bound, since \(\forall s \in \emptyset, s \preceq u\) is vacuously true. So the set of upper bounds is all of \(P\), and its least element, if there is one, is the least element of \(P\). Thus \(\sup \emptyset\) is the least element of \(P\), and dually \(\inf \emptyset\) is the greatest element of \(P\).
 
 [QUESTION 2]
 [ANSWER: C]
@@ -146,22 +149,28 @@ Let \(P = \{2, 3, 4, 6, 8, 12, 24\}\) be ordered by divisibility \(\mid\), and l
 (C) \(\inf S = 2\) and \(\sup S = 12\).
 (D) \(\inf S = 1\) and \(\sup S = 12\).
 (E) \(S\) has two upper bounds \(12\) and \(24\), so \(\sup S\) does not exist.
+[WHY]
+The upper bounds of \(S\) in \(P\) are \(12\) and \(24\). Since \(12 \mid 24\), the least of them is \(12\), so \(\sup S = 12\); having two upper bounds is no obstacle when one lies below the other. The lower bounds must divide both \(4\) and \(6\) and belong to \(P\), which leaves only \(2\), so \(\inf S = 2\). The number \(1\) is also a common divisor, but it is not in \(P\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
 [ANSWER: A]
-In the poset \(P = \{1, 2, 3, 6, 12, 18, 36\} \setminus \{6\}\) (that is, \(P = \{1, 2, 3, 12, 18, 36\}\)) ordered by divisibility \(\mid\), consider the subset \(S = \{2, 3\}\). What can be said about \(\sup S\) in \(P\)?
+In the poset \(P = \{1, 2, 3, 12, 18, 36\}\) ordered by divisibility \(\mid\), consider the subset \(S = \{2, 3\}\). What can be said about \(\sup S\) in \(P\)?
 
 (A) \(\sup S\) does not exist in \(P\), because the upper bounds of \(S\) in \(P\) are \(12, 18, 36\), which has two minimal elements \(12\) and \(18\).
 (B) \(\sup S = 6\), because \(\operatorname{lcm}(2, 3) = 6\).
 (C) \(\sup S = 36\), because \(36\) is divisible by both \(12\) and \(18\).
 (D) \(\sup S = 12\), because \(12\) is the numerically smallest upper bound of \(S\) in \(P\).
 (E) \(S\) has no upper bounds in \(P\).
+[WHY]
+The multiples of both \(2\) and \(3\) in \(P\) are \(12, 18, 36\). A supremum must divide all the others, but \(12 \nmid 18\) and \(18 \nmid 12\), so none does. The answer \(6 = \operatorname{lcm}(2, 3)\) is correct in all of \(\mathbb{Z}^+\), but \(6\) is not in this \(P\). And choosing \(12\) because it is numerically smallest uses the wrong order: here "smaller" means "divides".
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Well-ordered sets ===
 
-Among total orders, \((\mathbb{N}, \le)\) possesses a remarkably strong property—the Well-Ordering Principle—that fails in \((\mathbb{Z}, \le)\), \((\mathbb{Q}^+, \le)\), and \(([0, 1], \le)\). Extending that property to arbitrary posets defines well-ordered sets.
+The order \((\mathbb{N}, \le)\) has a property that \((\mathbb{Z}, \le)\), \((\mathbb{Q}^+, \le)\), and \(([0, 1], \le)\) do not have, the Well-Ordering Principle: every nonempty subset has a least element. A poset with that property is called well-ordered.
 
 [CALLOUT]
 id: well-ordered-def
@@ -175,15 +184,15 @@ A poset \((W, \preceq)\) is called well-ordered (and \(\preceq\) is called a wel
 (2) every nonempty subset \(S \subseteq W\) has a least element in \(S\) (there exists \(m \in S\) such that \(m \preceq s\) for all \(s \in S\)).
 [/CALLOUT]
 
-Note that [REF: well-ordered-def.1 | condition (1)] is actually implied by [REF: well-ordered-def.2 | condition (2)]. Why? Given any \(x, y \in W\), the two-element set \(\{x, y\}\) is nonempty, so by [REF: well-ordered-def.2 | condition (2)] it has a least element—either \(x\) (giving \(x \preceq y\)) or \(y\) (giving \(y \preceq x\)). Thus \(x\) and \(y\) are automatically comparable. Still, stating totality explicitly keeps the picture clear.
+In fact [REF: well-ordered-def.1 | condition (1)] follows from [REF: well-ordered-def.2 | condition (2)]. Given any \(x, y \in W\), the nonempty set \(\{x, y\}\) has a least element: either \(x\) (giving \(x \preceq y\)) or \(y\) (giving \(y \preceq x\)). So \(x\) and \(y\) are comparable. We still state totality separately because it is easier to picture.
 
-Notice the crucial words "in \(S\)" in [REF: well-ordered-def.2 | condition (2)]: having a lower bound or an infimum outside \(S\) is not enough—the least element must belong to \(S\) itself. Let us test five major total orders:
+The words "in \(S\)" in [REF: well-ordered-def.2 | condition (2)] matter: a lower bound or an infimum outside \(S\) is not enough. We test five total orders:
 
-1. \((\mathbb{N}, \le)\): well-ordered. This is the standard Well-Ordering Principle of the natural numbers. Notice also that every finite total order is automatically well-ordered.
+1. \((\mathbb{N}, \le)\): well-ordered. This is the Well-Ordering Principle of the natural numbers. Every finite total order is well-ordered too.
 2. \((\mathbb{Z}, \le)\): not well-ordered. The nonempty subset \(S = \mathbb{Z}\) itself (or \(S = \{-1, -2, -3, \dots\}\)) has no least element.
 3. \((\mathbb{Q}^+, \le)\) (positive rationals): not well-ordered. Even though every positive rational is bounded below by \(0\), the subset \(S = \mathbb{Q}^+\) itself has no least element: for any \(q \in \mathbb{Q}^+\), \(q/2 \in \mathbb{Q}^+\) is strictly smaller.
 4. \(([0, 1], \le)\): not well-ordered. Although the whole interval \([0, 1]\) has a least element \(0\), the definition requires every nonempty subset \(S \subseteq [0, 1]\) to have a least element. Take the open subinterval \(S = (0, 1) \subseteq [0, 1]\) (or \(S = \{1/n : n \in \mathbb{Z}^+\}\)): \(S\) is nonempty and has \(\inf S = 0\), yet \(0 \notin S\), so \(S\) has no least element.
-5. Lexicographic order \((\mathbb{N} \times \mathbb{N}, \preceq_{\text{lex}})\): well-ordered. Let us prove this carefully—it is a beautiful model of how well-ordering proofs work.
+5. Lexicographic order \((\mathbb{N} \times \mathbb{N}, \preceq_{\text{lex}})\): well-ordered. The proof below finds the least element one coordinate at a time.
 
 [CALLOUT]
 id: lex-n-well-ordered
@@ -199,7 +208,7 @@ We already know from the previous lesson that because \((\mathbb{N}, \le)\) is a
 Now \((m_0, n_0) \in S\) by construction of \(B\). Take any \((m, n) \in S\). Then \(m \in A\), so \(m_0 \le m\). If \(m_0 < m\), then \((m_0, n_0) \prec_{\text{lex}} (m, n)\) immediately. If \(m_0 = m\), then \(n \in B\), so \(n_0 \le n\), giving \((m_0, n_0) \preceq_{\text{lex}} (m, n)\). Therefore \((m_0, n_0)\) is the least element of \(S\).
 [/CALLOUT]
 
-Notice one striking feature of \((\mathbb{N} \times \mathbb{N}, \preceq_{\text{lex}})\): an element like \((1, 0)\) has infinitely many elements strictly below it—namely \((0, 0), (0, 1), (0, 2), \dots\)—yet every nonempty subset still has a least element. What well-ordering forbids is not having infinitely many predecessors, but having an infinite strictly descending chain \(w_1 \succ w_2 \succ w_3 \succ \dots\): if such a descending chain existed, the nonempty subset \(\{w_1, w_2, w_3, \dots\}\) would have no least element. For example, in \(\mathbb{N} \times \mathbb{N}\) with the lexicographic order, descending from \((1, 0)\) to \((0, 100)\) drops the first coordinate from \(1\) to \(0\), and from there you can descend at most \(100\) more steps before hitting \((0, 0)\)—every descending chain must terminate in finitely many steps.
+In \((\mathbb{N} \times \mathbb{N}, \preceq_{\text{lex}})\) an element like \((1, 0)\) has infinitely many elements strictly below it, namely \((0, 0), (0, 1), (0, 2), \dots\), and still every nonempty subset has a least element. So well-ordering does not forbid infinitely many predecessors. What it forbids is an infinite strictly descending chain \(w_1 \succ w_2 \succ w_3 \succ \dots\), because the set \(\{w_1, w_2, w_3, \dots\}\) would have no least element. For example, stepping down from \((1, 0)\) to \((0, 100)\) drops the first coordinate to \(0\), and from there at most \(100\) more steps are possible before reaching \((0, 0)\).
 
 [QUESTION 4]
 [ANSWER: B]
@@ -210,6 +219,9 @@ Which of the following subsets of \(\mathbb{R}\), equipped with the usual order 
 (C) \(\{m/2^k : m \in \mathbb{Z}^+,\; k \in \mathbb{N}\}\)
 (D) \(\mathbb{Q} \cap [0, 1]\)
 (E) \(\{n \in \mathbb{Z} : n \le 100\}\)
+[WHY]
+The values \(0, 1/2, 2/3, 3/4, \dots\) increase toward \(1\). Any nonempty subset either contains some \(1 - 1/n\), and then the one with the smallest \(n\) is its least element, or it is \(\{1\}\). The set \(\{1/n\}\) goes the other way: its values decrease toward \(0\) without reaching it, so it has no least element. The integers up to \(100\) have a top but no bottom.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -221,17 +233,23 @@ Suppose a subset \(S\) of a poset \((P, \preceq)\) has a greatest element \(g \i
 (C) \(\sup S\) might not exist if \(g\) is not maximal in \(P\).
 (D) \(\sup S\) exists only if \(S\) is finite.
 (E) \(\sup S\) necessarily exists and equals \(g\).
+[WHY]
+The greatest element \(g\) satisfies \(s \preceq g\) for all \(s \in S\), so it is an upper bound. Any other upper bound \(u\) must satisfy \(g \preceq u\), because \(g\) itself belongs to \(S\). So \(g\) is the least upper bound. No upper bound can be smaller, and none that is strictly larger can be the least; it also does not matter whether other elements of \(P\) lie above \(g\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
 [ANSWER: A]
-Consider the set \(W = \mathbb{Z}\) with a non-standard order \(\preceq\) defined by ordering all nonnegative integers first and then all negative integers in decreasing magnitude? To make the rule explicit, define \(\preceq\) on \(\mathbb{Z}\) by putting \(0 \prec 1 \prec -1 \prec 2 \prec -2 \prec 3 \prec -3 \prec \dots\) (formally, \(a \prec b\) iff \(|a| < |b|\), or \(|a| = |b|\) with \(a > 0 > b\)). Is \((\mathbb{Z}, \preceq)\) well-ordered?
+Order the integers as \(0 \prec 1 \prec -1 \prec 2 \prec -2 \prec 3 \prec -3 \prec \dots\) (formally, \(a \prec b\) iff \(|a| < |b|\), or \(|a| = |b|\) with \(a > 0 > b\)). Is \((\mathbb{Z}, \preceq)\) well-ordered?
 
 (A) Yes; every nonempty subset \(S \subseteq \mathbb{Z}\) has a smallest value of \(|x|\), and among the at most two elements of \(S\) with that minimum absolute value, the positive one (if present) is the least element.
 (B) No; because \(\mathbb{Z}\) contains infinitely many negative integers, \(S = \{-1, -2, -3, \dots\}\) has no least element.
 (C) No; because \(1\) and \(-1\) have the same absolute value, the order is not antisymmetric.
 (D) No; because \(0\) has no immediate predecessor, the order is not total.
 (E) Yes, but only if we delete \(0\) from \(\mathbb{Z}\).
+[WHY]
+The absolute values of the elements of \(S\) are natural numbers, so they have a smallest value, and at most two elements of \(S\) share it; the positive one comes first. That is the least element. The set \(\{-1, -2, -3, \dots\}\) has no least element for the usual \(\le\), but here \(-1 \prec -2 \prec -3 \prec \dots\), so its least element is \(-1\). Well-ordering depends on the order, not just on the set.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -243,4 +261,7 @@ Let \((P, \preceq)\) be a poset and let \(A \subseteq B \subseteq P\) be two sub
 (C) \(\sup A\) and \(\sup B\) may be incomparable
 (D) \(\sup A \preceq \sup B\)
 (E) \(\sup A \prec \sup B\) whenever \(A \subsetneq B\)
+[WHY]
+\(\sup B\) is above every element of \(B\), hence above every element of \(A\), so it is an upper bound of \(A\). The least upper bound of \(A\) is below every upper bound of \(A\), which gives \(\sup A \preceq \sup B\). The strict version fails: in \((\mathbb{R}, \le)\), \(A = \{1\}\) and \(B = \{0, 1\}\) satisfy \(A \subsetneq B\), yet both suprema are \(1\).
+[/WHY]
 [/BONUS]

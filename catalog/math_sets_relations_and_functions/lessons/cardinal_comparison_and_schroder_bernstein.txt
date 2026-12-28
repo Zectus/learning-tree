@@ -1,6 +1,6 @@
 === SECTION 1: Comparing cardinalities via injections ===
 
-In the previous two lessons, we compared sets only by equality of cardinality (\(|A| = |B|\) via a bijection) and proved that \(\mathcal{P}(A)\) is never equinumerous with \(A\). To turn cardinality into a full comparison toolkit—telling when one set is "at most as large as" or "strictly smaller than" another—we replace bijections with injections.
+So far we have two facts about cardinality: what it means for two sets to have the same size (\(|A| = |B|\), by a bijection), and that \(\mathcal{P}(A)\) never has the same size as \(A\). To say that one set is "at most as large as" or "strictly smaller than" another, we use injections instead of bijections.
 
 [CALLOUT]
 id: cardinal-ineq-def
@@ -14,7 +14,7 @@ Let \(A\) and \(B\) be sets.
 (2) Strict inequality: \(|A| < |B|\) if \(|A| \le |B|\) and \(|A| \ne |B|\) (i.e., there exists an injection \(A \to B\), but no bijection \(A \to B\)).
 [/CALLOUT]
 
-Check the basic order properties of \(\le\) on cardinalities immediately:
+The basic properties of \(\le\) follow at once:
 - Reflexivity: \(|A| \le |A|\) for every set \(A\), witnessed by the injective identity map \(\operatorname{id}_A : A \to A\).
 - Transitivity: if \(|A| \le |B|\) and \(|B| \le |C|\), witnessed by injections \(f : A \to B\) and \(g : B \to C\), then the composite \(g \circ f : A \to C\) is an injection, so \(|A| \le |C|\).
 - Subset monotonicity: if \(A \subseteq B\), then the inclusion map \(\iota : A \hookrightarrow B\) is injective, so \(|A| \le |B|\).
@@ -24,7 +24,7 @@ Can we also characterize \(|A| \le |B|\) using surjections in the opposite direc
 - Suppose \(A \ne \emptyset\) and \(|A| \le |B|\), witnessed by an injection \(f : A \to B\). Because \(A \ne \emptyset\), \(f\) has a left inverse \(r : B \to A\) satisfying \(r \circ f = \operatorname{id}_A\); therefore \(r : B \to A\) is surjective. (Notice this direction uses no choice principle at all.)
 - Conversely, suppose there exists a surjection \(q : B \to A\). By our theorem on right inverses (which invokes the Axiom of Choice for arbitrary unstructured infinite sets to pick one preimage per fiber \(q^{-1}(\{a\})\)), \(q\) has a right inverse \(s : A \to B\) satisfying \(q \circ s = \operatorname{id}_A\); therefore \(s : A \to B\) is injective, proving \(|A| \le |B|\).
 
-Notice why \(A \ne \emptyset\) is essential in that equivalence: when \(A = \emptyset\) and \(B \ne \emptyset\), we have \(|\emptyset| \le |B|\) (via the empty injection \(\emptyset \to B\)), yet there is no surjection \(B \to \emptyset\) because no function \(B \to \emptyset\) exists.
+The condition \(A \ne \emptyset\) is needed: when \(A = \emptyset\) and \(B \ne \emptyset\), we have \(|\emptyset| \le |B|\) (via the empty injection \(\emptyset \to B\)), yet there is no function \(B \to \emptyset\) at all, and so no surjection.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -35,13 +35,16 @@ Let \(A\) and \(B\) be nonempty sets. Which statement is equivalent to \(|A| \le
 (C) There exists a surjection \(q : B \to A\)
 (D) \(A\) is a subset of \(B\)
 (E) There is no injection from \(B\) into \(A\)
+[WHY]
+An injection \(A \to B\) has a left inverse \(B \to A\), which is surjective; going back, a surjection \(q : B \to A\) lets us choose one preimage for each \(a\), which gives an injection \(A \to B\). Reversing the surjection, \(A \to B\), says that \(B\) is the smaller one. Being a subset is sufficient but not necessary: \(\{5\}\) is not contained in \(\{1, 2\}\), yet it is not larger.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The Cantor–Schröder–Bernstein Theorem ===
 
-We just checked that \(\le\) on cardinalities is reflexive and transitive. What about antisymmetry? That is: if \(|A| \le |B|\) and \(|B| \le |A|\) (meaning there exists an injection \(f : A \to B\) and an injection \(g : B \to A\)), must there exist a bijection \(h : A \to B\)?
+We just checked that \(\le\) on cardinalities is reflexive and transitive. What about antisymmetry? If \(|A| \le |B|\) and \(|B| \le |A|\), that is, if there are injections \(f : A \to B\) and \(g : B \to A\), must there be a bijection \(h : A \to B\)?
 
-For finite sets, this is obvious from ordinary integer inequality (\(m \le n\) and \(n \le m\) implies \(m = n\)). For infinite sets, however, \(f\) and \(g\) might each miss infinitely many elements of their codomains and tangle together in complicated ways—there is no obvious reason you can splice them into a single bijection. Yet you always can, and astonishingly, the construction requires no Axiom of Choice at all.
+For finite sets this is just \(m \le n\) and \(n \le m\) implies \(m = n\). For infinite sets it is not obvious: \(f\) and \(g\) may each miss infinitely many elements, and nothing tells us in advance how to combine them into one bijection. It can always be done, and without the Axiom of Choice.
 
 [CALLOUT]
 id: csb-theorem
@@ -54,17 +57,17 @@ Let \(A\) and \(B\) be sets. If there exist an injection \(f : A \to B\) and an 
 In cardinality notation: if \(|A| \le |B|\) and \(|B| \le |A|\), then \(|A| = |B|\).
 [/CALLOUT]
 
-How do we actually build the bijection \(h : A \to B\) from \(f : A \to B\) and \(g : B \to A\)? Look closely at the obstacle, and let the obstacle dictate the exact construction.
+How do we build the bijection \(h : A \to B\) from \(f : A \to B\) and \(g : B \to A\)? The construction comes from looking at where the obvious attempt fails.
 
 We have two candidate rules to send an element \(x \in A\) into \(B\):
 - Push forward using \(f(x) \in B\) (always defined for every \(x \in A\)), or
 - Pull back using \(g^{-1}(x) \in B\) (defined only when \(x \in g(B)\), and uniquely defined there because \(g\) is injective).
 
-Consider any "orphan" element \(x \in A_0 = A \setminus g(B)\). Since \(x \notin g(B)\), \(g^{-1}(x)\) does not exist—we have no choice: every \(x \in A_0\) must be sent to \(f(x)\).
-Now look at the ripple effect: once \(x \in A_0\) claims \(f(x) \in B\), the element \(g(f(x)) \in A\) can no longer use \(g^{-1}\) (because \(g^{-1}(g(f(x))) = f(x)\) is already taken by \(x\)). So \(g(f(x))\) is also forced to use \(f\).
+Take an element \(x \in A_0 = A \setminus g(B)\). Since \(x \notin g(B)\), \(g^{-1}(x)\) does not exist, so \(x\) has to be sent to \(f(x)\).
+This choice affects another element. Once \(x \in A_0\) uses \(f(x) \in B\), the element \(g(f(x)) \in A\) can no longer use \(g^{-1}\), because \(g^{-1}(g(f(x))) = f(x)\) is already taken by \(x\). So \(g(f(x))\) must use \(f\) as well.
 That forces \((g \circ f)(g(f(x))) = (g \circ f)^2(x)\) to use \(f\) too, and so on forever.
 
-This motivates collecting all elements of \(A\) forced to use \(f\) into a single countable union. Define iteratively:
+So we collect all the elements of \(A\) that are forced to use \(f\). Define
 \[
 C_0 = A \setminus g(B), \qquad C_{n+1} = (g \circ f)(C_n) = (g \circ f)^{n+1}(A \setminus g(B)) \quad (n \in \mathbb{N}),
 \]
@@ -74,7 +77,7 @@ C = \bigcup_{n=0}^{\infty} C_n = \bigcup_{n=0}^{\infty} (g \circ f)^n\bigl(A \se
 \]
 (Here \((g \circ f)^0 = \operatorname{id}_A\), so \((g \circ f)^0(S) = S\).)
 
-Before defining \(h\), check one crisp identity about \(C\) using our direct-image union law:
+Before defining \(h\), we need one identity about \(C\), which follows from the union law for direct images:
 \[
 (g \circ f)(C) = (g \circ f)\!\left(\bigcup_{n=0}^{\infty} C_n\right) = \bigcup_{n=0}^{\infty} (g \circ f)(C_n) = \bigcup_{n=0}^{\infty} C_{n+1} = \bigcup_{k=1}^{\infty} C_k.
 \]
@@ -87,7 +90,7 @@ Now define \(h : A \to B\) piecewise:
 h(x) = \begin{cases} f(x) & \text{if } x \in C, \\ g^{-1}(x) & \text{if } x \in A \setminus C. \end{cases}
 \]
 
-Let us verify every single requirement—well-definedness, injectivity, and surjectivity—with zero handwaving.
+It remains to check that \(h\) is well-defined, injective, and surjective.
 
 1. Well-definedness: If \(x \in A \setminus C\), then in particular \(x \notin C_0 = A \setminus g(B)\), so \(x \in g(B)\). Because \(g : B \to A\) is injective, there is a unique \(y \in B\) such that \(g(y) = x\), denoted \(g^{-1}(x)\). Since \(C\) and \(A \setminus C\) partition \(A\), \(h : A \to B\) is completely well-defined.
 
@@ -108,7 +111,7 @@ Let us verify every single requirement—well-definedness, injectivity, and surj
    \]
    Thus every \(y \in B\) is hit, proving \(h\) is surjective—and hence a bijection.
 
-Look how cleanly that proof works: no vague infinite-chain diagrams, no casework on cycles vs. doubly infinite chains, and no Axiom of Choice.
+The whole proof rests on the identity \(C = (A \setminus g(B)) \cup (g \circ f)(C)\): it is what prevents collisions between the two branches, and what guarantees that every \(y \in B\) is reached.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -119,11 +122,14 @@ In the iterative-union proof of [REF: csb-theorem | the Cantor–Schröder–Ber
 (C) Because \(C\) is always empty unless \(A = B\)
 (D) Because \(g(f(C))\) is disjoint from \(C\)
 (E) Because \(A \setminus g(B)\) is always finite
+[WHY]
+A collision means \(f(x_1) = g^{-1}(x_2)\). Applying \(g\) gives \(x_2 = g(f(x_1))\), and \(C\) was built so that \(g \circ f\) sends \(C\) into itself; so \(x_2 \in C\), against the assumption. The option saying \(g(f(C))\) is disjoint from \(C\) states the opposite of what makes the proof work. Neither \(f\) nor \(g\) is assumed surjective: if one were, there would be little to prove.
+[/WHY]
 [/QUESTION]
 
-=== SECTION 3: Effortless equinumerosity — intervals, \(\mathbb{R}\), \(\{0, 1\}^{\mathbb{N}}\), and \(\mathcal{P}(\mathbb{N})\) ===
+=== SECTION 3: Using the theorem — intervals, \(\mathbb{R}\), \(\{0, 1\}^{\mathbb{N}}\), and \(\mathcal{P}(\mathbb{N})\) ===
 
-The true power of [REF: csb-theorem | Cantor–Schröder–Bernstein] appears the moment we compare infinite sets whose explicit bijections are awkward to write down. Instead of engineering one delicate bijection, we just write two easy injections—one in each direction.
+[REF: csb-theorem | Cantor–Schröder–Bernstein] is most useful when an explicit bijection would be awkward to write down. Instead of one delicate bijection, we look for two easy injections, one in each direction.
 
 Application 1: Open, closed, and half-open intervals all have the same cardinality:
 \[
@@ -132,7 +138,7 @@ Application 1: Open, closed, and half-open intervals all have the same cardinali
 Proof for \(|(0, 1)| = |[0, 1]|\):
 - Injection \(f : (0, 1) \to [0, 1]\): the inclusion map \(f(x) = x\) (trivially injective).
 - Injection \(g : [0, 1] \to (0, 1)\): the linear shrink \(g(x) = \frac{1}{4} + \frac{1}{2}x\), which maps \([0, 1]\) injectively onto \([\frac{1}{4}, \frac{3}{4}] \subseteq (0, 1)\).
-By CSB, \(|(0, 1)| = |[0, 1]|\) in two lines. (No Hilbert's Hotel endpoint surgery needed) And because \((0, 1) \subseteq [0, 1) \subseteq [0, 1]\) and \((0, 1) \subseteq (0, 1] \subseteq [0, 1]\), sandwiching with inclusions gives \(|(0, 1)| \le |[0, 1)| \le |[0, 1]| = |(0, 1)|\), so CSB immediately forces \(|[0, 1)| = |(0, 1]| = |(0, 1)| = |\mathbb{R}|\).
+By CSB, \(|(0, 1)| = |[0, 1]|\), with no need to rearrange the endpoints by hand. And because \((0, 1) \subseteq [0, 1) \subseteq [0, 1]\) and \((0, 1) \subseteq (0, 1] \subseteq [0, 1]\), the inclusions give \(|(0, 1)| \le |[0, 1)| \le |[0, 1]| = |(0, 1)|\), so CSB forces \(|[0, 1)| = |(0, 1]| = |(0, 1)| = |\mathbb{R}|\).
 
 [GRAPH]
 type: function2d
@@ -149,11 +155,11 @@ point: 1, 0.75 | label: \((1, 0.75)\) | color: #16a34a | offset: -28, 8
 segment: 0, 0.25, 0, 0.75 | color: #16a34a
 [/GRAPH]
 
-Application 2: Real numbers have the exact same cardinality as infinite binary sequences and \(\mathcal{P}(\mathbb{N})\).
+Application 2: The real numbers have the same cardinality as the infinite binary sequences and \(\mathcal{P}(\mathbb{N})\).
 \[
 |\mathbb{R}| = |(0, 1)| = |\{0, 1\}^{\mathbb{N}}| = |\mathcal{P}(\mathbb{N})|.
 \]
-In the previous lesson, we proved both \((0, 1)\) and \(\{0, 1\}^{\mathbb{N}}\) are uncountable—could one be strictly bigger than the other? CSB settles it:
+In the previous lesson we proved that both \((0, 1)\) and \(\{0, 1\}^{\mathbb{N}}\) are uncountable, but one might still be larger than the other. Two injections settle it:
 - Injection \(f : (0, 1) \to \{0, 1\}^{\mathbb{N}}\): write each \(x \in (0, 1)\) in its binary (base-2) expansion \(x = \sum_{k=1}^{\infty} b_k 2^{-k} = 0.b_1 b_2 b_3 \dots_2\) (resolving non-uniqueness by always choosing the representation that does not end in repeating \(1\)s, e.g., \(1/2 = 0.1000\dots_2\)). Define \(f(x) = (b_1, b_2, b_3, \dots) \in \{0, 1\}^{\mathbb{N}}\). If \(f(x) = f(y)\), then \(x\) and \(y\) have the exact same binary expansion, hence \(x = y\). So \(f\) is injective.
 - Injection \(g : \{0, 1\}^{\mathbb{N}} \to (0, 1)\): given any binary sequence \(a = (a_1, a_2, a_3, \dots) \in \{0, 1\}^{\mathbb{N}}\), define the base-10 (decimal) real number \(g(a) = 0.d_1 d_2 d_3 \dots_{10}\) where
 \[
@@ -175,11 +181,14 @@ We want to prove \(|\mathbb{R} \setminus \mathbb{Z}| = |\mathbb{R}|\) using [REF
 (C) \(f : \mathbb{R} \setminus \mathbb{Z} \to \mathbb{R}\) by \(f(x) = x^2\), and \(g : \mathbb{R} \to \mathbb{R} \setminus \mathbb{Z}\) by \(g(x) = x + \frac{1}{2}\)
 (D) \(f : \mathbb{R} \setminus \mathbb{Z} \to \mathbb{R}\) by \(f(x) = x\), and \(g : \mathbb{R} \to \mathbb{R} \setminus \mathbb{Z}\) by \(g(x) = \frac{1}{2} + \frac{1}{\pi}\arctan(x)\) (whose image is \((0, 1) \subseteq \mathbb{R} \setminus \mathbb{Z}\))
 (E) \(f : \mathbb{R} \setminus \mathbb{Z} \to \mathbb{R}\) by \(f(x) = x\), and \(g : \mathbb{R} \to \mathbb{R} \setminus \mathbb{Z}\) by \(g(x) = x + \frac{1}{2}\)
+[WHY]
+The inclusion \(x \mapsto x\) is an injection into \(\mathbb{R}\). For the other direction we need an injection that avoids every integer; \(\frac{1}{2} + \frac{1}{\pi}\arctan(x)\) is strictly increasing and stays inside \((0, 1)\). The shift \(x + \frac{1}{2}\) is injective and does move integers away, but it sends \(\frac{1}{2}\) to \(1\), so its values are not all in \(\mathbb{R} \setminus \mathbb{Z}\). The maps \(\lfloor x \rfloor\) and \(x^2\) are not injective.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: The plane equals the line — \(|\mathbb{R} \times \mathbb{R}| = |\mathbb{R}|\) ===
 
-One of Cantor's most astonishing discoveries (about which he wrote to Dedekind in 1877, "I see it, but I do not believe it.") is that a two-dimensional square \([0, 1] \times [0, 1]\)—and the entire plane \(\mathbb{R} \times \mathbb{R}\)—has the exact same cardinality as the one-dimensional line \(\mathbb{R}\).
+Cantor found that a square \([0, 1] \times [0, 1]\), and even the entire plane \(\mathbb{R} \times \mathbb{R}\), has the same cardinality as the line \(\mathbb{R}\). The result surprised him too: in 1877 he wrote to Dedekind, "I see it, but I do not believe it."
 
 Let us prove \(|\mathbb{R} \times \mathbb{R}| = |\mathbb{R}|\) via CSB and digit interleaving. Since \(|\mathbb{R}| = |(0, 1)|\), we have \(|\mathbb{R} \times \mathbb{R}| = |(0, 1) \times (0, 1)|\) (via the product bijection \((x, y) \mapsto (f^{-1}(x), f^{-1}(y))\)). Thus it suffices to prove \(|(0, 1) \times (0, 1)| = |(0, 1)|\).
 
@@ -192,13 +201,13 @@ For example, \(g(0.123000\dots,\; 0.456000\dots) = 0.142536000\dots\).
 
 Check carefully that \(g\) lands in \((0, 1)\) and is injective (despite decimal non-uniqueness):
 1. Does \(g(x, y)\) lie in \((0, 1)\)? Since \(x \in (0, 1)\), at least one digit \(x_k\) is nonzero, so \(g(x, y) > 0\). Since \(x\) has infinitely many digits \(\ne 9\), the interleaved decimal \(g(x, y)\) also has infinitely many digits \(\ne 9\), so \(g(x, y) < 1\) and \(g(x, y)\) does not end in repeating \(9\)s.
-2. Is \(g\) injective? Suppose \((x, y) \ne (x', y')\). Then either \(x \ne x'\) or \(y \ne y'\), so their chosen non-repeating-9 expansions differ at some digit \(k\) (either \(x_k \ne x'_k\) or \(y_k \ne y'_k\)). Consequently, the interleaved expansions of \(g(x, y)\) and \(g(x', y')\) differ at position \(2k - 1\) or \(2k\). Crucially, neither \(g(x, y)\) nor \(g(x', y')\) ends in repeating \(9\)s—could one end in repeating \(0\)s while the other ends in repeating \(9\)s? No, because neither ends in repeating \(9\)s. Therefore two distinct non-repeating-9 decimal strings always represent two distinct real numbers, so \(g(x, y) \ne g(x', y')\).
+2. Is \(g\) injective? Suppose \((x, y) \ne (x', y')\). Then \(x \ne x'\) or \(y \ne y'\), so their chosen expansions differ at some digit \(k\) (either \(x_k \ne x'_k\) or \(y_k \ne y'_k\)), and the interleaved expansions of \(g(x, y)\) and \(g(x', y')\) differ at position \(2k - 1\) or \(2k\). Two different decimal strings can represent the same number only if one of them ends in repeating \(9\)s, and neither of these does. Therefore \(g(x, y) \ne g(x', y')\).
 
-(Why did we use CSB instead of claiming \(g\) is a bijection? Because \(g\) is not surjective. The number \(0.59090909\dots \in (0, 1)\) would de-interleave into \(x = 0.5000\dots\) and \(y = 0.9999\dots\), which was forbidden as a representation. CSB lets us bypass that surjectivity nuisance completely.)
+(Is \(g\) already a bijection? No. The number \(0.59090909\dots \in (0, 1)\) would split into \(x = 0.5000\dots\) and \(y = 0.9999\dots\), and that second string is not allowed as a representation. With CSB it does not matter that \(g\) is not surjective.)
 
 By [REF: csb-theorem | CSB], \(|(0, 1) \times (0, 1)| = |(0, 1)|\), and therefore \(|\mathbb{R} \times \mathbb{R}| = |\mathbb{R}|\). By induction, \(|\mathbb{R}^n| = |\mathbb{R}|\) for every finite dimension \(n \in \mathbb{Z}^+\).
 
-Let us put our entire cardinality map together in one reference table, contrasting CSB equalities against Cantor's strict inequalities:
+This table collects the cardinalities we know, from smallest to largest:
 
 [TABLE]
 Cardinality tier | Notation | Representative sets of this exact cardinality
@@ -217,6 +226,9 @@ Which of the following sets has a cardinality strictly greater than \(|\mathbb{R
 (C) \(\mathcal{P}(\mathbb{Q})\)
 (D) \(\{0, 1\}^{\mathbb{N}}\)
 (E) The set \(\{0, 1\}^{\mathbb{R}}\) of all functions \(f : \mathbb{R} \to \{0, 1\}\)
+[WHY]
+Functions \(\mathbb{R} \to \{0, 1\}\) are the indicator functions of subsets of \(\mathbb{R}\), so this set has the size of \(\mathcal{P}(\mathbb{R})\), which is strictly larger than \(\mathbb{R}\) by Cantor's Theorem. The set \(\mathcal{P}(\mathbb{Q})\) is also a power set, but of a countable set, so it matches \(\mathcal{P}(\mathbb{N})\) and \(\mathbb{R}\). Squares and higher dimensions do not increase the size either.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -228,6 +240,9 @@ Let \(\mathbb{N}^{\mathbb{N}}\) be the set of all functions \(f : \mathbb{N} \to
 (C) \(|\mathbb{N}^{\mathbb{N}}| = |\mathcal{P}(\mathbb{R})|\) (strictly larger than \(|\mathbb{R}|\))
 (D) \(|\mathbb{N}| < |\mathbb{N}^{\mathbb{N}}| < |\mathbb{R}|\)
 (E) \(|\mathbb{N}^{\mathbb{N}}| = |\mathcal{P}(\mathcal{P}(\mathbb{N}))|\)
+[WHY]
+From above, graphs give an injection into \(\mathcal{P}(\mathbb{N} \times \mathbb{N})\), which has the size of \(\mathcal{P}(\mathbb{N})\), that is, of \(\mathbb{R}\). From below, \(\{0, 1\}^{\mathbb{N}} \subseteq \mathbb{N}^{\mathbb{N}}\) and it also has the size of \(\mathbb{R}\). [REF: csb-theorem | CSB] joins the two bounds. Allowing infinitely many values instead of two seems to give something larger, but it does not: both bounds are the same.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -239,6 +254,9 @@ Apply the iterative-union CSB construction explicitly to \(A = \mathbb{N}\), \(B
 (C) \(C = \{0, 2, 4, 6, \dots\} = 2\mathbb{N}\), and \(h(4) = 6\)
 (D) \(C = \{0, 1, 3, 4, 6, 7, \dots\}\), and \(h(4) = 6\)
 (E) \(C = \emptyset\), and \(h(4) = 3\)
+[WHY]
+\(g\) misses only \(0\), so \(C_0 = \{0\}\), and \((g \circ f)(n) = (n + 2) + 1 = n + 3\), which generates \(0, 3, 6, 9, \dots\) Since \(4\) is not a multiple of \(3\), it uses the other branch: \(h(4) = g^{-1}(4) = 3\). Answering \(6\) applies \(f\), which is the rule for elements of \(C\) only.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -250,4 +268,7 @@ Let \(S = \{0, 1, 2, 3, 4\}\) and suppose \(A\) is an infinite set such that \(|
 (C) \(|A^S| = |\mathbb{R}|\) and \(|S^A| = |\mathcal{P}(\mathbb{R})|\)
 (D) \(|A^S| = |\mathbb{N}|\) and \(|S^A| = |\mathcal{P}(\mathbb{R})|\)
 (E) \(|A^S| = |\mathbb{R}|\) and \(|S^A| > |\mathcal{P}(\mathbb{R})|\)
+[WHY]
+A function from a \(5\)-element set to \(A\) is a list of \(5\) elements of \(A\), so \(A^S\) matches \(\mathbb{R}^5\), which has the size of \(\mathbb{R}\). A function \(A \to S\) is much freer: those with only the values \(0\) and \(1\) already give \(|\mathcal{P}(\mathbb{R})|\). And there are no more than that, since each one is determined by its graph, a subset of \(A \times S\), which has the size of \(\mathbb{R}\).
+[/WHY]
 [/BONUS]
