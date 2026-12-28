@@ -1,8 +1,8 @@
 === SECTION 1: Conexión de la forma visual con la heurística media-mediana (y su falla) ===
 
-Las representaciones visuales como los histogramas y los diagramas de caja dan una impresión cualitativa inmediata de si una distribución es simétrica, asimétrica a la derecha, asimétrica a la izquierda, de colas pesadas o multimodal. Sin embargo, los juicios visuales pueden variar de una persona a otra —y al comparar decenas de variables o justificar una elección de estadísticos de resumen, necesitamos diagnósticos cuantitativos de forma que midan la asimetría y el comportamiento de las colas en una escala coherente y libre de unidades.
+Un histograma o un diagrama de caja muestra si una distribución se inclina hacia un lado o tiene colas largas, pero dos personas pueden leer la misma imagen de manera distinta. Cuando comparamos muchas variables, o debemos justificar qué resúmenes reportamos, conviene tener números que midan la asimetría y el peso de las colas sin depender de las unidades.
 
-Primero, examina la pista numérica más citada para detectar asimetría: comparar la media aritmética \(\bar{x}\) con la mediana \(M\). En una distribución unimodal y suave asimétrica a la derecha (como los ingresos familiares), la cola derecha larga ejerce un fuerte brazo de palanca sobre el punto de equilibrio \(\bar{x}\) mientras deja el rango central \(M\) cerca del cuerpo principal de los datos, produciendo el ordenamiento clásico \(\text{moda} < M < \bar{x}\). A la inversa, en una distribución unimodal y suave asimétrica a la izquierda, la cola izquierda larga tira de la media hacia abajo, dando \(\bar{x} < M < \text{moda}\).
+La pista más conocida compara la media \(\bar{x}\) con la mediana \(M\). En una distribución suave, con un solo pico y asimétrica a la derecha, como los ingresos familiares, la larga cola derecha atrae hacia ella el punto de equilibrio \(\bar{x}\), mientras que la mediana se queda cerca del grueso de los datos. El orden usual es \(\text{moda} < M < \bar{x}\). Con una cola izquierda larga el orden se invierte: \(\bar{x} < M < \text{moda}\).
 
 [CALLOUT]
 id: mean-median-caution
@@ -13,7 +13,7 @@ tone: caution
 Para distribuciones unimodales y suaves, \(\bar{x} > M\) suele acompañar a la asimetría a la derecha y \(\bar{x} < M\) suele acompañar a la asimetría a la izquierda. No obstante, en distribuciones discretas, multimodales o con cuerpo asimétrico, el signo de \(\bar{x} - M\) puede discrepar de la dirección de la cola más larga y del tercer momento de asimetría. Inspecciona siempre la distribución visualmente o calcula índices explícitos de asimetría en lugar de tratar \(\bar{x} > M\) como una demostración matemática de asimetría a la derecha.
 [/CALLOUT]
 
-Observa [REF: mean-median-caution | esta falla] en un conjunto de datos discreto elemental de \(n = 10\) observaciones:
+Este es un conjunto pequeño en el que [REF: mean-median-caution | la pista apunta en la dirección equivocada]:
 \[
 0,\; 0,\; 0,\; 5,\; 5,\; 5,\; 5,\; 5,\; 5,\; 10.
 \]
@@ -24,11 +24,11 @@ Aquí seis observaciones se acumulan en \(5\), tres se sitúan en \(0\) y una ob
 - Suma de desviaciones cuadráticas: \(3(-4)^2 + 6(1)^2 + 1(6)^2 = 48 + 6 + 36 = 90\), de modo que la desviación estándar de tipo poblacional es \(\sigma = \sqrt{90 / 10} = 3\).
 - Observa qué sucede al elevar al cubo las desviaciones estandarizadas \(z_i = (x_i - 4)/3\): los tres valores \(-4/3\) aportan \(3(-64/27) = -192/27\), los seis valores \(+1/3\) aportan \(6(1/27) = +6/27\) y el único valor \(+6/3 = +2\) aporta \(+216/27\). Su promedio es \((-192 + 6 + 216)/(10 \cdot 27) = +30 / 270 = +1/9 > 0\).
 
-Aunque el tercer momento estandarizado es estrictamente positivo (\(+1/9\)) debido al valor superior estirado en \(10\), la media (\(\bar{x} = 4\)) queda por debajo de la mediana (\(M = 5\)). Por ello, una auditoría confiable de la forma emplea índices explícitos de asimetría junto con los gráficos.
+Los cubos de las desviaciones dan un resultado positivo, \(+1/9\), por el valor alejado en \(10\), y sin embargo la media (\(4\)) está por debajo de la mediana (\(5\)). Los dos signos no coinciden, así que no te apoyes solo en la media y la mediana. Mira un gráfico y calcula un índice.
 
 === SECTION 2: Tres índices de asimetría adimensionales y el peso de las colas ===
 
-Para medir la asimetría sin que las unidades estorben, todo índice cuantitativo de asimetría divide una medida de asimetría entre una medida de dispersión acorde. Tres índices aparecen ampliamente en estadística, cada uno explorando un matiz ligeramente distinto de la asimetría.
+Un índice de asimetría no debería cambiar al pasar de dólares a euros. Para lograrlo se divide una medida de asimetría entre una medida de dispersión en las mismas unidades. Los tres índices siguientes lo hacen de maneras distintas.
 
 [CALLOUT]
 id: skewness-indices
@@ -54,7 +54,7 @@ g_1 = \frac{1}{n} \sum_{i=1}^n z_i^3 = \frac{\frac{1}{n}\sum_{i=1}^n (x_i - \bar
 (Los programas estadísticos suelen reportar la asimetría ajustada de Fisher-Pearson \(G_1 = \frac{\sqrt{n(n-1)}}{n-2}\,g_1 = \frac{n}{(n-1)(n-2)}\sum_{i=1}^n \left(\frac{x_i - \bar{x}}{s}\right)^3\) para \(n \ge 3\), que concuerda en signo con \(g_1\) y se aproxima a \(g_1\) conforme crece \(n\).)
 [/CALLOUT]
 
-¿Por qué elevar \(z_i\) al cubo en [REF: skewness-indices.3 | el tercer momento estandarizado \(g_1\)] detecta la asimetría? Elevar al cuadrado \(z_i^2\) destruye la información del signo, mientras que tomar primeras potencias \(\sum z_i = 0\) se cancela por completo. Elevar \(z_i\) a la tercera potencia impar \(z_i^3\) conserva el signo (positivo para observaciones por encima de la media, negativo por debajo) mientras pondera fuertemente los valores lejanos en las colas (\((+3)^3 = +27\) frente a \((+1)^3 = +1\)). En una distribución perfectamente simétrica, cada \(+z\) se empareja con su correspondiente \(-z\), de modo que \(g_1 = 0\) (y \(\text{As}_P = \text{As}_B = 0\)). Una cola derecha larga produce cubos positivos grandes, dando \(g_1 > 0\); una cola izquierda larga produce cubos negativos grandes, dando \(g_1 < 0\).
+¿Por qué cubos en [REF: skewness-indices.3 | el tercer momento estandarizado \(g_1\)]? Las primeras potencias siempre suman cero, y los cuadrados pierden el signo. Los cubos conservan el signo y dan mucho más peso a los valores lejanos: \((+3)^3 = +27\), mientras que \((+1)^3 = +1\). En una distribución simétrica cada \(+z\) tiene su pareja \(-z\), así que los cubos se cancelan y \(g_1 = 0\) (y también \(\text{As}_P = \text{As}_B = 0\)). Una cola derecha larga deja cubos positivos grandes sin nada que los cancele, así que \(g_1 > 0\), y una cola izquierda larga da \(g_1 < 0\).
 
 Calculemos los tres índices en \(n = 9\) salarios anuales (en miles de dólares):
 \[
@@ -65,13 +65,13 @@ Aquí \(\bar{x} = 324 / 9 = 36\), \(Q_1 = 23\), \(Q_2 = 28\), \(Q_3 = 38\) (\(\t
 - Bowley: \(\text{As}_B = \dfrac{38 + 23 - 2(28)}{15} = \dfrac{5}{15} = +\dfrac{1}{3} \approx +0.33\).
 - Tercer momento estandarizado: \(g_1 = \dfrac{228{,}240 / 9}{(520)^{3/2}} \approx +2.14\).
 
-Los tres índices son positivos, confirmando asimetría a la derecha, pero compara su sensibilidad frente al único valor atípico \(98\): elevar al cubo \((98 - 36)/22.80 \approx +2.72\) dispara \(g_1\) hasta \(+2.14\), mientras que \(\text{As}_B = +0.33\) de Bowley depende puramente de los cuartiles y resiste por completo los valores atípicos extremos —aunque Bowley solo ve la asimetría dentro de la caja central del \(50\%\) e ignora las colas extremas más allá de \(Q_1\) y \(Q_3\).
+Los tres son positivos, así que coinciden en la asimetría a la derecha, pero reaccionan de manera distinta ante el salario de \(98\). Su valor estandarizado es \((98 - 36)/22.80 \approx +2.72\), y su cubo por sí solo explica la mayor parte de \(g_1\). El índice de Bowley no lo nota, porque usa solo los cuartiles. Eso lo hace resistente, pero también significa que no dice nada sobre las colas que quedan fuera de la caja.
 
 Ahora verifica cómo se comportan los tres índices de asimetría bajo una transformación lineal \(y_i = a x_i + b\) (\(a \ne 0\)):
 - Si \(a > 0\), demostramos en la lección anterior que \(z_{y,i} = z_{x,i}\), \(\bar{y} - M_y = a(\bar{x} - M_x)\), \(s_y = a s_x\) y \(Q_{k,y} = a Q_{k,x} + b\). Todo factor de \(a\) se cancela entre numerador y denominador, de modo que \(\text{As}_P\), \(\text{As}_B\) y \(g_1\) son todos completamente invariantes bajo reescalamientos lineales positivos (cambiar unidades de dólares a euros o de Celsius a Fahrenheit nunca cambia la asimetría).
 - Si \(a < 0\), la distribución se refleja de izquierda a derecha: \(z_{y,i} = -z_{x,i}\), \(Q_{1,y}\) y \(Q_{3,y}\) intercambian sus papeles y \(s_y = -a s_x > 0\), de modo que los tres índices simplemente invierten el signo (\(\text{As}(y) = -\text{As}(x)\)).
 
-¿Qué sucede si dos distribuciones son ambas perfectamente simétricas (\(g_1 = 0\)) con la misma media \(0\) y desviación estándar \(1\), pero una tiene colas mucho más pesadas (más observaciones extremas lejos de \(0\)) que la otra? Como las cuartas potencias \(z_i^4\) son siempre no negativas y crecen enormemente para \(|z_i|\) extremos, el cuarto momento estandarizado \(\frac{1}{n}\sum_{i=1}^n z_i^4\) (curtosis) captura el peso de las colas: una distribución normal acampanada de referencia tiene cuarto momento estandarizado igual a \(3\), de modo que las distribuciones con exceso de curtosis \(\frac{1}{n}\sum z_i^4 - 3 > 0\) presentan colas más pesadas (más valores atípicos extremos) que una curva normal, mientras que un exceso de curtosis negativo indica colas más ligeras y cortas (como en una distribución uniforme plana).
+La asimetría no lo cuenta todo. Dos distribuciones pueden ser simétricas, con media \(0\) y desviación estándar \(1\), y aun así una puede tener muchos más valores extremos que la otra. Las cuartas potencias lo detectan, ya que \(z_i^4\) nunca es negativa y crece muy rápido para valores lejanos. El promedio \(\frac{1}{n}\sum_{i=1}^n z_i^4\) se llama curtosis. Para una curva normal vale \(3\), así que comparamos con ese número: una curtosis mayor que \(3\) (exceso de curtosis positivo) significa colas más pesadas que las de una campana, y una menor que \(3\) significa colas más ligeras, como en una distribución uniforme.
 
 El gráfico siguiente contrasta una curva acampanada simétrica frente a una distribución asimétrica a la derecha (mostrando \(\bar{x}\) desplazada a la derecha de \(M\)) y una distribución simétrica de colas pesadas que comparten el mismo centro \(0\).
 
@@ -99,6 +99,9 @@ Un conjunto de datos de puntajes de examen tiene resumen de cinco números \((10
 (C) \(-6/40 = -0.15\), asimétrica a la izquierda
 (D) \(-3/5 = -0.60\), asimétrica a la izquierda
 (E) \(+3/5 = +0.60\), asimétrica a la derecha
+[WHY]
+Compara las dos mitades de la caja. La superior mide \(36 - 32 = 4\) y la inferior \(32 - 22 = 10\), así que \(\text{As}_B = \frac{4 - 10}{14} = -\frac{3}{7}\). La mitad inferior es más larga, lo que significa asimétrica a la izquierda. Dividir entre \(40\) usa el rango completo, \(50 - 10\), pero [REF: skewness-indices.2 | el índice de Bowley] divide entre el \(\text{RIC}\), que es \(36 - 22 = 14\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -110,6 +113,9 @@ Un conjunto de datos de \(n = 5\) observaciones tiene valores estandarizados \(z
 (C) \(+7.50\)
 (D) \(+1.50\)
 (E) \(+1.25\)
+[WHY]
+Eleva al cubo cada valor y promedia. Los cuatro pequeños dan \(4(-0.5)^3 = 4(-0.125) = -0.5\), y el grande da \(2^3 = 8\). El total es \(7.5\), y \(7.5 / 5 = 1.5\). El valor \(1.60\) es \(8/5\), que deja fuera los cuatro cubos negativos. Son pequeños, pero son cuatro. El valor \(7.50\) es la suma antes de dividir entre \(5\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -121,11 +127,14 @@ Un conjunto de datos \(x_1, \dots, x_n\) de tiempos de reacción tiene tercer mo
 (C) \(g_1 = -2.80\) y \(\text{As}_B = -0.80\)
 (D) \(g_1 = -11.20\) y \(\text{As}_B = -0.40\)
 (E) \(g_1 = +1.40\) y \(\text{As}_B = -0.40\)
+[WHY]
+La pendiente \(-2\) es negativa, así que toda puntuación \(z\) cambia de signo. Los cubos conservan ese signo, y las dos mitades de la caja intercambian su lugar, así que ambos índices cambian de signo y conservan su tamaño. Resulta tentador multiplicar por \(2\) y obtener \(-2.80\) y \(-0.80\), pero un índice de asimetría no tiene unidades: el factor \(2\) aparece en el numerador y en el denominador, y se cancela.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Protocolo de decisión fundamentado para elegir centro y dispersión ===
 
-Todas las lecciones anteriores de estadística descriptiva univariada convergen en un juicio práctico fundamental: ante un nuevo conjunto de datos cuantitativos, ¿qué pareja de resúmenes de centro y dispersión debes reportar? Reportar una pareja inadecuada —como media y desviación estándar sobre precios de vivienda fuertemente asimétricos— puede confundir a los lectores tanto sobre los valores típicos como sobre la variabilidad típica.
+Ante un nuevo conjunto de datos cuantitativos, ¿qué centro y qué dispersión debes reportar? Las lecciones anteriores apuntan a una respuesta: depende de la forma. Una media y una desviación estándar sobre precios de vivienda muy asimétricos, por ejemplo, engañarían al lector tanto sobre el precio típico como sobre cuánto suelen variar los precios.
 
 [CALLOUT]
 id: summary-protocol
@@ -137,16 +146,16 @@ Inspecciona siempre una representación visual (histograma, diagrama de puntos o
 
 (1) Aproximadamente simétrica, unimodal y libre de valores atípicos severos (\(|g_1|\) pequeño, sin alertas extremas en las cercas): reporta la media aritmética \(\bar{x}\) y la desviación estándar \(s\). Juntas aprovechan todos los datos con eficiencia y conectan directamente con las puntuaciones \(z\) y modelos estadísticos posteriores.
 (2) Notablemente asimétrica (a la derecha o a la izquierda) o con valores atípicos extremos / colas pesadas: reporta la mediana \(M\) (o una media recortada) junto con el rango intercuartílico \(\text{RIC}\) (y el resumen completo de cinco números), porque ambos resisten la distorsión de las colas. Si importan los totales (por ejemplo, gasto total), reporta \(\bar{x}\) junto con \(M\) y \(\text{RIC}\), nunca sola.
-(3) Claramente bimodal o multimodal con conglomerados distintos: no dependa de un único centro y una única dispersión para los datos combinados —una sola media o mediana puede caer justo dentro de un valle vacío—. Identifica la variable de agrupamiento oculta, separa el conjunto en sus subpoblaciones y resume cada subgrupo por separado.
+(3) Claramente bimodal o multimodal con conglomerados distintos: no dependas de un único centro y una única dispersión para los datos combinados —una sola media o mediana puede caer justo dentro de un valle vacío—. Identifica la variable de agrupamiento oculta, separa el conjunto en sus subpoblaciones y resume cada subgrupo por separado.
 [/CALLOUT]
 
-Observa cómo [REF: summary-protocol | este protocolo] empareja centro y dispersión como compañeros naturales: \(\bar{x}\) va con \(s\) (ambas construidas a partir de sumas aritméticas y sensibles a las colas), mientras que \(M\) va con \(\text{RIC}\) (ambas construidas a partir de estadísticos de orden y resistentes a las colas).
+En [REF: summary-protocol | este protocolo] el centro y la dispersión van en parejas. La media va con \(s\), porque ambas se construyen con sumas y ambas sienten las colas. La mediana va con el \(\text{RIC}\), porque ambas se construyen con posiciones y ambas las resisten.
 
 [TABLE]
 Forma observada de la distribución | Centro recomendado | Dispersión recomendada | Acción / precaución
 Unimodal, aprox. simétrica, sin atípicos severos | Media (\(\bar{x}\)) | Desviación estándar (\(s\)) | Verificar visualmente; anotar atípicos leves
 Fuertemente asimétrica (derecha o izquierda) | Mediana (\(M\)) o media recortada | \(\text{RIC}\) (más resumen de cinco números) | Evitar reportar solo \(\bar{x} \pm s\)
-Simétrica con colas pesadas / atípicos extremos | Mediana (\(M\)) o media recortada | \(\text{RIC}\) (o \(\text{DAM}\)) | Investigar atípicos; reportar con y sin ellos
+Simétrica con colas pesadas / atípicos extremos | Mediana (\(M\)) o media recortada | \(\text{RIC}\) | Investigar atípicos; reportar con y sin ellos
 Bimodal / conglomerados distintos | Centros separados por subgrupo | Dispersiones separadas por subgrupo | No ocultar dos grupos detrás de un promedio
 [/TABLE]
 
@@ -159,6 +168,9 @@ Un analista de operaciones mide la duración de estancia hospitalaria (en días)
 (C) Usar \(\bar{x} \pm s\) en datos fuertemente asimétricos a la derecha infla el centro por encima del \(75\%\) de los pacientes e implica un límite inferior negativo imposible (\(6.2 - 9.4 = -3.2\) días); reporta la mediana (\(3\) días) y el \(\text{RIC}\) (\(3\) días, de \(2\) a \(5\)), señalando aparte la cola superior larga.
 (D) Usar el coeficiente de asimetría de Pearson en lugar de la desviación estándar.
 (E) Estandarizar primero las estancias a puntuaciones \(z\) para que la distribución se vuelva simétrica y luego reportar \(\bar{x}\) y \(s\).
+[WHY]
+La media, \(6.2\), está por encima de \(Q_3 = 5\), así que más de tres cuartas partes de los pacientes estuvo menos que el tiempo «típico». Y \(6.2 - 9.4 = -3.2\) días es imposible. [REF: summary-protocol.2 | Para datos asimétricos], reporta la mediana, \(3\) días, con el \(\text{RIC}\), \(5 - 2 = 3\) días, y menciona aparte las estancias largas. Eliminar las estancias de más de \(10\) días haría que los números se vieran ordenados a costa de quitar pacientes reales.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -170,6 +182,9 @@ Un equipo de analítica minorista grafica los montos diarios de transacción de 
 (C) Porque la asimetría de Bowley es igual a \(0\) siempre que hay dos picos.
 (D) Porque \(g_1\) no puede calcularse en datos bimodales.
 (E) Porque cualquier centro y dispersión únicos ocultan la estructura de dos subpoblaciones y pueden situar el centro reportado en el valle escaso entre grupos; el equipo debe estratificar por tipo de pedido (mostrador frente a eventos) y resumir cada grupo por separado.
+[WHY]
+La mediana resiste los valores atípicos, pero el problema aquí no son los valores atípicos. Hay dos clases de venta, una cerca de \(\$18\) y otra cerca de \(\$145\), y un único número describe solo una de ellas o cae en la brecha donde casi no hay ventas. [REF: summary-protocol.3 | Con conglomerados claros], separa por tipo de pedido y resume cada grupo. La mediana y el \(\text{RIC}\) siguen existiendo para estos datos. Simplemente no los describen.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -181,6 +196,9 @@ Un equipo de analítica minorista grafica los montos diarios de transacción de 
 (C) Siempre que \(Q_2 = Q_3\) (y \(Q_3 > Q_1\)), lo que significa que toda la mitad superior de la caja central ha colapsado a ancho \(0\)
 (D) Siempre que \(Q_3 = 2 Q_1\)
 (E) Siempre que la observación máxima tienda a \(+\infty\)
+[WHY]
+Escribe el índice como \(\frac{(Q_3 - Q_2) - (Q_2 - Q_1)}{(Q_3 - Q_2) + (Q_2 - Q_1)}\). Vale \(1\) exactamente cuando la mitad inferior, \(Q_2 - Q_1\), es \(0\), es decir, \(Q_2 = Q_1\). Es fácil elegir \(Q_2 = Q_3\), pero eso elimina la mitad superior y da \(-1\), el valor más asimétrico a la izquierda. La observación máxima no aparece en la fórmula, así que no puede influir.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -192,15 +210,21 @@ Considera la muestra discreta de \(n = 10\) observaciones: \(0, 10, 10, 10, 10, 
 (C) \((\bar{x} - M) < 0\), mientras que \(g_1 > 0\).
 (D) \((\bar{x} - M) > 0\) (ya que \(\bar{x} = 10.5 > M = 10\)), mientras que \(g_1 < 0\) porque el único valor bajo distante en \(0\) domina la suma de desviaciones al cubo.
 (E) Tanto \((\bar{x} - M)\) como \(g_1\) son iguales a \(0\).
+[WHY]
+La media es \(\frac{0 + 60 + 45}{10} = 10.5\) y la mediana es \(10\), así que \(\bar{x} - M > 0\). Para \(g_1\), eleva al cubo las desviaciones: \((-10.5)^3 \approx -1157.6\), seis de \((-0.5)^3 = -0.125\) y tres de \(4.5^3 \approx 91.1\). El total es de unos \(-885\), así que \(g_1 < 0\). Tomar una media mayor que la mediana como prueba de asimetría a la derecha es el error del que [REF: mean-median-caution | advierte esta lección].
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
 [ANSWER: A]
-Dos conjuntos de datos simétricos X e y tienen ambos media \(0\), desviación estándar \(1\) y tercer momento estandarizado \(g_1 = 0\). Sin embargo, el Conjunto X tiene cuarto momento estandarizado \(\frac{1}{n}\sum z_i^4 = 1.8\) mientras que el Conjunto y tiene \(\frac{1}{n}\sum z_i^4 = 8.4\). ¿En qué difieren estructuralmente los Conjuntos X e Y?
+Dos conjuntos de datos simétricos X e Y tienen ambos media \(0\), desviación estándar \(1\) y tercer momento estandarizado \(g_1 = 0\). Sin embargo, el Conjunto X tiene cuarto momento estandarizado \(\frac{1}{n}\sum z_i^4 = 1.8\) mientras que el Conjunto Y tiene \(\frac{1}{n}\sum z_i^4 = 8.4\). ¿En qué difieren estructuralmente los Conjuntos X e Y?
 
-(A) El Conjunto y tiene colas mucho más pesadas (más observaciones extremas lejos de \(0\)) que una curva acampanada, mientras que el Conjunto X tiene colas más ligeras y cortas.
-(B) El Conjunto y es asimétrico a la derecha y el Conjunto X es asimétrico a la izquierda.
-(C) El Conjunto y tiene una desviación estándar mayor que el Conjunto X.
+(A) El Conjunto Y tiene colas mucho más pesadas (más observaciones extremas lejos de \(0\)) que una curva acampanada, mientras que el Conjunto X tiene colas más ligeras y cortas.
+(B) El Conjunto Y es asimétrico a la derecha y el Conjunto X es asimétrico a la izquierda.
+(C) El Conjunto Y tiene una desviación estándar mayor que el Conjunto X.
 (D) El Conjunto X tiene colas más pesadas y más valores atípicos que el Conjunto Y.
-(E) El Conjunto X y el Conjunto y deben tener diagramas de caja idénticos porque ambos tienen \(g_1 = 0\), media \(0\) y desviación estándar \(1\).
+(E) El Conjunto X y el Conjunto Y deben tener diagramas de caja idénticos porque ambos tienen \(g_1 = 0\), media \(0\) y desviación estándar \(1\).
+[WHY]
+El cuarto momento estandarizado de una campana es \(3\). El Conjunto Y tiene \(8.4\), muy por encima, así que tiene más valores extremos, y el Conjunto X tiene \(1.8\), por debajo, así que sus colas son cortas, como en una distribución uniforme. Es fácil confundir un cuarto momento mayor con una desviación estándar mayor, pero ambos conjuntos tienen desviación estándar \(1\). La diferencia está en cómo se reparte esa dispersión.
+[/WHY]
 [/BONUS]

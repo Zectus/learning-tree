@@ -1,6 +1,6 @@
 === SECTION 1: Organización de datos en casos, variables y valores ===
 
-Supongamos que una clínica universitaria registra información de \(180\) consultas estudiantiles durante una semana: el número de identificación de cada estudiante, el año académico, la temperatura corporal en grados Celsius, la calificación de dolor autoreportada en una escala de \(1\) a \(5\), el número de consultas previas en el semestre y el tiempo de espera en minutos. Antes de calcular un solo promedio o trazar un gráfico, un analista debe responder dos preguntas fundamentales: ¿cómo está estructurada esta información y qué operaciones matemáticas tienen siquiera sentido en cada columna? Calcular un «número de identificación estudiantil promedio» o afirmar que una temperatura de \(38^\circ\text{C}\) es «el doble de cálida» que \(19^\circ\text{C}\) produce un número que parece cuantitativo pero carece de significado. La estadística descriptiva comienza auditando la estructura y la escala de medición de un conjunto de datos.
+Supongamos que una clínica universitaria registra \(180\) consultas estudiantiles durante una semana: el número de identificación de cada estudiante, el año académico, la temperatura corporal en grados Celsius, la calificación de dolor autoreportada en una escala de \(1\) a \(5\), el número de consultas previas en el semestre y el tiempo de espera en minutos. Antes de calcular un promedio o trazar un gráfico hay que responder dos preguntas: ¿cómo está organizada esta información y qué operaciones tienen sentido en cada columna? Puedes promediar los números de identificación, o dividir \(38^\circ\text{C}\) entre \(19^\circ\text{C}\) y decir que la primera temperatura es «el doble de cálida», pero los números que obtienes no describen nada. Esta lección trata de saber de antemano qué cálculos significan algo.
 
 [CALLOUT]
 id: tidy-data-structure
@@ -53,6 +53,9 @@ El departamento de registro de una universidad recopila las calificaciones del e
 (C) El promedio de las \(420\) calificaciones es un estadístico muestral de tamaño \(n = 420\), y el promedio de las \(35\) calificaciones es un parámetro poblacional de tamaño \(N = 35\).
 (D) Respecto al objetivo del departamento de registro de describir el desempeño en Cálculo I de otoño, el promedio de las \(420\) calificaciones es un parámetro poblacional (\(N = 420\)), mientras que el promedio de las \(35\) calificaciones es un estadístico muestral (\(n = 35\)).
 (E) Ninguno de los dos promedios es un parámetro ni un estadístico mientras no se utilice un muestreo aleatorio para recopilar las calificaciones.
+[WHY]
+Que un resumen sea parámetro o estadístico depende del grupo que quieres describir. La pregunta del departamento de registro es sobre Cálculo I de otoño, y las \(420\) calificaciones son ese grupo completo, así que su promedio es un parámetro. Los \(35\) exámenes son solo una parte, así que su promedio es un estadístico. Decir que los \(420\) son un subconjunto de todos los estudiantes futuros cambia la pregunta que se hizo, como se explica en [REF: pop-vs-sample | población frente a muestra].
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Variables categóricas y cuantitativas ===
@@ -72,7 +75,7 @@ tone: key
 
 Observa nuevamente la tabla de la clínica aplicando [REF: var-types | estas definiciones]. El año académico es categórico porque ubica a cada estudiante en un grupo con nombre. Las consultas previas (\(0, 1, 2, 3, \dots\)) constituyen una variable cuantitativa discreta: un estudiante puede tener \(1\) o \(2\) consultas previas, nunca \(1.4\) consultas previas, y la diferencia \(3 - 1 = 2\) representa dos consultas adicionales. El tiempo de espera y la temperatura corporal son cuantitativas continuas: aunque un reloj redondee los tiempos de espera al medio minuto más cercano (\(14.5\) min, \(9.0\) min) y un termómetro marca décimas de grado (\(36.8^\circ\text{C}\)), las magnitudes físicas subyacentes varían de manera continua a lo largo de un intervalo. Registrar una variable continua con una precisión decimal finita no la convierte en discreta; la continuidad se refiere a la naturaleza de la magnitud medida, no a la cantidad de dígitos que muestra un sensor.
 
-Dos errores frecuentes de clasificación muestran por qué nunca basta con mirar si una columna contiene dígitos. Primero, el ID de consulta (\(1041, 1042, 1043, \dots\)), los códigos postales, los números de camiseta y los prefijos telefónicos se escriben con dígitos, pero son variables categóricas, no cuantitativas. Restar el ID de consulta \(1043\) del ID de consulta \(1045\) no mide cantidad alguna, y el promedio de los códigos postales \(02138\) y \(94305\) carece de sentido. Segundo, variables cuantitativas discretas como el tamaño del hogar o el número de artículos defectuosos por lote a veces se etiquetan erróneamente como categóricas simplemente porque toman pocos valores enteros distintos. Si una variable cuenta cuántos elementos ocurren, la separación entre \(0, 1, 2, 3\) es exacta y aritméticamente significativa, lo que la hace cuantitativa discreta y no categórica.
+Ver dígitos en una columna no decide su tipo, y el error puede ocurrir en los dos sentidos. Los ID de consulta (\(1041, 1042, 1043, \dots\)), los códigos postales, los números de camiseta y los prefijos telefónicos se escriben con dígitos, pero son categóricos: restar el ID de consulta \(1043\) del ID de consulta \(1045\) no mide cantidad alguna, y el promedio de los códigos postales \(02138\) y \(94305\) no es un lugar. En el otro sentido, el tamaño del hogar o el número de artículos defectuosos por lote a veces se etiqueta como categórico porque toma pocos valores enteros. Pero esos valores son conteos. El paso de \(1\) a \(2\) es un artículo más, exactamente igual que el paso de \(2\) a \(3\), así que la variable es cuantitativa discreta. Una buena prueba es preguntar qué significa una diferencia de \(1\): si puedes nombrar la cantidad que creció, la variable es cuantitativa.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -83,11 +86,14 @@ Un analista de comercio electrónico inspecciona cuatro columnas en una tabla de
 (C) I: categórica; II: categórica; III: cuantitativa discreta; IV: categórica
 (D) I: categórica; II: cuantitativa discreta; III: cuantitativa discreta; IV: categórica
 (E) I: cuantitativa discreta; II: cuantitativa continua; III: cuantitativa continua; IV: categórica
+[WHY]
+Pregunta qué significa una diferencia de \(1\). Entre dos códigos postales no significa nada, así que (I) es categórica aunque se escriba con dígitos. Los artículos se cuentan, así que (II) es discreta. El peso puede tomar cualquier valor de un intervalo, así que (III) es continua, y el método de pago es una etiqueta. Redondear el peso al \(0.1\text{ kg}\) más cercano describe la balanza, no la cantidad, así que no hace discreta a (III).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Las cuatro escalas de medición de Stevens ===
 
-Dividir las variables en categóricas y cuantitativas sigue siendo demasiado grueso para el trabajo estadístico. Dentro de las variables categóricas, «Año académico» tiene una progresión natural (desde Primer año hasta Posgrado), mientras que «Grupo sanguíneo» no la tiene. Dentro de las variables cuantitativas, el tiempo de espera posee un cero genuino que significa «ninguna espera en absoluto», mientras que la temperatura en grados Celsius tiene un cero arbitrario fijado en el punto de congelación del agua. En 1946, el psicólogo Stanley Smith Stevens organizó estas distinciones en cuatro escalas de medición anidadas, cada una de las cuales añade una nueva operación matemática significativa sobre las anteriores.
+Categórica frente a cuantitativa es un buen comienzo, pero cada familia todavía mezcla variables que se comportan de manera distinta. «Año académico» tiene un orden natural (desde Primer año hasta Posgrado) y «Grupo sanguíneo» no. Un tiempo de espera de \(0\) significa que no hubo espera, mientras que \(0^\circ\text{C}\) es solo el punto en que se congela el agua, no una ausencia de temperatura. En 1946, el psicólogo Stanley Smith Stevens ordenó estas distinciones en cuatro escalas, cada una de las cuales permite un tipo de comparación más que la anterior.
 
 [CALLOUT]
 id: stevens-scales
@@ -117,9 +123,9 @@ De razón | Cuantitativa | Sí (ausencia) | Las anteriores más \(\times\), \(\d
 \[
 y = 1.8 x + 32.
 \]
-Supongamos que la Sala A está a \(x_1 = 10^\circ\text{C}\) y la Sala B a \(x_2 = 20^\circ\text{C}\). Mirando solo los números en Celsius, alguien podría decir que la Sala B está «el doble de caliente» que la Sala A porque \(20 / 10 = 2\). Convierte ambas salas a Fahrenheit: la Sala A está a \(y_1 = 1.8(10) + 32 = 50^\circ\text{F}\), y la Sala B a \(y_2 = 1.8(20) + 32 = 68^\circ\text{F}\). Ahora la razón es \(68 / 50 = 1.36\), no \(2\). Peor aún, en la escala Kelvin (\(K = x + 273.15\), que posee un cero físico verdadero en el cero absoluto), la razón es \(293.15 / 283.15 \approx 1.035\). Una afirmación física no puede depender de qué unidad de termómetro se haya elegido. Como la recta de conversión de Celsius a Fahrenheit tiene una ordenada al origen distinta de cero (\(32\)), no pasa por el origen \((0, 0)\), de modo que multiplicar \(x\) por \(2\) no multiplica \(y\) por \(2\).
+Supongamos que la Sala A está a \(x_1 = 10^\circ\text{C}\) y la Sala B a \(x_2 = 20^\circ\text{C}\). Como \(20 / 10 = 2\), alguien podría decir que la Sala B está «el doble de caliente». Convierte ambas a Fahrenheit: la Sala A está a \(y_1 = 1.8(10) + 32 = 50^\circ\text{F}\) y la Sala B a \(y_2 = 1.8(20) + 32 = 68^\circ\text{F}\), y la razón es ahora \(68 / 50 = 1.36\). En la escala Kelvin (\(K = x + 273.15\)), cuyo cero es un cero físico verdadero, es \(293.15 / 283.15 \approx 1.035\). Las salas no han cambiado, así que una afirmación que depende del termómetro no puede ser un hecho sobre las salas. Lo que rompe la razón es el \(32\) que se suma: la recta \(y = 1.8x + 32\) no pasa por \((0, 0)\), de modo que duplicar \(x\) no duplica \(y\).
 
-En cambio, examina las diferencias en una escala de intervalo. Añade una tercera sala, la Sala C, a \(x_3 = 30^\circ\text{C}\) (\(y_3 = 86^\circ\text{F}\)). El salto de temperatura de la Sala A a la Sala C es \(30 - 10 = 20^\circ\text{C}\), que es el doble del salto de la Sala A a la Sala B (\(20 - 10 = 10^\circ\text{C}\)). En Fahrenheit, los saltos son \(86 - 50 = 36^\circ\text{F}\) y \(68 - 50 = 18^\circ\text{F}\), y su razón es \(36 / 18 = 2\): idéntica. Algebraicamente, bajo cualquier cambio lineal positivo de unidades \(y = ax + b\) (\(a > 0\)), el desplazamiento \(b\) se cancela en las diferencias:
+Las diferencias, en cambio, sobreviven a la conversión. Añade la Sala C, a \(x_3 = 30^\circ\text{C}\) (\(y_3 = 86^\circ\text{F}\)). El salto de la Sala A a la Sala C es \(30 - 10 = 20^\circ\text{C}\), el doble del salto de \(20 - 10 = 10^\circ\text{C}\) de la Sala A a la Sala B. En Fahrenheit los saltos son \(86 - 50 = 36^\circ\text{F}\) y \(68 - 50 = 18^\circ\text{F}\), y su razón es otra vez \(36 / 18 = 2\). Esto ocurre siempre en un cambio de unidades \(y = ax + b\) con \(a > 0\), porque el desplazamiento \(b\) se cancela en cada diferencia y el factor \(a\) se cancela en la razón:
 \[
 \frac{y_3 - y_1}{y_2 - y_1} = \frac{a(x_3 - x_1)}{a(x_2 - x_1)} = \frac{x_3 - x_1}{x_2 - x_1},
 \]
@@ -153,11 +159,14 @@ Un geógrafo registra cuatro mediciones para un conjunto de estaciones meteorol�
 (C) Nominal, ordinal, de intervalo, de razón
 (D) Nominal, ordinal, de razón, de razón
 (E) Nominal, ordinal, de intervalo, de intervalo
+[WHY]
+Los códigos de estación son etiquetas sin orden, y los niveles de riesgo son etiquetas ordenadas. La elevación es la más sutil: \(0\) es el nivel medio del mar, una referencia elegida y no una ausencia de altura, y los valores pueden ser negativos, así que es de intervalo. Una nevada de \(0\text{ cm}\) significa que no hubo nieve, un cero verdadero, así que es de razón. Los metros parecen propios de una escala de razón, pero lo que decide es el cero de [REF: stevens-scales | la escala], no la unidad.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Trampas de escala y auditoría de resúmenes admisibles ===
 
-Conocer las definiciones de [REF: stevens-scales | las cuatro escalas de medición de Stevens] solo resulta útil cuando se detectan usos indebidos sutiles antes de aplicar fórmulas. Tres trampas aparecen repetidamente en conjuntos de datos aplicados.
+Las definiciones de [REF: stevens-scales | las cuatro escalas de medición de Stevens] rinden cuando detienen un cálculo equivocado antes de hacerlo. Hay tres errores que aparecen una y otra vez en conjuntos de datos reales.
 
 [CALLOUT]
 id: scale-pitfalls
@@ -170,9 +179,9 @@ tone: caution
 (3) Razones formadas sobre escalas de intervalo: como el \(0\) en una escala de intervalo es un punto de referencia elegido y no una ausencia completa, afirmaciones como «el doble de grande» o «\(50\%\) mayor» son inválidas para temperaturas en Celsius, años calendario o puntajes estandarizados con líneas base arbitrarias.
 [/CALLOUT]
 
-¿Por qué merece especial cuidado [REF: scale-pitfalls.2 | la trampa ordinal]? En la práctica, los investigadores suelen codificar las respuestas tipo Likert con los enteros \(1, 2, 3, 4, 5\) para agilizar la captura de datos. Esos dígitos hacen tentador calcular una diferencia como \(4 - 2\) o afirmar que una calificación de \(4\) es el doble de una de \(2\). Estrictamente bajo la escala ordinal, solo se garantiza la validez de los enunciados que sobreviven a cualquier reetiquetado estrictamente creciente de las categorías ordenadas. Por ejemplo, reemplazar \((1, 2, 3, 4, 5)\) por \((1, 2, 5, 20, 100)\) conserva exactamente el orden de gravedad del dolor, pero altera drásticamente tanto las diferencias como los promedios. En cambio, los conteos de cada calificación, los porcentajes en cada categoría y la observación ubicada en el rango central permanecen completamente invariantes ante cualquier reetiquetado estrictamente creciente.
+[REF: scale-pitfalls.2 | La trampa ordinal] es en la que más fácil se cae, porque las respuestas ordinales suelen guardarse como los enteros \(1, 2, 3, 4, 5\), y los enteros invitan a hacer aritmética. Pero en una escala ordinal los códigos solo llevan el orden. Cualquier otra lista creciente haría el mismo trabajo: reemplaza \((1, 2, 3, 4, 5)\) por \((1, 2, 5, 20, 100)\) y cada paciente conserva su rango, mientras que las diferencias y los promedios cambian por completo. Así, un enunciado es seguro con datos ordinales solo si sobrevive a todo reetiquetado creciente. Los conteos, los porcentajes en cada categoría y la observación de rango central pasan esa prueba. Las diferencias, las razones y los promedios de los códigos no.
 
-Ahora podemos vincular directamente la escala de medición con las grandes familias de resúmenes que resultan matemáticamente legítimas, dejando las fórmulas exactas de cálculo y las construcciones gráficas para las lecciones siguientes.
+La tabla siguiente relaciona cada escala con los resúmenes que admite. Las fórmulas y los gráficos en sí vienen en las lecciones siguientes.
 
 [TABLE]
 Escala de medición | Comparaciones válidas | Familias de resúmenes legítimas (adelanto)
@@ -182,14 +191,14 @@ De intervalo | Diferencias (\(x_2 - x_1\)) y orden | Todos los resúmenes ordina
 De razón | Razones (\(x_2 / x_1\)) y diferencias | Todos los resúmenes de intervalo más cambios porcentuales, dispersión relativa basada en razones
 [/TABLE]
 
-Realicemos una auditoría completa previa al análisis sobre un pequeño conjunto de datos de bienestar laboral con cinco columnas: ID de empleado, Departamento, Nivel de estrés («Bajo», «Medio», «Alto»), Año calendario de contratación y Horas semanales de ejercicio.
+Veamos la auditoría en un pequeño conjunto de datos de bienestar laboral con cinco columnas: ID de empleado, Departamento, Nivel de estrés («Bajo», «Medio», «Alto»), Año calendario de contratación y Horas semanales de ejercicio.
 - El ID de empleado es categórico nominal: úsalo únicamente para identificar unidades de observación únicas y verificar filas duplicadas, nunca para calcular sumas o promedios.
 - El Departamento es categórico nominal: resúmelo mediante conteos y proporciones por departamento; ordenar las barras alfabéticamente o por frecuencia es una elección de presentación, no un orden intrínseco.
 - El Nivel de estrés es categórico ordinal: son válidos los conteos, las proporciones, las proporciones acumuladas (como el porcentaje en «Medio» o inferior) y la categoría central, mientras que tratar «Alto» como numéricamente el doble de «Bajo» es inválido.
 - El Año calendario de contratación es cuantitativo de intervalo (discreto por año entero): las diferencias entre años de contratación miden legítimamente diferencias de antigüedad (\(2024 - 2018 = 6\) años equivale a \(2018 - 2012 = 6\) años), y promediar años de contratación tiene sentido matemático como punto medio en la línea temporal, pero afirmar que \(2024\) es «\(1.012\) veces» \(2000\) carece de sentido porque el año \(0\) es una época calendario arbitraria.
 - Las Horas semanales de ejercicio son cuantitativas de razón (continuas): \(0\) horas significa ausencia total de ejercicio, por lo que alguien que hace ejercicio \(6\) horas por semana realmente entrena el doble de tiempo que alguien que entrena \(3\) horas por semana, y son válidos todos los resúmenes numéricos estándar y comparaciones porcentuales.
 
-Auditar cada variable de este modo antes de tocar una calculadora evita que resultados matemáticamente carentes de sentido entren jamás en un análisis.
+La auditoría toma un minuto, y todo cálculo posterior depende de ella.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -200,6 +209,9 @@ Un investigador climático mide la temperatura del aire exterior al mediodía en
 (C) El Día 3 hizo cinco veces más calor que el Día 1.
 (D) El incremento porcentual de temperatura del Día 2 al Día 3 fue de \(66.7\%\).
 (E) El Día 1 tuvo un tercio de la energía térmica del Día 2.
+[WHY]
+Compara los dos aumentos en ambas unidades. En Celsius son \(25 - 5 = 20\) y \(15 - 5 = 10\). En Fahrenheit los días marcan \(41\), \(59\) y \(77\), así que los aumentos son \(36\) y \(18\). La razón es \(2\) en los dos casos, porque el \(32\) se cancela en una diferencia. «Tres veces más calor» viene de \(15/5\), pero en Fahrenheit esa razón es \(59/41 \approx 1.44\), así que no dice nada sobre el clima.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -211,6 +223,9 @@ Una cadena hotelera encuesta a \(n = 600\) huéspedes sobre la limpieza de las h
 (C) La razón entre el puntaje promedio de limpieza en el Hotel A (\(3.6\)) y en el Hotel B (\(1.8\)) demuestra que el Hotel A es \(100\%\) más limpio.
 (D) Restar el código mínimo del código máximo demuestra que la brecha de limpieza entre Mala y Excelente es de tres unidades iguales.
 (E) Al menos \(75\%\) de los huéspedes encuestados calificó la limpieza de la habitación como «Buena» o superior, y el huésped ubicado en el rango central otorgó la calificación «Buena».
+[WHY]
+Los códigos del \(1\) al \(4\) son etiquetas ordenadas, así que solo el orden y el conteo son seguros. El porcentaje que respondió «Buena» o superior es un conteo, y el huésped de rango central depende solo del orden, así que ambos sobreviven a cualquier reetiquetado creciente de los códigos. Los demás enunciados dividen, restan o promedian los códigos, lo que supone pasos iguales entre niveles. Esa es [REF: scale-pitfalls.2 | la trampa ordinal].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -222,6 +237,9 @@ Supón que una variable en escala de intervalo \(x\) se convierte a otra escala 
 (C) \(\dfrac{x_3 - x_1}{x_2 - x_1}\)
 (D) \(\dfrac{x_1 + x_2}{2}\)
 (E) \(\dfrac{x_2 - x_1}{x_1}\)
+[WHY]
+Sustituye \(y = ax + b\) en cada candidata. En una razón de diferencias, \(b\) se cancela en las restas y \(a\) se cancela en la división: \(\frac{a(x_3 - x_1)}{a(x_2 - x_1)} = \frac{x_3 - x_1}{x_2 - x_1}\). Una sola diferencia como \(x_2 - x_1\) resulta tentadora porque \(b\) sí se cancela, pero se convierte en \(a(x_2 - x_1)\), un número distinto salvo que \(a = 1\). Un salto de \(10^\circ\text{C}\) es un salto de \(18^\circ\text{F}\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -233,15 +251,21 @@ Una encuesta registró originalmente el ingreso anual exacto del hogar en dólar
 (C) Se convierte en una variable cuantitativa de intervalo porque los tramos intermedios tienen amplitud \(\$40{,}000\).
 (D) Se convierte en una variable categórica nominal porque los tramos son cadenas de texto, por lo que ordenarlos ya no tiene sentido.
 (E) Se convierte en una variable discreta de razón con cuatro valores numéricos \(1, 2, 3, 4\).
+[WHY]
+Tras la recodificación solo sabes en qué tramo está cada hogar. Los tramos todavía se pueden ordenar, pero dos hogares del mismo tramo podrían diferir en \(\$10\) o en \(\$39{,}000\), así que las diferencias y razones exactas se pierden. Eso es una variable ordinal. La amplitud igual de los dos tramos intermedios no la hace de intervalo, porque el primero y el último rompen el patrón y el último no tiene extremo superior.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
 [ANSWER: D]
-Una base de datos deportiva almacena resultados de maratones en una tabla donde cada fila es una ciudad (Boston, Berlín, Tokio) y las columnas se llaman «Tiempo_Ganador_2022_Min», «Tiempo_Ganador_2023_Min» y «Tiempo_Ganador_2024_Min», conteniendo cada celda el tiempo ganador en minutos para esa ciudad y año. Si reestructura esta tabla a una disposición ordenada (de casos por variables) de manera que cada edición del maratón sea una unidad de observación, ¿cuántas filas y columnas tendrá la tabla ordenada?
+Una base de datos deportiva almacena resultados de maratones en una tabla donde cada fila es una ciudad (Boston, Berlín, Tokio) y las columnas se llaman «Tiempo_Ganador_2022_Min», «Tiempo_Ganador_2023_Min» y «Tiempo_Ganador_2024_Min», conteniendo cada celda el tiempo ganador en minutos para esa ciudad y año. Si reestructuras esta tabla a una disposición ordenada (de casos por variables) de manera que cada edición del maratón sea una unidad de observación, ¿cuántas filas y columnas tendrá la tabla ordenada?
 
 (A) \(3\) filas y \(3\) columnas
 (B) \(3\) filas y \(4\) columnas
 (C) \(6\) filas y \(3\) columnas
 (D) \(9\) filas y \(3\) columnas
 (E) \(9\) filas y \(4\) columnas
+[WHY]
+En la [REF: tidy-data-structure | disposición ordenada] cada fila es una edición de maratón, es decir, una ciudad en un año. Tres ciudades y tres años dan \(3 \times 3 = 9\) filas. Cada fila necesita tres datos: ciudad, año y tiempo ganador, así que hay \(3\) columnas. Una cuarta columna resulta tentadora porque la tabla antigua tenía cuatro, contando los nombres de las ciudades, pero sus tres columnas de años se reducen a solo dos, una para el año y otra para el tiempo.
+[/WHY]
 [/BONUS]

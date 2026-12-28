@@ -1,6 +1,6 @@
 === SECTION 1: Quantiles, percentiles, and discrete-sample conventions ===
 
-The median splits a sorted dataset into two halves: \(50\%\) of observations sit at or below it, and \(50\%\) sit at or above it. Often we want finer position landmarks—where does the bottom \(25\%\) end, where does the top \(10\%\) begin, and how wide is the middle half of the data? Answering these questions generalizes the median to \(p\)-quantiles and percentiles.
+The median splits sorted data into two halves. Often we want other cut points: where the lowest \(25\%\) ends, where the top \(10\%\) begins, or how wide the middle half is. Quantiles extend the idea of the median to any proportion \(p\).
 
 [CALLOUT]
 id: quantile-definition
@@ -22,9 +22,9 @@ The five-number summary of a dataset is \((\min, Q_1, Q_2, Q_3, \max)\), and its
 measuring the spread of the central \(50\%\) of observations.
 [/CALLOUT]
 
-On a continuous ogive from a grouped frequency table, finding a \(p\)-quantile is an exact inverse read: locate \(p\) on the vertical cumulative-proportion axis, trace horizontally to the ogive curve, and read down to the horizontal data axis. For a finite list of \(n\) sorted numbers \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), however, discrete gaps between observations mean there is more than one reasonable way to map a proportion \(p\) to an index. Knowing the main conventions prevents confusion when two textbooks or software tools report slightly different quartiles on a small dataset:
+On an ogive, finding a \(p\)-quantile is an inverse read: start at height \(p\), move across to the curve, and read down to the data axis. A finite list \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\) is less cooperative, because it has gaps, and there is more than one reasonable way to turn a proportion \(p\) into a position. That is why two textbooks or two programs can report slightly different quartiles for the same small dataset. These are the main conventions:
 - Nearest-rank method: take the observation at index \(k = \lceil n p \rceil\) (the smallest integer \(\ge n p\)). For \(n = 8\) and \(p = 0.25\), \(k = \lceil 2 \rceil = 2\), giving \(x_{(2)}\).
-- Median-of-halves (Tukey's hinges / exclusive median): find the median \(Q_2\), split the sorted data into a lower half strictly below the median position and an upper half strictly above it (excluding the single middle observation when \(n\) is odd), and take the medians of those two halves as \(Q_1\) and \(Q_3\).
+- Median-of-halves: find the median \(Q_2\), split the sorted data into the observations before the median position and those after it (leaving out the middle observation when \(n\) is odd), and take the medians of those two halves as \(Q_1\) and \(Q_3\). (Tukey's hinges are a variant that keeps the middle observation in both halves when \(n\) is odd.)
 - Linear interpolation methods: compute a continuous rank \(r\) and interpolate between adjacent order statistics \(x_{(\lfloor r \rfloor)}\) and \(x_{(\lceil r \rceil)}\). Two widely used rank formulas are \(r = (n + 1)p\) (used by many introductory texts) and \(r = 1 + (n - 1)p\) (default in R and Excel).
 
 Compare these rules on \(n = 8\) sorted scores: \(10, 14, 18, 22, 26, 30, 34, 38\) for \(p = 0.25\):
@@ -33,7 +33,7 @@ Compare these rules on \(n = 8\) sorted scores: \(10, 14, 18, 22, 26, 30, 34, 38
 - Linear interpolation with \(r = (n + 1)p\): \(r = 9(0.25) = 2.25 \implies x_{(2)} + 0.25(x_{(3)} - x_{(2)}) = 14 + 0.25(4) = 15\).
 - Linear interpolation with \(r = 1 + (n - 1)p\): \(r = 1 + 7(0.25) = 2.75 \implies 14 + 0.75(4) = 17\).
 
-All four conventions converge as \(n\) grows large, and for sample sizes of the form \(n = 4m + 3\) (such as \(n = 7, 11, 15\)), nearest-rank, median-of-halves, and \(r = (n + 1)p\) all land on the exact same observation. Throughout our calculations, we will use the median-of-halves rule for quartiles and state the interpolation rule explicitly whenever a general \(p\)-quantile is computed.
+The four answers, \(14\), \(16\), \(15\), and \(17\), all lie between the second and third scores, and with more data that gap shrinks, so the conventions agree more and more closely. For sizes \(n = 4m + 3\) (such as \(n = 7, 11, 15\)), nearest-rank, median-of-halves, and \(r = (n + 1)p\) give exactly the same quartiles. In this lesson we use median-of-halves for quartiles, and we name the interpolation rule whenever we compute another quantile.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -48,11 +48,14 @@ Using the linear interpolation formula \(r = (n + 1)p\), what is the \(30\)-th p
 (C) \(18.6\)
 (D) \(19.0\)
 (E) \(19.4\)
+[WHY]
+The position is \(r = (10 + 1)(0.30) = 3.3\), so go to the third observation, \(18\), and move \(0.3\) of the way to the fourth, \(20\): \(18 + 0.3(2) = 18.6\). The value \(19.4\) comes from the other common rule, \(r = 1 + (n - 1)p = 3.7\). Both are accepted conventions, which is why the question says which one to use.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Tukey's outlier fences and modified boxplots ===
 
-Because \(Q_1\) and \(Q_3\) depend only on the central rank positions rather than extreme magnitudes, [REF: quantile-definition | the interquartile range \(\text{IQR} = Q_3 - Q_1\)] is a resistant measure of spread: changing the single largest observation in a dataset from \(40\) to \(4{,}000\) leaves \(Q_1\), \(Q_3\), and \(\text{IQR}\) completely unchanged. John Tukey built a standard, resistant rule for flagging unusually distant observations directly from \(Q_1\), \(Q_3\), and \(\text{IQR}\).
+\(Q_1\) and \(Q_3\) depend on positions near the middle of the data, not on how extreme the ends are. So [REF: quantile-definition | the interquartile range \(\text{IQR} = Q_3 - Q_1\)] is a resistant measure of spread: change the largest observation from \(40\) to \(4{,}000\) and the \(\text{IQR}\) stays the same. John Tukey used this to build a rule for flagging observations that lie unusually far out. Because the yardstick is resistant, an extreme value cannot hide itself by stretching it.
 
 [CALLOUT]
 id: tukey-fences
@@ -119,7 +122,7 @@ point: 45, 1.0 | label: \(45\) | color: #f59e0b
 point: 62, 1.0 | label: \(62\) | color: #ef4444
 [/GRAPH]
 
-One crucial warning about flagged outliers: Tukey's \(1.5 \cdot \text{IQR}\) rule is an alarm bell, not an automatic deletion command. If investigation shows that \(62\) minutes was a data-entry typo (say \(26\) typed backwards), correct or document its removal. If \(62\) minutes was a real delivery delayed by a bridge closure, deleting it hides genuine operational risk. Always investigate the domain cause of a flagged point, and when in doubt report analyses both with and without the extreme observation.
+A flagged point is a reason to look, not a reason to delete. If \(62\) turns out to be a typing error for \(26\), correct it and document the change. If it was a real delivery delayed by a bridge closure, removing it hides something that can happen again. When the cause is unclear, report the analysis both with and without the point.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -130,11 +133,14 @@ A dataset of \(n = 30\) lab completion times has quartiles \(Q_1 = 40\), \(Q_2 =
 (C) Upper whisker ends at \(74\); \(82\) and \(95\) are mild outliers and \(130\) is an extreme outlier.
 (D) Upper whisker ends at \(82\); both \(95\) and \(130\) are mild outliers.
 (E) Upper whisker ends at \(95\); only \(130\) is an extreme outlier.
+[WHY]
+The \(\text{IQR}\) is \(60 - 40 = 20\), so the upper inner fence is \(60 + 1.5(20) = 90\) and the outer fence is \(60 + 3(20) = 120\). The largest observation not beyond \(90\) is \(82\), so the whisker ends there. Then \(95\) lies between the fences (mild) and \(130\) lies past \(120\) (extreme). Ending the whisker at \(90\) is tempting, but nobody took \(90\) minutes, and [REF: modified-boxplot-rule | a whisker stops at an actual observation].
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Comparing groups with side-by-side boxplots and knowing what boxplots hide ===
 
-A histogram excels at showing the fine shape of one distribution, but overlaying four or five histograms on the same axes quickly turns into an unreadable tangle. Because a boxplot compresses each group into a single slim strip, placing boxplots side by side on a shared numeric scale makes comparing multiple groups easy along four dimensions:
+A histogram shows the shape of one distribution in detail, but four or five of them on the same axes are hard to read. A boxplot reduces each group to one slim strip, so several can sit side by side on a shared scale and be compared in four ways:
 1. Center: compare the median lines \(Q_2\) across groups.
 2. Spread: compare the box widths (\(\text{IQR}\)) for typical variability and the overall whisker-to-whisker span for total variability.
 3. Asymmetry: inside the box, if \(Q_3 - Q_2 > Q_2 - Q_1\) and the upper whisker is longer than the lower whisker (with high outliers), the distribution is right-skewed; the mirror image signals left-skewness.
@@ -147,9 +153,9 @@ Afternoon section | 42 | 64 | 68 | 84 | 98 | 20 | Right-skewed box (\(84-68 > 68
 Evening section | 66 | 76 | 80 | 84 | 90 | 8 | Highest median, tightest consistent scores
 [/TABLE]
 
-Yet this compression comes with a fundamental blind spot. A boxplot retains only five numbers (plus outlier coordinates), discarding everything that happens inside each \(25\%\) quarter. Consequently, two radically different distributions—one smooth symmetric bell curve and one sharply bimodal distribution with a wide empty valley right around the median—can share the exact same five-number summary and produce identical boxplots.
+The price of that compression is what gets thrown away. A boxplot keeps five numbers, plus any outliers, and nothing about how observations are arranged inside each quarter. So a smooth bell-shaped distribution and one with two separate humps and a valley at the median can have the same five numbers and produce the same boxplot.
 
-Look at the graph below. Both curves span roughly \([0, 10]\), share the exact same median \(Q_2 = 5\), and have nearly identical quartiles \(Q_1 \approx 3.1\) and \(Q_3 \approx 6.9\). A boxplot would declare these two distributions virtually indistinguishable, completely concealing the huge bimodal split in the orange curve.
+The graph below shows such a pair. Both curves lie on \([0, 10]\) and have the same quartiles, \(Q_1 \approx 3.4\), \(Q_2 = 5\), and \(Q_3 \approx 6.6\): each dashed line cuts off the same area under both curves. Their boxes would be identical, although one curve peaks at \(5\) and the other has almost nothing there.
 
 [GRAPH]
 type: function2d
@@ -158,14 +164,14 @@ xlabel: \(x\)
 ylabel: Density
 xrange: 0, 10
 yrange: 0, 0.35
-trace: 0.16 * exp(-0.5 * ((x - 5) / 2.5)^2) | label: Unimodal symmetric | color: #3b82f6
-trace: 0.25 * exp(-0.5 * ((x - 2.9) / 0.75)^2) + 0.25 * exp(-0.5 * ((x - 7.1) / 0.75)^2) | label: Bimodal with central valley | color: #f59e0b
-segment: 3.1, 0, 3.1, 0.30 | label: \(Q_1\) | dashed: true
-segment: 5.0, 0, 5.0, 0.30 | label: \(Q_2\) | dashed: true
-segment: 6.9, 0, 6.9, 0.30 | label: \(Q_3\) | dashed: true
+trace: 0.167 * exp(-0.5 * ((x - 5) / 2.5)^2) | label: Unimodal symmetric | color: #3b82f6
+trace: 0.3325 * exp(-0.5 * ((x - 3.4) / 0.6)^2) + 0.3325 * exp(-0.5 * ((x - 6.6) / 0.6)^2) | label: Bimodal with central valley | color: #f59e0b
+segment: 3.4, 0, 3.4, 0.33 | label: \(Q_1\) | dashed: true
+segment: 5.0, 0, 5.0, 0.33 | label: \(Q_2\) | dashed: true
+segment: 6.6, 0, 6.6, 0.33 | label: \(Q_3\) | dashed: true
 [/GRAPH]
 
-For this reason, treat boxplots and histograms (or dotplots) as complementary tools: use side-by-side boxplots to compare centers, spreads, and outliers across many groups quickly, and pair them with histograms or dotplots whenever modality, clusters, or internal gaps could matter.
+So use the two kinds of display together. Side-by-side boxplots compare centers, spreads, and outliers across many groups at a glance, and a histogram or dotplot shows whether any of those groups has clusters or gaps.
 
 [QUESTION 3]
 [ANSWER: A]
@@ -176,6 +182,9 @@ Comparing two groups on side-by-side modified boxplots, Group 1 has five-number 
 (C) Group 2 is strongly right-skewed because its median \(34\) is larger than Group 1's median \(30\).
 (D) Group 1 has a higher typical center than Group 2 because its maximum \(90\) pulls the center upward.
 (E) More than \(50\%\) of Group 1 observations exceed Group 2's median of \(34\).
+[WHY]
+Read each number from the summaries. The \(\text{IQR}\) values are \(36 - 24 = 12\) and \(48 - 20 = 28\), the ranges are \(90 - 10 = 80\) and \(55 - 15 = 40\), and the medians are \(30\) and \(34\). One outlier at \(90\) stretches Group 1's range but leaves its \(\text{IQR}\) and median alone, so it raises neither the middle spread nor the center. Half of Group 1 lies at or below \(30\), so fewer than half can exceed \(34\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -187,6 +196,9 @@ Two datasets of \(n = 200\) test scores produce identical modified boxplots with
 (C) The fraction of observations between \(60\) and \(90\).
 (D) Whether the scores form a single bell-shaped mound centered at \(75\) or two separate clusters around \(60\) and \(90\) with an empty gap at \(75\).
 (E) Whether any score exceeds Tukey's upper inner fence of \(135\).
+[WHY]
+Identical boxplots mean identical quartiles, so the median, the \(\text{IQR}\), and the share between \(60\) and \(90\) (about half) cannot differ much. What a boxplot leaves out is how scores are arranged inside each quarter. One mound at \(75\) and two clusters with a gap there can give the same box. A score above \(135\) is impossible, because both upper whiskers end at \(100\) and no outliers are drawn.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -198,6 +210,9 @@ While analyzing hospital emergency-room waiting times, Tukey's \(1.5 \cdot \text
 (C) Recompute the fences using \(3 \cdot \text{IQR}\) and delete only values outside the outer fence.
 (D) Keep the records only if removing them leaves the arithmetic mean unchanged.
 (E) Investigate the clinical/operational records for those three visits to distinguish data-entry errors from genuine high-delay events before deciding how to report them.
+[WHY]
+The rule says only that these waits are far from the middle half of the data. It cannot say why. A wait of more than \(6\) hours could be a typing error or a real overcrowded night, and the two call for opposite actions, so the records come first. Deleting right away treats a distance rule as proof of error. Moving to the \(3 \cdot \text{IQR}\) fences only changes which points get deleted without a reason.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -209,17 +224,23 @@ A sorted dataset of \(n = 11\) observations has \(Q_1 = 20\) and \(Q_3 = 32\). W
 (C) \(69\)
 (D) \(50\)
 (E) \(70\)
+[WHY]
+Here \(\text{IQR} = 32 - 20 = 12\), so the upper outer fence is \(32 + 3(12) = 68\). An extreme outlier must lie [REF: tukey-fences.3 | strictly outside] that fence, so \(68\) itself does not qualify and the smallest integer is \(69\). The value \(51\) just passes the inner fence, \(32 + 1.5(12) = 50\), which makes it a mild outlier.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
 [ANSWER: A]
-In a dataset of \(n = 100\) distinct observations, every observation strictly greater than \(Q_3\) is increased by \(10\) units, while all observations less than or equal to \(Q_3\) stay unchanged. How do \(Q_1\), \(Q_2\), \(Q_3\), and \(\text{IQR}\) change?
+In a dataset of \(n = 99\) distinct observations, every observation strictly greater than \(Q_3\) is increased by \(10\) units, while all observations less than or equal to \(Q_3\) stay unchanged. How do \(Q_1\), \(Q_2\), \(Q_3\), and \(\text{IQR}\) change?
 
 (A) \(Q_1\), \(Q_2\), \(Q_3\), and \(\text{IQR}\) all remain completely unchanged.
 (B) \(Q_3\) and \(\text{IQR}\) both increase by \(10\), while \(Q_1\) and \(Q_2\) remain unchanged.
 (C) \(Q_2\) increases by \(2.5\), \(Q_3\) increases by \(10\), and \(Q_1\) remains unchanged.
 (D) Only \(\text{IQR}\) increases because the upper tail becomes wider.
 (E) \(Q_3\) increases by \(10\), while \(Q_1\), \(Q_2\), and \(\text{IQR}\) remain unchanged.
+[WHY]
+With \(n = 99\), the median is \(x_{(50)}\), and the upper half runs from \(x_{(51)}\) to \(x_{(99)}\), so \(Q_3\) is its middle value, \(x_{(75)}\). Only \(x_{(76)}, \dots, x_{(99)}\) are increased. They were already above \(Q_3\) and stay there, so the order does not change and all three quartiles keep their values. The upper tail does move away, but the \(\text{IQR}\) measures the distance between \(Q_1\) and \(Q_3\), not the length of the tail.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -231,4 +252,7 @@ The cumulative relative frequency ogive for a large grouped dataset passes throu
 (C) \(\text{IQR} \approx 24\), \(\text{UIF} \approx 92\), right-skewed
 (D) \(\text{IQR} \approx 36\), \(\text{UIF} \approx 110\), left-skewed
 (E) \(\text{IQR} \approx 12\), \(\text{UIF} \approx 74\), symmetric
+[WHY]
+The points give \(Q_1 = 20\), \(Q_2 = 32\), and \(Q_3 = 56\), so \(\text{IQR} = 36\) and the upper inner fence is \(56 + 1.5(36) = 110\). The upper half of the box, \(56 - 32 = 24\), is twice the lower half, \(32 - 20 = 12\), so the data stretch toward large values: right-skewed. The value \(92\) comes from adding a single \(\text{IQR}\) to \(Q_3\) instead of \(1.5\) of them.
+[/WHY]
 [/BONUS]

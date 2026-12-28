@@ -1,6 +1,6 @@
 === SECTION 1: Tablas de contingencia bidimensionales y proporciones conjuntas, marginales y condicionales ===
 
-Cuando cada unidad de observación en un conjunto de datos registra dos variables categóricas —como el modo de transporte de un viajero y si llegó a tiempo, o el protocolo de tratamiento de un paciente y su desenlace de recuperación—, las medias y las desviaciones estándar no se aplican. En su lugar, organizamos todos los conteos en una tabla de contingencia bidimensional (también llamada tabulación cruzada o tabla de doble entrada) con \(r\) filas para las categorías de una variable y \(c\) columnas para las categorías de la otra.
+Algunas preguntas involucran dos variables categóricas a la vez: el modo de transporte de un viajero y si llegó a tiempo, o el tratamiento de un paciente y si se recuperó. Aquí no hay nada que promediar, así que contamos. Una tabla de contingencia bidimensional tiene \(r\) filas para las categorías de una variable y \(c\) columnas para las categorías de la otra, y cada celda contiene el número de unidades en esa combinación.
 
 Supongamos que una plataforma de cursos en línea hace seguimiento a \(n = 400\) estudiantes inscritos según dos variables categóricas: Modalidad de estudio (Autoguiado frente a Cohorte) y Estado de finalización (Completó frente a Abandonó). Los conteos brutos forman una tabla de contingencia \(2 \times 2\) con totales de fila y totales de columna escritos en los márgenes:
 
@@ -11,7 +11,7 @@ Cohorte | 70 | 30 | 100
 Total de columna | 190 | 210 | 400
 [/TABLE]
 
-Los conteos brutos por sí solos pueden inducir a error cuando los tamaños de grupo difieren: \(120\) estudiantes en Autoguiado completaron el curso frente a \(70\) en Cohorte, pero Autoguiado tuvo tres veces más inscritos (\(300\) frente a \(100\)). Convertir conteos en proporciones exige decidir qué total va en el denominador. Tres familias distintas de proporciones responden tres preguntas muy diferentes.
+Los conteos por sí solos pueden engañar. Completaron el curso más estudiantes de Autoguiado (\(120\) frente a \(70\)), pero también eran el triple (\(300\) frente a \(100\)). Necesitamos proporciones, y la cuestión es entre qué total dividir. Hay tres opciones, y cada una responde una pregunta distinta.
 
 [CALLOUT]
 id: contingency-proportions
@@ -26,12 +26,12 @@ En una tabla de contingencia \(r \times c\) de \(n\) observaciones, sea \(n_{ij}
 (3) Distribuciones condicionales: condicionar en la fila \(i\) divide cada celda de la fila \(i\) entre su total de fila \(R_i\), dando la proporción condicional empírica \(P(\text{Col } j \mid \text{Fila } i) = \dfrac{n_{ij}}{R_i}\) (cada fila suma \(1\)). Condicionar en la columna \(j\) divide cada celda de la columna \(j\) entre su total de columna \(C_j\), dando \(P(\text{Fila } i \mid \text{Col } j) = \dfrac{n_{ij}}{C_j}\) (cada columna suma \(1\)).
 [/CALLOUT]
 
-Nunca confundas \(P(A \mid B)\) con \(P(B \mid A)\). En nuestra tabla de cursos, examina con cuidado la única celda «Cohorte y Completó» (\(n_{21} = 70\)):
+El orden en \(P(A \mid B)\) importa. Toma la celda «Cohorte y Completó» (\(n_{21} = 70\)) y divídela entre cada uno de los tres totales:
 - Proporción conjunta: \(70 / 400 = 0.175\) (el \(17.5\%\) de todos los estudiantes fueron alumnos de Cohorte que completaron).
 - Proporción condicionada por fila \(P(\text{Completó} \mid \text{Cohorte}) = 70 / 100 = 0.70\) (el \(70\%\) de los estudiantes de Cohorte completaron el curso).
 - Proporción condicionada por columna \(P(\text{Cohorte} \mid \text{Completó}) = 70 / 190 \approx 0.368\) (el \(36.8\%\) de todos los que completaron provenían de la modalidad Cohorte).
 
-Observa cómo cambiar el evento condicionante cambia el denominador de \(100\) a \(190\) e invierte el porcentaje de \(70\%\) a \(36.8\%\). Identifica siempre primero al grupo condicionante («de los estudiantes de Cohorte...» frente a «de quienes completaron...») y coloca el total de ese grupo en el denominador.
+El conteo es el mismo cada vez, y solo cambia el grupo entre el que dividimos. Por eso, antes de calcular, busca las palabras que nombran el grupo: «de los estudiantes de Cohorte» significa dividir entre \(100\), y «de quienes completaron» significa dividir entre \(190\).
 
 [QUESTION 1]
 [ANSWER: D]
@@ -42,15 +42,18 @@ Una agencia de transporte registra \(n = 200\) viajes matutinos según modo y pu
 (C) \(0.520\) y \(0.130\)
 (D) \(0.520\) y \(0.325\)
 (E) \(0.400\) y \(0.250\)
+[WHY]
+Ambas fracciones tienen el mismo numerador, los \(26\) viajes de autobús que llegaron tarde. \(P(\text{Autobús} \mid \text{Tarde})\) pregunta por los viajes tarde, así que divide entre \(50\): \(\frac{26}{50} = 0.52\). \(P(\text{Tarde} \mid \text{Autobús})\) pregunta por los viajes en autobús, así que divide entre \(80\): \(\frac{26}{80} = 0.325\). El grupo que va después de la barra da el denominador, y confundirlos intercambia las dos respuestas. Dividir entre los \(200\) viajes da \(0.13\), la proporción conjunta.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Visualización de la asociación categórica, independencia y resúmenes 2x2 ===
 
-Para comprobar si dos variables categóricas están asociadas en nuestro conjunto de datos, compara las distribuciones condicionales entre los grupos de la variable explicativa. En la tabla de cursos anterior, calcular la distribución de finalización condicionada por fila para cada Modalidad de estudio da:
+¿Están relacionadas dos variables categóricas? Compara las distribuciones condicionales, una por cada grupo. En la tabla de cursos, dividir cada fila entre su total da:
 - Autoguiado (\(R_1 = 300\)): \(120 / 300 = 40\%\) Completó, \(180 / 300 = 60\%\) Abandonó.
 - Cohorte (\(R_2 = 100\)): \(70 / 100 = 70\%\) Completó, \(30 / 100 = 30\%\) Abandonó.
 
-Un gráfico de barras apiladas al \(100\%\) (o un gráfico de barras agrupadas con porcentajes condicionales) muestra directamente estas distribuciones condicionales: cada grupo condicionante recibe una barra completa de altura \(100\%\), dividida en sus porcentajes de resultado. Si ambas barras tienen particiones idénticas, las variables no están asociadas; cuando las particiones difieren visiblemente —\(40\%\) frente a \(70\%\) de finalización—, existe una clara asociación descriptiva.
+Un gráfico de barras apiladas al \(100\%\) dibuja justamente esta comparación. Cada grupo recibe una barra completa, dividida según sus propios porcentajes, así que los distintos tamaños de grupo ya no distraen. Barras divididas a la misma altura significan que no hay asociación. Aquí están divididas en \(40\%\) y \(70\%\), así que la finalización y la modalidad de estudio están asociadas en estos datos.
 
 [GRAPH]
 type: function2d
@@ -85,7 +88,7 @@ Dos variables categóricas en una tabla de contingencia son descriptivamente ind
 Equivalentemente, toda frecuencia relativa conjunta iguala al producto de sus proporciones marginales de fila y columna, \(p_{ij} = p_{i\bullet}\, p_{\bullet j}\), y todo conteo de celda coincide con \(n_{ij} = R_i C_j / n\). Siempre que las distribuciones condicionales difieran entre grupos, las dos variables exhiben asociación descriptiva en el conjunto de datos observado.
 [/CALLOUT]
 
-Nota una frontera clave de alcance: en estadística descriptiva, [REF: descriptive-independence | la independencia descriptiva] comprueba si los porcentajes condicionales de la tabla observada coinciden exactamente. Las muestras finitas reales rara vez coinciden hasta el último decimal incluso cuando dos variables no están relacionadas en una población mayor; los axiomas formales de probabilidad y las pruebas de hipótesis ji-cuadrado para decidir si una asociación observada supera el ruido aleatorio del muestreo pertenecen a Probabilidad e Inferencia Estadística.
+La [REF: descriptive-independence | independencia descriptiva] se refiere a la tabla que tenemos delante, y pide igualdad exacta. Las tablas reales casi nunca coinciden hasta el último decimal, aunque las variables no estén relacionadas en la población más amplia. Decidir si una diferencia observada es más que azar requiere probabilidad y pruebas como la de ji cuadrado, que se ven en cursos posteriores.
 
 Cuando ambas variables son binarias (una tabla \(2 \times 2\)), dos resúmenes numéricos estándar cuantifican la intensidad y dirección de una asociación descriptiva entre el Grupo 1 (con proporción de resultado \(p_1\)) y el Grupo 2 (con proporción de resultado \(p_2 > 0\)):
 - Diferencia de proporciones (también llamada diferencia de riesgos):
@@ -97,9 +100,9 @@ Mide la brecha absoluta en puntos porcentuales. Para nuestras modalidades de cur
 \[
 \text{RR} = \frac{p_1}{p_2}.
 \]
-Mide la razón multiplicativa de tasas. Para nuestras modalidades de curso, \(\text{RR} = 0.70 / 0.40 = 1.75\) (los estudiantes de Cohorte completaron a una tasa \(1.75\) veces mayor que los de Autoguiado). Bajo [REF: descriptive-independence | independencia descriptiva], \(p_1 = p_2\), por lo que \(\Delta p = 0\) y \(\text{RR} = 1\).
+La tasa de Cohorte es \(0.70 / 0.40 = 1.75\) veces la tasa de Autoguiado. Bajo [REF: descriptive-independence | independencia descriptiva] las dos proporciones son iguales, así que \(\Delta p = 0\) y \(\text{RR} = 1\).
 
-Reporta siempre tanto \(\Delta p\) como \(\text{RR}\) (o las dos proporciones base \(p_1\) y \(p_2\)) en conjunto. Decir «el riesgo se duplicó» (\(\text{RR} = 2.0\)) suena dramático ya sea que una tasa suba de \(0.1\%\) a \(0.2\%\) (\(\Delta p = 0.001\)) o de \(25\%\) a \(50\%\) (\(\Delta p = 0.25\)), pero el impacto práctico difiere por un factor de \(250\).
+Reporta \(\Delta p\) y \(\text{RR}\) juntos, o da las dos proporciones. «El riesgo se duplicó» es cierto cuando una tasa pasa de \(0.1\%\) a \(0.2\%\) (\(\Delta p = 0.001\)) y también cuando pasa de \(25\%\) a \(50\%\) (\(\Delta p = 0.25\)), pero el segundo cambio afecta a \(250\) veces más personas.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -110,6 +113,9 @@ Una encuesta a \(n = 300\) lectores los clasifica por grupo de edad (\(120\) men
 (C) \(60\)
 (D) \(90\)
 (E) \(45\)
+[WHY]
+La independencia significa que ambos grupos de edad tienen los mismos porcentajes. Entre los menores de \(30\), \(\frac{36}{120} = 30\%\) prefiere Impreso, así que el \(30\%\) de los \(180\) mayores también debe preferirlo: \(0.30 \times 180 = 54\). El valor \(36\) copia el conteo, pero los grupos tienen tamaños distintos, y lo que debe coincidir son [REF: descriptive-independence | los porcentajes].
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -121,6 +127,9 @@ En una auditoría observacional de \(n = 500\) turnos de almacén, los turnos No
 (C) \(0.12\) y \(2.00\)
 (D) \(0.24\) y \(3.00\)
 (E) \(0.12\) y \(3.00\)
+[WHY]
+Halla primero cada tasa: la Nocturna es \(\frac{27}{150} = 0.18\) y la Diurna es \(\frac{21}{350} = 0.06\). La diferencia es \(0.18 - 0.06 = 0.12\) y la razón es \(\frac{0.18}{0.06} = 3\). El valor \(1.29\) es \(\frac{27}{21}\), una razón de conteos. Oculta que hubo más del doble de turnos Diurnos.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Variables de confusión y la paradoja de Simpson ===
@@ -133,7 +142,7 @@ Protocolo A | 330 | 170 | 500 | 66.0%
 Protocolo B | 390 | 110 | 500 | 78.0%
 [/TABLE]
 
-A primera vista, el Protocolo B parece muy superior: \(78\%\) de recuperación frente a \(66\%\), una ventaja de \(12\) puntos porcentuales. Ahora supongamos que un clínico estratifica exactamente a los mismos \(1{,}000\) pacientes según la gravedad inicial del caso (Leve frente a Grave), dividiendo la única tabla en dos subtablas estratificadas:
+El Protocolo B parece claramente mejor: se recuperó el \(78\%\) frente al \(66\%\), una ventaja de \(12\) puntos porcentuales. Ahora un médico separa a los mismos \(1{,}000\) pacientes según la gravedad de su caso al inicio, Leve o Grave:
 
 [TABLE]
 Estrato y Protocolo | Se recuperó | No se recuperó | Total | Tasa de recuperación
@@ -143,19 +152,19 @@ Grave: Protocolo A | 240 | 160 | 400 | 60.0%
 Grave: Protocolo B | 50 | 50 | 100 | 50.0%
 [/TABLE]
 
-Comprueba primero los totales: para el Protocolo A, \(90 + 240 = 330\) recuperados de \(100 + 400 = 500\) (\(66.0\%\)); para el Protocolo B, \(340 + 50 = 390\) recuperados de \(400 + 100 = 500\) (\(78.0\%\)). No se agregó, eliminó ni contó mal ni un solo paciente. Sin embargo, mira la comparación dentro de cada estrato:
+Son los mismos pacientes: para el Protocolo A, \(90 + 240 = 330\) recuperados de \(100 + 400 = 500\) (\(66.0\%\)), y para el Protocolo B, \(340 + 50 = 390\) de \(400 + 100 = 500\) (\(78.0\%\)). Pero compara los protocolos dentro de cada grupo:
 - Entre los pacientes Leves, gana el Protocolo A: \(90.0\% > 85.0\%\).
 - Entre los pacientes Graves, vuelve a ganar el Protocolo A: \(60.0\% > 50.0\%\).
 - Pero en la tabla combinada, el Protocolo B parece ganar: \(78.0\% > 66.0\%\).
 
-¿Cómo puede un protocolo rendir mejor en casos Leves y mejor en casos Graves, y aun así lucir peor en conjunto? La matemática es simplemente un promedio ponderado de tasas por subgrupo. Sea \(w\) la fracción de los pacientes de un protocolo que son Graves (de modo que \(1 - w\) son Leves):
+¿Cómo puede A ser mejor en los casos Leves y mejor en los Graves, y aun así verse peor en conjunto? Porque una tasa combinada es un promedio ponderado, y los dos protocolos tienen pesos distintos. Sea \(w\) la fracción de pacientes Graves de un protocolo, de modo que \(1 - w\) son Leves:
 \[
 \text{Tasa combinada}_A = (1 - w_A)(90\%) + w_A(60\%) = 90\% - 30\%\,w_A,
 \]
 \[
 \text{Tasa combinada}_B = (1 - w_B)(85\%) + w_B(50\%) = 85\% - 35\%\,w_B.
 \]
-Como los médicos asignaron \(w_A = 400/500 = 80\%\) de los pacientes del Protocolo A desde el grupo Grave de alto riesgo (dando \(90\% - 30\%(0.80) = 66\%\)), mientras asignaron solo \(w_B = 100/500 = 20\%\) de los pacientes del Protocolo B desde el grupo Grave (dando \(85\% - 35\%(0.20) = 78\%\)), las tasas combinadas comparan la carga de casos mayormente Grave de A contra la carga mayormente Leve de B.
+Al Protocolo A le tocaron sobre todo casos Graves, \(w_A = 400/500 = 80\%\), así que su tasa es \(90\% - 30\%(0.80) = 66\%\). Al Protocolo B le tocaron sobre todo Leves, \(w_B = 100/500 = 20\%\), así que su tasa es \(85\% - 35\%(0.20) = 78\%\). En realidad, la comparación combinada no es entre dos protocolos. Es entre un grupo de pacientes en su mayoría Graves y otro de pacientes en su mayoría Leves.
 
 El gráfico siguiente traza ambas rectas de recuperación combinada como funciones de la proporción de casos Graves \(w\). La recta del Protocolo A se sitúa estrictamente por encima de la recta del Protocolo B en todo valor de \(w \in [0, 1]\), pero evaluar A en \(w = 0.80\) y B en \(w = 0.20\) sitúa el punto combinado de B verticalmente más alto que el de A.
 
@@ -187,20 +196,23 @@ La paradoja de Simpson ocurre cuando la dirección de una asociación entre dos 
 Revisa siempre posibles variables de confusión mediante tablas estratificadas antes de extraer conclusiones de una tabla de contingencia combinada.
 [/CALLOUT]
 
-¿Qué tabla —la combinada o la estratificada— debe guiar a un clínico que elige un protocolo para un paciente nuevo? Como la gravedad del caso se conoce antes del tratamiento y determina tanto el patrón de asignación del hospital como las probabilidades de recuperación, la tabla estratificada ofrece la comparación honesta: sea el caso de un nuevo paciente Leve o Grave, el Protocolo A tiene la mayor tasa de recuperación observada.
+¿Qué tabla debe guiar la elección para un paciente nuevo? La gravedad de un caso se conoce antes del tratamiento, y afecta tanto qué protocolo se asignó como qué tan probable era la recuperación. Por eso la comparación justa es entre pacientes de la misma gravedad. Ya sea Leve o Grave el caso nuevo, el Protocolo A tuvo la tasa de recuperación más alta en estos datos.
 
 [QUESTION 4]
 [ANSWER: C]
 Una universidad audita las admisiones en dos departamentos para el Grupo de Postulantes X y el Grupo de Postulantes Y:
-- En el Departamento 1, el Grupo X tuvo \(40/50\) (\(80\%\)) admitidos y el Grupo y tuvo \(140/200\) (\(70\%\)) admitidos.
-- En el Departamento 2, el Grupo X tuvo \(60/200\) (\(30\%\)) admitidos y el Grupo y tuvo \(10/50\) (\(20\%\)) admitidos.
-Cuando ambos departamentos se combinan, el Grupo X tiene \(100/250\) (\(40\%\)) admitidos mientras el Grupo y tiene \(150/250\) (\(60\%\)) admitidos. ¿Qué conclusión está respaldada por estas tablas?
+- En el Departamento 1, el Grupo X tuvo \(40/50\) (\(80\%\)) admitidos y el Grupo Y tuvo \(140/200\) (\(70\%\)) admitidos.
+- En el Departamento 2, el Grupo X tuvo \(60/200\) (\(30\%\)) admitidos y el Grupo Y tuvo \(10/50\) (\(20\%\)) admitidos.
+Cuando ambos departamentos se combinan, el Grupo X tiene \(100/250\) (\(40\%\)) admitidos mientras el Grupo Y tiene \(150/250\) (\(60\%\)) admitidos. ¿Qué conclusión está respaldada por estas tablas?
 
 (A) Debe haber un error aritmético en los conteos, porque un grupo no puede tener una tasa mayor en cada departamento y una tasa combinada menor.
-(B) El Grupo y fue admitido a una tasa más alta en ambos departamentos, lo que explica su mayor tasa combinada.
+(B) El Grupo Y fue admitido a una tasa más alta en ambos departamentos, lo que explica su mayor tasa combinada.
 (C) El Grupo X tiene una tasa de admisión más alta dentro de cada departamento, y su menor tasa combinada es una inversión de la paradoja de Simpson causada por que el Grupo X postuló desproporcionadamente al Departamento 2, mucho más selectivo.
 (D) La elección de departamento y el resultado de admisión son descriptivamente independientes.
 (E) Tomar el promedio no ponderado de \(80\%\) y \(30\%\) da la verdadera tasa de admisión combinada del Grupo X de \(55\%\).
+[WHY]
+El Grupo X va adelante en ambos departamentos, \(80\%\) frente a \(70\%\) y \(30\%\) frente a \(20\%\). Pero \(200\) de sus \(250\) postulantes eligieron el Departamento 2, que admite a pocos, mientras que \(200\) de los \(250\) del Grupo Y eligieron el Departamento 1. Las tasas globales reflejan sobre todo a dónde postuló cada grupo. Parece un error aritmético, pero los conteos cuadran: \(40 + 60 = 100\) y \(140 + 10 = 150\). Es la [REF: simpsons-paradox | paradoja de Simpson].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -212,6 +224,9 @@ Una tabla de contingencia \(2 \times 2\) tiene en la Fila 1 los conteos \((12,\;
 (C) \(15\)
 (D) \(40\)
 (E) \(18\)
+[WHY]
+La independencia exige que las dos filas se repartan en la misma razón: \(\frac{12}{18} = \frac{20}{x}\), así que \(x = \frac{18 \times 20}{12} = 30\). Ambas filas son entonces \(40\%\) y \(60\%\). El valor \(26\) conserva la misma diferencia, \(18 - 12 = 6\), pero la independencia trata de proporciones, no de diferencias: \(20\) y \(26\) serían alrededor de \(43\%\) y \(57\%\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -226,6 +241,9 @@ Se evalúan dos campañas preventivas distintas en tablas observacionales \(2 \t
 (C) Porque el riesgo relativo es igual a \(0.50\) solo cuando las variables son descriptivamente independientes.
 (D) Porque riesgos relativos idénticos ocultan diferencias absolutas de proporciones enormemente distintas (\(-0.002\) frente a \(-0.200\), una diferencia de \(100\) veces en eventos prevenidos por unidad), por lo que el riesgo relativo debe acompañarse de tasas base o diferencias de proporciones.
 (E) Porque el riesgo relativo invierte su signo cuando se intercambian filas y columnas.
+[WHY]
+Ambas campañas reducen la tasa a la mitad, así que ambas tienen \(\text{RR} = 0.50\). Pero la Campaña 1 evita \(0.002\) eventos por persona, unos \(2\) de cada \(1{,}000\), y la Campaña 2 evita \(0.200\), unos \(200\) de cada \(1{,}000\). La razón no puede mostrar esa diferencia, porque cancela la tasa base. Las proporciones pequeñas no dejan indefinida la razón. Solo lo haría una tasa de comparación igual a \(0\).
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -237,4 +255,7 @@ En un estudio estratificado, el Método A supera al Método B en ambos estratos:
 (C) \(w > 0.50\)
 (D) \(w > 0.15\)
 (E) \(w > 0.65\)
+[WHY]
+La tasa combinada del Método B es \(0.9(0.70) + 0.1(0.30) = 0.66\). La del Método A es \((1 - w)(0.80) + w(0.40) = 0.80 - 0.40w\). Exigir \(0.80 - 0.40w < 0.66\) da \(w > \frac{0.14}{0.40} = 0.35\). La respuesta \(w > 0.25\) compara A con la tasa de B en el Estrato 1, \(0.70\), en lugar de su tasa combinada, y con \(w = 0.30\) el Método A seguiría adelante con \(0.68\).
+[/WHY]
 [/BONUS]

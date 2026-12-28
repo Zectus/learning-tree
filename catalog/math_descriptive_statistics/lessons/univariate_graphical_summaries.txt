@@ -1,6 +1,6 @@
 === SECTION 1: Matching univariate displays to variable scale ===
 
-A frequency table preserves exact numbers, yet human eyes detect patterns—peaks, asymmetry, gaps, and unusual values—far faster in a picture than in rows of digits. Still, not every plot fits every variable. Plotting eye colors with touching bars on a continuous number line invents a fake numeric ordering, while leaving gaps between contiguous histogram bars hides the continuity of a quantitative scale. Selecting the right display starts with the measurement scale of the variable.
+A frequency table keeps the exact numbers, but peaks, gaps, and unusual values are much easier to see in a picture. The picture has to match the variable, though. Drawing eye colors as touching bars on a number line suggests an order that does not exist, and leaving gaps between the bars of a histogram suggests breaks in a scale that is continuous. So the choice of display starts with the measurement scale.
 
 [CALLOUT]
 id: chart-scale-match
@@ -24,7 +24,7 @@ Histogram | Quantitative (any \(n\)) | Contiguous numeric bins | No (grouped int
 Frequency polygon | Quantitative (any \(n\)) | Connected midpoints | No (grouped into classes) | Overlaying two distributions on one axis
 [/TABLE]
 
-Notice one specific pitfall with Pareto charts: sorting bars from tallest to shortest is insightful for nominal categories like defect types ("Scratch", "Crack", "Dent", "Missing part"), because you immediately see which two defect types cause \(80\%\) of failures. Sorting an ordinal variable like pain rating ("None", "Mild", "Moderate", "Severe") by frequency instead of natural order destroys the progression of severity and makes the chart harder to read.
+Sorting bars from tallest to shortest helps with nominal categories such as defect types ("Scratch", "Crack", "Dent", "Missing part"), because the few types behind most failures end up side by side at the front. With an ordinal variable such as pain rating ("None", "Mild", "Moderate", "Severe") the same sorting does harm: it scrambles the natural order, and the reader can no longer see how the counts change as the pain gets worse.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -35,11 +35,14 @@ An operations manager wants to visualize two variables from a survey of \(n = 45
 (C) A bar chart keeping the natural satisfaction order for Variable X, and a histogram for Variable Y.
 (D) A dotplot for Variable X, and a Pareto chart for Variable Y.
 (E) A frequency polygon for Variable X, and a bar chart for Variable Y.
+[WHY]
+Satisfaction is ordinal, so it needs separated bars in their natural order. Duration in seconds is quantitative with \(n = 450\), too many for dots or leaves, so a histogram fits. A Pareto chart for satisfaction is tempting because it also uses bars, but sorting by frequency breaks the order from "Very Dissatisfied" to "Very Satisfied", as [REF: chart-scale-match | the matching rules] warn.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The area principle and unequal-width histograms ===
 
-In a bar chart, every bar has the same arbitrary width, so a reader compares category sizes purely by bar height. In a histogram, however, horizontal width is not arbitrary—it represents the class width \(w_j\) on the numeric axis. That geometric fact leads to the single most important rule in quantitative data graphics.
+In a bar chart every bar has the same width, chosen for looks, so readers compare heights. In a histogram the width has a meaning: it is the class width \(w_j\) on the numeric axis. The eye judges a rectangle by its whole area, not just its height, so when widths differ we must make sure the areas tell the truth.
 
 [CALLOUT]
 id: area-principle
@@ -60,9 +63,9 @@ To see why violating [REF: area-principle.2 | the unequal-width rule] distorts r
 - \([20, 40)\): width \(20\), count \(18\), relative frequency \(0.36\), density \(0.36 / 20 = 0.018\)
 - \([40, 80)\): width \(40\), count \(7\), relative frequency \(0.14\), density \(0.14 / 40 = 0.0035\)
 
-If an analyst plotted raw counts (\(10, 15, 18, 7\)) on the vertical axis, the bar on \([20, 40)\) would appear tallest and twice as wide as \([10, 20)\), giving it an area of \(20 \times 18 = 360\) compared to \(10 \times 15 = 150\)—visually claiming that \([20, 40)\) holds \(2.4\) times as many repairs as \([10, 20)\) when it actually holds only \(18/15 = 1.2\) times as many. Even worse, the sparse tail \([40, 80)\) would have visual area \(40 \times 7 = 280\), looking nearly twice as massive as \([10, 20)\) despite containing fewer than half as many repairs (\(7\) versus \(15\)).
+Suppose an analyst put the raw counts (\(10, 15, 18, 7\)) on the vertical axis. The bar on \([20, 40)\) would be the tallest and also twice as wide as the one on \([10, 20)\), with area \(20 \times 18 = 360\) against \(10 \times 15 = 150\). The picture would suggest \(2.4\) times as many repairs, when the true ratio is \(18/15 = 1.2\). The tail \([40, 80)\) would fare worse: its area of \(40 \times 7 = 280\) looks almost twice as big as that of \([10, 20)\), although it holds fewer than half as many repairs (\(7\) against \(15\)).
 
-Plotting frequency density \(d_j = p_j / w_j\) on the vertical axis repairs the picture completely, as shown below. Now the area of each rectangle equals its exact relative frequency (\(0.20, 0.30, 0.36, 0.14\)), summing to \(1.00\), and the tallest bar sits honestly over \([10, 20)\), where repair times are most densely concentrated.
+Using density \(d_j = p_j / w_j\) as the height fixes this. Each rectangle's area is now its relative frequency (\(0.20, 0.30, 0.36, 0.14\)), the areas add to \(1.00\), and the tallest bar stands over \([10, 20)\), where repair times are in fact most concentrated.
 
 [GRAPH]
 type: function2d
@@ -92,11 +95,14 @@ A density histogram has a bar over the interval \([50, 75)\) with vertical heigh
 (C) \(30\)
 (D) \(19\)
 (E) \(60\)
+[WHY]
+In a density histogram, area is relative frequency. The bar's area is \(25 \times 0.012 = 0.30\), so \(30\%\) of the observations are in the class, and \(0.30 \times 160 = 48\). Answering \(30\) stops one step early: it reads the percentage as if it were a count.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Reading distribution shape from univariate displays ===
 
-Once a histogram, dotplot, or frequency polygon is drawn honestly, our primary goal is to read its overall shape systematically. Statisticians describe univariate shape along three dimensions: modality (number of prominent peaks), symmetry versus skewness (direction of the longer tail), and unusual features (gaps, clusters, and apparent outliers).
+Once the display is drawn correctly, we read its shape by asking three things: how many peaks it has (modality), whether one tail is longer than the other (symmetry or skewness), and whether anything stands apart (gaps, clusters, possible outliers).
 
 [CALLOUT]
 id: shape-vocabulary
@@ -109,7 +115,7 @@ tone: key
 (3) Unusual features: Gaps are wide empty intervals separating data clusters; clusters are distinct subgroups bunched around separate values (often signaling mixed subpopulations, such as combining adult and child heights); apparent outliers are isolated observations sitting far away from the main body of the data.
 [/CALLOUT]
 
-Notice the naming rule for skewness—it is the single direction people most often get backwards. Skewness is always named after the direction of the stretched-out tail, not the side where the tall mound sits. In a right-skewed distribution (such as household incomes or repair times), most observations pile up on the left while a handful of very large values pull a long thin tail out to the right. In a left-skewed distribution (such as scores on an easy exam capped at \(100\)), most observations pile up near the high end while a few very low scores stretch a tail to the left.
+Skewness is named after the long tail, not after the side where the peak is, and this is easy to get backwards. In a right-skewed distribution, such as household incomes or repair times, most observations pile up on the left and a few very large values stretch a tail to the right. In a left-skewed one, such as scores on an easy exam capped at \(100\), most observations sit near the top and a few low scores stretch a tail to the left.
 
 The graph below overlays smooth density profiles of four benchmark shapes on a common horizontal axis so you can compare peak count and tail direction directly.
 
@@ -137,11 +143,14 @@ A dotplot of final grades (out of \(100\)) for a large introductory course shows
 (C) Uniform, because scores cover almost the full range from \(32\) to \(98\).
 (D) Left-skewed (negatively skewed), because the elongated tail extends toward the lower values on the left.
 (E) Right-skewed (positively skewed), because high scores are positive numbers.
+[WHY]
+Find the long tail first. The scores thin out through the \(70\text{s}\) and \(60\text{s}\) down to \(32\), toward smaller values, so the distribution is left-skewed. The tempting answer is right-skewed, because the tall pile is on the right, but [REF: shape-vocabulary.2 | skewness] is named after the tail, not the peak.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Diagnosing deceptive graphics and bin-width artifacts ===
 
-Because visual impressions are immediate and persuasive, small design choices can easily mislead an audience—whether by accident or by intent. Every statistical reader should check three recurring graphical traps before trusting a chart's visual story.
+Readers trust pictures quickly, so a small design choice can mislead, by accident or on purpose. Three problems are worth checking for in any chart.
 
 [CALLOUT]
 id: deceptive-graphics
@@ -158,7 +167,7 @@ Let us quantify the first two traps concretely. Suppose Brand A has \(92\%\) on-
 
 Now examine [REF: deceptive-graphics.2 | pictogram distortion]. Suppose a company's sales double from \(\$1\text{ million}\) to \(\$2\text{ million}\) (a factor of \(k = 2\)). If a designer draws a dollar-bill icon twice as tall for the second year while keeping its aspect ratio fixed, its width also doubles. The second icon's area becomes \(2 \times 2 = 4\) times the first icon's area, exaggerating a \(2\times\) increase into a \(4\times\) visual impression. If drawn as a 3D cube or stack of coins scaled in all three dimensions, the visual volume explodes by \(2^3 = 8\) times. If icons are used at all, stack identical unit-sized icons (like a dotplot) rather than scaling one picture up.
 
-Finally, bin width in a histogram acts like a microscope's focus knob. Imagine \(n = 100\) exam scores made of two distinct clusters: one centered near \(62\) and another centered near \(78\), with almost nobody scoring near \(70\). With a bin width of \(5\) points (\([55, 60), [60, 65), [65, 70), [70, 75), [75, 80), \dots\)), the dip around \(70\) stands out clearly as a bimodal distribution. Change the bin width to \(25\) points (\([50, 75)\) and \([75, 100)\)), and the gap at \(70\) vanishes inside \([50, 75)\), making the histogram look unimodal. Conversely, shrink the bin width to \(1\) point, and random single-point fluctuations create dozens of needle-like spikes that obscure the two smooth clusters. Checking a histogram at two or three reasonable bin widths—or inspecting a dotplot alongside it for small samples—protects against mistaking a binning artifact for a real feature of the data.
+Bin width works like the focus of a microscope. Imagine \(n = 100\) exam scores in two clusters, one near \(62\) and one near \(78\), with almost nobody near \(70\). With bins of \(5\) points (\([55, 60), [60, 65), [65, 70), [70, 75), [75, 80), \dots\)) the dip around \(70\) is clear. With bins of \(25\) points (\([50, 75)\) and \([75, 100)\)) the dip disappears inside \([50, 75)\) and nothing suggests two groups. With bins of \(1\) point, random ups and downs produce dozens of spikes that hide the clusters again. So look at a histogram with two or three reasonable widths, or at a dotplot if the sample is small: a feature that appears in all of them belongs to the data, and one that appears in only one may come from the binning.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -169,6 +178,9 @@ A magazine illustrates that City B's annual transit ridership is \(3\) times Cit
 (C) \(6\) times
 (D) \(27\) times
 (E) \(1.5\) times
+[WHY]
+Scaling the diameter by \(3\) scales both the width and the height by \(3\), so the area grows by \(3^2 = 9\). You can confirm it with \(A = \frac{\pi d^2}{4}\): replacing \(d\) with \(3d\) gives \(9A\). The factor \(3\) is what the magazine meant to show, and that gap between \(3\) and \(9\) is the [REF: deceptive-graphics.2 | pictogram distortion]. A factor of \(27\) would be for the volume of a solid.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -180,6 +192,9 @@ An analyst plots a bar chart comparing customer retention across two plans: Plan
 (C) Starting at \(80\%\) makes Plan 2's bar appear \(86/82 \approx 1.05\) times as tall as Plan 1's bar, matching the true ratio.
 (D) Starting at \(80\%\) is required by the area principle whenever bar widths are equal.
 (E) Plan 2's bar appears \(3\) times as tall as Plan 1's bar (height \(6\) versus height \(2\)), drastically exaggerating an actual \(4\)-percentage-point difference.
+[WHY]
+Bars that start at \(80\%\) show only what is above \(80\). Plan 1 gets a height of \(82 - 80 = 2\) and Plan 2 gets \(86 - 80 = 6\), so one bar looks \(3\) times as tall as the other. The true ratio \(86/82 \approx 1.05\) is what you would see only if the axis started at \(0\), which is why [REF: deceptive-graphics.1 | bar charts need a zero baseline].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -191,6 +206,9 @@ A density histogram consists of exactly three contiguous bars: \([0, 4)\) of hei
 (C) \(h = 0.02\), and \(80\%\) fall below \(10\).
 (D) \(h = 0.05\), and \(50\%\) fall below \(10\).
 (E) \(h = 0.02\), and \(60\%\) fall below \(10\).
+[WHY]
+The total area must be \(1\). The first two bars have areas \(4(0.05) = 0.20\) and \(6(0.10) = 0.60\), so \(80\%\) of the observations fall below \(10\). That leaves \(0.20\) for the last bar, whose width is \(10\), so \(h = \frac{0.20}{10} = 0.02\). Saying that \(60\%\) fall below \(10\) counts only the bar on \([4, 10)\) and forgets the one on \([0, 4)\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -202,6 +220,9 @@ Suppose a histogram of \(n = 80\) measurements uses unequal bin widths \([0, 5)\
 (C) Drawn area ratio is \(1:2\), whereas the true count ratio is \(2:1\).
 (D) Drawn area ratio is \(8:1\), whereas the true count ratio is \(2:1\).
 (E) Drawn area ratio is \(16:1\), whereas the true count ratio is \(4:1\).
+[WHY]
+With counts as heights, the drawn areas are \(5 \times 20 = 100\) and \(20 \times 40 = 800\), a ratio of \(8:1\). The true counts are \(40\) and \(20\), a ratio of \(2:1\). The picture exaggerates by a factor of \(4\), exactly the ratio of the widths, because the width is counted once more than it should be. The answer \(4:1\) compares only the widths and leaves out the heights.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -213,4 +234,7 @@ A dataset of \(n = 60\) reaction times is genuinely bimodal, with one tight clus
 (C) Bins of width \(20\text{ ms}\) starting at \(220\): \([220, 240), [240, 260), [260, 280)\)
 (D) Bins of width \(5\text{ ms}\) starting at \(220\): \([220, 225), [225, 230), \dots\)
 (E) Bins of width \(15\text{ ms}\) starting at \(215\): \([215, 230), [230, 245), [245, 260), [260, 275), [275, 290)\)
+[WHY]
+The gap shows only if some bin lies entirely inside the empty stretch \([240, 260)\). Bins of \(50\text{ ms}\) split at \(250\), so \([200, 250)\) catches the first cluster and \([250, 300)\) the second. Neither bin is empty, and the gap disappears. Bins of \(20\text{ ms}\) may look coarse too, but starting at \(220\) they give an empty bin exactly on \([240, 260)\). The \(15\text{ ms}\) bins also leave one empty, \([245, 260)\).
+[/WHY]
 [/BONUS]

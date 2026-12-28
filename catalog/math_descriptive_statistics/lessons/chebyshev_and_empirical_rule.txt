@@ -1,8 +1,8 @@
 === SECTION 1: Bounding concentration without knowing distribution shape ===
 
-Suppose a logistics manager tells you only two numbers for a shipment of \(N = 400\) packages: the mean weight is \(\mu = 50\text{ kg}\) and the standard deviation is \(\sigma = 4\text{ kg}\). You have no histogram, no boxplot, and no skewness index—the weights could be bell-shaped, strongly skewed, or split into two distant clusters. Even with zero information about shape, can \(90\%\) of the packages lie more than \(2\) standard deviations away from the mean?
+A logistics manager gives you two numbers about a shipment of \(N = 400\) packages: the mean weight is \(\mu = 50\text{ kg}\) and the standard deviation is \(\sigma = 4\text{ kg}\). You have no histogram and no idea of the shape. The weights could be bell-shaped, skewed, or split into two clusters. Could \(90\%\) of the packages be more than \(2\) standard deviations from the mean?
 
-No. Remember how variance is defined: \(\sigma^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \mu)^2\) is the average squared distance from the mean. If too many observations sat far from \(\mu\), their large squared deviations would force the average squared deviation to exceed \(\sigma^2\), contradicting the given standard deviation. Turning that elementary observation into an exact inequality gives Chebyshev's inequality.
+No, and the reason is in the definition of variance: \(\sigma^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \mu)^2\) is the average squared distance from the mean. If \(90\%\) of the packages were more than \(2\sigma\) away, their squared distances would each exceed \(4\sigma^2\), and the average would be more than \(0.9 \times 4\sigma^2 = 3.6\sigma^2\). But the average is \(\sigma^2\). Carrying out this argument for any distance and any fraction gives Chebyshev's inequality.
 
 Let \(k > 1\) be any real number, and split the \(N\) observations \(x_1, \dots, x_N\) (with \(\sigma > 0\)) into two groups: those at distance at least \(k\sigma\) from the mean,
 \[
@@ -38,16 +38,16 @@ For any finite quantitative dataset \(x_1, \dots, x_N\) with mean \(\mu\) and st
 (3) When spread is measured by the sample standard deviation \(s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2} > 0\), repeating the exact same steps with \(\sum_{i=1}^n (x_i - \bar{x})^2 = (n - 1) s^2\) yields \(\frac{m}{n} \le \frac{n-1}{n k^2} < \frac{1}{k^2}\), so the floor \(1 - \frac{1}{k^2}\) holds conservatively for sample \(s\) as well (and is even slightly tighter: at least \(1 - \frac{n-1}{n k^2}\) lie strictly within \(ks\) of \(\bar{x}\)).
 [/CALLOUT]
 
-Notice why [REF: chebyshev-inequality | Chebyshev's inequality] is restricted to \(k > 1\): when \(k = 1\), \(1 - 1/1^2 = 0\), which merely says at least \(0\%\) of the data lie within \(1\sigma\) of the mean—true, because every dataset can place all its points at \(\mu \pm \sigma\) (for instance, \(\{-1, +1\}\) has \(\mu = 0\), \(\sigma = 1\), and zero observations strictly inside \((-1, 1)\)). For \(k > 1\), however, the bound immediately becomes informative:
+Why does [REF: chebyshev-inequality | the inequality] ask for \(k > 1\)? At \(k = 1\) it says only that at least \(1 - 1 = 0\%\) of the data lie strictly within \(1\sigma\), which is no information. Nothing better is possible, because a dataset can have all its points exactly at \(\mu \pm \sigma\): for \(\{-1, +1\}\), \(\mu = 0\) and \(\sigma = 1\), and no point is inside \((-1, 1)\). For larger \(k\) the bound becomes useful:
 - At \(k = 2\): at least \(1 - 1/4 = 3/4 = 75\%\) lie strictly inside \((\mu - 2\sigma, \mu + 2\sigma)\), and at most \(25\%\) lie at or beyond \(2\sigma\).
 - At \(k = 3\): at least \(1 - 1/9 = 8/9 \approx 88.89\%\) lie strictly inside \((\mu - 3\sigma, \mu + 3\sigma)\), and at most \(11.11\%\) lie at or beyond \(3\sigma\).
 - At \(k = 4\): at least \(1 - 1/16 = 15/16 = 93.75\%\) lie strictly inside \((\mu - 4\sigma, \mu + 4\sigma)\), and at most \(6.25\%\) lie at or beyond \(4\sigma\).
 
-Also check whether the bound \(1 - 1/k^2\) is artificially loose or actually reachable. Consider the \(N = 18\) dataset with one observation at \(-3\), sixteen observations at \(0\), and one observation at \(+3\). Its mean is \(\mu = 0\) and its variance is \(\sigma^2 = (9 + 0 + 9)/18 = 1\), so \(\sigma = 1\). At \(k = 3\), exactly \(m = 2\) observations satisfy \(|x_i - 0| \ge 3\), giving \(m/N = 2/18 = 1/9 = 1/k^2\), and exactly \(16/18 = 8/9 = 1 - 1/k^2\) lie strictly inside \((-3, 3)\). Without shape assumptions, no stronger general floor is mathematically possible.
+Could a better proof give a larger guarantee? No, because some datasets reach the bound exactly. Take \(N = 18\) observations: one at \(-3\), sixteen at \(0\), and one at \(+3\). The mean is \(0\) and the variance is \((9 + 0 + 9)/18 = 1\), so \(\sigma = 1\). At \(k = 3\), exactly \(2\) of the \(18\) observations are at distance \(3\) or more, a fraction of \(2/18 = 1/9 = 1/k^2\), and the other \(16/18 = 8/9\) are inside. Without knowing the shape, nothing stronger can be promised.
 
-Watch out for one crucial symmetry trap in [REF: chebyshev-inequality.1 | item (1)]: Chebyshev's upper bound \(1/k^2\) covers both tails combined (\(|x_i - \mu| \ge k\sigma\)), and because the distribution need not be symmetric, you cannot halve \(1/k^2\) to claim at most \(1/(2k^2)\) lie in one particular tail. A skewed dataset can place nearly all of its outer observations on one side of the mean.
+One caution about [REF: chebyshev-inequality.1 | item (1)]: the bound \(1/k^2\) covers both tails together. You cannot halve it and say that at most \(1/(2k^2)\) lies in each tail, because nothing says the distribution is symmetric. A skewed dataset can have almost all its distant values on one side.
 
-Let us work through a concrete calculation. Suppose \(N = 250\) customer support wait times (shape unknown) have \(\mu = 14\text{ min}\) and \(\sigma = 3\text{ min}\). What is the minimum number of calls with wait times strictly between \(8\text{ min}\) and \(20\text{ min}\)? First express the interval's half-width in standard deviation units: both \(8\) and \(20\) sit \(6\text{ min}\) from \(\mu = 14\), so \(k = 6 / 3 = 2\). By [REF: chebyshev-inequality.2 | Chebyshev's central bound], at least \(1 - 1/2^2 = 0.75\) of the calls fall in \((8, 20)\), which is at least \(0.75 \times 250 = 187.5\) calls. Because a count of calls must be a whole number, at least \(188\) calls lasted strictly between \(8\) and \(20\) minutes, and at most \(250 - 188 = 62\) calls lasted \(8\) minutes or less or \(20\) minutes or more.
+Here is a full calculation. Customer support has \(N = 250\) wait times of unknown shape, with \(\mu = 14\text{ min}\) and \(\sigma = 3\text{ min}\). At least how many calls waited strictly between \(8\text{ min}\) and \(20\text{ min}\)? Both ends are \(6\text{ min}\) from the mean, so \(k = 6 / 3 = 2\). By [REF: chebyshev-inequality.2 | item (2)], at least \(1 - 1/2^2 = 0.75\) of the calls are inside, and \(0.75 \times 250 = 187.5\). The number of calls is whole, so at least \(188\) waited between \(8\) and \(20\) minutes, and at most \(250 - 188 = 62\) did not.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -58,6 +58,9 @@ A warehouse tracks the weights of \(N = 400\) outgoing pallets with \(\mu = 50\t
 (C) \(336\)
 (D) \(380\)
 (E) \(64\)
+[WHY]
+The ends are \(10\text{ kg}\) from the mean, so \(k = \frac{10}{4} = 2.5\). Chebyshev guarantees at least \(1 - \frac{1}{2.5^2} = 1 - 0.16 = 0.84\), and \(0.84 \times 400 = 336\) pallets. The value \(300\) uses \(k = 2\), which belongs to the narrower interval from \(42\) to \(58\text{ kg}\). The value \(64\) is the most that can lie outside. The value \(380\) is the Empirical Rule's \(95\%\), which needs a bell shape.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -69,11 +72,14 @@ A dataset of \(N = 450\) delivery durations has \(\mu = 32\text{ min}\) and \(\s
 (C) \(112\)
 (D) \(400\)
 (E) \(2\)
+[WHY]
+Both \(17\) and \(47\) are \(15\text{ min}\) from the mean, so \(k = \frac{15}{5} = 3\) and at most \(\frac{1}{9}\) of the deliveries can be that far out: \(\frac{450}{9} = 50\). The value \(25\) halves the bound, but \(\frac{1}{k^2}\) already [REF: chebyshev-inequality.1 | counts both tails together], and so does the question. The value \(400\) is the minimum number inside the interval.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: The Empirical Rule for bell-shaped distributions ===
 
-Chebyshev's inequality is rock-solid because it works for every finite dataset, including bizarre spikes and extreme skew. Yet that universality comes at a price: for tidy, unimodal, symmetric, bell-shaped datasets (such as measurement errors, adult heights within a biological sex, or tightly controlled manufacturing dimensions), actual concentration around the mean is much higher than Chebyshev's worst-case floor. In those specific bell-shaped cases, the Empirical Rule (also called the \(68\text{–}95\text{–}99.7\) rule) provides far sharper approximations.
+Chebyshev's inequality holds for every finite dataset, however strange, and it pays for that by being cautious. Many real datasets are unimodal, symmetric, and bell-shaped: measurement errors, adult heights within one sex, the dimensions of manufactured parts. In those, the observations are packed much more closely around the mean than the worst case allows, and the Empirical Rule (also called the \(68\text{–}95\text{–}99.7\) rule) gives much sharper approximations.
 
 [CALLOUT]
 id: empirical-rule
@@ -90,7 +96,7 @@ When a dataset's distribution is unimodal, roughly symmetric, and bell-shaped (c
 Because the bell shape is symmetric around the mean, each band splits into two equal halves on the left and right of \(\bar{x}\) (for example, about \(34\%\) in \((\bar{x}, \bar{x} + s)\), about \(13.5\%\) in \((\bar{x} + s, \bar{x} + 2s)\), about \(2.35\%\) in \((\bar{x} + 2s, \bar{x} + 3s)\), and about \(0.15\%\) beyond \(\bar{x} + 3s\)).
 [/CALLOUT]
 
-Notice the distinction in status between our two tools. [REF: chebyshev-inequality | Chebyshev's inequality] is a proved mathematical guarantee for every finite dataset. [REF: empirical-rule | The Empirical Rule] is an empirical and normal-model approximation whose exact underlying area integrals belong to Probability; it is never a universal theorem, and its numbers are licensed only after verifying from a histogram, dotplot, or shape diagnostics that the data are genuinely unimodal, symmetric, and bell-shaped.
+The two tools do not have the same status. [REF: chebyshev-inequality | Chebyshev's inequality] is a theorem about every finite dataset. [REF: empirical-rule | The Empirical Rule] is an approximation taken from the normal curve (its areas are computed in a probability course), and it can be used only after a histogram, a dotplot, or shape indices show that the data really are unimodal, symmetric, and bell-shaped.
 
 The first graph below shades the nested \(68\%\), \(95\%\), and \(99.7\%\) regions under a standardized bell-shaped curve in \(z\)-score units. The second graph compares Chebyshev's universal lower bound \(1 - 1/k^2\) against the Empirical Rule benchmarks as \(k\) varies—drag the slider \(k\) to see how wide the gap is between worst-case guarantee and bell-shaped expectation.
 
@@ -126,7 +132,7 @@ segment: k, 0, k, 1 - 1 / (k^2) | dashed: true | color: #ef4444
 slider: k | range: 1.1, 4.5 | init: 2.0 | step: 0.1
 [/GRAPH]
 
-See how symmetry makes [REF: empirical-rule | the Empirical Rule] flexible for asymmetric intervals around \(\bar{x}\). Suppose a bell-shaped dataset of adult male heights has \(\bar{x} = 175\text{ cm}\) and \(s = 7\text{ cm}\), and we want the approximate percentage of men taller than \(189\text{ cm}\). Converting to a \(z\)-score gives \(z = (189 - 175)/7 = +2\). Since roughly \(95\%\) lie within \(\pm 2s\), roughly \(5\%\) lie outside \(\pm 2s\); splitting that \(5\%\) equally across both symmetric tails leaves about \(2.5\%\) above \(189\text{ cm}\) (and \(2.5\%\) below \(161\text{ cm}\)). Similarly, the percentage between \(161\text{ cm}\) (\(z = -2\)) and \(182\text{ cm}\) (\(z = +1\)) equals the left half of \(95\%\) (\(47.5\%\)) plus the right half of \(68\%\) (\(34\%\)), totaling approximately \(81.5\%\).
+Symmetry also lets [REF: empirical-rule | the Empirical Rule] handle one-sided questions. Suppose a bell-shaped dataset of adult male heights has \(\bar{x} = 175\text{ cm}\) and \(s = 7\text{ cm}\). What percentage are taller than \(189\text{ cm}\)? That height has \(z = (189 - 175)/7 = +2\). About \(95\%\) lie within \(2s\) of the mean, so about \(5\%\) lie outside, and symmetry puts half of them, \(2.5\%\), above \(189\text{ cm}\). For the percentage between \(161\text{ cm}\) (\(z = -2\)) and \(182\text{ cm}\) (\(z = +1\)), add the left half of \(95\%\), which is \(47.5\%\), and the right half of \(68\%\), which is \(34\%\), to get about \(81.5\%\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -137,6 +143,9 @@ A large manufacturing dataset of machined steel rod diameters has been verified 
 (C) \(84\%\)
 (D) \(81.5\%\)
 (E) \(13.5\%\)
+[WHY]
+Convert the ends: \(\frac{9.80 - 10.00}{0.20} = -1\) and \(\frac{10.40 - 10.00}{0.20} = +2\). From \(-1\) to the mean is half of \(68\%\), which is \(34\%\). From the mean to \(+2\) is half of \(95\%\), which is \(47.5\%\). Together they make \(81.5\%\). Neither \(68\%\) nor \(95\%\) fits on its own, because the interval is not centered on the mean.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Choosing the valid rule and diagnosing misuse ===
@@ -153,10 +162,10 @@ Can outer tail be split \(50/50\)? | No (asymmetry allowed) | Yes (symmetry requ
 Nature of claim | Exact worst-case mathematical guarantee | Approximate bell-curve benchmark
 [/TABLE]
 
-Where does the Empirical Rule fail most severely in practice? Three common non-bell shapes expose the danger immediately:
-- Strongly skewed data (such as incomes, claim sizes, or server stall durations): here \(\bar{x} - 2s\) often falls below zero even for strictly positive measurements, immediately exposing that the symmetric bell assumption is broken. Meanwhile, far more than \(2.5\%\)—or far fewer, depending on tail shape—can sit above \(\bar{x} + 2s\).
-- Bimodal or clustered data: suppose half of a dataset sits tightly around \(10\) and half sits tightly around \(30\). Then \(\bar{x} = 20\) and \(s \approx 10\), so almost zero observations lie near the mean inside \((12, 28)\), shattering the Empirical Rule's \(68\%\) claim within \(\pm 1s\) (while Chebyshev's \(\ge 0\%\) at \(k = 1\) and \(\ge 75\%\) at \(k = 2\) remain completely true).
-- Symmetric heavy-tailed data: even when skewness is \(g_1 = 0\), elevated fourth moments (kurtosis) pack far more than \(0.3\%\) of observations beyond \(\pm 3s\), understating extreme-event frequency if you trust the Empirical Rule blindly.
+Three common shapes show how the Empirical Rule fails:
+- Skewed data (incomes, claim sizes, server stalls): \(\bar{x} - 2s\) often falls below zero even though every measurement is positive, a clear sign that the bell shape is wrong. The tails are not equal either: there may be nothing at all below \(\bar{x} - 2s\) and well over \(2.5\%\) above \(\bar{x} + 2s\).
+- Bimodal data: suppose half of a dataset sits tightly around \(10\) and the other half around \(30\). Then \(\bar{x} = 20\) and \(s \approx 10\), and almost no observation lies in \((12, 28)\), although the Empirical Rule promises about \(68\%\) between \(10\) and \(30\), gathered near the center. Chebyshev's statements (\(\ge 0\%\) at \(k = 1\) and \(\ge 75\%\) at \(k = 2\)) are still true.
+- Symmetric data with heavy tails: here \(g_1 = 0\), but far more than \(0.3\%\) of the observations can lie beyond \(\pm 3s\). Trusting the Empirical Rule would make extreme events look much rarer than they are.
 
 [CALLOUT]
 id: concentration-choice
@@ -176,6 +185,9 @@ An economics report summarizes \(n = 600\) household net worth values that are s
 (C) Chebyshev's inequality guarantees that at most \(12.5\%\) of households exceed \(\$300{,}000\) by halving the \(25\%\) outer bound.
 (D) The Empirical Rule is valid here because \(n = 600\) is a large sample size.
 (E) The Empirical Rule is valid as long as the lower endpoint is truncated at \(\$0\).
+[WHY]
+The interval is \(\bar{x} \pm 2s\), but \(g_1 = +4.1\) is far from bell-shaped, so the \(95\%\) and the equal tails have no support. Chebyshev does not need a shape and still gives at least \(1 - \frac{1}{4} = 75\%\). A large sample does not help, since collecting more skewed values does not make them symmetric. And halving Chebyshev's \(25\%\) assumes a symmetry that these data do not have.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -187,6 +199,9 @@ Suppose a finite dataset of \(N = 80\) values has population mean \(\mu = 50\) a
 (C) Only if the dataset has negative values below \(0\).
 (D) Only if \(N\) is infinite.
 (E) Yes: placing \(10\) observations at \(30\), \(60\) observations at \(50\), and \(10\) observations at \(70\) gives \(\mu = 50\), \(\sigma = 10\), and exactly \(20\) observations at distance \(20 = 2\sigma\) from the mean.
+[WHY]
+Check the example. The mean is \(50\) by symmetry, and the variance is \(\frac{10(20^2) + 60(0) + 10(20^2)}{80} = \frac{8000}{80} = 100\), so \(\sigma = 10\). Exactly \(20\) values are \(2\sigma\) away, which is the full \(\frac{1}{4}\) that Chebyshev allows. The \(95\%\) objection applies the Empirical Rule, but this dataset has three spikes, not a bell. The bound says "at most," so reaching it is allowed.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -198,6 +213,9 @@ In a sample of \(n = 16\) measurements with sample mean \(\bar{x}\) and sample s
 (C) \(3\)
 (D) \(4\)
 (E) \(5\)
+[WHY]
+Each of the \(m\) distant observations contributes at least \((2s)^2 = 4s^2\) to the sum of squares, and the whole sum is \(15s^2\). So \(4m \le 15\), which gives \(m \le 3.75\), and the largest integer is \(3\). The value \(4\) comes from \(\frac{16}{4}\), the bound for the population standard deviation. The sample version has \(n - 1 = 15\) and is slightly stricter.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -209,4 +227,7 @@ A quality engineer wants a symmetric interval around the mean \(\mu = 100\text{ 
 (C) \((88,\; 112)\)
 (D) \((64,\; 136)\)
 (E) \((76,\; 124)\)
+[WHY]
+Set the guarantee equal to \(96\%\): \(1 - \frac{1}{k^2} = 0.96\) gives \(k^2 = 25\) and \(k = 5\). The half-width is \(5 \times 6 = 30\), so the interval is \((70, 130)\). The interval \((88, 112)\) uses \(k = 2\), since the Empirical Rule puts about \(95\%\) there, but that works only for bell-shaped data. Here the shape is unknown, and at \(k = 2\) the guarantee is only \(75\%\).
+[/WHY]
 [/BONUS]

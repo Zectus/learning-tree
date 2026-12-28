@@ -1,8 +1,8 @@
 === SECTION 1: Taming skewness with Tukey's ladder of powers ===
 
-Real-world quantitative measurements—city populations, insurance claims, biological weights, network latencies—are frequently strongly skewed or follow curved relationships where raw means, standard deviations, and straight trendlines perform poorly. Rather than discarding informative structure or accepting a distorted summary, exploratory data analysis often re-expresses a strictly positive variable \(x > 0\) by applying a smooth, strictly increasing nonlinear function \(g(x)\)—such as \(\sqrt{x}\), \(\ln x\), or \(x^2\)—so the distribution becomes more symmetric, group spreads stabilize across side-by-side boxplots, or a curved scatterplot straightens into a line.
+City populations, insurance claims, body weights, and network delays are often strongly skewed, or related to other variables by a curve. Means, standard deviations, and straight trendlines describe such data badly. Often there is no need to give them up. Apply an increasing function such as \(\sqrt{x}\), \(\ln x\), or \(x^2\) to a positive variable, and the distribution may become symmetric, or the curve may become a line. This is called re-expression.
 
-John Tukey organized the most useful re-expressions into a single ordered sequence called the ladder of powers.
+John Tukey arranged the most useful choices in order, as the rungs of a ladder.
 
 [CALLOUT]
 id: tukey-ladder
@@ -17,7 +17,7 @@ Arrange power transformations by exponent \(p\), adding a minus sign for \(p < 0
 (3) Moving up the ladder (\(p > 1\): \(x^2, x^3\)): these functions are convex—their slopes increase as \(x\) grows, stretching large values relative to small values. Moving up pulls in a long left tail (reducing negative skewness).
 [/CALLOUT]
 
-Why does \(\ln x\) sit precisely at the \(p = 0\) rung between \(x^{1/2}\) and \(-x^{-1/2}\)? Write each power in the rescaled, order-preserving Box-Cox form \(T_p(x) = \frac{x^p - 1}{p}\) for \(p \ne 0\). Every \(T_p\) passes through \((1, 0)\) with slope \(1\) at \(x = 1\), and as \(p \to 0\), \(T_p(x)\) converges smoothly to \(\ln x\). Drag the slider \(p\) up and down Tukey's ladder in the graph below to see how \(p < 1\) bends downward (compressing the right tail) while \(p > 1\) bends upward (stretching the right tail).
+Why does \(\ln x\) take the place of \(p = 0\), where \(x^0\) would be the constant \(1\)? Rescale each power as \(T_p(x) = \frac{x^p - 1}{p}\) for \(p \ne 0\) (the Box-Cox form), which keeps the order of the data. Every one of these curves passes through \((1, 0)\) with slope \(1\), and as \(p \to 0\) they approach \(\ln x\). Move the slider \(p\) in the graph below: for \(p < 1\) the curve bends down and compresses large values, and for \(p > 1\) it bends up and stretches them.
 
 [GRAPH]
 type: function2d
@@ -33,9 +33,9 @@ point: 1, 0 | label: (1, 0) | color: #ef4444
 slider: p | range: -1, 2 | init: 0.5 | step: 0.5
 [/GRAPH]
 
-See [REF: tukey-ladder.1 | moving down the ladder] in action on the right-skewed \(n = 7\) dataset \(1, 2, 4, 8, 16, 32, 64\). On the raw scale, its quartiles are \(Q_1 = 2\), \(M = 8\), \(Q_3 = 32\), giving a large positive Bowley quartile skewness \(\text{Sk}_B = \frac{32 + 2 - 2(8)}{32 - 2} = \frac{18}{30} = +0.60\). Because \(\ln x\) is strictly increasing, it maps each order statistic directly: \(\ln 1, \ln 2, 2\ln 2, 3\ln 2, 4\ln 2, 5\ln 2, 6\ln 2\). The re-expressed values are evenly spaced. Their quartiles are \(Q_{1,\ln} = \ln 2\), \(M_{\ln} = 3\ln 2\), \(Q_{3,\ln} = 5\ln 2\), yielding \(\text{Sk}_B = 0\) and \(g_1 = 0\)—exact symmetry.
+Let us [REF: tukey-ladder.1 | move down the ladder] with the right-skewed dataset \(1, 2, 4, 8, 16, 32, 64\). On the raw scale \(Q_1 = 2\), \(M = 8\), and \(Q_3 = 32\), so Bowley's index is \(\text{Sk}_B = \frac{32 + 2 - 2(8)}{32 - 2} = \frac{18}{30} = +0.60\). Taking logarithms gives \(0, \ln 2, 2\ln 2, 3\ln 2, 4\ln 2, 5\ln 2, 6\ln 2\), which are evenly spaced. The quartiles become \(\ln 2\), \(3\ln 2\), and \(5\ln 2\), so \(\text{Sk}_B = 0\) and \(g_1 = 0\). The logarithm has made the data exactly symmetric.
 
-Watch the domain condition carefully: \(\ln x\), \(\sqrt{x}\), and negative powers require \(x > 0\) (with \(\sqrt{x}\) allowing \(x = 0\)). If a right-skewed variable contains zeros (such as count data), adding a small shift \(\ln(x + c)\) is sometimes used exploratorily, but the resulting shape depends on the arbitrary choice of \(c\), so any shift must be reported transparently rather than hidden.
+Check the domain first: \(\ln x\) and negative powers need \(x > 0\), and \(\sqrt{x}\) needs \(x \ge 0\). When a skewed variable contains zeros, as counts often do, people sometimes use \(\ln(x + c)\). The resulting shape depends on the \(c\) they chose, so the choice should always be reported.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -46,11 +46,14 @@ A strictly positive, right-skewed dataset of \(n = 11\) claim amounts has quarti
 (C) \(+1/3\) before and \(0\) after
 (D) \(-1/3\) before and \(0\) after
 (E) \(+2/3\) before and \(+1/3\) after
+[WHY]
+On the raw scale, \(\frac{25 + 1 - 2(9)}{25 - 1} = \frac{8}{24} = \frac{1}{3}\). The square root is increasing, so it sends quartiles to quartiles: \(1, 3, 5\). Then \(\frac{5 + 1 - 2(3)}{5 - 1} = 0\). The answer with \(\frac{1}{3}\) both times would be right for a change of units, which never affects skewness. A square root is not linear: it compresses the upper half of the box more than the lower half.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Linearizing exponential and power-law trends ===
 
-When a scatterplot of \((x_i, y_i)\) bends smoothly upward or downward—and an OLS residual plot on the raw scale displays a clear U-shape or arch—two logarithmic re-expressions straighten the two most common nonlinear patterns in science and economics into ordinary straight lines.
+Suppose a scatterplot of \((x_i, y_i)\) curves, and the residuals of a straight-line fit form a U or an arch. Two logarithmic re-expressions straighten the two most common kinds of curve, exponentials and power laws.
 
 [CALLOUT]
 id: log-linearization
@@ -70,7 +73,7 @@ Fit descriptive OLS to \((x_i, \ln y_i)\) to obtain \(\widehat{\ln y} = c_0 + c_
 Fit descriptive OLS to \((\ln x_i, \ln y_i)\) to obtain \(\widehat{\ln y} = c_0 + c_1 \ln x\), then back-transform as \(\hat{y} = e^{c_0} x^{c_1}\). Multiplying \(x\) by any factor \(m > 0\) multiplies \(\hat{y}\) by \(m^{c_1}\).
 [/CALLOUT]
 
-How do you know whether an upward-curving scatterplot is better linearized by semi-log or log-log? Fit OLS on the transformed coordinates and always inspect the residual plot on the transformed scale. Look at the graph below: on a semi-log plot (\(\ln y\) on the vertical axis against raw \(x\) on the horizontal axis), a genuine exponential curve \(y = 2 e^{0.4 x}\) flattens into an exact straight line \(\ln y = \ln 2 + 0.4 x\), whereas a power law \(y = 2 x^{1.5}\) remains visibly concave (\(\ln y = \ln 2 + 1.5 \ln x\)), leaving an unmistakable arched residual plot until you also take \(\ln x\).
+Faced with a curve that rises, which of the two should you use? Try a fit in the new coordinates and look at its residuals. The graph below plots \(\ln y\) against \(x\). The exponential \(y = 2 e^{0.4 x}\) becomes the straight line \(\ln y = \ln 2 + 0.4 x\). The power law \(y = 2 x^{1.5}\) becomes \(\ln y = \ln 2 + 1.5 \ln x\), which is still curved, so its residuals would form an arch. That curve straightens only when you take \(\ln x\) as well.
 
 [GRAPH]
 type: function2d
@@ -85,7 +88,7 @@ point: 1, log(2) + 0.4 | label: Exp at x=1 | color: #1d4ed8
 point: 4, log(2) + 1.6 | label: Exp at x=4 | color: #1d4ed8
 [/GRAPH]
 
-Work through a quick semi-log check. Suppose a descriptive OLS fit of \(\ln y\) against time \(x\) (in days) yields \(\widehat{\ln y} = 1.5 + 0.20 x\) with a patternless transformed residual plot. Back-transforming gives \(\hat{y} = e^{1.5} e^{0.20 x} \approx 4.48 (1.221)^x\). Each additional day (\(\Delta x = 1\)) multiplies predicted \(y\) by \(e^{0.20} \approx 1.221\)—a roughly \(22.1\%\) daily increase—rather than adding a fixed constant amount.
+Here is how to read a semi-log fit. Suppose \(\ln y\) against time \(x\) (in days) gives \(\widehat{\ln y} = 1.5 + 0.20 x\), with no pattern in the residuals. Undoing the logarithm, \(\hat{y} = e^{1.5} e^{0.20 x} \approx 4.48 (1.221)^x\). So each extra day multiplies the prediction by \(e^{0.20} \approx 1.221\), an increase of about \(22.1\%\). The slope of a semi-log line describes a percentage change, not a fixed amount added.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -96,11 +99,14 @@ A descriptive OLS trendline fitted to \((x_i, \ln y_i)\) for bacterial count \(y
 (C) \(\hat{y}\) increases by exactly \(100\%\) (doubles).
 (D) \(\hat{y}\) is multiplied by \(0.50\).
 (E) \(\hat{y}\) is multiplied by \(e^{2} \approx 7.389\).
+[WHY]
+On the log scale, \(2\) more hours add \(0.50 \times 2 = 1\) to \(\widehat{\ln y}\). Adding \(1\) to a logarithm multiplies the number by \(e^1 \approx 2.718\). So the count does not rise by \(1\) bacterium: the \(1\) belongs to the logarithm. The factor \(e^2\) forgets the slope \(0.50\) and uses the \(2\) hours directly.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Back-transformation, elasticity, and the geometric-mean trap ===
 
-Re-expression simplifies exploration and linear fitting, but translating results back to the original units demands precision on two key points.
+Once the fit is done on the log scale, the results have to be translated back into the original units. Two points need care.
 
 First, interpret the log-log slope \(c_1\) as an elasticity. In the back-transformed power law \(\hat{y} = e^{c_0} x^{c_1}\), replacing \(x\) by \(m x\) yields
 \[
@@ -108,7 +114,7 @@ First, interpret the log-log slope \(c_1\) as an elasticity. In the back-transfo
 \]
 For any exact scaling factor \(m\)—such as doubling \(x\) (\(m = 2\))—predicted \(\hat{y}\) multiplies by \(2^{c_1}\) (for instance, if \(c_1 = 0.5\), doubling \(x\) multiplies \(\hat{y}\) by \(\sqrt{2} \approx 1.414\)). For small percentage changes (say a \(1\%\) increase, \(m = 1.01\)), the elementary approximation \((1 + \delta)^{c_1} \approx 1 + c_1 \delta\) implies that a \(1\%\) increase in \(x\) corresponds to roughly a \(c_1\%\) change in \(\hat{y}\). That percentage-to-percentage ratio is why economists and biologists call \(c_1\) the elasticity of \(y\) with respect to \(x\).
 
-Second, beware of back-transforming an arithmetic mean computed on the log scale.
+The second point is the mean. Undoing the logarithm of an average does not give back the average.
 
 [CALLOUT]
 id: backtransform-mean-trap
@@ -123,7 +129,7 @@ For strictly positive observations \(x_1, \dots, x_n\), averaging their natural 
 which is the geometric mean \(G\), not the arithmetic mean \(\bar{x}\). Because \(\ln x\) is strictly concave, whenever the values are not all equal we have \(G < \bar{x}\), so \(\exp(\overline{\ln x})\) systematically understates the arithmetic mean \(\bar{x}\). (By contrast, because \(\exp\) is strictly increasing, exponentiating the median of \(\ln x\) recovers the median of \(x\) directly whenever \(n\) is odd, and recovers the geometric mean of the two middle values when \(n\) is even.)
 [/CALLOUT]
 
-Notice what [REF: backtransform-mean-trap | this identity] also means for a back-transformed regression prediction \(\hat{y} = \exp(\widehat{\ln y})\): on a right-skewed log-transformed dataset, \(\exp(\widehat{\ln y})\) tracks the typical multiplicative center (approximating the conditional median or geometric center) rather than the arithmetic average of \(y\) at a given \(x\). State clearly whether a back-transformed summary represents a typical multiplicative level or a raw arithmetic average.
+[REF: backtransform-mean-trap | The same thing] happens with a prediction \(\hat{y} = \exp(\widehat{\ln y})\). It describes a typical value of \(y\) at that \(x\), in the sense of a geometric mean, and it usually lies below the arithmetic average. When you report a back-transformed number, say which of the two it is.
 
 [QUESTION 3]
 [ANSWER: D]
@@ -134,6 +140,9 @@ In an allometric biology dataset of strictly positive body masses \(x\) (in kg) 
 (C) \(\hat{y} = e^{1.2} x^{0.75}\); multiplies by \(12\)
 (D) \(\hat{y} = e^{1.2} x^{0.75}\); multiplies by \(8\)
 (E) \(\hat{y} = e^{1.2} x^{0.75}\); multiplies by \(e^{12}\)
+[WHY]
+Exponentiate both sides: \(\hat{y} = e^{1.2 + 0.75\ln x} = e^{1.2} x^{0.75}\). Replacing \(x\) by \(16x\) brings out a factor of \(16^{0.75} = (16^{1/4})^3 = 2^3 = 8\). The value \(12\) is \(0.75 \times 16\), but the \(0.75\) is an exponent, not a multiplier. Writing \((0.75)^x\) would be the form for a semi-log fit, with \(x\) in the exponent.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -145,6 +154,9 @@ Four positive server response times (in ms) are \(1, 4, 16, 64\). An analyst tak
 (C) \(\exp(\overline{\ln x}) = 10\text{ ms}\), which equals the sample median.
 (D) \(\exp(\overline{\ln x}) = 32\text{ ms}\), which overstates the true arithmetic mean \(\bar{x} = 21.25\text{ ms}\).
 (E) \(\exp(\overline{\ln x}) = 4\text{ ms}\), which equals the harmonic mean.
+[WHY]
+Averaging logarithms and exponentiating gives [REF: backtransform-mean-trap | the geometric mean]: \((1 \times 4 \times 16 \times 64)^{1/4} = 4096^{1/4} = 8\text{ ms}\). The arithmetic mean is \(\frac{85}{4} = 21.25\text{ ms}\). It is true that \(\exp\) and \(\ln\) undo each other on a single number, but here an average comes between them, and the average of logarithms is not the logarithm of the average.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -156,6 +168,9 @@ A strictly positive, left-skewed dataset of \(n = 11\) test scores has quartiles
 (C) Move down the ladder (\(p < 1\)); applying \(u = x^2\) yields \(\text{Sk}_B = -0.25\).
 (D) Move up the ladder (\(p > 1\)); applying \(u = x^2\) yields \(\text{Sk}_B = +0.25\).
 (E) Move up the ladder (\(p > 1\)); applying \(u = x^2\) yields \(\text{Sk}_B = -0.25\), cutting the left skewness in half.
+[WHY]
+A long left tail needs the large values stretched, so move up. Squaring gives quartiles \(4, 64, 100\), and \(\text{Sk}_B = \frac{100 + 4 - 2(64)}{100 - 4} = \frac{-24}{96} = -0.25\). The skewness is half of \(-0.50\), not gone, so a higher power would be the next thing to try. Moving down compresses the large values, which would make a left tail relatively longer.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -167,6 +182,9 @@ Suppose paired positive data follow an exact power law \(y = 5 x^2\) over \(x \i
 (C) An upward-opening U-shape (positive residuals at low and high \(x\), negative residuals in the middle), because \(\ln y\) is strictly convex in \(x\).
 (D) All residuals equal to zero because taking logs removes every power exponent.
 (E) A perfectly straight diagonal line with positive slope.
+[WHY]
+On the semi-log scale the data are \(\ln y = \ln 5 + 2\ln x\), a curve that rises quickly and then levels off. A straight line fitted through it runs above the curve at both ends and below it in the middle. Residuals are data minus line, so they are negative, then positive, then negative: an arch. A U-shape would appear if the curve bent upward instead.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -178,4 +196,7 @@ Why does Tukey's ladder of powers write the \(p = -1\) rung as \(-1 / x\) (with 
 (C) Because \(+1 / x\) is strictly decreasing on \(x > 0\) and reverses the order of every observation (flipping right tails to left tails and inverting correlation signs), whereas \(-1 / x\) is strictly increasing and concave, preserving order while compressing the right tail.
 (D) Because \(+1 / x\) is convex while \(-1 / x\) is linear.
 (E) Because taking a minus sign allows \(x = 0\) to be transformed.
+[WHY]
+The function \(1/x\) is decreasing: the largest value becomes the smallest. Quartiles would swap places, and a positive correlation would become negative. Multiplying by \(-1\) turns the order back around, so \(-1/x\) is increasing like every other rung, and it still compresses large values. The minus sign has nothing to do with the domain: \(1/x\) is defined for every \(x > 0\), and \(-1/x\) is still undefined at \(0\).
+[/WHY]
 [/BONUS]

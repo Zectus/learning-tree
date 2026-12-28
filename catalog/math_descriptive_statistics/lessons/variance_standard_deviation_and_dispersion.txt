@@ -1,14 +1,14 @@
 === SECTION 1: Measuring variability—range, MAD, and squared deviations ===
 
-Knowing only the center of a dataset can hide huge practical differences. Consider two precision machine shops cutting \(100\text{ mm}\) steel rods: Shop A produces rods measuring \(99.9, 100.0, 100.0, 100.0, 100.1\text{ mm}\), while Shop B produces \(95.0, 98.0, 100.0, 102.0, 105.0\text{ mm}\). Both shops achieve the exact same mean (\(100.0\text{ mm}\)) and median (\(100.0\text{ mm}\)), yet Shop A's rods fit tightly while Shop B's rods vary wildly. We need quantitative measures of spread (dispersion) to capture how tightly or loosely observations cluster around their center.
+Two datasets can share a center and still behave very differently. Two machine shops cut \(100\text{ mm}\) steel rods. Shop A's rods measure \(99.9, 100.0, 100.0, 100.0, 100.1\text{ mm}\) and Shop B's measure \(95.0, 98.0, 100.0, 102.0, 105.0\text{ mm}\). Both have mean and median \(100.0\text{ mm}\), but Shop A's rods fit and some of Shop B's do not. To describe the difference we need a measure of spread, also called dispersion.
 
 The simplest measure of spread is the range:
 \[
 \text{Range} = x_{(n)} - x_{(1)} = \max - \min.
 \]
-For Shop A the range is \(0.2\text{ mm}\); for Shop B it is \(10.0\text{ mm}\). Despite its simplicity, the range has two severe weaknesses: it uses only the two most extreme values (ignoring everything in between, so a single outlier can inflate it arbitrarily), and it tends to grow systematically as the sample size \(n\) increases, because larger samples are more likely to catch rare extremes.
+For Shop A the range is \(0.2\text{ mm}\), and for Shop B it is \(10.0\text{ mm}\). The range is easy to compute, but it has two weaknesses. It uses only the two extreme values, so a single outlier can make it as large as you like. And it tends to grow with the sample size, because more observations give more chances to catch a rare extreme.
 
-To use all \(n\) observations, we naturally look at the deviations \(x_i - \bar{x}\) from the mean. Why can't we just average those signed deviations? Because by the balance-point identity, \(\sum_{i=1}^n (x_i - \bar{x}) = 0\) for every dataset—positive and negative deviations cancel out completely. There are two natural ways to eliminate sign cancellation: take absolute values or square each deviation.
+To use every observation, look at the deviations \(x_i - \bar{x}\) from the mean. Averaging them directly does not work: by the balance-point identity, \(\sum_{i=1}^n (x_i - \bar{x}) = 0\) for every dataset, so the positive and negative deviations always cancel. We have to remove the signs first, and there are two natural ways to do it: take absolute values, or square.
 
 [CALLOUT]
 id: mad-variance-sd
@@ -50,7 +50,7 @@ From the column sums:
 - Sample variance: \(s^2 = 100 / (5 - 1) = 100 / 4 = 25\text{ mm}^2\).
 - Sample standard deviation: \(s = \sqrt{25} = 5.0\text{ mm}\).
 
-Pay careful attention to units. Because variance squares each deviation, \(s^2 = 25\) is measured in squared millimeters (\(\text{mm}^2\)), not millimeters. Taking the nonnegative square root to obtain \(s = 5.0\text{ mm}\) restores the original measurement units so standard deviation can be compared directly with \(\bar{x} = 8\text{ mm}\) and \(\text{MAD} = 3.6\text{ mm}\). Notice also that \(s = 5.0 > \text{MAD} = 3.6\): squaring weights large deviations (like \(8^2 = 64\)) much more heavily than small ones, making variance and standard deviation sensitive to outliers, just like the arithmetic mean. Finally, notice that \(s \ge 0\) always, and \(s = 0\) if and only if every squared deviation is \(0\), which happens precisely when all \(n\) observations are identical.
+Watch the units. Squaring the deviations also squares their units, so \(s^2 = 25\) is in square millimeters. The square root brings back millimeters, and \(s = 5.0\text{ mm}\) can be compared with \(\bar{x} = 8\text{ mm}\) and \(\text{MAD} = 3.6\text{ mm}\). Here \(s\) is larger than the \(\text{MAD}\) because squaring gives extra weight to large deviations: the \(8\) alone contributes \(64\) of the \(100\). For the same reason, \(s\) is sensitive to outliers, as the mean is. Finally, \(s \ge 0\) always, and \(s = 0\) only when all the observations are equal.
 
 The graph below shows how the standard deviation \(\sigma\) controls the horizontal spread of a symmetric distribution centered at \(\mu = 10\). Drag the slider \(s\) to watch a larger standard deviation widen the profile and push the \(\mu \pm s\) landmarks outward while the center stays fixed.
 
@@ -78,19 +78,22 @@ Compute the mean absolute deviation \(\text{MAD}\) and the sample standard devia
 (C) \(\text{MAD} = 3.2\), \(s = 4.0\)
 (D) \(\text{MAD} = 3.2\), \(s = 16.0\)
 (E) \(\text{MAD} = 4.0\), \(s = 3.58\)
+[WHY]
+The mean is \(\frac{30}{5} = 6\) and the deviations are \(-4, -4, 0, 4, 4\). Their absolute values add to \(16\), so \(\text{MAD} = \frac{16}{5} = 3.2\). Their squares add to \(64\), so \(s^2 = \frac{64}{5 - 1} = 16\) and \(s = 4\). The value \(3.58\) comes from dividing \(64\) by \(5\), the population formula, but these data are a sample. The value \(16\) is the variance, before the square root.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Why \(n - 1\)? Degrees of freedom ===
 
-Beginners naturally ask why [REF: mad-variance-sd.3 | sample variance] divides by \(n - 1\) instead of \(n\). Two complementary ideas explain this denominator.
+Why does [REF: mad-variance-sd.3 | the sample variance] divide by \(n - 1\) and not by \(n\)? There are two ways to see it.
 
-First, think about degrees of freedom—the number of independent pieces of information available to estimate variability around \(\bar{x}\). Because the sample deviations must obey the linear constraint \(\sum_{i=1}^n (x_i - \bar{x}) = 0\), once you know any \(n - 1\) deviations, the final deviation is completely forced. In our five-value example above, once the first four deviations are \(-5, -3, -1, +1\) (summing to \(-8\)), the fifth deviation has no freedom left—it must equal \(+8\). In particular, if \(n = 1\), the sole deviation is \(x_1 - \bar{x} = 0\) regardless of how variable the population is; dividing by \(n - 1 = 0\) makes \(s^2\) properly undefined for a single observation, because one measurement carries zero degrees of freedom for estimating spread.
+The first is degrees of freedom, the number of deviations that can vary freely. The deviations must satisfy \(\sum_{i=1}^n (x_i - \bar{x}) = 0\), so once you know \(n - 1\) of them, the last is forced. In the example above, the first four are \(-5, -3, -1, +1\), which add to \(-8\), so the fifth has to be \(+8\). Only \(n - 1\) of the deviations carry information about spread. With \(n = 1\) the single deviation is always \(0\), whatever the population looks like, and dividing by \(n - 1 = 0\) leaves \(s^2\) undefined, as it should: one measurement says nothing about variability.
 
-Second, deviations around a sample's own mean \(\bar{x}\) are systematically slightly smaller than deviations around the true (unknown) population mean \(\mu\). In fact, for any constant \(c\), expanding \(x_i - c = (x_i - \bar{x}) + (\bar{x} - c)\) and using \(\sum (x_i - \bar{x}) = 0\) shows that
+The second is that a sample always looks a little tighter around its own mean than around the true population mean \(\mu\). For any constant \(c\), write \(x_i - c = (x_i - \bar{x}) + (\bar{x} - c)\) and square. The cross term vanishes because \(\sum (x_i - \bar{x}) = 0\), and what remains is
 \[
 \sum_{i=1}^n (x_i - c)^2 = \sum_{i=1}^n (x_i - \bar{x})^2 + n(\bar{x} - c)^2 \ge \sum_{i=1}^n (x_i - \bar{x})^2.
 \]
-So \(\sum (x_i - \bar{x})^2\) is strictly smaller than \(\sum (x_i - \mu)^2\) whenever \(\bar{x} \ne \mu\). Dividing by \(n\) would systematically underestimate \(\sigma^2\) on average; shrinking the denominator slightly from \(n\) to \(n - 1\) (Bessel's correction) compensates exactly so that the average of \(s^2\) across repeated random samples equals \(\sigma^2\). The formal probabilistic proof of this unbiasedness property (\(E[s^2] = \sigma^2\)) belongs to Statistical Inference; in descriptive work, remember to use \(N\) when summarizing an entire population and \(n - 1\) when computing the sample variance \(s^2\).
+Taking \(c = \mu\), the sum of squares around \(\bar{x}\) is smaller than the sum around \(\mu\) whenever \(\bar{x} \ne \mu\). Dividing it by \(n\) would therefore underestimate \(\sigma^2\) on average. Dividing by \(n - 1\) (Bessel's correction) makes up exactly for the shortfall: over many independent random samples, the average of \(s^2\) is \(\sigma^2\). The proof belongs to a course in statistical inference. Here, use \(N\) when you have the whole population and \(n - 1\) when you have a sample.
 
 [QUESTION 2]
 [ANSWER: A]
@@ -101,11 +104,14 @@ Which statement best explains the conceptual role of the denominator \(n - 1\) i
 (C) Dividing by \(n - 1\) drops the largest outlier from the calculation to make \(s^2\) resistant.
 (D) Dividing by \(n - 1\) is required to convert squared units back into original measurement units.
 (E) Dividing by \(n - 1\) makes \(s^2\) smaller than the population variance formula with denominator \(n\).
+[WHY]
+The deviations add to zero, so the last one is fixed by the others and only \(n - 1\) are free. Also, the sum of squares around \(\bar{x}\) is never larger than the sum around \(\mu\), so dividing by \(n\) would come out too small on average. A smaller denominator makes \(s^2\) larger, not smaller, and that is the correction we want. Returning to the original units is the job of the square root, not of \(n - 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: The computational shortcut, numerical stability, and grouped variance ===
 
-Expanding the numerator of variance—the sum of squared deviations, often denoted \(S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2\)—produces an equivalent algebraic form that avoids subtracting \(\bar{x}\) from every observation by hand.
+The numerator of the variance is the sum of squared deviations, often written \(S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2\). By hand it is tedious when \(\bar{x}\) is not a round number, because every subtraction is messy. Expanding the squares gives an equivalent form that needs only \(\sum x_i\) and \(\sum x_i^2\).
 
 Start from the definition and expand each square, then apply summation linearity:
 \[
@@ -134,7 +140,7 @@ s^2 = \frac{1}{n - 1}\left(\sum_{i=1}^n x_i^2 - n \bar{x}^2\right).
 
 Verify [REF: variance-shortcut | this identity] on our \(n = 5\) sensor drifts \(3, 5, 7, 9, 16\) (where \(\bar{x} = 8\)): \(\sum x_i^2 = 9 + 25 + 49 + 81 + 256 = 420\) and \(n \bar{x}^2 = 5(8^2) = 320\), so \(S_{xx} = 420 - 320 = 100\) and \(s^2 = 100 / 4 = 25\), matching our earlier calculation exactly.
 
-In exact arithmetic, [REF: variance-shortcut | the shortcut formula] is always exact. On real computers and calculators with finite decimal precision, however, it carries a famous numerical danger.
+Algebraically, [REF: variance-shortcut | the shortcut] and the definition are the same number. On a calculator or computer, which keeps a limited number of digits, they can come out very different.
 
 [CALLOUT]
 id: catastrophic-cancellation
@@ -166,6 +172,9 @@ For a sample of \(n = 10\) measurements, you are given the exact summaries \(\su
 (C) \(15.0\)
 (D) \(45.0\)
 (E) \(39.0\)
+[WHY]
+The mean is \(\frac{60}{10} = 6\). By [REF: variance-shortcut | the shortcut], the sum of squared deviations is \(450 - 10(6^2) = 450 - 360 = 90\), and \(s^2 = \frac{90}{9} = 10\). The value \(9\) divides by \(n = 10\), which is the population version. The value \(45\) is the average of the squares \(x_i^2\), with the mean never subtracted.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -177,11 +186,14 @@ An engineer needs to compute the sample variance of \(n = 3\) sensor readings \(
 (C) Multiply all readings by \(10\) before applying \(\sum x_i^2 - n \bar{x}^2\).
 (D) Subtract a nearby reference value (such as \(50{,}000\)) or the mean \(\bar{x}\) from every reading first, then square the small deviations \(-0.1, 0, +0.1\).
 (E) Use the population variance shortcut \(\frac{1}{n}\sum x_i^2 - \bar{x}^2\) instead of the sample variance shortcut.
+[WHY]
+Each square is about \(2.5 \times 10^9\), so with \(8\) digits the machine cannot see differences as small as \(0.02\), the true sum of squared deviations. Subtracting \(50{,}000\) first leaves \(0.1\), \(0.2\), and \(0.3\), whose squares are small and lose nothing. Shifting all the data does not change the deviations. Multiplying by \(10\) only makes the squares larger, and the population version of the shortcut subtracts the same two nearly equal numbers.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Relative spread and the coefficient of variation ===
 
-Suppose a biologist compares mass variability across two species: adult laboratory mice have mean mass \(\bar{x}_1 = 25\text{ g}\) with \(s_1 = 5\text{ g}\), whereas adult elephants have mean mass \(\bar{x}_2 = 4{,}000\text{ kg}\) with \(s_2 = 400\text{ kg}\). Comparing \(s_1 = 5\text{ g}\) directly against \(s_2 = 400\text{ kg}\) is unhelpful—not only are the units different, but a \(400\text{ kg}\) swing on a \(4{,}000\text{ kg}\) animal is proportionally smaller than a \(5\text{ g}\) swing on a \(25\text{ g}\) mouse. To compare spread relative to scale across variables with different magnitudes or units, we form a dimensionless ratio.
+Adult laboratory mice have mean mass \(\bar{x}_1 = 25\text{ g}\) with \(s_1 = 5\text{ g}\), and adult elephants have mean mass \(\bar{x}_2 = 4{,}000\text{ kg}\) with \(s_2 = 400\text{ kg}\). Which species varies more? In absolute terms the elephants do, by far, but \(400\text{ kg}\) is a tenth of an elephant and \(5\text{ g}\) is a fifth of a mouse. To compare variables of very different size, or in different units, we divide the spread by the mean.
 
 [CALLOUT]
 id: coeff-variation
@@ -200,15 +212,15 @@ Apply [REF: coeff-variation | the CV formula] to the mice and elephants:
 - Mice: \(\text{CV}_1 = 5\text{ g} / 25\text{ g} = 0.20 = 20\%\).
 - Elephants: \(\text{CV}_2 = 400\text{ kg} / 4{,}000\text{ kg} = 0.10 = 10\%\).
 
-Because the units cancel in numerator and denominator, converting mouse masses from grams to kilograms (\(0.005\text{ kg} / 0.025\text{ kg} = 20\%\)) leaves \(\text{CV}\) completely invariant. Mice exhibit twice as much relative variability in mass as elephants.
+Relative to their size, mice vary twice as much as elephants. The units cancel in the division, so the answer does not depend on them: in kilograms, the mice give \(0.005\text{ kg} / 0.025\text{ kg} = 20\%\) again.
 
-Why is the ratio-scale restriction in [REF: coeff-variation | the definition] non-negotiable? Consider daily temperatures with \(\bar{x} = 10^\circ\text{C}\) and \(s = 5^\circ\text{C}\). Computing \(s / \bar{x}\) in Celsius gives \(5 / 10 = 50\%\). Convert the exact same days to Fahrenheit (\(y = 1.8 x + 32\)): the mean becomes \(50^\circ\text{F}\) while the standard deviation becomes \(1.8 \times 5 = 9^\circ\text{F}\), giving \(9 / 50 = 18\%\)—a totally different number for the exact same physical weather. Even worse, if the winter mean is \(0^\circ\text{C}\), \(s / \bar{x}\) divides by zero. Always check that a variable is on a strictly positive ratio scale before reporting \(\text{CV}\).
+[REF: coeff-variation | The definition] insists on a ratio scale, and temperatures show why. Suppose daily temperatures have \(\bar{x} = 10^\circ\text{C}\) and \(s = 5^\circ\text{C}\), so \(s / \bar{x} = 50\%\). In Fahrenheit (\(y = 1.8 x + 32\)) the same days have mean \(50^\circ\text{F}\) and standard deviation \(1.8 \times 5 = 9^\circ\text{F}\), so the quotient becomes \(9 / 50 = 18\%\). The weather is the same, so neither percentage describes it. And in a month whose mean is \(0^\circ\text{C}\), the quotient does not exist at all. Check for a true zero before you report a \(\text{CV}\).
 
 [TABLE]
 Spread measure | Units | Uses all data? | Outlier resistant? | Valid scales
 Range (\(\max - \min\)) | Original units | No (only \(2\) values) | No | Interval, ratio
 \(\text{IQR} = Q_3 - Q_1\) | Original units | Rank-based (middle \(50\%\)) | Yes | Interval, ratio
-\(\text{MAD}\) | Original units | Yes | Moderate | Interval, ratio
+\(\text{MAD}\) | Original units | Yes | No (less sensitive than \(s\)) | Interval, ratio
 Variance (\(s^2, \sigma^2\)) | Squared units | Yes | No | Interval, ratio
 Standard deviation (\(s, \sigma\)) | Original units | Yes | No | Interval, ratio
 \(\text{CV} = s / \bar{x}\) | Dimensionless (\(\%\)) | Yes | No | Strictly positive ratio only
@@ -227,6 +239,9 @@ Which conclusion is mathematically sound?
 (C) All three coefficients of variation are valid because all three means are positive.
 (D) \(\text{CV}\) cannot compare Dataset I and Dataset II because millimeters and liters are different units.
 (E) \(\text{CV}\) is valid for Dataset I (\(15\%\)) and Dataset II (\(10\%\)), showing rainfall has higher relative variability than water usage, whereas \(\text{CV}\) is invalid for Dataset III because Celsius is an interval scale with an arbitrary zero.
+[WHY]
+Rainfall and water usage have true zeros, so their coefficients make sense: \(\frac{12}{80} = 15\%\) and \(\frac{30}{300} = 10\%\). The units cancel, so millimeters and liters can be compared. The Celsius data give \(\frac{3}{15} = 20\%\), which looks largest, but in Fahrenheit the same days would give \(\frac{5.4}{59} \approx 9\%\). A positive mean is not enough: [REF: coeff-variation | the scale] needs a true zero.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -238,6 +253,9 @@ A sample of \(n = 9\) measurements has mean \(\bar{x} = 24\) and sample variance
 (C) \(16.0\)
 (D) \(3.8\)
 (E) \(4.5\)
+[WHY]
+The original sum of squared deviations is \((9 - 1)(18) = 144\). A new value equal to the mean leaves the mean at \(24\) and adds a deviation of \(0\), so the sum is still \(144\). Now \(n - 1 = 9\), so \(s^2 = \frac{144}{9} = 16\) and \(s = 4\). It is tempting to say nothing changes because the new value has no deviation, but the same total is now shared among more degrees of freedom.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -249,6 +267,9 @@ A grouped frequency distribution of \(n = 20\) measurements has three classes: \
 (C) \(7.25\)
 (D) \(1000 / 19 \approx 52.63\)
 (E) \(25.0\)
+[WHY]
+The midpoints are \(5\), \(15\), and \(25\), and by symmetry the mean is \(15\). The squared deviations, weighted by frequency, are \(5(10^2) + 10(0^2) + 5(10^2) = 1000\). Divide by \(n - 1 = 19\) to get \(\frac{1000}{19} \approx 52.63\). The value \(50\) divides by \(20\), which would be right only if the \(20\) measurements were the entire population.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -260,4 +281,7 @@ For a sample of \(n = 6\) observations \(x_1, \dots, x_6\) with mean \(\bar{x} =
 (C) \(52\)
 (D) \(16\)
 (E) Cannot be determined without knowing the individual observations \(x_1, \dots, x_6\).
+[WHY]
+Moving the center from \(\bar{x}\) to \(c\) adds \(n(\bar{x} - c)^2\) to the sum of squares. Here that is \(6(10 - 12)^2 = 24\), so the sum is \(40 + 24 = 64\). The value \(44\) adds \((10 - 12)^2 = 4\) only once, but the shift affects each of the six observations. The individual values are not needed, because the cross terms cancel when the deviations from the mean add to zero.
+[/WHY]
 [/BONUS]

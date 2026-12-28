@@ -1,14 +1,14 @@
 === SECTION 1: Medición de la variabilidad: rango, DAM y desviaciones cuadráticas ===
 
-Conocer únicamente el centro de un conjunto de datos puede ocultar enormes diferencias prácticas. Considera dos talleres de mecanizado de precisión que cortan varillas de acero de \(100\text{ mm}\): el Taller A produce varillas que miden \(99.9, 100.0, 100.0, 100.0, 100.1\text{ mm}\), mientras que el Taller B produce \(95.0, 98.0, 100.0, 102.0, 105.0\text{ mm}\). Ambos talleres logran exactamente la misma media (\(100.0\text{ mm}\)) y mediana (\(100.0\text{ mm}\)), pero las varillas del Taller A ajustan con alta precisión mientras que las del Taller B varían enormemente. Necesitamos medidas cuantitativas de dispersión para captar cuán apretadas o sueltas se agrupan las observaciones alrededor de su centro.
+Dos conjuntos de datos pueden compartir el centro y comportarse de manera muy distinta. Dos talleres cortan varillas de acero de \(100\text{ mm}\). Las del Taller A miden \(99.9, 100.0, 100.0, 100.0, 100.1\text{ mm}\) y las del Taller B miden \(95.0, 98.0, 100.0, 102.0, 105.0\text{ mm}\). Ambos tienen media y mediana \(100.0\text{ mm}\), pero las varillas del Taller A encajan y algunas del Taller B no. Para describir la diferencia necesitamos una medida de dispersión.
 
 La medida de dispersión más sencilla es el rango:
 \[
 \text{Rango} = x_{(n)} - x_{(1)} = \max - \min.
 \]
-Para el Taller A el rango es \(0.2\text{ mm}\); para el Taller B es \(10.0\text{ mm}\). Pesa a su simplicidad, el rango presenta dos debilidades graves: utiliza solo los dos valores más extremos (ignorando todo lo intermedio, de modo que un único valor atípico puede inflarlo arbitrariamente) y tiende a crecer sistemáticamente conforme aumenta el tamaño muestral \(n\), porque las muestras grandes tienen mayor probabilidad de capturar extremos raros.
+Para el Taller A el rango es \(0.2\text{ mm}\), y para el Taller B es \(10.0\text{ mm}\). El rango es fácil de calcular, pero tiene dos debilidades. Usa solo los dos valores extremos, así que un único valor atípico puede hacerlo tan grande como quieras. Y tiende a crecer con el tamaño de la muestra, porque más observaciones dan más oportunidades de captar un extremo raro.
 
-Para aprovechar todas las \(n\) observaciones, examinamos naturalmente las desviaciones \(x_i - \bar{x}\) respecto a la media. ¿Por qué no podemos simplemente promediar esas desviaciones con signo? Porque por la identidad del punto de equilibrio, \(\sum_{i=1}^n (x_i - \bar{x}) = 0\) para todo conjunto de datos: las desviaciones positivas y negativas se cancelan por completo. Existen dos formas naturales de eliminar la cancelación de signos: tomar valores absolutos o elevar al cuadrado cada desviación.
+Para usar todas las observaciones, mira las desviaciones \(x_i - \bar{x}\) respecto a la media. Promediarlas directamente no funciona: por la identidad del punto de equilibrio, \(\sum_{i=1}^n (x_i - \bar{x}) = 0\) para todo conjunto de datos, así que las desviaciones positivas y negativas siempre se cancelan. Primero hay que quitar los signos, y hay dos maneras naturales de hacerlo: tomar valores absolutos o elevar al cuadrado.
 
 [CALLOUT]
 id: mad-variance-sd
@@ -50,7 +50,7 @@ A partir de las sumas de columna:
 - Varianza muestral: \(s^2 = 100 / (5 - 1) = 100 / 4 = 25\text{ mm}^2\).
 - Desviación estándar muestral: \(s = \sqrt{25} = 5.0\text{ mm}\).
 
-Presta mucha atención a las unidades. Como la varianza eleva cada desviación al cuadrado, \(s^2 = 25\) se mide en milímetros cuadrados (\(\text{mm}^2\)), no en milímetros. Extraer la raíz cuadrada no negativa para obtener \(s = 5.0\text{ mm}\) restituye las unidades originales de medición, de modo que la desviación estándar pueda compararse directamente con \(\bar{x} = 8\text{ mm}\) y \(\text{DAM} = 3.6\text{ mm}\). Observa también que \(s = 5.0 > \text{DAM} = 3.6\): elevar al cuadrado pondera las desviaciones grandes (como \(8^2 = 64\)) mucho más fuertemente que las pequeñas, haciendo que la varianza y la desviación estándar sean sensibles a valores atípicos, al igual que la media aritmética. Por último, nota que \(s \ge 0\) siempre, y \(s = 0\) si y solo si cada desviación cuadrática es \(0\), lo que ocurre precisamente cuando todas las \(n\) observaciones son idénticas.
+Cuida las unidades. Elevar al cuadrado las desviaciones también eleva sus unidades, así que \(s^2 = 25\) está en milímetros cuadrados. La raíz cuadrada recupera los milímetros, y \(s = 5.0\text{ mm}\) se puede comparar con \(\bar{x} = 8\text{ mm}\) y \(\text{DAM} = 3.6\text{ mm}\). Aquí \(s\) es mayor que la \(\text{DAM}\) porque elevar al cuadrado da más peso a las desviaciones grandes: el \(8\) por sí solo aporta \(64\) de los \(100\). Por la misma razón, \(s\) es sensible a los valores atípicos, igual que la media. Por último, \(s \ge 0\) siempre, y \(s = 0\) solo cuando todas las observaciones son iguales.
 
 El gráfico siguiente muestra cómo la desviación estándar \(\sigma\) controla la dispersión horizontal de una distribución simétrica centrada en \(\mu = 10\). Arrastra el deslizador \(s\) para observar cómo una desviación estándar mayor ensancha el perfil y empuja las marcas \(\mu \pm s\) hacia afuera mientras el centro permanece fijo.
 
@@ -78,19 +78,22 @@ Calcula la desviación absoluta media \(\text{DAM}\) y la desviación estándar 
 (C) \(\text{DAM} = 3.2\), \(s = 4.0\)
 (D) \(\text{DAM} = 3.2\), \(s = 16.0\)
 (E) \(\text{DAM} = 4.0\), \(s = 3.58\)
+[WHY]
+La media es \(\frac{30}{5} = 6\) y las desviaciones son \(-4, -4, 0, 4, 4\). Sus valores absolutos suman \(16\), así que \(\text{DAM} = \frac{16}{5} = 3.2\). Sus cuadrados suman \(64\), así que \(s^2 = \frac{64}{5 - 1} = 16\) y \(s = 4\). El valor \(3.58\) sale de dividir \(64\) entre \(5\), la fórmula poblacional, pero estos datos son una muestra. El valor \(16\) es la varianza, antes de la raíz cuadrada.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: ¿Por qué \(n - 1\)? Grados de libertad ===
 
-Quienes se inician naturalmente preguntan por qué [REF: mad-variance-sd.3 | la varianza muestral] divide entre \(n - 1\) en lugar de \(n\). Dos ideas complementarias explican este denominador.
+¿Por qué [REF: mad-variance-sd.3 | la varianza muestral] divide entre \(n - 1\) y no entre \(n\)? Hay dos maneras de verlo.
 
-Primero, piensa en los grados de libertad: el número de piezas de información independientes disponibles para estimar la variabilidad alrededor de \(\bar{x}\). Como las desviaciones muestrales deben obedecer la restricción lineal \(\sum_{i=1}^n (x_i - \bar{x}) = 0\), una vez que conoces cualesquiera \(n - 1\) desviaciones, la desviación final queda completamente forzada. En nuestro ejemplo de cinco valores anterior, una vez que las primeras cuatro desviaciones son \(-5, -3, -1, +1\) (que suman \(-8\)), la quinta desviación no tiene libertad alguna: debe ser igual a \(+8\). En particular, si \(n = 1\), la única desviación es \(x_1 - \bar{x} = 0\) sin importar cuán variable sea la población; dividir entre \(n - 1 = 0\) deja a \(s^2\) adecuadamente indefinida para una sola observación, porque una única medición aporta cero grados de libertad para estimar la dispersión.
+La primera son los grados de libertad, el número de desviaciones que pueden variar libremente. Las desviaciones deben cumplir \(\sum_{i=1}^n (x_i - \bar{x}) = 0\), así que cuando conoces \(n - 1\) de ellas, la última queda forzada. En el ejemplo anterior, las cuatro primeras son \(-5, -3, -1, +1\), que suman \(-8\), así que la quinta tiene que ser \(+8\). Solo \(n - 1\) de las desviaciones aportan información sobre la dispersión. Con \(n = 1\) la única desviación es siempre \(0\), sea como sea la población, y dividir entre \(n - 1 = 0\) deja \(s^2\) sin definir, como debe ser: una sola medición no dice nada sobre la variabilidad.
 
-Segundo, las desviaciones respecto a la propia media muestral \(\bar{x}\) son sistemáticamente un poco menores que las desviaciones respecto a la verdadera media poblacional (desconocida) \(\mu\). De hecho, para cualquier constante \(c\), desarrollar \(x_i - c = (x_i - \bar{x}) + (\bar{x} - c)\) y usar \(\sum (x_i - \bar{x}) = 0\) muestra que
+La segunda es que una muestra siempre parece un poco más compacta alrededor de su propia media que alrededor de la verdadera media poblacional \(\mu\). Para cualquier constante \(c\), escribe \(x_i - c = (x_i - \bar{x}) + (\bar{x} - c)\) y eleva al cuadrado. El término cruzado se anula porque \(\sum (x_i - \bar{x}) = 0\), y queda
 \[
 \sum_{i=1}^n (x_i - c)^2 = \sum_{i=1}^n (x_i - \bar{x})^2 + n(\bar{x} - c)^2 \ge \sum_{i=1}^n (x_i - \bar{x})^2.
 \]
-Así pues, \(\sum (x_i - \bar{x})^2\) es estrictamente menor que \(\sum (x_i - \mu)^2\) siempre que \(\bar{x} \ne \mu\). Dividir entre \(n\) subestimaría sistemáticamente \(\sigma^2\) en promedio; reducir ligeramente el denominador de \(n\) a \(n - 1\) (corrección de Bessel) compensa exactamente de modo que el promedio de \(s^2\) a través de muestras aleatorias repetidas iguala a \(\sigma^2\). La demostración probabilística formal de esta propiedad de insesgadez (\(E[s^2] = \sigma^2\)) pertenece a la Inferencia Estadística; en el trabajo descriptivo, recuerda usar \(N\) al resumir una población completa y \(n - 1\) al calcular la varianza muestral \(s^2\).
+Con \(c = \mu\), la suma de cuadrados alrededor de \(\bar{x}\) es menor que la suma alrededor de \(\mu\) siempre que \(\bar{x} \ne \mu\). Dividirla entre \(n\) subestimaría entonces \(\sigma^2\) en promedio. Dividir entre \(n - 1\) (corrección de Bessel) compensa exactamente lo que falta: en muchas muestras aleatorias independientes, el promedio de \(s^2\) es \(\sigma^2\). La demostración pertenece a un curso de inferencia estadística. Aquí, usa \(N\) cuando tengas la población completa y \(n - 1\) cuando tengas una muestra.
 
 [QUESTION 2]
 [ANSWER: A]
@@ -101,11 +104,14 @@ Así pues, \(\sum (x_i - \bar{x})^2\) es estrictamente menor que \(\sum (x_i - \
 (C) Dividir entre \(n - 1\) descarta el valor atípico más grande del cálculo para volver resistente a \(s^2\).
 (D) Dividir entre \(n - 1\) es necesario para convertir las unidades al cuadrado de vuelta a las unidades originales de medición.
 (E) Dividir entre \(n - 1\) hace que \(s^2\) sea menor que la fórmula de varianza poblacional con denominador \(n\).
+[WHY]
+Las desviaciones suman cero, así que la última queda fijada por las demás y solo \(n - 1\) son libres. Además, la suma de cuadrados alrededor de \(\bar{x}\) nunca es mayor que la suma alrededor de \(\mu\), así que dividir entre \(n\) daría un valor demasiado pequeño en promedio. Un denominador menor hace \(s^2\) más grande, no más pequeña, y esa es la corrección que queremos. Volver a las unidades originales es tarea de la raíz cuadrada, no de \(n - 1\).
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: La fórmula abreviada, estabilidad numérica y varianza agrupada ===
 
-Desarrollar el numerador de la varianza —la suma de desviaciones al cuadrado, a menudo denotada \(S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2\)— produce una forma algebraica equivalente que evita restar \(\bar{x}\) de cada observación a mano.
+El numerador de la varianza es la suma de desviaciones al cuadrado, que suele escribirse \(S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2\). A mano es tedioso cuando \(\bar{x}\) no es un número redondo, porque todas las restas salen incómodas. Desarrollar los cuadrados da una forma equivalente que solo necesita \(\sum x_i\) y \(\sum x_i^2\).
 
 Parte de la definición y desarrolla cada cuadrado, luego aplica la linealidad de la sumatoria:
 \[
@@ -134,7 +140,7 @@ s^2 = \frac{1}{n - 1}\left(\sum_{i=1}^n x_i^2 - n \bar{x}^2\right).
 
 Verifica [REF: variance-shortcut | esta identidad] en nuestras \(n = 5\) derivas de sensor \(3, 5, 7, 9, 16\) (donde \(\bar{x} = 8\)): \(\sum x_i^2 = 9 + 25 + 49 + 81 + 256 = 420\) y \(n \bar{x}^2 = 5(8^2) = 320\), de modo que \(S_{xx} = 420 - 320 = 100\) y \(s^2 = 100 / 4 = 25\), coincidiendo exactamente con nuestro cálculo anterior.
 
-En aritmética exacta, [REF: variance-shortcut | la fórmula abreviada] siempre es exacta. En computadoras y calculadoras reales con precisión decimal finita, sin embargo, conlleva un famoso peligro numérico.
+Algebraicamente, [REF: variance-shortcut | la fórmula abreviada] y la definición son el mismo número. En una calculadora o computadora, que conserva una cantidad limitada de dígitos, pueden dar resultados muy distintos.
 
 [CALLOUT]
 id: catastrophic-cancellation
@@ -166,6 +172,9 @@ Para una muestra de \(n = 10\) mediciones, se conocen los resúmenes exactos \(\
 (C) \(15.0\)
 (D) \(45.0\)
 (E) \(39.0\)
+[WHY]
+La media es \(\frac{60}{10} = 6\). Por [REF: variance-shortcut | la fórmula abreviada], la suma de desviaciones al cuadrado es \(450 - 10(6^2) = 450 - 360 = 90\), y \(s^2 = \frac{90}{9} = 10\). El valor \(9\) divide entre \(n = 10\), que es la versión poblacional. El valor \(45\) es el promedio de los cuadrados \(x_i^2\), sin haber restado la media.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -177,11 +186,14 @@ Un ingeniero necesita calcular la varianza muestral de \(n = 3\) lecturas de sen
 (C) Multiplicar todas las lecturas por \(10\) antes de aplicar \(\sum x_i^2 - n \bar{x}^2\).
 (D) Restar primero un valor de referencia cercano (como \(50{,}000\)) o la media \(\bar{x}\) de cada lectura, y luego elevar al cuadrado las pequeñas desviaciones \(-0.1, 0, +0.1\).
 (E) Usar la fórmula abreviada de varianza poblacional \(\frac{1}{n}\sum x_i^2 - \bar{x}^2\) en lugar de la fórmula abreviada de varianza muestral.
+[WHY]
+Cada cuadrado es cercano a \(2.5 \times 10^9\), así que con \(8\) dígitos la máquina no puede ver diferencias tan pequeñas como \(0.02\), la verdadera suma de desviaciones al cuadrado. Restar primero \(50{,}000\) deja \(0.1\), \(0.2\) y \(0.3\), cuyos cuadrados son pequeños y no pierden nada. Desplazar todos los datos no cambia las desviaciones. Multiplicar por \(10\) solo agranda los cuadrados, y la versión poblacional de la fórmula abreviada resta los mismos dos números casi iguales.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Dispersión relativa y el coeficiente de variación ===
 
-Supongamos que un biólogo compara la variabilidad de la masa corporal entre dos especies: los ratones adultos de laboratorio tienen masa media \(\bar{x}_1 = 25\text{ g}\) con \(s_1 = 5\text{ g}\), mientras que los elefantes adultos tienen masa media \(\bar{x}_2 = 4{,}000\text{ kg}\) con \(s_2 = 400\text{ kg}\). Comparar directamente \(s_1 = 5\text{ g}\) contra \(s_2 = 400\text{ kg}\) no es útil: no solo son distintas las unidades, sino que una variación de \(400\text{ kg}\) en un animal de \(4{,}000\text{ kg}\) es proporcionalmente menor que una variación de \(5\text{ g}\) en un ratón de \(25\text{ g}\). Para comparar la dispersión respecto a la escala entre variables con distintas magnitudes o unidades, formamos un cociente adimensional.
+Los ratones adultos de laboratorio tienen masa media \(\bar{x}_1 = 25\text{ g}\) con \(s_1 = 5\text{ g}\), y los elefantes adultos tienen masa media \(\bar{x}_2 = 4{,}000\text{ kg}\) con \(s_2 = 400\text{ kg}\). ¿Qué especie varía más? En términos absolutos, los elefantes, y por mucho, pero \(400\text{ kg}\) es la décima parte de un elefante y \(5\text{ g}\) es la quinta parte de un ratón. Para comparar variables de tamaños muy diferentes, o en unidades distintas, dividimos la dispersión entre la media.
 
 [CALLOUT]
 id: coeff-variation
@@ -200,15 +212,15 @@ Aplica [REF: coeff-variation | la fórmula del CV] a los ratones y a los elefant
 - Ratones: \(\text{CV}_1 = 5\text{ g} / 25\text{ g} = 0.20 = 20\%\).
 - Elefantes: \(\text{CV}_2 = 400\text{ kg} / 4{,}000\text{ kg} = 0.10 = 10\%\).
 
-Como las unidades se cancelan en el numerador y el denominador, convertir las masas de los ratones de gramos a kilogramos (\(0.005\text{ kg} / 0.025\text{ kg} = 20\%\)) deja el \(\text{CV}\) completamente invariante. Los ratones exhiben el doble de variabilidad relativa en masa que los elefantes.
+En relación con su tamaño, los ratones varían el doble que los elefantes. Las unidades se cancelan en la división, así que la respuesta no depende de ellas: en kilogramos, los ratones dan otra vez \(0.005\text{ kg} / 0.025\text{ kg} = 20\%\).
 
-¿Por qué es innegociable la restricción a escala de razón en [REF: coeff-variation | la definición]? Considera temperaturas diarias con \(\bar{x} = 10^\circ\text{C}\) y \(s = 5^\circ\text{C}\). Calcular \(s / \bar{x}\) en grados Celsius da \(5 / 10 = 50\%\). Convierte exactamente los mismos días a grados Fahrenheit (\(y = 1.8 x + 32\)): la media se vuelve \(50^\circ\text{F}\) mientras que la desviación estándar pasa a ser \(1.8 \times 5 = 9^\circ\text{F}\), dando \(9 / 50 = 18\%\): un número totalmente diferente para exactamente el mismo clima físico. Peor aún, si la media invernal es \(0^\circ\text{C}\), \(s / \bar{x}\) divide entre cero. Verifica siempre que una variable esté en una escala de razón estrictamente positiva antes de reportar el \(\text{CV}\).
+[REF: coeff-variation | La definición] exige una escala de razón, y las temperaturas muestran por qué. Supongamos que unas temperaturas diarias tienen \(\bar{x} = 10^\circ\text{C}\) y \(s = 5^\circ\text{C}\), de modo que \(s / \bar{x} = 50\%\). En Fahrenheit (\(y = 1.8 x + 32\)) los mismos días tienen media \(50^\circ\text{F}\) y desviación estándar \(1.8 \times 5 = 9^\circ\text{F}\), así que el cociente pasa a ser \(9 / 50 = 18\%\). El clima es el mismo, así que ninguno de los dos porcentajes lo describe. Y en un mes cuya media sea \(0^\circ\text{C}\), el cociente ni siquiera existe. Comprueba que haya un cero verdadero antes de reportar un \(\text{CV}\).
 
 [TABLE]
 Medida de dispersión | Unidades | ¿Usa todos los datos? | ¿Resistente a atípicos? | Escalas válidas
 Rango (\(\max - \min\)) | Unidades originales | No (solo \(2\) valores) | No | De intervalo, de razón
 \(\text{RIC} = Q_3 - Q_1\) | Unidades originales | Basada en rangos (\(50\%\) central) | Sí | De intervalo, de razón
-\(\text{DAM}\) | Unidades originales | Sí | Moderada | De intervalo, de razón
+\(\text{DAM}\) | Unidades originales | Sí | No (menos sensible que \(s\)) | De intervalo, de razón
 Varianza (\(s^2, \sigma^2\)) | Unidades al cuadrado | Sí | No | De intervalo, de razón
 Desviación estándar (\(s, \sigma\)) | Unidades originales | Sí | No | De intervalo, de razón
 \(\text{CV} = s / \bar{x}\) | Adimensional (\(\%\)) | Sí | No | Solo razón estrictamente positiva
@@ -227,6 +239,9 @@ Un analista desea comparar la variabilidad relativa de tres conjuntos de datos u
 (C) Los tres coeficientes de variación son válidos porque las tres medias son positivas.
 (D) El \(\text{CV}\) no puede comparar el Conjunto I y el Conjunto II porque los milímetros y los litros son unidades distintas.
 (E) El \(\text{CV}\) es válido para el Conjunto I (\(15\%\)) y el Conjunto II (\(10\%\)), lo que muestra que la precipitación tiene mayor variabilidad relativa que el consumo de agua, mientras que el \(\text{CV}\) es inválido para el Conjunto III porque la escala Celsius es de intervalo con un cero arbitrario.
+[WHY]
+La precipitación y el consumo de agua tienen ceros verdaderos, así que sus coeficientes tienen sentido: \(\frac{12}{80} = 15\%\) y \(\frac{30}{300} = 10\%\). Las unidades se cancelan, así que se pueden comparar milímetros y litros. Los datos en Celsius dan \(\frac{3}{15} = 20\%\), que parece el mayor, pero en Fahrenheit los mismos días darían \(\frac{5.4}{59} \approx 9\%\). No basta con una media positiva: [REF: coeff-variation | la escala] necesita un cero verdadero.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -238,6 +253,9 @@ Una muestra de \(n = 9\) mediciones tiene media \(\bar{x} = 24\) y varianza mues
 (C) \(16.0\)
 (D) \(3.8\)
 (E) \(4.5\)
+[WHY]
+La suma original de desviaciones al cuadrado es \((9 - 1)(18) = 144\). Un nuevo valor igual a la media deja la media en \(24\) y añade una desviación de \(0\), así que la suma sigue siendo \(144\). Ahora \(n - 1 = 9\), así que \(s^2 = \frac{144}{9} = 16\) y \(s = 4\). Resulta tentador decir que nada cambia porque el nuevo valor no tiene desviación, pero el mismo total se reparte ahora entre más grados de libertad.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -249,6 +267,9 @@ Una distribución de frecuencias agrupadas de \(n = 20\) mediciones tiene tres c
 (C) \(7.25\)
 (D) \(1000 / 19 \approx 52.63\)
 (E) \(25.0\)
+[WHY]
+Las marcas de clase son \(5\), \(15\) y \(25\), y por simetría la media es \(15\). Las desviaciones al cuadrado, ponderadas por la frecuencia, son \(5(10^2) + 10(0^2) + 5(10^2) = 1000\). Divide entre \(n - 1 = 19\) para obtener \(\frac{1000}{19} \approx 52.63\). El valor \(50\) divide entre \(20\), lo que sería correcto solo si las \(20\) mediciones fueran toda la población.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -260,4 +281,7 @@ Para una muestra de \(n = 6\) observaciones \(x_1, \dots, x_6\) con media \(\bar
 (C) \(52\)
 (D) \(16\)
 (E) No puede determinarse sin conocer las observaciones individuales \(x_1, \dots, x_6\).
+[WHY]
+Mover el centro de \(\bar{x}\) a \(c\) añade \(n(\bar{x} - c)^2\) a la suma de cuadrados. Aquí eso es \(6(10 - 12)^2 = 24\), así que la suma es \(40 + 24 = 64\). El valor \(44\) suma \((10 - 12)^2 = 4\) una sola vez, pero el desplazamiento afecta a cada una de las seis observaciones. No hacen falta los valores individuales, porque los términos cruzados se cancelan cuando las desviaciones respecto a la media suman cero.
+[/WHY]
 [/BONUS]

@@ -1,6 +1,6 @@
 === SECTION 1: Cuantiles, percentiles y convenciones en muestras discretas ===
 
-La mediana divide un conjunto de datos ordenado en dos mitades: el \(50\%\) de las observaciones se sitúa en ella o por debajo, y el \(50\%\) en ella o por encima. Con frecuencia queremos puntos de referencia de posición más finos: ¿dónde termina el \(25\%\) inferior?, ¿dónde comienza el \(10\%\) superior? y ¿qué amplitud tiene la mitad central de los datos? Responder estas preguntas generaliza la mediana hacia los \(p\)-cuantiles y percentiles.
+La mediana divide los datos ordenados en dos mitades. Con frecuencia queremos otros puntos de corte: dónde termina el \(25\%\) inferior, dónde comienza el \(10\%\) superior o qué amplitud tiene la mitad central. Los cuantiles extienden la idea de la mediana a cualquier proporción \(p\).
 
 [CALLOUT]
 id: quantile-definition
@@ -22,9 +22,9 @@ El resumen de cinco números de un conjunto de datos es \((\min, Q_1, Q_2, Q_3, 
 el cual mide la dispersión del \(50\%\) central de las observaciones.
 [/CALLOUT]
 
-En una ojiva continua obtenida a partir de una tabla de frecuencias agrupadas, hallar un \(p\)-cuantil es una lectura inversa exacta: ubica \(p\) en el eje vertical de proporciones acumuladas, traza una horizontal hasta la curva de la ojiva y lee hacia abajo sobre el eje horizontal de los datos. Sin embargo, para una lista finita de \(n\) números ordenados \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), los saltos discretos entre observaciones hacen que exista más de una forma razonable de asignar una proporción \(p\) a un índice. Conocer las convenciones principales evita confusiones cuando dos libros de texto o programas estadísticos reportan cuartiles ligeramente distintos para un conjunto pequeño de datos:
+En una ojiva, hallar un \(p\)-cuantil es una lectura inversa: parte de la altura \(p\), avanza en horizontal hasta la curva y baja hasta el eje de los datos. Una lista finita \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\) se presta menos, porque tiene saltos, y hay más de una forma razonable de convertir una proporción \(p\) en una posición. Por eso dos libros o dos programas pueden dar cuartiles ligeramente distintos para el mismo conjunto pequeño. Estas son las convenciones principales:
 - Método del rango más cercano: toma la observación en el índice \(k = \lceil n p \rceil\) (el menor entero \(\ge n p\)). Para \(n = 8\) y \(p = 0.25\), \(k = \lceil 2 \rceil = 2\), lo que da \(x_{(2)}\).
-- Mediana de mitades (bisagras de Tukey / mediana exclusiva): halla la mediana \(Q_2\), divide los datos ordenados en una mitad inferior estrictamente por debajo de la posición de la mediana y una mitad superior estrictamente por encima (excluyendo la observación central única cuando \(n\) es impar), y toma las medianas de esas dos mitades como \(Q_1\) y \(Q_3\).
+- Mediana de mitades: halla la mediana \(Q_2\), divide los datos ordenados en las observaciones anteriores a la posición de la mediana y las posteriores (dejando fuera la observación central cuando \(n\) es impar), y toma las medianas de esas dos mitades como \(Q_1\) y \(Q_3\). (Las bisagras de Tukey son una variante que conserva la observación central en ambas mitades cuando \(n\) es impar.)
 - Métodos de interpolación lineal: calcula un rango continuo \(r\) e interpola entre los estadísticos de orden adyacentes \(x_{(\lfloor r \rfloor)}\) y \(x_{(\lceil r \rceil)}\). Dos fórmulas de rango ampliamente utilizadas son \(r = (n + 1)p\) (usada por muchos textos introductorios) y \(r = 1 + (n - 1)p\) (predeterminada en R y Excel).
 
 Compara estas reglas en \(n = 8\) puntajes ordenados: \(10, 14, 18, 22, 26, 30, 34, 38\) para \(p = 0.25\):
@@ -33,7 +33,7 @@ Compara estas reglas en \(n = 8\) puntajes ordenados: \(10, 14, 18, 22, 26, 30, 
 - Interpolación lineal con \(r = (n + 1)p\): \(r = 9(0.25) = 2.25 \implies x_{(2)} + 0.25(x_{(3)} - x_{(2)}) = 14 + 0.25(4) = 15\).
 - Interpolación lineal con \(r = 1 + (n - 1)p\): \(r = 1 + 7(0.25) = 2.75 \implies 14 + 0.75(4) = 17\).
 
-Las cuatro convenciones convergen conforme \(n\) crece, y para tamaños muestrales de la forma \(n = 4m + 3\) (como \(n = 7, 11, 15\)), el rango más cercano, la mediana de mitades y \(r = (n + 1)p\) coinciden todos en la misma observación exacta. A lo largo de nuestros cálculos usaremos la regla de mediana de mitades para los cuartiles e indicaremos explícitamente la regla de interpolación cada vez que se calcule un \(p\)-cuantil general.
+Las cuatro respuestas, \(14\), \(16\), \(15\) y \(17\), están entre el segundo y el tercer puntaje, y con más datos esa brecha se reduce, así que las convenciones coinciden cada vez más. Para tamaños \(n = 4m + 3\) (como \(n = 7, 11, 15\)), el rango más cercano, la mediana de mitades y \(r = (n + 1)p\) dan exactamente los mismos cuartiles. En esta lección usamos la mediana de mitades para los cuartiles e indicamos la regla de interpolación cada vez que calculamos otro cuantil.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -48,11 +48,14 @@ Usando la fórmula de interpolación lineal \(r = (n + 1)p\), ¿cuál es el perc
 (C) \(18.6\)
 (D) \(19.0\)
 (E) \(19.4\)
+[WHY]
+La posición es \(r = (10 + 1)(0.30) = 3.3\), así que ve a la tercera observación, \(18\), y avanza \(0.3\) del camino hacia la cuarta, \(20\): \(18 + 0.3(2) = 18.6\). El valor \(19.4\) sale de la otra regla común, \(r = 1 + (n - 1)p = 3.7\). Ambas son convenciones aceptadas, y por eso la pregunta indica cuál usar.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Cercas de Tukey para valores atípicos y diagramas de caja modificados ===
 
-Debido a que \(Q_1\) y \(Q_3\) dependen únicamente de las posiciones centrales de rango y no de las magnitudes extremas, [REF: quantile-definition | el rango intercuartílico \(\text{RIC} = Q_3 - Q_1\)] es una medida resistente de dispersión: cambiar la única observación más grande de un conjunto de datos de \(40\) a \(4{,}000\) deja \(Q_1\), \(Q_3\) y \(\text{RIC}\) completamente inalterados. John Tukey construyó una regla estándar y resistente para señalar observaciones inusualmente distantes directamente a partir de \(Q_1\), \(Q_3\) y \(\text{RIC}\).
+\(Q_1\) y \(Q_3\) dependen de posiciones cercanas al centro de los datos, no de lo extremos que sean los valores de los bordes. Por eso [REF: quantile-definition | el rango intercuartílico \(\text{RIC} = Q_3 - Q_1\)] es una medida resistente de dispersión: cambia la observación mayor de \(40\) a \(4{,}000\) y el \(\text{RIC}\) sigue igual. John Tukey usó esto para construir una regla que señala las observaciones inusualmente alejadas. Como la vara de medir es resistente, un valor extremo no puede ocultarse estirándola.
 
 [CALLOUT]
 id: tukey-fences
@@ -119,7 +122,7 @@ point: 45, 1.0 | label: \(45\) | color: #f59e0b
 point: 62, 1.0 | label: \(62\) | color: #ef4444
 [/GRAPH]
 
-Una advertencia crucial sobre los valores atípicos señalados: la regla \(1.5 \cdot \text{RIC}\) de Tukey es una señal de alerta, no una orden de eliminación automática. Si la investigación muestra que \(62\) minutos fue un error de digitación (por ejemplo, \(26\) tecleado al revés), corríjalo o documenta su retiro. Si \(62\) minutos fue una entrega real retrasada por el cierre de un puente, eliminarla oculta un riesgo operativo genuino. Investiga siempre la causa contextual de todo punto señalado y, ante la duda, reporta los análisis con y sin la observación extrema.
+Un punto señalado es una razón para mirar, no una razón para eliminar. Si resulta que \(62\) es un error de digitación de \(26\), corrígelo y documenta el cambio. Si fue una entrega real retrasada por el cierre de un puente, eliminarla oculta algo que puede volver a ocurrir. Cuando la causa no esté clara, reporta el análisis con el punto y sin él.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -130,11 +133,14 @@ Un conjunto de datos de \(n = 30\) tiempos de realización en laboratorio tiene 
 (C) El bigote superior termina en \(74\); \(82\) y \(95\) son valores atípicos leves y \(130\) es un valor atípico extremo.
 (D) El bigote superior termina en \(82\); tanto \(95\) como \(130\) son valores atípicos leves.
 (E) El bigote superior termina en \(95\); solo \(130\) es un valor atípico extremo.
+[WHY]
+El \(\text{RIC}\) es \(60 - 40 = 20\), así que la cerca interior superior es \(60 + 1.5(20) = 90\) y la exterior es \(60 + 3(20) = 120\). La mayor observación que no pasa de \(90\) es \(82\), así que el bigote termina allí. Luego \(95\) queda entre las cercas (leve) y \(130\) queda más allá de \(120\) (extremo). Terminar el bigote en \(90\) resulta tentador, pero ninguna observación vale \(90\), y [REF: modified-boxplot-rule | un bigote se detiene en una observación real].
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Comparación de grupos con diagramas de caja paralelos y lo que ocultan ===
 
-Un histograma sobresale al mostrar la forma detallada de una distribución, pero superponer cuatro o cinco histogramas en los mismos ejes se convierte rápidamente en una maraña ilegible. Como un diagrama de caja comprime cada grupo en una sola franja delgada, colocar diagramas de caja paralelos sobre una escala numérica compartida facilita comparar múltiples grupos en cuatro dimensiones:
+Un histograma muestra en detalle la forma de una distribución, pero cuatro o cinco sobre los mismos ejes son difíciles de leer. Un diagrama de caja reduce cada grupo a una franja delgada, así que varios pueden colocarse en paralelo sobre una escala común y compararse de cuatro maneras:
 1. Centro: compara las líneas de mediana \(Q_2\) entre los grupos.
 2. Dispersión: compara los anchos de las cajas (\(\text{RIC}\)) para la variabilidad típica y el recorrido total de bigote a bigote para la variabilidad global.
 3. Asimetría: dentro de la caja, si \(Q_3 - Q_2 > Q_2 - Q_1\) y el bigote superior es más largo que el inferior (con valores atípicos altos), la distribución es asimétrica a la derecha; la imagen especular indica asimetría a la izquierda.
@@ -147,9 +153,9 @@ Sección vespertina | 42 | 64 | 68 | 84 | 98 | 20 | Caja asimétrica a la derech
 Sección nocturna | 66 | 76 | 80 | 84 | 90 | 8 | Mediana más alta, puntajes más consistentes y compactos
 [/TABLE]
 
-Sin embargo, esta compresión conlleva un punto ciego fundamental. Un diagrama de caja conserva únicamente cinco números (más las coordenadas de los valores atípicos), descartando todo lo que ocurre dentro de cada cuarto del \(25\%\). En consecuencia, dos distribuciones radicalmente distintas —una curva acampanada simétrica y suave frente a una distribución marcadamente bimodal con un amplio valle vacío justo alrededor de la mediana— pueden compartir exactamente el mismo resumen de cinco números y producir diagramas de caja idénticos.
+El precio de esa compresión es lo que se descarta. Un diagrama de caja conserva cinco números, más los valores atípicos, y nada sobre cómo se distribuyen las observaciones dentro de cada cuarto. Así, una distribución acampanada y suave y otra con dos montículos separados y un valle en la mediana pueden tener los mismos cinco números y producir el mismo diagrama de caja.
 
-Observa el gráfico siguiente. Ambas curvas abarcan aproximadamente \([0, 10]\), comparten exactamente la misma mediana \(Q_2 = 5\) y tienen cuartiles casi idénticos \(Q_1 \approx 3.1\) y \(Q_3 \approx 6.9\). Un diagrama de caja declararía estas dos distribuciones prácticamente indistinguibles, ocultando por completo la profunda división bimodal de la curva naranja.
+El gráfico siguiente muestra una pareja así. Ambas curvas están en \([0, 10]\) y tienen los mismos cuartiles, \(Q_1 \approx 3.4\), \(Q_2 = 5\) y \(Q_3 \approx 6.6\): cada línea de trazos separa la misma área bajo ambas curvas. Sus cajas serían idénticas, aunque una curva tiene su pico en \(5\) y la otra casi nada allí.
 
 [GRAPH]
 type: function2d
@@ -158,14 +164,14 @@ xlabel: \(x\)
 ylabel: Densidad
 xrange: 0, 10
 yrange: 0, 0.35
-trace: 0.16 * exp(-0.5 * ((x - 5) / 2.5)^2) | label: Unimodal simétrica | color: #3b82f6
-trace: 0.25 * exp(-0.5 * ((x - 2.9) / 0.75)^2) + 0.25 * exp(-0.5 * ((x - 7.1) / 0.75)^2) | label: Bimodal con valle central | color: #f59e0b
-segment: 3.1, 0, 3.1, 0.30 | label: \(Q_1\) | dashed: true
-segment: 5.0, 0, 5.0, 0.30 | label: \(Q_2\) | dashed: true
-segment: 6.9, 0, 6.9, 0.30 | label: \(Q_3\) | dashed: true
+trace: 0.167 * exp(-0.5 * ((x - 5) / 2.5)^2) | label: Unimodal simétrica | color: #3b82f6
+trace: 0.3325 * exp(-0.5 * ((x - 3.4) / 0.6)^2) + 0.3325 * exp(-0.5 * ((x - 6.6) / 0.6)^2) | label: Bimodal con valle central | color: #f59e0b
+segment: 3.4, 0, 3.4, 0.33 | label: \(Q_1\) | dashed: true
+segment: 5.0, 0, 5.0, 0.33 | label: \(Q_2\) | dashed: true
+segment: 6.6, 0, 6.6, 0.33 | label: \(Q_3\) | dashed: true
 [/GRAPH]
 
-Por esta razón, trata los diagramas de caja y los histogramas (o diagramas de puntos) como herramientas complementarias: utiliza diagramas de caja paralelos para comparar rápidamente centros, dispersiones y valores atípicos entre muchos grupos, y acompáñalos con histogramas o diagramas de puntos siempre que la modalidad, los conglomerados o las brechas internas puedan importar.
+Por eso conviene usar juntos los dos tipos de gráfico. Los diagramas de caja paralelos comparan de un vistazo centros, dispersiones y valores atípicos entre muchos grupos, y un histograma o un diagrama de puntos muestra si alguno de esos grupos tiene conglomerados o brechas.
 
 [QUESTION 3]
 [ANSWER: A]
@@ -176,6 +182,9 @@ Al comparar dos grupos mediante diagramas de caja modificados paralelos, el Grup
 (C) El Grupo 2 es fuertemente asimétrico a la derecha porque su mediana \(34\) es mayor que la mediana \(30\) del Grupo 1.
 (D) El Grupo 1 tiene un centro típico más alto que el Grupo 2 porque su máximo \(90\) tira del centro hacia arriba.
 (E) Más del \(50\%\) de las observaciones del Grupo 1 superan la mediana \(34\) del Grupo 2.
+[WHY]
+Lee cada número en los resúmenes. Los \(\text{RIC}\) son \(36 - 24 = 12\) y \(48 - 20 = 28\), los rangos son \(90 - 10 = 80\) y \(55 - 15 = 40\), y las medianas son \(30\) y \(34\). Un valor atípico en \(90\) estira el rango del Grupo 1, pero no toca su \(\text{RIC}\) ni su mediana, así que no aumenta la dispersión central ni el centro. La mitad del Grupo 1 está en \(30\) o por debajo, así que menos de la mitad puede superar \(34\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -187,6 +196,9 @@ Dos conjuntos de datos de \(n = 200\) puntajes de examen producen diagramas de c
 (C) La fracción de observaciones entre \(60\) y \(90\).
 (D) Si los puntajes forman un único montículo acampanado centrado en \(75\) o dos conglomerados separados alrededor de \(60\) y \(90\) con una brecha vacía en \(75\).
 (E) Si algún puntaje supera la cerca interior superior de Tukey igual a \(135\).
+[WHY]
+Diagramas idénticos significan cuartiles idénticos, así que la mediana, el \(\text{RIC}\) y la parte entre \(60\) y \(90\) (cerca de la mitad) no pueden diferir mucho. Lo que un diagrama de caja deja fuera es cómo se distribuyen los puntajes dentro de cada cuarto. Un montículo en \(75\) y dos conglomerados con una brecha allí pueden dar la misma caja. Un puntaje mayor que \(135\) es imposible, porque ambos bigotes superiores terminan en \(100\) y no hay valores atípicos dibujados.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -198,6 +210,9 @@ Al analizar tiempos de espera en la sala de urgencias de un hospital, la regla \
 (C) Recalcular las cercas usando \(3 \cdot \text{RIC}\) y eliminar solo los valores fuera de la cerca exterior.
 (D) Conservar los registros únicamente si al retirarlos la media aritmética permanece igual.
 (E) Investigar los registros clínicos y operativos de esas tres visitas para distinguir errores de captura de eventos genuinos de alta demora antes de decidir cómo reportarlos.
+[WHY]
+La regla solo dice que esas esperas están lejos de la mitad central de los datos. No puede decir por qué. Una espera de más de \(6\) horas podría ser un error de digitación o una noche realmente saturada, y cada caso pide lo contrario, así que primero van los registros. Eliminar de inmediato toma una regla de distancia como prueba de error. Pasar a las cercas de \(3 \cdot \text{RIC}\) solo cambia qué puntos se eliminan sin motivo.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -209,17 +224,23 @@ Un conjunto de datos ordenado de \(n = 11\) observaciones tiene \(Q_1 = 20\) y \
 (C) \(69\)
 (D) \(50\)
 (E) \(70\)
+[WHY]
+Aquí \(\text{RIC} = 32 - 20 = 12\), así que la cerca exterior superior es \(32 + 3(12) = 68\). Un valor atípico extremo debe estar [REF: tukey-fences.3 | estrictamente fuera] de esa cerca, así que \(68\) no cuenta y el menor entero es \(69\). El valor \(51\) apenas pasa la cerca interior, \(32 + 1.5(12) = 50\), lo que lo hace un valor atípico leve.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
 [ANSWER: A]
-En un conjunto de datos de \(n = 100\) observaciones distintas, cada observación estrictamente mayor que \(Q_3\) se incrementa en \(10\) unidades, mientras que todas las observaciones menores o iguales a \(Q_3\) permanecen sin cambio. ¿Cómo cambian \(Q_1\), \(Q_2\), \(Q_3\) y \(\text{RIC}\)?
+En un conjunto de datos de \(n = 99\) observaciones distintas, cada observación estrictamente mayor que \(Q_3\) se incrementa en \(10\) unidades, mientras que todas las observaciones menores o iguales a \(Q_3\) permanecen sin cambio. ¿Cómo cambian \(Q_1\), \(Q_2\), \(Q_3\) y \(\text{RIC}\)?
 
 (A) \(Q_1\), \(Q_2\), \(Q_3\) y \(\text{RIC}\) permanecen todos completamente sin cambio.
 (B) Tanto \(Q_3\) como \(\text{RIC}\) aumentan en \(10\), mientras que \(Q_1\) y \(Q_2\) permanecen sin cambio.
 (C) \(Q_2\) aumenta en \(2.5\), \(Q_3\) aumenta en \(10\) y \(Q_1\) permanece sin cambio.
 (D) Únicamente \(\text{RIC}\) aumenta porque la cola superior se ensancha.
 (E) \(Q_3\) aumenta en \(10\), mientras que \(Q_1\), \(Q_2\) y \(\text{RIC}\) permanecen sin cambio.
+[WHY]
+Con \(n = 99\), la mediana es \(x_{(50)}\) y la mitad superior va de \(x_{(51)}\) a \(x_{(99)}\), así que \(Q_3\) es su valor central, \(x_{(75)}\). Solo aumentan \(x_{(76)}, \dots, x_{(99)}\). Ya estaban por encima de \(Q_3\) y siguen allí, así que el orden no cambia y los tres cuartiles conservan sus valores. La cola superior sí se aleja, pero el \(\text{RIC}\) mide la distancia entre \(Q_1\) y \(Q_3\), no la longitud de la cola.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -231,4 +252,7 @@ La ojiva de frecuencias relativas acumuladas de un conjunto grande de datos agru
 (C) \(\text{RIC} \approx 24\), \(\text{CIS} \approx 92\), asimétrica a la derecha
 (D) \(\text{RIC} \approx 36\), \(\text{CIS} \approx 110\), asimétrica a la izquierda
 (E) \(\text{RIC} \approx 12\), \(\text{CIS} \approx 74\), simétrica
+[WHY]
+Los puntos dan \(Q_1 = 20\), \(Q_2 = 32\) y \(Q_3 = 56\), así que \(\text{RIC} = 36\) y la cerca interior superior es \(56 + 1.5(36) = 110\). La mitad superior de la caja, \(56 - 32 = 24\), es el doble de la inferior, \(32 - 20 = 12\), así que los datos se estiran hacia valores grandes: asimétrica a la derecha. El valor \(92\) sale de sumar a \(Q_3\) un solo \(\text{RIC}\) en lugar de \(1.5\).
+[/WHY]
 [/BONUS]

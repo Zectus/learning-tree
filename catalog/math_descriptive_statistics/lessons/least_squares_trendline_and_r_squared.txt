@@ -1,6 +1,6 @@
 === SECTION 1: Fitting a descriptive line by least squares ===
 
-Pearson's correlation \(r\) tells us how tightly a scatterplot hugs a straight line, but it does not give us the equation of that line or let us predict a response \(y\) from an explanatory value \(x\). Given \(n \ge 2\) paired observations \((x_1, y_1), \dots, (x_n, y_n)\) (with \(s_x > 0\)), we seek a descriptive linear trendline
+Pearson's \(r\) says how closely a scatterplot follows a straight line, but not which line. To predict a response \(y\) from a value \(x\) we need its equation. Given \(n \ge 2\) pairs \((x_1, y_1), \dots, (x_n, y_n)\) with \(s_x > 0\), we look for a trendline
 \[
 \hat{y} = b_0 + b_1 x,
 \]
@@ -8,13 +8,13 @@ where \(b_0\) is the vertical intercept, \(b_1\) is the slope, and \(\hat{y}_i =
 \[
 e_i = y_i - \hat{y}_i = y_i - (b_0 + b_1 x_i).
 \]
-Notice the sign convention: \(e_i > 0\) when the observed point sits above the line, and \(e_i < 0\) when it sits below the line.
+A residual is positive when the point is above the line and negative when it is below.
 
-How should we choose \(b_0\) and \(b_1\) so the line fits the point cloud best? Simply minimizing \(\sum e_i\) fails because huge positive and negative residuals cancel out. Instead, the ordinary least-squares (OLS) criterion chooses \((b_0, b_1)\) to minimize the sum of squared vertical residuals (sum of squared errors):
+Which line is best? Making \(\sum e_i\) small does not work, because large positive and negative residuals cancel. The ordinary least-squares (OLS) criterion squares the residuals first, and chooses \(b_0\) and \(b_1\) to make the sum of squares as small as possible:
 \[
 \text{SSE}(b_0, b_1) = \sum_{i=1}^n e_i^2 = \sum_{i=1}^n (y_i - b_0 - b_1 x_i)^2.
 \]
-We can find the unique minimizing pair \((b_0, b_1)\) completely algebraically—without calculus—by completing the square twice. First rewrite each residual by adding and subtracting \(\bar{y}\) and \(b_1 \bar{x}\), and set \(c = \bar{y} - b_0 - b_1 \bar{x}\):
+We can find the minimum without calculus, by completing the square twice. First add and subtract \(\bar{y}\) and \(b_1 \bar{x}\) in each residual, and call the constant part \(c = \bar{y} - b_0 - b_1 \bar{x}\):
 \[
 y_i - b_0 - b_1 x_i = \big[(y_i - \bar{y}) - b_1(x_i - \bar{x})\big] + c.
 \]
@@ -104,6 +104,9 @@ Across \(n = 40\) apartments, floor area \(x\) (in \(\text{m}^2\)) has \(\bar{x}
 (C) \(\hat{y} = 1520 + 4 x\) and \(e = +60\)
 (D) \(\hat{y} = 680 + 16 x\) and \(e = -100\)
 (E) \(\hat{y} = 400 + 20 x\) and \(e = -100\)
+[WHY]
+The slope is \(b_1 = 0.80 \times \frac{300}{15} = 16\) and the intercept is \(b_0 = 1800 - 16(70) = 680\). For \(80\text{ m}^2\) the line predicts \(680 + 16(80) = 1960\), so the residual is \(1900 - 1960 = -60\). A residual is observed minus predicted, and reversing the order gives \(+60\). This apartment rents for less than the line predicts, so its residual must be negative.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Standardized form, regression toward the mean, and non-invertibility ===
@@ -112,11 +115,11 @@ Substitute \(b_0 = \bar{y} - b_1 \bar{x}\) and \(b_1 = r(s_y / s_x)\) into \(\ha
 \[
 \frac{\hat{y} - \bar{y}}{s_y} = r \left(\frac{x - \bar{x}}{s_x}\right), \qquad \text{or simply} \qquad z_{\hat{y}} = r\, z_x.
 \]
-This remarkably compact standardized equation explains two phenomena that frequently surprise newcomers.
+This short equation explains two facts that often surprise people.
 
-First, regression toward the mean: whenever \(|r| < 1\), multiplying \(z_x\) by \(r\) shrinks the magnitude toward zero. If \(r = 0.50\) between parents' heights \(x\) and adult children's heights \(y\), a parent who is \(z_x = +2.0\) standard deviations taller than average has a predicted child height only \(z_{\hat{y}} = 0.50(2.0) = +1.0\) standard deviation above average—closer to the mean in standardized units. This is a purely mathematical property of imperfect linear correlation (\(|r| < 1\)), not a biological force pushing heights toward homogeneity.
+The first is regression toward the mean. When \(|r| < 1\), multiplying \(z_x\) by \(r\) brings it closer to \(0\). Suppose \(r = 0.50\) between the heights of parents \(x\) and of their adult children \(y\). A parent \(2.0\) standard deviations above average has a predicted child height of only \(0.50(2.0) = 1.0\) standard deviation above average. No biological force is pulling heights together. The prediction is less extreme simply because the relationship is not perfect.
 
-Second, switching the roles of \(x\) and \(y\) produces a different line. Regressing \(y\) on \(x\) minimizes vertical squared residuals and gives \(z_{\hat{y}} = r\, z_x\) (slope \(r\) in standardized coordinates). Regressing \(x\) on \(y\) minimizes horizontal squared residuals and gives \(z_{\hat{x}} = r\, z_y\), which rearranges to \(z_y = (1 / r)\, z_{\hat{x}}\) (slope \(1 / r\) in standardized coordinates). Because \(r \ne 1 / r\) whenever \(0 < |r| < 1\), you must never algebraically solve \(\hat{y} = b_0 + b_1 x\) backward for \(x\) to predict \(x\) from \(y\)—always refit \(x\) on \(y\) using \(b_{x|y} = r (s_x / s_y)\).
+The second is that predicting \(x\) from \(y\) needs a different line. Regressing \(y\) on \(x\) minimizes vertical residuals and gives \(z_{\hat{y}} = r z_x\), with slope \(r\) in standardized coordinates. Regressing \(x\) on \(y\) minimizes horizontal residuals and gives \(z_{\hat{x}} = r z_y\). Drawn on the same axes, that second line has slope \(1/r\), which is steeper whenever \(0 < |r| < 1\). So do not solve \(\hat{y} = b_0 + b_1 x\) for \(x\) to predict backward. Fit a new line, with slope \(b_{x|y} = r (s_x / s_y)\).
 
 [QUESTION 2]
 [ANSWER: D]
@@ -127,11 +130,14 @@ In a course, midterm scores \(x\) have \(\bar{x} = 75, s_x = 10\), final exam sc
 (C) \(\hat{y} = 92.0\); inverting fails because it ignores \(\bar{x}\).
 (D) \(\hat{y} = 89.6\); inverting minimizes vertical \(y\)-errors rather than horizontal \(x\)-errors, producing standardized slope \(1 / r = 5 / 3\) instead of \(r = 0.60\) and predicting away from the mean rather than toward it.
 (E) \(\hat{y} = 84.8\); inverting reverses the sign of \(r\).
+[WHY]
+The student is \(\frac{95 - 75}{10} = 2\) standard deviations above the midterm mean, so the prediction is \(0.60(2) = 1.2\) above the final mean: \(80 + 1.2(8) = 89.6\). The value \(96.0\) keeps the full \(2\) standard deviations, as if \(r\) were \(1\). Solving that line for \(x\) keeps the vertical errors it was built from. Predicting a midterm score needs small errors in \(x\), which means a new regression.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Variance decomposition, \(R^2\), residual plots, and extrapolation ===
 
-How well does the OLS line capture the overall variability in \(y\)? Split every observation's total deviation from \(\bar{y}\) into two pieces—the part captured by the fitted line plus the leftover residual:
+How much of the variation in \(y\) does the line account for? Split each deviation from \(\bar{y}\) into the part the line explains and the part left over:
 \[
 y_i - \bar{y} = (\hat{y}_i - \bar{y}) + (y_i - \hat{y}_i) = (\hat{y}_i - \bar{y}) + e_i.
 \]
@@ -168,13 +174,13 @@ R^2 = \frac{\text{SSR}}{\text{SST}} = 1 - \frac{\text{SSE}}{\text{SST}} = r^2 \i
 
 Check [REF: r-squared-decomp | this identity] on our Section 1 revenue example: \(\text{SST} = \sum (y_i - 14)^2 = 25 + 9 + 4 + 9 + 49 = 96\), \(\text{SSR} = \sum (\hat{y}_i - 14)^2 = 36 + 9 + 0 + 9 + 36 = 90\), and \(\text{SSE} = 6\). Indeed \(90 + 6 = 96\), and \(R^2 = 90 / 96 = 15 / 16 = 0.9375\) (\(93.75\%\) of the variation in weekly revenue is captured by the linear trendline), with \(r = +\sqrt{15/16} \approx +0.9682\). Remember that because \(R^2 = r^2\) erases the sign, you must check the sign of \(b_1\) to recover the sign of \(r\).
 
-Even a high \(R^2\) (like \(0.92\)) does not prove a straight line is the right summary. Always plot the residuals \(e_i\) against \(x_i\) (or \(\hat{y}_i\)) around the horizontal line \(e = 0\). Magnifying the vertical errors exposes four critical pathologies immediately:
+A high \(R^2\), even \(0.92\), does not prove that a straight line is the right description. To check, plot the residuals \(e_i\) against \(x_i\) (or \(\hat{y}_i\)) and compare them with the line \(e = 0\). Look for these patterns:
 - Patternless horizontal band around \(0\): supports a linear descriptive trend with roughly uniform spread.
 - Systematic curvature (U-shape or downward arch): signals a curved nonlinear trend—fitting a straight line misses the real form (and points toward re-expression in the next lesson).
 - Funnel or fan shape (residuals widening or narrowing across \(x\)): signals non-constant vertical spread.
 - Outliers, high-leverage points, and influential points: a vertical outlier has a large \(|e_i|\) near the middle of \(x\) (inflating \(\text{SSE}\) without much power to tilt the slope); a high-leverage point has an extreme \(x_i\) far from \(\bar{x}\); an influential point substantially shifts \(b_1\) or \(b_0\) when removed (typically combining high leverage with a departure from the rest of the line).
 
-The residual plot below shows what happens when a straight line is fitted to a smoothly curved quadratic trend: even though the raw scatterplot might show a high \(R^2\), the residual plot reveals an unmistakable U-shaped curve across \(e = 0\).
+The residual plot below comes from fitting a line to a gently curved quadratic trend. The original scatterplot can look almost straight and have a high \(R^2\), but the residuals form a clear U.
 
 [GRAPH]
 type: function2d
@@ -197,7 +203,7 @@ segment: 4, 0, 4, -0.6 | dashed: true | color: #1d4ed8
 segment: 5, 0, 5, 1.2 | dashed: true | color: #1d4ed8
 [/GRAPH]
 
-Finally, respect two clear boundaries of descriptive OLS:
+Finally, two limits of a descriptive trendline:
 1. Never extrapolate blindly: the trendline summarizes linear behavior only across the observed \(x\)-range; outside that range, physical or economic curves often bend sharply, making extrapolated \(\hat{y}\) values unreliable or impossible.
 2. Descriptive versus inferential scope: everything here describes the observed dataset alone. Treating \((b_0, b_1)\) as random estimates of population parameters, building confidence intervals for slopes, and running hypothesis tests belong strictly to Statistical Inference.
 
@@ -210,6 +216,9 @@ A descriptive OLS trendline fitted to \(n = 30\) vehicles relates highway fuel e
 (C) \(R^2 = 0.64\) and \(r = -0.80\)
 (D) \(R^2 = 0.80\) and \(r = -0.80\)
 (E) \(R^2 = 0.64\) and \(r = -0.64\)
+[WHY]
+The unexplained fraction is \(\frac{288}{800} = 0.36\), so \(R^2 = 1 - 0.36 = 0.64\). Then \(|r| = \sqrt{0.64} = 0.80\), and the sign comes from the slope, which is negative: \(r = -0.80\). The value \(0.36\) is the part the line does not explain. The pair with \(r = +0.80\) forgets that squaring loses the sign, so it has to be recovered from \(b_1\).
+[/WHY]
 [/QUESTION]
 
 [QUESTION 4]
@@ -221,6 +230,9 @@ An engineer fits a descriptive OLS line relating battery cycle life \(y\) to amb
 (C) Only the extrapolation to \(85^\circ\text{C}\) is flawed; an arch in the residual plot is normal whenever \(R^2 > 0.90\).
 (D) Only the linearity claim is flawed; once a curve is fitted, extrapolation to \(85^\circ\text{C}\) is automatically reliable.
 (E) The OLS line should have been fit without an intercept so that \(\sum e_i > 0\).
+[WHY]
+There are two separate problems. If the trend were linear, the residuals would show no pattern, but here they form an arch, so the relationship bends even though \(R^2\) is high. And the data stop at \(45^\circ\text{C}\), so nothing observed says what happens at \(85^\circ\text{C}\). An arch is not normal at any \(R^2\), and fitting a curve would not fix the extrapolation, because it would still be a guess about temperatures nobody tested.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -232,6 +244,9 @@ An OLS trendline \(\hat{y} = b_0 + b_1 x\) is fitted to \(n = 4\) observations l
 (C) \(e_3 = -1\) and \(e_4 = +2\)
 (D) \(e_3 = +3\) and \(e_4 = -2\)
 (E) \(e_3 = +1\) and \(e_4 = 0\)
+[WHY]
+Use [REF: ols-formulas.3 | the two residual conditions]. From \(\sum e_i = 0\), \(e_3 + e_4 = 1\). From \(\sum x_i e_i = 0\), \(1(2) + 2(-3) + 4e_3 + 5e_4 = 0\), so \(4e_3 + 5e_4 = 4\). Substituting \(e_3 = 1 - e_4\) gives \(4 + e_4 = 4\), so \(e_4 = 0\) and \(e_3 = 1\). All five options add to \(1\), so the first condition alone cannot decide. The pair \(0\) and \(+1\) gives \(5\) instead of \(4\) in the second.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -243,6 +258,9 @@ On a single dataset with \(s_x > 0\) and \(s_y > 0\), the OLS regression of \(y\
 (C) \(+1.00\)
 (D) \(-0.80\)
 (E) Cannot be determined without knowing \(s_x\) and \(s_y\).
+[WHY]
+The slopes are \(b_{y|x} = r\frac{s_y}{s_x}\) and \(b_{x|y} = r\frac{s_x}{s_y}\). Multiplying them cancels the standard deviations: \(r^2 = 1.6 \times 0.4 = 0.64\), so \(r = 0.80\), positive like both slopes. The value \(0.64\) is \(r^2\), with the square root still to take. It seems that \(s_x\) and \(s_y\) are needed, but the product removes them.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -254,4 +272,7 @@ A point cloud spans \(x \in [0, 10]\) with centroid \((\bar{x}, \bar{y}) = (5, 7
 (C) Both P and Q rotate the slope sharply upward.
 (D) Point P sits at \(x = \bar{x}\) and has zero horizontal leverage, so it leaves the slope \(b_1 = 1\) unchanged (shifting only the intercept upward and increasing \(\text{SSE}\)), whereas Point Q combines extreme horizontal leverage with a large negative residual and strongly tilts the slope \(b_1\) downward.
 (E) Point Q increases \(R^2\) to \(1\) while Point P lowers \(R^2\) to \(0\).
+[WHY]
+The slope is \(\frac{S_{xy}}{S_{xx}}\). Point P has \(x = \bar{x}\), so its horizontal deviation is \(0\) and it adds nothing to either sum: the slope stays \(1\), and the line only moves up. Point Q is \(20\) units from \(\bar{x}\) and far below the line, which predicts \(27\) there while Q has \(2\), so it pulls the right end down. P looks more dramatic because of its large vertical gap, but tilting a line takes horizontal distance.
+[/WHY]
 [/BONUS]

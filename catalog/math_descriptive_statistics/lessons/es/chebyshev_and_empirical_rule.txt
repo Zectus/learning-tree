@@ -1,8 +1,8 @@
 === SECTION 1: Acotar la concentración sin conocer la forma de la distribución ===
 
-Supongamos que un gerente de logística te da solo dos números para un envío de \(N = 400\) paquetes: el peso medio es \(\mu = 50\text{ kg}\) y la desviación estándar es \(\sigma = 4\text{ kg}\). No dispones de histograma, diagrama de caja ni índice de asimetría: los pesos podrían seguir forma de campana, ser fuertemente asimétricos o dividirse en dos conglomerados distantes. Aun con cero información sobre la forma, ¿pueden ubicarse el \(90\%\) de los paquetes a más de \(2\) desviaciones estándar de la media?
+Un gerente de logística te da dos números sobre un envío de \(N = 400\) paquetes: el peso medio es \(\mu = 50\text{ kg}\) y la desviación estándar es \(\sigma = 4\text{ kg}\). No tienes histograma ni idea de la forma. Los pesos podrían tener forma de campana, ser asimétricos o estar divididos en dos conglomerados. ¿Podría el \(90\%\) de los paquetes estar a más de \(2\) desviaciones estándar de la media?
 
-No. Recuerda cómo se define la varianza: \(\sigma^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \mu)^2\) es la distancia cuadrática promedio respecto a la media. Si demasiadas observaciones estuvieran lejos de \(\mu\), sus grandes desviaciones cuadráticas forzarían a la desviación cuadrática promedio a superar \(\sigma^2\), contradiciendo la desviación estándar dada. Convertir esa observación elemental en una desigualdad exacta produce la desigualdad de Chebyshev.
+No, y la razón está en la definición de varianza: \(\sigma^2 = \frac{1}{N} \sum_{i=1}^N (x_i - \mu)^2\) es la distancia cuadrática promedio a la media. Si el \(90\%\) de los paquetes estuviera a más de \(2\sigma\), cada una de sus distancias al cuadrado superaría \(4\sigma^2\), y el promedio sería mayor que \(0.9 \times 4\sigma^2 = 3.6\sigma^2\). Pero el promedio es \(\sigma^2\). Llevar este argumento a cualquier distancia y cualquier fracción da la desigualdad de Chebyshev.
 
 Sea \(k > 1\) cualquier número real, y divide las \(N\) observaciones \(x_1, \dots, x_N\) (con \(\sigma > 0\)) en dos grupos: las que están a distancia al menos \(k\sigma\) de la media,
 \[
@@ -38,16 +38,16 @@ Para todo conjunto de datos cuantitativo finito \(x_1, \dots, x_N\) con media \(
 (3) Cuando la dispersión se mide con la desviación estándar muestral \(s = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})^2} > 0\), repetir exactamente los mismos pasos con \(\sum_{i=1}^n (x_i - \bar{x})^2 = (n - 1) s^2\) da \(\frac{m}{n} \le \frac{n-1}{n k^2} < \frac{1}{k^2}\), de modo que la cota inferior \(1 - \frac{1}{k^2}\) también se cumple de forma conservadora para \(s\) muestral (y es incluso ligeramente más ajustada: al menos \(1 - \frac{n-1}{n k^2}\) caen estrictamente dentro de \(ks\) de \(\bar{x}\)).
 [/CALLOUT]
 
-Nota por qué [REF: chebyshev-inequality | la desigualdad de Chebyshev] se restringe a \(k > 1\): cuando \(k = 1\), \(1 - 1/1^2 = 0\), lo que simplemente dice que al menos el \(0\%\) de los datos cae dentro de \(1\sigma\) de la media —cierto, porque un conjunto puede colocar todos sus puntos en \(\mu \pm \sigma\) (por ejemplo, \(\{-1, +1\}\) tiene \(\mu = 0\), \(\sigma = 1\) y cero observaciones estrictamente dentro de \((-1, 1)\))—. Para \(k > 1\), en cambio, la cota se vuelve informativa de inmediato:
+¿Por qué pide [REF: chebyshev-inequality | la desigualdad] que \(k > 1\)? En \(k = 1\) solo dice que al menos el \(1 - 1 = 0\%\) de los datos cae estrictamente dentro de \(1\sigma\), lo que no aporta información. No es posible nada mejor, porque un conjunto puede tener todos sus puntos exactamente en \(\mu \pm \sigma\): para \(\{-1, +1\}\), \(\mu = 0\) y \(\sigma = 1\), y ningún punto está dentro de \((-1, 1)\). Para valores mayores de \(k\) la cota se vuelve útil:
 - En \(k = 2\): al menos \(1 - 1/4 = 3/4 = 75\%\) cae estrictamente dentro de \((\mu - 2\sigma, \mu + 2\sigma)\), y a lo sumo \(25\%\) cae en \(2\sigma\) o más allá.
 - En \(k = 3\): al menos \(1 - 1/9 = 8/9 \approx 88.89\%\) cae estrictamente dentro de \((\mu - 3\sigma, \mu + 3\sigma)\), y a lo sumo \(11.11\%\) cae en \(3\sigma\) o más allá.
 - En \(k = 4\): al menos \(1 - 1/16 = 15/16 = 93.75\%\) cae estrictamente dentro de \((\mu - 4\sigma, \mu + 4\sigma)\), y a lo sumo \(6.25\%\) cae en \(4\sigma\) o más allá.
 
-Verifica además si la cota \(1 - 1/k^2\) es artificialmente holgada o realmente alcanzable. Considera el conjunto de \(N = 18\) observaciones con una observación en \(-3\), dieciséis observaciones en \(0\) y una observación en \(+3\). Su media es \(\mu = 0\) y su varianza es \(\sigma^2 = (9 + 0 + 9)/18 = 1\), de modo que \(\sigma = 1\). Para \(k = 3\), exactamente \(m = 2\) observaciones satisfacen \(|x_i - 0| \ge 3\), dando \(m/N = 2/18 = 1/9 = 1/k^2\), y exactamente \(16/18 = 8/9 = 1 - 1/k^2\) caen estrictamente dentro de \((-3, 3)\). Sin supuestos sobre la forma, ninguna cota inferior general más fuerte es matemáticamente posible.
+¿Podría una demostración mejor dar una garantía mayor? No, porque algunos conjuntos alcanzan la cota exactamente. Toma \(N = 18\) observaciones: una en \(-3\), dieciséis en \(0\) y una en \(+3\). La media es \(0\) y la varianza es \((9 + 0 + 9)/18 = 1\), así que \(\sigma = 1\). En \(k = 3\), exactamente \(2\) de las \(18\) observaciones están a distancia \(3\) o más, una fracción de \(2/18 = 1/9 = 1/k^2\), y las otras \(16/18 = 8/9\) están dentro. Sin conocer la forma no se puede prometer nada más fuerte.
 
-Cuídate de una trampa crucial de simetría en [REF: chebyshev-inequality.1 | el inciso (1)]: la cota superior \(1/k^2\) de Chebyshev cubre ambas colas combinadas (\(|x_i - \mu| \ge k\sigma\)), y como la distribución no tiene por qué ser simétrica, no puedes dividir \(1/k^2\) a la mitad para afirmar que a lo sumo \(1/(2k^2)\) cae en una cola particular. Un conjunto asimétrico puede situar casi todas sus observaciones exteriores de un solo lado de la media.
+Una advertencia sobre [REF: chebyshev-inequality.1 | el inciso (1)]: la cota \(1/k^2\) cubre las dos colas juntas. No puedes dividirla a la mitad y decir que a lo sumo \(1/(2k^2)\) está en cada cola, porque nada dice que la distribución sea simétrica. Un conjunto asimétrico puede tener casi todos sus valores lejanos de un solo lado.
 
-Desarrollemos un cálculo concreto. Supón que \(N = 250\) tiempos de espera de atención al cliente (forma desconocida) tienen \(\mu = 14\text{ min}\) y \(\sigma = 3\text{ min}\). ¿Cuál es el número mínimo de llamadas con tiempos de espera estrictamente entre \(8\text{ min}\) y \(20\text{ min}\)? Primero expresa la semiamplitud del intervalo en unidades de desviación estándar: tanto \(8\) como \(20\) se encuentran a \(6\text{ min}\) de \(\mu = 14\), de modo que \(k = 6 / 3 = 2\). Por [REF: chebyshev-inequality.2 | la cota central de Chebyshev], al menos \(1 - 1/2^2 = 0.75\) de las llamadas caen en \((8, 20)\), lo que representa al menos \(0.75 \times 250 = 187.5\) llamadas. Como un conteo de llamadas debe ser un número entero, al menos \(188\) llamadas duraron estrictamente entre \(8\) y \(20\) minutos, y a lo sumo \(250 - 188 = 62\) llamadas duraron \(8\) minutos o menos, o bien \(20\) minutos o más.
+Veamos un cálculo completo. Atención al cliente tiene \(N = 250\) tiempos de espera de forma desconocida, con \(\mu = 14\text{ min}\) y \(\sigma = 3\text{ min}\). ¿Cuántas llamadas, como mínimo, esperaron estrictamente entre \(8\text{ min}\) y \(20\text{ min}\)? Ambos extremos están a \(6\text{ min}\) de la media, así que \(k = 6 / 3 = 2\). Por [REF: chebyshev-inequality.2 | el inciso (2)], al menos \(1 - 1/2^2 = 0.75\) de las llamadas está dentro, y \(0.75 \times 250 = 187.5\). El número de llamadas es entero, así que al menos \(188\) esperaron entre \(8\) y \(20\) minutos, y a lo sumo \(250 - 188 = 62\) no.
 
 [QUESTION 1]
 [ANSWER: C]
@@ -58,6 +58,9 @@ Un almacén registra los pesos de \(N = 400\) tarimas salientes con \(\mu = 50\t
 (C) \(336\)
 (D) \(380\)
 (E) \(64\)
+[WHY]
+Los extremos están a \(10\text{ kg}\) de la media, así que \(k = \frac{10}{4} = 2.5\). Chebyshev garantiza al menos \(1 - \frac{1}{2.5^2} = 1 - 0.16 = 0.84\), y \(0.84 \times 400 = 336\) tarimas. El valor \(300\) usa \(k = 2\), que corresponde al intervalo más estrecho de \(42\) a \(58\text{ kg}\). El valor \(64\) es el máximo que puede quedar fuera. El valor \(380\) es el \(95\%\) de la regla empírica, que exige forma de campana.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -69,11 +72,14 @@ Un conjunto de datos de \(N = 450\) duraciones de entrega tiene \(\mu = 32\text{
 (C) \(112\)
 (D) \(400\)
 (E) \(2\)
+[WHY]
+Tanto \(17\) como \(47\) están a \(15\text{ min}\) de la media, así que \(k = \frac{15}{5} = 3\) y a lo sumo \(\frac{1}{9}\) de las entregas puede estar tan lejos: \(\frac{450}{9} = 50\). El valor \(25\) divide la cota a la mitad, pero \(\frac{1}{k^2}\) ya [REF: chebyshev-inequality.1 | cuenta las dos colas juntas], y la pregunta también. El valor \(400\) es el número mínimo dentro del intervalo.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: La regla empírica para distribuciones en forma de campana ===
 
-La desigualdad de Chebyshev es inquebrantable porque funciona para todo conjunto de datos finito, incluidos picos extraños y asimetrías extremas. Sin embargo, esa universalidad tiene un costo: en conjuntos ordenados, unimodales, simétricos y en forma de campana (como errores de medición, estaturas de adultos de un mismo sexo biológico o dimensiones de manufactura estrechamente controladas), la concentración real alrededor de la media es mucho mayor que la cota en el peor caso de Chebyshev. En esos casos específicos con forma de campana, la regla empírica (también llamada regla \(68\text{–}95\text{–}99.7\)) ofrece aproximaciones mucho más ajustadas.
+La desigualdad de Chebyshev vale para todo conjunto finito, por extraño que sea, y a cambio es cautelosa. Muchos conjuntos reales son unimodales, simétricos y en forma de campana: errores de medición, estaturas de adultos de un mismo sexo, dimensiones de piezas fabricadas. En ellos, las observaciones están mucho más apretadas alrededor de la media de lo que permite el peor caso, y la regla empírica (también llamada regla del \(68\text{–}95\text{–}99.7\)) da aproximaciones mucho más precisas.
 
 [CALLOUT]
 id: empirical-rule
@@ -90,7 +96,7 @@ Cuando la distribución de un conjunto de datos es unimodal, aproximadamente sim
 Como la forma de campana es simétrica respecto a la media, cada banda se divide en dos mitades iguales a la izquierda y a la derecha de \(\bar{x}\) (por ejemplo, alrededor de \(34\%\) en \((\bar{x}, \bar{x} + s)\), alrededor de \(13.5\%\) en \((\bar{x} + s, \bar{x} + 2s)\), alrededor de \(2.35\%\) en \((\bar{x} + 2s, \bar{x} + 3s)\) y alrededor de \(0.15\%\) más allá de \(\bar{x} + 3s\)).
 [/CALLOUT]
 
-Nota la diferencia de estatus entre ambas herramientas. [REF: chebyshev-inequality | La desigualdad de Chebyshev] es una garantía matemática demostrada para todo conjunto finito de datos. [REF: empirical-rule | La regla empírica] es una aproximación empírica y del modelo normal cuyas integrales exactas de área corresponden a Probabilidad; nunca es un teorema universal, y sus porcentajes están autorizados únicamente tras verificar en un histograma, diagrama de puntos o diagnósticos de forma que los datos son genuinamente unimodales, simétricos y en forma de campana.
+Las dos herramientas no tienen el mismo estatus. [REF: chebyshev-inequality | La desigualdad de Chebyshev] es un teorema sobre todo conjunto finito de datos. [REF: empirical-rule | La regla empírica] es una aproximación tomada de la curva normal (sus áreas se calculan en un curso de probabilidad), y solo puede usarse después de que un histograma, un diagrama de puntos o los índices de forma muestren que los datos son de verdad unimodales, simétricos y en forma de campana.
 
 El primer gráfico siguiente sombrea las regiones anidadas del \(68\%\), \(95\%\) y \(99.7\%\) bajo una curva en forma de campana estandarizada en unidades de puntuación \(z\). El segundo gráfico compara la cota inferior universal de Chebyshev \(1 - 1/k^2\) frente a los valores de referencia de la regla empírica conforme varía \(k\); arrastra el deslizador \(k\) para ver cuán amplia es la brecha entre la garantía en el peor caso y la expectativa en forma de campana.
 
@@ -126,7 +132,7 @@ segment: k, 0, k, 1 - 1 / (k^2) | dashed: true | color: #ef4444
 slider: k | range: 1.1, 4.5 | init: 2.0 | step: 0.1
 [/GRAPH]
 
-Ve cómo la simetría vuelve flexible [REF: empirical-rule | la regla empírica] para intervalos asimétricos alrededor de \(\bar{x}\). Supón que un conjunto en forma de campana de estaturas de hombres adultos tiene \(\bar{x} = 175\text{ cm}\) y \(s = 7\text{ cm}\), y queremos el porcentaje aproximado de hombres con estatura superior a \(189\text{ cm}\). Convertir a puntuación \(z\) da \(z = (189 - 175)/7 = +2\). Como cerca del \(95\%\) cae dentro de \(\pm 2s\), cerca del \(5\%\) cae fuera de \(\pm 2s\); dividir ese \(5\%\) por igual entre ambas colas simétricas deja alrededor de \(2.5\%\) por encima de \(189\text{ cm}\) (y \(2.5\%\) por debajo de \(161\text{ cm}\)). De manera análoga, el porcentaje entre \(161\text{ cm}\) (\(z = -2\)) y \(182\text{ cm}\) (\(z = +1\)) equivale a la mitad izquierda del \(95\%\) (\(47.5\%\)) más la mitad derecha del \(68\%\) (\(34\%\)), sumando aproximadamente \(81.5\%\).
+La simetría también permite que [REF: empirical-rule | la regla empírica] responda preguntas de un solo lado. Supón que un conjunto acampanado de estaturas de hombres adultos tiene \(\bar{x} = 175\text{ cm}\) y \(s = 7\text{ cm}\). ¿Qué porcentaje mide más de \(189\text{ cm}\)? Esa estatura tiene \(z = (189 - 175)/7 = +2\). Alrededor del \(95\%\) está a menos de \(2s\) de la media, así que alrededor del \(5\%\) está fuera, y la simetría pone la mitad, \(2.5\%\), por encima de \(189\text{ cm}\). Para el porcentaje entre \(161\text{ cm}\) (\(z = -2\)) y \(182\text{ cm}\) (\(z = +1\)), suma la mitad izquierda del \(95\%\), que es \(47.5\%\), y la mitad derecha del \(68\%\), que es \(34\%\), y obtienes alrededor de \(81.5\%\).
 
 [QUESTION 3]
 [ANSWER: D]
@@ -137,6 +143,9 @@ Se ha verificado mediante histograma y pruebas de asimetría que un gran conjunt
 (C) \(84\%\)
 (D) \(81.5\%\)
 (E) \(13.5\%\)
+[WHY]
+Convierte los extremos: \(\frac{9.80 - 10.00}{0.20} = -1\) y \(\frac{10.40 - 10.00}{0.20} = +2\). De \(-1\) a la media hay la mitad de \(68\%\), es decir, \(34\%\). De la media a \(+2\) hay la mitad de \(95\%\), es decir, \(47.5\%\). Juntas suman \(81.5\%\). Ni \(68\%\) ni \(95\%\) sirven por sí solos, porque el intervalo no está centrado en la media.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Elección de la regla válida y diagnóstico de mal uso ===
@@ -146,17 +155,17 @@ Comparar ambas herramientas lado a lado aclara exactamente cuándo aplica cada u
 [TABLE]
 Criterio | Desigualdad de Chebyshev | Regla empírica
 Forma requerida de la distribución | Ninguna (todo conjunto finito con \(\sigma > 0\)) | Unimodal, aprox. simétrica, en forma de campana
-Dentro de \(\pm 1\) de | Sin cota útil (\(\ge 0\%\)) | \(\approx 68\%\)
-Dentro de \(\pm 2\) de | Al menos \(75\%\) | \(\approx 95\%\)
-Dentro de \(\pm 3\) de | Al menos \(88.9\%\) | \(\approx 99.7\%\)
+Dentro de \(\pm 1\) DE | Sin cota útil (\(\ge 0\%\)) | \(\approx 68\%\)
+Dentro de \(\pm 2\) DE | Al menos \(75\%\) | \(\approx 95\%\)
+Dentro de \(\pm 3\) DE | Al menos \(88.9\%\) | \(\approx 99.7\%\)
 ¿Se puede dividir la cola exterior \(50/50\)? | No (se permite asimetría) | Sí (se requiere simetría)
 Naturaleza de la afirmación | Garantía matemática exacta en el peor caso | Referencia aproximada de curva normal
 [/TABLE]
 
-¿Dónde falla más gravemente la regla empírica en la práctica? Tres formas comunes sin campana exponen el peligro de inmediato:
-- Datos fuertemente asimétricos (como ingresos, montos de siniestros o duraciones de interrupción de servidores): aquí \(\bar{x} - 2s\) suele caer por debajo de cero incluso para mediciones estrictamente positivas, dejando ver de inmediato que el supuesto de campana simétrica está roto. Mientras tanto, mucho más del \(2.5\%\) —o mucho menos, según la forma de la cola— puede ubicarse por encima de \(\bar{x} + 2s\).
-- Datos bimodales o agrupados: supón que la mitad de un conjunto se sitúa apretadamente alrededor de \(10\) y la otra mitad alrededor de \(30\). Entonces \(\bar{x} = 20\) y \(s \approx 10\), de modo que casi cero observaciones caen cerca de la media dentro de \((12, 28)\), destrozando la afirmación del \(68\%\) dentro de \(\pm 1s\) de la regla empírica (mientras que las cotas de Chebyshev de \(\ge 0\%\) para \(k = 1\) y \(\ge 75\%\) para \(k = 2\) siguen siendo completamente verdaderas).
-- Datos simétricos de colas pesadas: incluso cuando la asimetría es \(g_1 = 0\), cuartos momentos elevados (curtosis) concentran mucho más del \(0.3\%\) de las observaciones más allá de \(\pm 3s\), subestimando la frecuencia de eventos extremos si se confía ciegamente en la regla empírica.
+Tres formas comunes muestran cómo falla la regla empírica:
+- Datos asimétricos (ingresos, montos de siniestros, interrupciones de servidores): \(\bar{x} - 2s\) suele caer por debajo de cero aunque todas las mediciones sean positivas, una señal clara de que la forma de campana es incorrecta. Las colas tampoco son iguales: puede no haber nada por debajo de \(\bar{x} - 2s\) y bastante más del \(2.5\%\) por encima de \(\bar{x} + 2s\).
+- Datos bimodales: supón que la mitad de un conjunto está apretada alrededor de \(10\) y la otra mitad alrededor de \(30\). Entonces \(\bar{x} = 20\) y \(s \approx 10\), y casi ninguna observación está en \((12, 28)\), aunque la regla empírica promete alrededor del \(68\%\) entre \(10\) y \(30\), reunido cerca del centro. Las afirmaciones de Chebyshev (\(\ge 0\%\) en \(k = 1\) y \(\ge 75\%\) en \(k = 2\)) siguen siendo ciertas.
+- Datos simétricos con colas pesadas: aquí \(g_1 = 0\), pero mucho más del \(0.3\%\) de las observaciones puede estar más allá de \(\pm 3s\). Confiar en la regla empírica haría que los eventos extremos parecieran mucho más raros de lo que son.
 
 [CALLOUT]
 id: concentration-choice
@@ -176,6 +185,9 @@ Un informe económico resume \(n = 600\) valores de patrimonio neto familiar que
 (C) La desigualdad de Chebyshev garantiza que a lo sumo el \(12.5\%\) de los hogares supera \(\$300{,}000\) al dividir a la mitad la cota exterior del \(25\%\).
 (D) La regla empírica es válida aquí porque \(n = 600\) es un tamaño muestral grande.
 (E) La regla empírica es válida siempre que el extremo inferior se trunque en \(\$0\).
+[WHY]
+El intervalo es \(\bar{x} \pm 2s\), pero \(g_1 = +4.1\) está lejos de una forma de campana, así que el \(95\%\) y las colas iguales no tienen respaldo. Chebyshev no necesita una forma y sigue dando al menos \(1 - \frac{1}{4} = 75\%\). Una muestra grande no ayuda, porque reunir más valores asimétricos no los vuelve simétricos. Y dividir a la mitad el \(25\%\) de Chebyshev supone una simetría que estos datos no tienen.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -187,6 +199,9 @@ Supón que un conjunto de datos finito de \(N = 80\) valores tiene media poblaci
 (C) Únicamente si el conjunto de datos tiene valores negativos por debajo de \(0\).
 (D) Únicamente si \(N\) es infinito.
 (E) Sí: colocar \(10\) observaciones en \(30\), \(60\) observaciones en \(50\) y \(10\) observaciones en \(70\) da \(\mu = 50\), \(\sigma = 10\) y exactamente \(20\) observaciones a distancia \(20 = 2\sigma\) de la media.
+[WHY]
+Comprueba el ejemplo. La media es \(50\) por simetría, y la varianza es \(\frac{10(20^2) + 60(0) + 10(20^2)}{80} = \frac{8000}{80} = 100\), así que \(\sigma = 10\). Exactamente \(20\) valores están a \(2\sigma\), que es todo el \(\frac{1}{4}\) que permite Chebyshev. La objeción del \(95\%\) aplica la regla empírica, pero este conjunto tiene tres picos, no una campana. La cota dice «a lo sumo», así que alcanzarla está permitido.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -198,6 +213,9 @@ En una muestra de \(n = 16\) mediciones con media muestral \(\bar{x}\) y desviac
 (C) \(3\)
 (D) \(4\)
 (E) \(5\)
+[WHY]
+Cada una de las \(m\) observaciones lejanas aporta al menos \((2s)^2 = 4s^2\) a la suma de cuadrados, y la suma completa es \(15s^2\). Entonces \(4m \le 15\), lo que da \(m \le 3.75\), y el mayor entero es \(3\). El valor \(4\) sale de \(\frac{16}{4}\), la cota para la desviación estándar poblacional. La versión muestral tiene \(n - 1 = 15\) y es un poco más estricta.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -209,4 +227,7 @@ Un ingeniero de calidad desea un intervalo simétrico alrededor de la media \(\m
 (C) \((88,\; 112)\)
 (D) \((64,\; 136)\)
 (E) \((76,\; 124)\)
+[WHY]
+Iguala la garantía a \(96\%\): \(1 - \frac{1}{k^2} = 0.96\) da \(k^2 = 25\) y \(k = 5\). La semiamplitud es \(5 \times 6 = 30\), así que el intervalo es \((70, 130)\). El intervalo \((88, 112)\) usa \(k = 2\), ya que la regla empírica pone allí alrededor del \(95\%\), pero eso solo sirve para datos acampanados. Aquí la forma es desconocida, y en \(k = 2\) la garantía es solo del \(75\%\).
+[/WHY]
 [/BONUS]

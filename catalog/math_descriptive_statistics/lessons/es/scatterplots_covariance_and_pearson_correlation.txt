@@ -1,15 +1,15 @@
 === SECTION 1: Lectura de diagramas de dispersión y definición de la covarianza muestral ===
 
-Supongamos que medimos dos variables cuantitativas sobre las mismas \(n\) unidades de observación —digamos las horas semanales de estudio \(x_i\) y la calificación del examen \(y_i\) para cada estudiante \(i = 1, \dots, n\)—. Un resumen univariado de \(x\) por separado y un resumen univariado de \(y\) por separado pasan por alto la pregunta más importante: ¿cómo varían \(x\) e \(y\) conjuntamente?
+Para cada uno de \(n\) estudiantes registramos las horas semanales de estudio \(x_i\) y la calificación de un examen \(y_i\). Podemos resumir las horas por un lado y las calificaciones por otro, pero ninguno de esos resúmenes dice si quienes estudian más tienden a obtener mejores notas. Para eso hay que mirar los pares.
 
-Comienza siempre el análisis cuantitativo bivariado con un diagrama de dispersión, graficando cada observación pareada \((x_i, y_i)\) en el plano coordenado. Cuando una variable desempeña de manera natural un papel explicativo (predictor) y la otra un papel de respuesta (resultado), coloca la variable explicativa en el eje horizontal \(x\) y la variable de respuesta en el eje vertical \(y\). Lee todo diagrama de dispersión sistemáticamente a lo largo de cinco dimensiones:
+Empieza con un diagrama de dispersión, que dibuja un punto \((x_i, y_i)\) por estudiante. Si una variable puede ayudar a explicar la otra, pon la explicativa en el eje horizontal y la respuesta en el eje vertical. Luego busca cinco cosas:
 - Forma: ¿siguen los puntos una línea recta, una curva suave o ningún patrón claro?
 - Dirección: al aumentar \(x\), ¿tiende \(y\) a aumentar (asociación positiva) o a disminuir (asociación negativa)?
 - Intensidad: ¿cuán estrechamente se ciñen los puntos a la forma subyacente frente a dispersarse ampliamente alrededor de ella?
 - Conglomerados o subgrupos: ¿se separan los puntos en islas distintas?
 - Valores atípicos bivariados y puntos de alto apalancamiento: ¿rompe algún punto aislado la tendencia general o se sitúa muy alejado sobre el eje \(x\)?
 
-Para resumir numéricamente el movimiento conjunto lineal, observa qué sucede cuando centramos el diagrama de dispersión en el centroide \((\bar{x}, \bar{y})\), dividiendo el plano en cuatro cuadrantes. Para cada punto \((x_i, y_i)\):
+Para convertir «se mueven juntas» en un número, traza una recta horizontal y una vertical por el centroide \((\bar{x}, \bar{y})\). Estas dividen el plano en cuatro cuadrantes, y el producto de las dos desviaciones tiene un signo definido en cada uno:
 - En el cuadrante superior derecho (\(x_i > \bar{x}\) e \(y_i > \bar{y}\)) y en el cuadrante inferior izquierdo (\(x_i < \bar{x}\) e \(y_i < \bar{y}\)), las dos desviaciones \((x_i - \bar{x})\) e \((y_i - \bar{y})\) tienen el mismo signo, por lo que su producto \((x_i - \bar{x})(y_i - \bar{y})\) es positivo.
 - En el cuadrante superior izquierdo (\(x_i < \bar{x}, y_i > \bar{y}\)) y en el cuadrante inferior derecho (\(x_i > \bar{x}, y_i < \bar{y}\)), las dos desviaciones tienen signos opuestos, por lo que su producto \((x_i - \bar{x})(y_i - \bar{y})\) es negativo.
 
@@ -58,11 +58,11 @@ point: 5, 76 | label: (5, 76) | color: #3b82f6
 point: 3, 70 | label: Centroide | color: #ef4444
 [/GRAPH]
 
-Observa ahora la principal debilidad de la covarianza: su magnitud numérica depende por completo de las unidades de medición elegidas. Si convertimos el tiempo de estudio de horas \(x\) a minutos \(u = 60 x\), cada desviación \((u_i - \bar{u}) = 60(x_i - \bar{x})\) se multiplica por \(60\), por lo que \(s_{uy} = 60\, s_{xy} = 570\) minutos-punto: sesenta veces más grande aunque la relación subyacente no haya cambiado en absoluto. En general, para reescalamientos lineales \(u_i = a x_i + b\) y \(v_i = c y_i + d\), sustituir \(u_i - \bar{u} = a(x_i - \bar{x})\) y \(v_i - \bar{v} = c(y_i - \bar{y})\) en [REF: sample-covariance | la fórmula de la covarianza] da
+La covarianza tiene una debilidad: su tamaño depende de las unidades. Convierte el tiempo de estudio de horas \(x\) a minutos \(u = 60 x\), y cada desviación se multiplica por \(60\), así que \(s_{uy} = 60 s_{xy} = 570\). El número es sesenta veces mayor, y nada ha cambiado en los estudiantes. En general, si \(u_i = a x_i + b\) y \(v_i = c y_i + d\), entonces \(u_i - \bar{u} = a(x_i - \bar{x})\) y \(v_i - \bar{v} = c(y_i - \bar{y})\), y [REF: sample-covariance | la fórmula de la covarianza] da
 \[
 s_{uv} = a c \, s_{xy}.
 \]
-Como la covarianza arrastra unidades producto (como horas-punto o dólares-kilogramo), a partir de \(s_{xy} = 9.5\) por sí sola no puede saberse si una asociación lineal es fuerte o débil.
+Así, el valor \(s_{xy} = 9.5\) nos dice la dirección de la asociación, pero no si es fuerte o débil.
 
 === SECTION 2: Coeficiente de correlación de Pearson, cotas e invariancia ===
 
@@ -94,7 +94,7 @@ r = \frac{9.5}{10} = +0.95,
 \]
 una asociación lineal positiva muy fuerte.
 
-¿Por qué debe \(r\) encontrarse siempre entre \(-1\) y \(+1\)? Podemos demostrarlo directamente con álgebra elemental —sin requerir ningún teorema avanzado—. Recuerda de la estandarización que \(\frac{1}{n-1}\sum_{i=1}^n z_{x,i}^2 = 1\) y \(\frac{1}{n-1}\sum_{i=1}^n z_{y,i}^2 = 1\). Para cualquier número real \(t\), una suma de cuadrados es no negativa:
+¿Por qué debe \(r\) estar entre \(-1\) y \(+1\)? Basta un poco de álgebra. Como la desviación estándar de una variable estandarizada es \(1\), sabemos que \(\frac{1}{n-1}\sum_{i=1}^n z_{x,i}^2 = 1\) y \(\frac{1}{n-1}\sum_{i=1}^n z_{y,i}^2 = 1\). Toma ahora cualquier número real \(t\). Una suma de cuadrados no puede ser negativa, así que
 \[
 0 \le \frac{1}{n - 1} \sum_{i=1}^n (z_{y,i} - t z_{x,i})^2.
 \]
@@ -102,7 +102,7 @@ Desarrollar el cuadrado y aplicar la linealidad de la sumatoria da
 \[
 0 \le \frac{1}{n - 1}\sum_{i=1}^n z_{y,i}^2 - 2 t \left(\frac{1}{n - 1}\sum_{i=1}^n z_{x,i} z_{y,i}\right) + t^2 \left(\frac{1}{n - 1}\sum_{i=1}^n z_{x,i}^2\right) = 1 - 2 r t + t^2.
 \]
-Ahora haz la elección estratégica \(t = r\) (que minimiza la cuadrática \(t^2 - 2 r t + 1 = (t - r)^2 + (1 - r^2)\)):
+Esto es cierto para todo \(t\), así que podemos elegir el que más informa. Como \(t^2 - 2 r t + 1 = (t - r)^2 + (1 - r^2)\), el lado derecho es mínimo en \(t = r\):
 \[
 0 \le 1 - 2 r^2 + r^2 = 1 - r^2.
 \]
@@ -126,6 +126,9 @@ Calcula la covarianza muestral \(s_{xy}\) y el coeficiente de correlación de Pe
 (C) \(s_{xy} = -8\) y \(r = -0.80\)
 (D) \(s_{xy} = -32/3\) y \(r = -0.64\)
 (E) \(s_{xy} = -40/3\) y \(r = -1.00\)
+[WHY]
+Las medias son \(\bar{x} = 5\) e \(\bar{y} = 10\). Los productos de desviaciones son \((-3)(6)\), \((-1)(-2)\), \((1)(2)\) y \((3)(-6)\), que suman \(-32\), así que \(s_{xy} = -\frac{32}{3}\). Las sumas de cuadrados son \(20\) y \(80\), así que \(r = \frac{-32}{\sqrt{20 \times 80}} = \frac{-32}{40} = -0.80\). La covarianza \(-8\) divide entre \(n = 4\) en lugar de \(n - 1 = 3\). Ese descuido no cambiaría \(r\), donde el divisor se cancela.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -137,6 +140,9 @@ A lo largo de \(n = 60\) días de invierno, la temperatura exterior \(x\) (en \(
 (C) \(s_{uv} = -30\) y \(r(u, v) = +0.85\)
 (D) \(s_{uv} = +54\) y \(r(u, v) = +0.85\)
 (E) \(s_{uv} = +108\) y \(r(u, v) = +0.85\)
+[WHY]
+Los desplazamientos no influyen, y las pendientes se multiplican: \(s_{uv} = (1.8)(-2)(-30) = +108\). Para la correlación solo importan los signos de las pendientes. Una es positiva y la otra negativa, así que \(r\) cambia de signo a \(+0.85\) y conserva su tamaño. El valor \(+54\) usa solo la pendiente \(1.8\), y la pareja \(+108\) con \(-0.85\) no puede darse, porque la covarianza y la correlación siempre tienen el mismo signo.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -148,11 +154,14 @@ El Conjunto 1 consta de cinco puntos situados sobre la recta \(y_i = 12 - 3 x_i\
 (C) \(r = -3\) para el Conjunto 1, y \(r = 0\) para el Conjunto 2.
 (D) \(r = +1\) para el Conjunto 1, y \(r = +1\) para el Conjunto 2.
 (E) \(r = -1\) para el Conjunto 1, y \(r = +1\) para el Conjunto 2.
+[WHY]
+Los puntos que están exactamente sobre una recta decreciente dan \(r = -1\), por empinada que sea la recta. La pendiente \(-3\) no es una correlación, que siempre está entre \(-1\) y \(1\). En la recta horizontal todo \(y_i\) es \(12\), así que \(s_y = 0\) y la [REF: pearson-correlation | fórmula] dividiría entre \(0\). Resulta tentador responder \(r = 0\) por «no hay relación», pero sin variación en \(y\) no hay nada que correlacionar, y \(r\) queda indefinida.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Cuatro trampas esenciales de la \(r\) de Pearson ===
 
-Por ser tan práctica, \(r\) es uno de los números más mal empleados en el análisis de datos. Nunca reportes \(r\) sin inspeccionar el diagrama de dispersión, porque cuatro fallas clásicas pueden volver seriamente engañosa a \(r\).
+Como \(r\) es tan práctica, a menudo se reporta sin un gráfico. En ese caso, hay cuatro cosas que pueden salir mal.
 
 [CALLOUT]
 id: correlation-pitfalls
@@ -166,11 +175,11 @@ tone: caution
 (4) Correlación no implica causalidad: un \(|r|\) grande entre \(x\) e \(y\) nunca demuestra por sí solo que cambiar \(x\) cause un cambio en \(y\). Una variable de confusión oculta puede impulsar a ambas, la causalidad puede ir de \(y\) hacia \(x\), o dos variables con tendencia pueden moverse juntas por coincidencia.
 [/CALLOUT]
 
-Para ver cuantitativamente [REF: correlation-pitfalls.2 | el apalancamiento de un valor atípico], toma cuatro puntos completamente sin correlación que forman un cuadrado: \((0, 0), (0, 2), (2, 0), (2, 2)\) (cuya correlación es \(r = 0\)), y agrega un quinto punto \((a, a)\) sobre la diagonal para \(a \ge 1\). El álgebra directa muestra que la correlación resultante es
+¿Cuánto puede hacer [REF: correlation-pitfalls.2 | un solo valor atípico]? Toma las esquinas de un cuadrado, \((0, 0), (0, 2), (2, 0), (2, 2)\), cuya correlación es \(r = 0\), y agrega un quinto punto \((a, a)\) en la diagonal, con \(a \ge 1\). Al calcular las sumas se obtiene
 \[
 r(a) = \frac{(a - 1)^2}{(a - 1)^2 + 5}.
 \]
-En \(a = 1\) (justo dentro del cuadrado), \(r = 0\). Lleva ese único punto a \((6, 6)\) y \(r\) salta a \(25 / 30 \approx +0.833\); llévalo a \((11, 11)\) y \(r\) alcanza \(100 / 105 \approx +0.952\), aunque cuatro de los cinco puntos no tienen tendencia lineal alguna. Arrastra el deslizador \(a\) en el gráfico siguiente para observar cómo un punto de apalancamiento secuestra la \(r\) de Pearson.
+En \(a = 1\) el nuevo punto es el centro del cuadrado y \(r = 0\). Llévalo a \((6, 6)\) y \(r = 25 / 30 \approx +0.833\). Llévalo a \((11, 11)\) y \(r = 100 / 105 \approx +0.952\). Los otros cuatro puntos siguen sin mostrar tendencia alguna, así que esa correlación proviene de una sola observación. Mueve el deslizador \(a\) del gráfico siguiente para verlo.
 
 [GRAPH]
 type: function2d
@@ -191,9 +200,12 @@ Un ingeniero automotriz mide el rendimiento de combustible \(y\) (en km/L) a lo 
 
 (A) La \(r\) de Pearson no puede usarse a menos que ambas variables se midan en las mismas unidades.
 (B) La media muestral de \(x\) debe ser \(0\) antes de calcular \(r\).
-(C) La \(r\) de Pearson detecta únicamente asociación lineal; una fuerte curva simétrica en forma de u invertida cancela las pendientes positivas y negativas y produce \(r \approx 0\) pese a existir una dependencia fuerte.
+(C) La \(r\) de Pearson detecta únicamente asociación lineal; una fuerte curva simétrica en forma de U invertida cancela las pendientes positivas y negativas y produce \(r \approx 0\) pese a existir una dependencia fuerte.
 (D) Como \(r > 0\), el rendimiento debe aumentar linealmente con la velocidad.
 (E) El rendimiento de combustible es una variable ordinal, de modo que la covarianza no puede definirse.
+[WHY]
+Por debajo de \(70\text{ km/h}\) el rendimiento sube con la velocidad, y por encima baja. Los productos positivos de una mitad cancelan los negativos de la otra, así que \(r\) queda cerca de \(0\) aunque la velocidad claramente influye en el rendimiento. Un valor \(r \approx 0\) solo dice que no hay [REF: correlation-pitfalls.1 | tendencia en línea recta]. Las unidades no son el problema, porque \(r\) no las tiene, y km/L es una escala de razón, no ordinal.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -205,6 +217,9 @@ Supón que un conjunto de datos bivariado de \(n\) pares tiene valores estandari
 (C) \(1.20\)
 (D) \(0.80\)
 (E) \(1.60\)
+[WHY]
+La expresión \(z_{y,i} - z_{x,i}\) es el caso \(t = 1\) de la identidad, así que el valor es \(1 - 2(0.60)(1) + 1^2 = 2 - 1.20 = 0.80\). El valor \(0.64\) es \(1 - r^2\), que sale de \(t = r = 0.60\), el menor valor que puede tomar la expresión. Aquí la pregunta fija \(t\) en \(1\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -216,6 +231,9 @@ Unos biólogos miden la envergadura \(x\) y el porcentaje de grasa corporal \(y\
 (C) La correlación combinada debe ser igual a \(0\) porque las dos especies se cancelan.
 (D) La correlación combinada debe volverse aún más negativa (más cercana a \(-1\)).
 (E) Combinarlas deja a \(r\) sin cambio y solo cambia \(s_{xy}\).
+[WHY]
+Combinar cambia el centro. El nuevo centroide queda entre los dos grupos, así que casi todas las aves de la Especie 1 están por debajo de ambas medias y casi todas las de la Especie 2 por encima de ambas. Todos esos productos son positivos y grandes, y pesan más que las pequeñas tendencias negativas dentro de cada especie. Dos grupos con \(r = -0.60\) no tienen por qué dar \(-0.60\) juntos, porque también interviene la distancia entre los grupos. Es la [REF: correlation-pitfalls.3 | trampa de los subgrupos].
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -227,4 +245,7 @@ Un conjunto de datos de \(n = 10\) observaciones pareadas tiene centroide \((\ba
 (C) \(0.655\)
 (D) \(0.792\)
 (E) No puede determinarse sin conocer \(s_x\) y \(s_y\).
+[WHY]
+Un punto en el centroide no mueve ninguna de las medias, y sus dos desviaciones son \(0\). Así, suma \(0\) a \(\sum (x_i - \bar{x})(y_i - \bar{y})\) y a las dos sumas de cuadrados, y \(r\) se construye justamente con esas tres sumas. El valor \(0.648\) es \(0.72 \times \frac{9}{10}\), como si el \(n\) mayor diluyera la correlación, pero el factor \(\frac{1}{n - 1}\) se cancela en \(r\).
+[/WHY]
 [/BONUS]

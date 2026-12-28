@@ -1,15 +1,15 @@
 === SECTION 1: Reading scatterplots and defining sample covariance ===
 
-Suppose we measure two quantitative variables on the same \(n\) observational units—say weekly study hours \(x_i\) and quiz score \(y_i\) for each student \(i = 1, \dots, n\). A univariate summary of \(x\) alone and a univariate summary of \(y\) alone miss the most important question: how do \(x\) and \(y\) move together?
+For each of \(n\) students we record weekly study hours \(x_i\) and a quiz score \(y_i\). We can summarize the hours alone and the scores alone, but neither summary says whether students who study more tend to score higher. For that we have to look at the pairs.
 
-Always begin bivariate quantitative analysis with a scatterplot, plotting every paired observation \((x_i, y_i)\) in the coordinate plane. When one variable naturally plays an explanatory (predictor) role and the other plays a response (outcome) role, place the explanatory variable on the horizontal axis \(x\) and the response variable on the vertical axis \(y\). Read every scatterplot systematically along five dimensions:
+Start with a scatterplot, which draws one point \((x_i, y_i)\) per student. If one variable may help explain the other, put the explanatory one on the horizontal axis and the response on the vertical axis. Then look for five things:
 - Form: do the points follow a straight line, a smooth curve, or no clear pattern?
 - Direction: as \(x\) increases, does \(y\) tend to increase (positive association) or decrease (negative association)?
 - Strength: how tightly do points hug the underlying form versus scattering widely around it?
 - Clusters or subgroups: do points separate into distinct islands?
 - Bivariate outliers and high-leverage points: does any single point break the overall trend or sit far out along the \(x\)-axis?
 
-To summarize linear co-movement numerically, look at what happens when we center the scatterplot at the centroid \((\bar{x}, \bar{y})\), dividing the plane into four quadrants. For every point \((x_i, y_i)\):
+To turn "move together" into a number, draw a horizontal and a vertical line through the centroid \((\bar{x}, \bar{y})\). They divide the plane into four quadrants, and the product of the two deviations has a definite sign in each:
 - In the upper-right quadrant (\(x_i > \bar{x}\) and \(y_i > \bar{y}\)) and lower-left quadrant (\(x_i < \bar{x}\) and \(y_i < \bar{y}\)), the two deviations \((x_i - \bar{x})\) and \((y_i - \bar{y})\) have the same sign, so their product \((x_i - \bar{x})(y_i - \bar{y})\) is positive.
 - In the upper-left quadrant (\(x_i < \bar{x}, y_i > \bar{y}\)) and lower-right quadrant (\(x_i > \bar{x}, y_i < \bar{y}\)), the two deviations have opposite signs, so their product \((x_i - \bar{x})(y_i - \bar{y})\) is negative.
 
@@ -58,11 +58,11 @@ point: 5, 76 | label: (5, 76) | color: #3b82f6
 point: 3, 70 | label: Centroid | color: #ef4444
 [/GRAPH]
 
-Now notice covariance's major weakness: its numerical magnitude depends completely on the chosen measurement units. If we convert study time from hours \(x\) to minutes \(u = 60 x\), every deviation \((u_i - \bar{u}) = 60(x_i - \bar{x})\) multiplies by \(60\), so \(s_{uy} = 60\, s_{xy} = 570\) minute-points—sixty times larger even though the underlying relationship did not change at all. In general, for linear rescalings \(u_i = a x_i + b\) and \(v_i = c y_i + d\), substituting \(u_i - \bar{u} = a(x_i - \bar{x})\) and \(v_i - \bar{v} = c(y_i - \bar{y})\) into [REF: sample-covariance | the covariance formula] gives
+Covariance has a weakness: its size depends on the units. Convert the study time from hours \(x\) to minutes \(u = 60 x\), and every deviation is multiplied by \(60\), so \(s_{uy} = 60 s_{xy} = 570\). The number is sixty times larger, and nothing about the students has changed. In general, if \(u_i = a x_i + b\) and \(v_i = c y_i + d\), then \(u_i - \bar{u} = a(x_i - \bar{x})\) and \(v_i - \bar{v} = c(y_i - \bar{y})\), and [REF: sample-covariance | the covariance formula] gives
 \[
 s_{uv} = a c \, s_{xy}.
 \]
-Because covariance carries product units (like hour-points or dollar-kilograms), you cannot tell from \(s_{xy} = 9.5\) alone whether a linear association is strong or weak.
+So the value \(s_{xy} = 9.5\) tells us the direction of the association, but not whether it is strong or weak.
 
 === SECTION 2: Pearson's correlation coefficient, bounds, and invariance ===
 
@@ -94,7 +94,7 @@ r = \frac{9.5}{10} = +0.95,
 \]
 a very strong positive linear association.
 
-Why must \(r\) always lie between \(-1\) and \(+1\)? We can prove this directly with elementary algebra—no advanced theorem required. Recall from standardization that \(\frac{1}{n-1}\sum_{i=1}^n z_{x,i}^2 = 1\) and \(\frac{1}{n-1}\sum_{i=1}^n z_{y,i}^2 = 1\). For any real number \(t\), a sum of squares is nonnegative:
+Why must \(r\) lie between \(-1\) and \(+1\)? A little algebra is enough. Since the standard deviation of a standardized variable is \(1\), we know that \(\frac{1}{n-1}\sum_{i=1}^n z_{x,i}^2 = 1\) and \(\frac{1}{n-1}\sum_{i=1}^n z_{y,i}^2 = 1\). Now take any real number \(t\). A sum of squares cannot be negative, so
 \[
 0 \le \frac{1}{n - 1} \sum_{i=1}^n (z_{y,i} - t z_{x,i})^2.
 \]
@@ -102,7 +102,7 @@ Expanding the square and applying summation linearity gives
 \[
 0 \le \frac{1}{n - 1}\sum_{i=1}^n z_{y,i}^2 - 2 t \left(\frac{1}{n - 1}\sum_{i=1}^n z_{x,i} z_{y,i}\right) + t^2 \left(\frac{1}{n - 1}\sum_{i=1}^n z_{x,i}^2\right) = 1 - 2 r t + t^2.
 \]
-Now make the strategic choice \(t = r\) (which minimizes the quadratic \(t^2 - 2 r t + 1 = (t - r)^2 + (1 - r^2)\)):
+This is true for every \(t\), so we may choose the one that says the most. Since \(t^2 - 2 r t + 1 = (t - r)^2 + (1 - r^2)\), the right side is smallest at \(t = r\):
 \[
 0 \le 1 - 2 r^2 + r^2 = 1 - r^2.
 \]
@@ -126,6 +126,9 @@ Compute the sample covariance \(s_{xy}\) and Pearson's correlation coefficient \
 (C) \(s_{xy} = -8\) and \(r = -0.80\)
 (D) \(s_{xy} = -32/3\) and \(r = -0.64\)
 (E) \(s_{xy} = -40/3\) and \(r = -1.00\)
+[WHY]
+The means are \(\bar{x} = 5\) and \(\bar{y} = 10\). The products of deviations are \((-3)(6)\), \((-1)(-2)\), \((1)(2)\), and \((3)(-6)\), which add to \(-32\), so \(s_{xy} = -\frac{32}{3}\). The sums of squares are \(20\) and \(80\), so \(r = \frac{-32}{\sqrt{20 \times 80}} = \frac{-32}{40} = -0.80\). The covariance \(-8\) divides by \(n = 4\) instead of \(n - 1 = 3\). That slip would not change \(r\), where the divisor cancels.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -137,6 +140,9 @@ Across \(n = 60\) winter days, outdoor temperature \(x\) (in \(^\circ\text{C}\))
 (C) \(s_{uv} = -30\) and \(r(u, v) = +0.85\)
 (D) \(s_{uv} = +54\) and \(r(u, v) = +0.85\)
 (E) \(s_{uv} = +108\) and \(r(u, v) = +0.85\)
+[WHY]
+Shifts do nothing, and slopes multiply: \(s_{uv} = (1.8)(-2)(-30) = +108\). For the correlation, only the signs of the slopes matter. One is positive and the other negative, so \(r\) changes sign to \(+0.85\) and keeps its size. The value \(+54\) uses only the slope \(1.8\), and the pair \(+108\) with \(-0.85\) cannot occur, because covariance and correlation always have the same sign.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 3]
@@ -148,11 +154,14 @@ Dataset 1 consists of five points lying on the line \(y_i = 12 - 3 x_i\) at \(x 
 (C) \(r = -3\) for Dataset 1, and \(r = 0\) for Dataset 2.
 (D) \(r = +1\) for Dataset 1, and \(r = +1\) for Dataset 2.
 (E) \(r = -1\) for Dataset 1, and \(r = +1\) for Dataset 2.
+[WHY]
+Points exactly on a falling line give \(r = -1\), however steep the line is. The slope \(-3\) is not a correlation, which always lies between \(-1\) and \(1\). On the horizontal line every \(y_i\) is \(12\), so \(s_y = 0\) and the [REF: pearson-correlation | formula] would divide by \(0\). It is tempting to answer \(r = 0\) for "no relationship," but with no variation in \(y\) there is nothing to correlate, and \(r\) is undefined.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Four essential pitfalls of Pearson's \(r\) ===
 
-Because \(r\) is so convenient, it is one of the most frequently misused numbers in data analysis. Never report \(r\) without inspecting the scatterplot, because four classic failures can make \(r\) seriously misleading.
+Because \(r\) is so convenient, it is often reported without a plot. Four things can go wrong when it is.
 
 [CALLOUT]
 id: correlation-pitfalls
@@ -166,11 +175,11 @@ tone: caution
 (4) Correlation is not causation: a large \(|r|\) between \(x\) and \(y\) never by itself proves that changing \(x\) causes \(y\) to change. A lurking confounding variable may drive both, causation may run from \(y\) to \(x\), or two trending variables may move together by coincidence.
 [/CALLOUT]
 
-To see [REF: correlation-pitfalls.2 | outlier leverage] quantitatively, take four completely uncorrelated points forming a square: \((0, 0), (0, 2), (2, 0), (2, 2)\) (whose correlation is \(r = 0\)), and add one fifth point \((a, a)\) along the diagonal for \(a \ge 1\). Direct algebra shows that the resulting correlation is
+How much can [REF: correlation-pitfalls.2 | one outlier] do? Take the corners of a square, \((0, 0), (0, 2), (2, 0), (2, 2)\), whose correlation is \(r = 0\), and add a fifth point \((a, a)\) on the diagonal, with \(a \ge 1\). Computing the sums gives
 \[
 r(a) = \frac{(a - 1)^2}{(a - 1)^2 + 5}.
 \]
-At \(a = 1\) (right inside the square), \(r = 0\). Push that single point out to \((6, 6)\) and \(r\) jumps to \(25 / 30 \approx +0.833\); push it to \((11, 11)\) and \(r\) reaches \(100 / 105 \approx +0.952\), even though four of the five points have zero linear trend. Drag the slider \(a\) in the graph below to watch one leverage point hijack Pearson's \(r\).
+At \(a = 1\) the new point is the center of the square and \(r = 0\). Move it to \((6, 6)\) and \(r = 25 / 30 \approx +0.833\). Move it to \((11, 11)\) and \(r = 100 / 105 \approx +0.952\). The other four points still show no trend at all, so nearly all of that correlation comes from a single observation. Move the slider \(a\) in the graph below to see it happen.
 
 [GRAPH]
 type: function2d
@@ -194,6 +203,9 @@ An automotive engineer measures fuel efficiency \(y\) (in km/L) across vehicle s
 (C) Pearson's \(r\) detects only linear association; a strong symmetric inverted-U curve cancels positive and negative slopes and yields \(r \approx 0\) despite strong dependence.
 (D) Because \(r > 0\), efficiency must increase linearly with speed.
 (E) Fuel efficiency is an ordinal variable, so covariance cannot be defined.
+[WHY]
+Below \(70\text{ km/h}\) efficiency rises with speed, and above it falls. The positive products from one half cancel the negative ones from the other, so \(r\) is near \(0\) although speed clearly affects efficiency. A value \(r \approx 0\) says only that there is no [REF: correlation-pitfalls.1 | straight-line trend]. The units are not the problem, since \(r\) has none, and km/L is a ratio scale, not an ordinal one.
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -205,6 +217,9 @@ Suppose a bivariate dataset of \(n\) pairs has standardized values \(z_{x,i}\) a
 (C) \(1.20\)
 (D) \(0.80\)
 (E) \(1.60\)
+[WHY]
+The expression \(z_{y,i} - z_{x,i}\) is the case \(t = 1\) of the identity, so the value is \(1 - 2(0.60)(1) + 1^2 = 2 - 1.20 = 0.80\). The value \(0.64\) is \(1 - r^2\), which comes from \(t = r = 0.60\), the smallest value the expression can take. Here \(t\) is fixed at \(1\) by the question.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -216,6 +231,9 @@ Biologists measure wingspan \(x\) and body fat percentage \(y\) across two disti
 (C) The pooled correlation must equal \(0\) because the two species cancel.
 (D) The pooled correlation must become even more negative (closer to \(-1\)).
 (E) Pooling leaves \(r\) unchanged and only changes \(s_{xy}\).
+[WHY]
+Pooling changes the center. The new centroid lies between the two groups, so almost every Species 1 bird is below both means and almost every Species 2 bird is above both. All those products are positive and large, and they outweigh the small negative trends inside each species. Two groups with \(r = -0.60\) need not give \(-0.60\) together, because the distance between groups enters too. This is [REF: correlation-pitfalls.3 | the subgroup trap].
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -227,4 +245,7 @@ A dataset of \(n = 10\) paired observations has centroid \((\bar{x}, \bar{y})\) 
 (C) \(0.655\)
 (D) \(0.792\)
 (E) Cannot be determined without knowing \(s_x\) and \(s_y\).
+[WHY]
+A point at the centroid does not move either mean, and both its deviations are \(0\). So it adds \(0\) to \(\sum (x_i - \bar{x})(y_i - \bar{y})\) and to both sums of squares, and \(r\) is built from exactly those three sums. The value \(0.648\) is \(0.72 \times \frac{9}{10}\), as if the larger \(n\) diluted the correlation, but the factor \(\frac{1}{n - 1}\) cancels in \(r\).
+[/WHY]
 [/BONUS]

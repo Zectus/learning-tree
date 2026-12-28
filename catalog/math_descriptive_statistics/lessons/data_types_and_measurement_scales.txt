@@ -1,6 +1,6 @@
 === SECTION 1: Organizing data into cases, variables, and values ===
 
-Suppose a university health clinic logs information from \(180\) student visits during one week: each student's ID number, academic year, body temperature in degrees Celsius, self-reported pain rating on a \(1\) to \(5\) scale, number of prior visits this semester, and wait time in minutes. Before computing a single average or drawing a chart, an analyst must answer two foundational questions: how is this information structured, and which mathematical operations even make sense on each column? Computing an "average student ID number" or claiming that a \(38^\circ\text{C}\) temperature is "twice as warm" as \(19^\circ\text{C}\) yields a number that looks quantitative yet means nothing. Descriptive statistics begins by auditing the structure and measurement scale of a dataset.
+Suppose a university health clinic logs \(180\) student visits during one week: each student's ID number, academic year, body temperature in degrees Celsius, self-reported pain rating on a \(1\) to \(5\) scale, number of prior visits this semester, and wait time in minutes. Before computing an average or drawing a chart, two questions come first: how is this information organized, and which operations make sense on each column? You can average the student ID numbers, or divide \(38^\circ\text{C}\) by \(19^\circ\text{C}\) and call the first "twice as warm," but the resulting numbers describe nothing. This lesson is about telling in advance which calculations mean something.
 
 [CALLOUT]
 id: tidy-data-structure
@@ -53,6 +53,9 @@ A university registrar collects the final exam scores of all \(N = 420\) student
 (C) The average of all \(420\) scores is a sample statistic of size \(n = 420\), and the average of the \(35\) scores is a population parameter of size \(N = 35\).
 (D) Relative to the registrar's goal of describing fall Calculus I performance, the average of all \(420\) scores is a population parameter (\(N = 420\)), whereas the average of the \(35\) scores is a sample statistic (\(n = 35\)).
 (E) Neither average is a parameter or a statistic until random sampling is used to collect the scores.
+[WHY]
+Whether a summary is a parameter or a statistic depends on the group you want to describe. The registrar's question is about fall Calculus I, and the \(420\) scores are that entire group, so their average is a parameter. The \(35\) exams are only part of it, so their average is a statistic. Calling \(420\) a subset of all future students changes the question the registrar asked, as explained in [REF: pop-vs-sample | population versus sample].
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Categorical and quantitative variables ===
@@ -72,7 +75,7 @@ tone: key
 
 Look back at the clinic table using [REF: var-types | these definitions]. Academic year is categorical because it places each student into a named group. Prior visits (\(0, 1, 2, 3, \dots\)) is discrete quantitative: a student can have \(1\) or \(2\) prior visits, never \(1.4\) prior visits, and the difference \(3 - 1 = 2\) represents two additional visits. Wait time and body temperature are continuous quantitative: even though a clock rounds wait times to the nearest half-minute (\(14.5\) min, \(9.0\) min) and a thermometer reads to tenths of a degree (\(36.8^\circ\text{C}\)), the underlying physical quantities vary continuously along an interval. Recording a continuous variable to finite decimal precision does not make it discrete; continuity refers to the nature of the measured quantity, not the number of digits displayed by a sensor.
 
-Two frequent misclassifications show why looking at whether a column contains digits is never enough. First, Visit ID (\(1041, 1042, 1043, \dots\)), ZIP codes, jersey numbers, and phone area codes are written with digits, yet they are categorical variables, not quantitative ones. Subtracting Visit ID \(1043\) from Visit ID \(1045\) does not measure an amount of anything, and the average of ZIP codes \(02138\) and \(94305\) is meaningless. Second, discrete quantitative variables such as household size or number of defective items per batch are sometimes mistakenly labeled categorical simply because they take only a few distinct whole-number values. If a variable counts how many items occur, the spacing between \(0, 1, 2, 3\) is exact and arithmetically meaningful, making it discrete quantitative rather than categorical.
+Seeing digits in a column does not settle its type, and the mistake can go either way. Visit IDs (\(1041, 1042, 1043, \dots\)), ZIP codes, jersey numbers, and phone area codes are written with digits, yet they are categorical: subtracting Visit ID \(1043\) from Visit ID \(1045\) does not measure an amount of anything, and the average of ZIP codes \(02138\) and \(94305\) is not a place. In the other direction, household size or the number of defective items per batch is sometimes labeled categorical because it takes only a few whole-number values. But those values are counts. The step from \(1\) to \(2\) is one more item, exactly like the step from \(2\) to \(3\), so the variable is discrete quantitative. A good test is to ask what a difference of \(1\) means: if you can name the quantity that grew, the variable is quantitative.
 
 [QUESTION 2]
 [ANSWER: B]
@@ -83,11 +86,14 @@ An e-commerce analyst inspects four columns in a customer order table: (I) five-
 (C) I: categorical; II: categorical; III: discrete quantitative; IV: categorical
 (D) I: categorical; II: discrete quantitative; III: discrete quantitative; IV: categorical
 (E) I: discrete quantitative; II: continuous quantitative; III: continuous quantitative; IV: categorical
+[WHY]
+Ask what a difference of \(1\) means. Between two postal codes it means nothing, so (I) is categorical even though it is written with digits. Items are counted, so (II) is discrete. Weight can take any value in an interval, so (III) is continuous, and payment method is a label. Rounding the weight to the nearest \(0.1\text{ kg}\) describes the scale, not the quantity, so it does not make (III) discrete.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Stevens' four measurement scales ===
 
-Dividing variables into categorical and quantitative is still too coarse for statistical work. Within categorical variables, "Academic year" has a natural progression (First-year through Graduate) whereas "Blood type" does not. Within quantitative variables, wait time has a genuine zero meaning "no waiting at all," whereas Celsius temperature has an arbitrary zero set at the freezing point of water. In 1946, psychologist Stanley Smith Stevens organized these distinctions into four nested measurement scales, each adding a new meaningful mathematical operation to the ones before it.
+Categorical versus quantitative is a start, but each family still mixes variables that behave differently. "Academic year" has a natural order (First-year through Graduate), and "Blood type" does not. A wait time of \(0\) means no waiting at all, while \(0^\circ\text{C}\) is only the point where water freezes, not an absence of temperature. In 1946 the psychologist Stanley Smith Stevens arranged these distinctions into four scales, each allowing one more kind of comparison than the one before.
 
 [CALLOUT]
 id: stevens-scales
@@ -117,9 +123,9 @@ Why does the distinction between interval and ratio scales matter so much mathem
 \[
 y = 1.8 x + 32.
 \]
-Suppose Room A is at \(x_1 = 10^\circ\text{C}\) and Room B is at \(x_2 = 20^\circ\text{C}\). Looking only at the Celsius numbers, someone might say Room B is "twice as hot" as Room A because \(20 / 10 = 2\). Convert both rooms to Fahrenheit: Room A is \(y_1 = 1.8(10) + 32 = 50^\circ\text{F}\), and Room B is \(y_2 = 1.8(20) + 32 = 68^\circ\text{F}\). Now the ratio is \(68 / 50 = 1.36\), not \(2\). Even worse, on the Kelvin scale (\(K = x + 273.15\), which has a true physical zero at absolute zero), the ratio is \(293.15 / 283.15 \approx 1.035\). A physical claim cannot depend on which thermometer unit you picked. Because the Celsius-to-Fahrenheit line has a nonzero vertical intercept (\(32\)), it does not pass through the origin \((0, 0)\), so scaling \(x\) by \(2\) does not scale \(y\) by \(2\).
+Suppose Room A is at \(x_1 = 10^\circ\text{C}\) and Room B is at \(x_2 = 20^\circ\text{C}\). Since \(20 / 10 = 2\), someone might say Room B is "twice as hot." Convert both rooms to Fahrenheit: Room A is \(y_1 = 1.8(10) + 32 = 50^\circ\text{F}\) and Room B is \(y_2 = 1.8(20) + 32 = 68^\circ\text{F}\), and the ratio is now \(68 / 50 = 1.36\). On the Kelvin scale (\(K = x + 273.15\)), whose zero is a true physical zero, it is \(293.15 / 283.15 \approx 1.035\). The rooms have not changed, so a claim that depends on the thermometer cannot be a fact about the rooms. The added \(32\) is what breaks the ratio: the line \(y = 1.8x + 32\) does not pass through \((0, 0)\), so doubling \(x\) does not double \(y\).
 
-By contrast, examine differences on an interval scale. Add a third room, Room C, at \(x_3 = 30^\circ\text{C}\) (\(y_3 = 86^\circ\text{F}\)). The temperature jump from Room A to Room C is \(30 - 10 = 20^\circ\text{C}\), which is twice the jump from Room A to Room B (\(20 - 10 = 10^\circ\text{C}\)). In Fahrenheit, the jumps are \(86 - 50 = 36^\circ\text{F}\) and \(68 - 50 = 18^\circ\text{F}\), and their ratio is \(36 / 18 = 2\)—identical. Algebraically, under any positive linear unit change \(y = ax + b\) (\(a > 0\)), the offset \(b\) cancels out in differences:
+Differences do survive the conversion. Add Room C at \(x_3 = 30^\circ\text{C}\) (\(y_3 = 86^\circ\text{F}\)). The jump from Room A to Room C is \(30 - 10 = 20^\circ\text{C}\), twice the jump of \(20 - 10 = 10^\circ\text{C}\) from Room A to Room B. In Fahrenheit the jumps are \(86 - 50 = 36^\circ\text{F}\) and \(68 - 50 = 18^\circ\text{F}\), and their ratio is again \(36 / 18 = 2\). This always happens under a change of units \(y = ax + b\) with \(a > 0\), because the offset \(b\) cancels in each difference and the factor \(a\) cancels in the ratio:
 \[
 \frac{y_3 - y_1}{y_2 - y_1} = \frac{a(x_3 - x_1)}{a(x_2 - x_1)} = \frac{x_3 - x_1}{x_2 - x_1},
 \]
@@ -153,11 +159,14 @@ A geographer records four measurements for a set of mountain weather stations: (
 (C) Nominal, ordinal, interval, ratio
 (D) Nominal, ordinal, ratio, ratio
 (E) Nominal, ordinal, interval, interval
+[WHY]
+Station codes are labels with no order, and risk tiers are ordered labels. Elevation is the subtle one: \(0\) is mean sea level, a chosen reference, not an absence of height, and values can be negative, so it is an interval variable. Snowfall of \(0\text{ cm}\) means no snow, a true zero, so it is ratio. Meters look like a ratio unit, but the zero of [REF: stevens-scales | the scale] decides, not the unit.
+[/WHY]
 [/QUESTION]
 
 === SECTION 4: Scale pitfalls and auditing permissible summaries ===
 
-Knowing the definitions in [REF: stevens-scales | Stevens' four measurement scales] is only useful when you catch subtle misuses before running formulas. Three pitfalls appear repeatedly in applied datasets.
+The definitions in [REF: stevens-scales | Stevens' four measurement scales] pay off when they stop a wrong calculation before it is made. Three mistakes come up again and again in real datasets.
 
 [CALLOUT]
 id: scale-pitfalls
@@ -170,9 +179,9 @@ tone: caution
 (3) Ratios formed on interval scales: Because \(0\) on an interval scale is a chosen reference point rather than complete absence, "twice as large" or "\(50\%\) higher" statements are invalid on Celsius temperatures, calendar years, or standardized test scores with arbitrary baselines.
 [/CALLOUT]
 
-Why does [REF: scale-pitfalls.2 | the ordinal pitfall] deserve special care? In practice, researchers often code Likert responses with the integers \(1, 2, 3, 4, 5\) for compact data entry. Those digits make it tempting to compute a difference like \(4 - 2\) or assert that a rating of \(4\) is twice a rating of \(2\). Strictly under the ordinal scale, only statements that survive any strictly increasing relabeling of the ordered categories are guaranteed valid. For example, replacing \((1, 2, 3, 4, 5)\) with \((1, 2, 5, 20, 100)\) preserves the exact order of pain severity, yet changes both differences and averages dramatically. By contrast, counts of each rating, percentages in each category, and the middle-ranked observation stay completely invariant under any strictly increasing relabeling.
+[REF: scale-pitfalls.2 | The ordinal pitfall] is the easiest one to fall into, because ordinal answers are usually stored as the integers \(1, 2, 3, 4, 5\), and integers invite arithmetic. But on an ordinal scale the codes carry only the order. Any other increasing list would do the same job: replace \((1, 2, 3, 4, 5)\) with \((1, 2, 5, 20, 100)\) and every patient keeps the same rank, while the differences and averages change completely. So a statement is safe on ordinal data only if it survives every increasing relabeling. Counts, percentages in each category, and the middle-ranked observation pass that test. Differences, ratios, and averages of the codes do not.
 
-We can now connect measurement scale directly to the broad classes of summaries that are mathematically legitimate—leaving the exact computational formulas and chart constructions to the lessons that follow.
+The table below matches each scale with the summaries it supports. The formulas and charts themselves come in the lessons that follow.
 
 [TABLE]
 Measurement scale | Valid comparisons | Legitimate summary families (preview)
@@ -182,14 +191,14 @@ Interval | Differences (\(x_2 - x_1\)) and order | All ordinal summaries plus ar
 Ratio | Ratios (\(x_2 / x_1\)) and differences | All interval summaries plus percentage changes, ratio-based relative spread
 [/TABLE]
 
-Let us perform a complete pre-analysis audit on a small employee wellness dataset containing five columns: Employee ID, Department, Stress Level ("Low", "Medium", "High"), Calendar Year Hired, and Weekly Exercise Hours.
+Here is the audit carried out on a small employee wellness dataset with five columns: Employee ID, Department, Stress Level ("Low", "Medium", "High"), Calendar Year Hired, and Weekly Exercise Hours.
 - Employee ID is categorical nominal: use it only to identify unique observational units and check for duplicate rows, never to compute sums or averages.
 - Department is categorical nominal: summarize by counts and proportions per department; ordering bars alphabetically or by frequency is a presentation choice, not an intrinsic order.
 - Stress Level is categorical ordinal: counts, proportions, cumulative proportions (such as the percentage at "Medium" or below), and the middle category are valid, while treating "High" as numerically twice "Low" is invalid.
 - Calendar Year Hired is quantitative interval (discrete by whole year): differences between hire years measure tenure differences legitimately (\(2024 - 2018 = 6\) years equals \(2018 - 2012 = 6\) years), and averaging hire years is mathematically meaningful as a midpoint on the timeline, yet claiming \(2024\) is "\(1.012\) times" \(2000\) is meaningless because year \(0\) is an arbitrary calendar epoch.
 - Weekly Exercise Hours is quantitative ratio (continuous): \(0\) hours means no exercise at all, so someone exercising \(6\) hours per week truly exercises twice as long as someone exercising \(3\) hours per week, and all standard numerical summaries and percentage comparisons are valid.
 
-Auditing every variable in this way before touching a calculator prevents mathematically meaningless results from ever entering an analysis.
+The audit takes a minute, and every later calculation depends on it.
 
 [QUESTION 4]
 [ANSWER: A]
@@ -200,6 +209,9 @@ A climate researcher measures midday outdoor air temperatures on three consecuti
 (C) Day 3 was five times as warm as Day 1.
 (D) The percentage increase in temperature from Day 2 to Day 3 was \(66.7\%\).
 (E) Day 1 had one-third the thermal energy of Day 2.
+[WHY]
+Compare the two increases in both units. In Celsius they are \(25 - 5 = 20\) and \(15 - 5 = 10\). In Fahrenheit the days read \(41\), \(59\), and \(77\), so the increases are \(36\) and \(18\). The ratio is \(2\) both times, because the \(32\) cancels in a difference. "Three times as warm" comes from \(15/5\), but in Fahrenheit that ratio is \(59/41 \approx 1.44\), so it says nothing about the weather.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -211,6 +223,9 @@ A hotel chain surveys \(n = 600\) guests on room cleanliness using a four-level 
 (C) The ratio of the average cleanliness score in Hotel A (\(3.6\)) to Hotel B (\(1.8\)) shows Hotel A is \(100\%\) cleaner.
 (D) Subtracting the minimum code from the maximum code proves the cleanliness gap between Poor and Excellent is three equal units.
 (E) At least \(75\%\) of surveyed guests rated room cleanliness as "Good" or higher, and the middle-ranked guest gave a rating of "Good".
+[WHY]
+The codes \(1\) to \(4\) are ordered labels, so only order and counting are safe. The percentage rated "Good" or higher is a count, and the middle-ranked guest depends only on order, so both survive any increasing relabeling of the codes. The other statements divide, subtract, or average the codes, which assumes equal steps between levels. That is [REF: scale-pitfalls.2 | the ordinal pitfall].
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -222,6 +237,9 @@ Suppose an interval-scale variable \(x\) is converted to another valid interval 
 (C) \(\dfrac{x_3 - x_1}{x_2 - x_1}\)
 (D) \(\dfrac{x_1 + x_2}{2}\)
 (E) \(\dfrac{x_2 - x_1}{x_1}\)
+[WHY]
+Substitute \(y = ax + b\) in each candidate. In a ratio of differences, \(b\) cancels in the subtractions and \(a\) cancels in the division: \(\frac{a(x_3 - x_1)}{a(x_2 - x_1)} = \frac{x_3 - x_1}{x_2 - x_1}\). A single difference such as \(x_2 - x_1\) is tempting because \(b\) does cancel, but it becomes \(a(x_2 - x_1)\), a different number unless \(a = 1\). A jump of \(10^\circ\text{C}\) is a jump of \(18^\circ\text{F}\).
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -233,6 +251,9 @@ A survey originally recorded exact annual household income in dollars (a continu
 (C) It becomes an interval quantitative variable because the middle brackets have width \(\$40{,}000\).
 (D) It becomes a nominal categorical variable because the brackets are text strings, so ordering them is no longer meaningful.
 (E) It becomes a discrete ratio variable with four numeric values \(1, 2, 3, 4\).
+[WHY]
+After the recoding you know only which bracket a household is in. Brackets can still be ordered, but two households in the same bracket could differ by \(\$10\) or by \(\$39{,}000\), so exact differences and ratios are lost. That is an ordinal variable. The equal width of the two middle brackets does not make it interval, because the first and last ones break the pattern and the last has no upper end.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -244,4 +265,7 @@ A sports database stores marathon results in a table where each row is a city (B
 (C) \(6\) rows and \(3\) columns
 (D) \(9\) rows and \(3\) columns
 (E) \(9\) rows and \(4\) columns
+[WHY]
+In [REF: tidy-data-structure | tidy layout] each row is one marathon edition, that is, one city in one year. Three cities and three years give \(3 \times 3 = 9\) rows. Each row needs three facts: city, year, and winning time, so there are \(3\) columns. A fourth column is tempting because the old table had four, counting the city names, but its three year columns collapse into just two, one for the year and one for the time.
+[/WHY]
 [/BONUS]

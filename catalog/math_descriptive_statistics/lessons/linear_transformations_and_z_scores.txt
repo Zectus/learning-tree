@@ -1,6 +1,6 @@
 === SECTION 1: How linear transformations act on center and spread ===
 
-Suppose a meteorologist has already computed the five-number summary, mean, variance, and standard deviation of \(n = 365\) daily high temperatures in degrees Celsius, and an editor asks for the exact same report in degrees Fahrenheit using \(y_i = 1.8 x_i + 32\). Does the meteorologist have to convert all \(365\) raw measurements and recompute every statistic from scratch? No—because every descriptive summary of location and spread obeys an exact, simple algebraic law under any linear transformation \(y_i = a x_i + b\).
+A meteorologist has already computed the five-number summary, mean, variance, and standard deviation of \(n = 365\) daily high temperatures in degrees Celsius. An editor asks for the same report in Fahrenheit, using \(y_i = 1.8 x_i + 32\). Is it necessary to convert all \(365\) values and start again? No. Under a linear transformation \(y_i = a x_i + b\), each summary changes by a simple rule, and we can work out the rules once.
 
 Let us derive those laws directly from the definitions, for any constants \(a, b \in \mathbb{R}\) with \(a \ne 0\).
 
@@ -12,7 +12,7 @@ Next, subtract \(\bar{y} = a\bar{x} + b\) from each \(y_i = a x_i + b\) to see w
 \[
 y_i - \bar{y} = (a x_i + b) - (a \bar{x} + b) = a (x_i - \bar{x}).
 \]
-The additive shift \(b\) vanishes completely from every deviation. Shifting every point on a number line by \(+b\) slides the whole cloud rigidly without changing any distance between points. Now plug \(y_i - \bar{y} = a(x_i - \bar{x})\) directly into variance, standard deviation, and \(\text{MAD}\):
+The shift \(b\) has disappeared. That makes sense: adding the same number to every value slides the whole dataset along the number line without changing any distance between points. Now put \(y_i - \bar{y} = a(x_i - \bar{x})\) into the formulas for variance, standard deviation, and \(\text{MAD}\):
 - Sample variance:
 \[
 s_y^2 = \frac{1}{n - 1} \sum_{i=1}^n \bigl(a(x_i - \bar{x})\bigr)^2 = a^2 \cdot \frac{1}{n - 1} \sum_{i=1}^n (x_i - \bar{x})^2 = a^2 s_x^2.
@@ -25,7 +25,7 @@ s_y = \sqrt{a^2 s_x^2} = |a| s_x.
 \[
 \text{MAD}_y = \frac{1}{n} \sum_{i=1}^n |a(x_i - \bar{x})| = |a| \cdot \frac{1}{n} \sum_{i=1}^n |x_i - \bar{x}| = |a| \, \text{MAD}_x.
 \]
-Watch the absolute value bars \(|a|\). Because spread measures (SD, MAD, IQR, range) are always nonnegative, multiplying data by a negative slope \(a < 0\) flips the distribution like a mirror image while scaling its width by \(|a| = -a > 0\).
+Notice the absolute value. A negative slope \(a < 0\) flips the data like a mirror image, but a spread can never be negative, so every measure of spread is multiplied by \(|a|\) and not by \(a\).
 
 What about order statistics, medians, and quartiles?
 - When \(a > 0\), \(y_i = a x_i + b\) is strictly increasing, so it preserves the exact sorted order: \(y_{(k)} = a x_{(k)} + b\). Every quantile transforms just like the mean: \(q_p(y) = a q_p(x) + b\), and \(\text{IQR}_y = Q_{3,y} - Q_{1,y} = a(Q_{3,x} - Q_{1,x}) = |a|\,\text{IQR}_x\).
@@ -48,7 +48,7 @@ Let \(y_i = a x_i + b\) for \(i = 1, \dots, n\).
 (4) Variance (shift-invariant): \(s_y^2 = a^2 s_x^2\) and \(\sigma_y^2 = a^2 \sigma_x^2\).
 [/CALLOUT]
 
-Apply [REF: linear-transform-rules | these rules] to two contrasting examples instantly:
+Here are [REF: linear-transform-rules | these rules] at work in two examples, one with a positive slope and one with a negative slope:
 - Positive scaling (Celsius to Fahrenheit, \(y = 1.8 x + 32\)): If daily Celsius highs have \(\bar{x} = 20^\circ\text{C}\), \(Q_{1,x} = 15^\circ\text{C}\), \(Q_{3,x} = 25^\circ\text{C}\) (\(\text{IQR}_x = 10^\circ\text{C}\)), \(s_x = 5^\circ\text{C}\), and \(s_x^2 = 25\,(^\circ\text{C})^2\), then without touching the raw temperatures we get \(\bar{y} = 1.8(20) + 32 = 68^\circ\text{F}\), \(Q_{1,y} = 59^\circ\text{F}\), \(Q_{3,y} = 77^\circ\text{F}\), \(\text{IQR}_y = 1.8(10) = 18^\circ\text{F}\), \(s_y = 1.8(5) = 9^\circ\text{F}\), and \(s_y^2 = (1.8)^2 (25) = 81\,(^\circ\text{F})^2\).
 - Negative scaling (exam penalty deductions): Suppose a student's score is \(y = 100 - 2x\), where \(x\) is the number of errors made (\(a = -2, b = 100\)). If the class errors have \(Q_{1,x} = 8\), \(M_x = 14\), \(Q_{3,x} = 22\) (\(\text{IQR}_x = 14\)) and \(s_x = 6\), then final scores have \(M_y = 100 - 2(14) = 72\), \(Q_{1,y} = 100 - 2(22) = 56\) (coming from \(Q_{3,x}\)), \(Q_{3,y} = 100 - 2(8) = 84\) (coming from \(Q_{1,x}\)), \(\text{IQR}_y = |-2|(14) = 28\), and \(s_y = |-2|(6) = 12\).
 
@@ -61,6 +61,9 @@ Item prices \(x_i\) (in dollars) at an online store have mean \(\bar{x} = 40\), 
 (C) \(\bar{y} = 36\), \(s_y^2 = 16\), \(\text{IQR}_y = 4.8\)
 (D) \(\bar{y} = 32\), \(s_y^2 = 16\), \(\text{IQR}_y = 4.8\)
 (E) \(\bar{y} = 36\), \(s_y^2 = 20\), \(\text{IQR}_y = 8.8\)
+[WHY]
+The mean takes both parts of the change: \(0.8(40) + 4 = 36\). Spread ignores the flat \(\$4\). The standard deviation becomes \(0.8(5) = 4\), so the variance is \(16\), and the \(\text{IQR}\) becomes \(0.8(6) = 4.8\). The value \(20\) multiplies the old variance \(25\) by \(0.8\), but variance is in squared units and needs \(0.8^2 = 0.64\). The value \(8.8\) adds the shipping fee to a spread.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 2]
@@ -72,11 +75,14 @@ In a timed puzzle competition, the number of penalty seconds \(x\) across partic
 (C) \(Q_{1,y} = 35\), \(s_y = -12\)
 (D) \(Q_{1,y} = 5\), \(s_y = 12\)
 (E) \(Q_{1,y} = 23\), \(s_y = 12\)
+[WHY]
+With slope \(-3\) the order reverses: the most penalized players get the fewest points. So the lower quartile of \(y\) comes from the upper quartile of \(x\): \(50 - 3(15) = 5\). Using \(Q_{1,x} = 5\) gives \(35\), which is the third quartile of the points. The standard deviation is \(|-3|(4) = 12\). It cannot be \(-12\), because a spread is never negative.
+[/WHY]
 [/QUESTION]
 
 === SECTION 2: Standardization and \(z\)-scores ===
 
-One special linear transformation appears throughout all of statistics: subtracting the mean and dividing by the standard deviation so that every variable is placed on a common, unit-free ruler measured in standard deviations above or below its own mean.
+How can we compare a height with a test score? One linear transformation makes it possible: subtract the mean and divide by the standard deviation. Every variable is then measured on the same ruler, in standard deviations above or below its own mean.
 
 [CALLOUT]
 id: z-score-def
@@ -97,7 +103,7 @@ Because \(z_i = \left(\frac{1}{s}\right) x_i + \left(-\frac{\bar{x}}{s}\right)\)
 regardless of the original measurement units.
 [/CALLOUT]
 
-Check the two-line proof of \(\bar{z} = 0\) and \(s_z = 1\) directly from [REF: linear-transform-rules | the linear transformation theorem] with \(a = 1/s > 0\) and \(b = -\bar{x}/s\):
+Both facts follow from [REF: linear-transform-rules | the rules for linear transformations] with \(a = 1/s > 0\) and \(b = -\bar{x}/s\):
 \[
 \bar{z} = a \bar{x} + b = \frac{1}{s}\bar{x} - \frac{\bar{x}}{s} = 0, \qquad s_z = |a| s = \frac{1}{s} \cdot s = 1.
 \]
@@ -118,11 +124,14 @@ A patient takes two unrelated diagnostic blood tests. On Test 1, the healthy ref
 (C) Test 1, because \(144 - 120 = 24\) is much larger than \(5.2 - 4.5 = 0.7\)
 (D) Both readings have the exact same standardized standing (\(z = +1.60\))
 (E) Test 2 (\(z = +2.00\) versus \(z = +1.60\) for Test 1)
+[WHY]
+Standardize each reading. Test 1: \(\frac{144 - 120}{15} = 1.60\). Test 2: \(\frac{5.2 - 4.5}{0.4} = 1.75\). The second reading is farther above its group's mean. Comparing the raw gaps, \(24\) against \(0.7\), mixes different units and ignores how much healthy people vary on each test, which is what the standard deviation measures.
+[/WHY]
 [/QUESTION]
 
 === SECTION 3: Shape invariance and \(z\)-score outlier diagnostics ===
 
-One of the most stubborn misconceptions in introductory statistics is the belief that "standardizing a dataset turns it into a symmetric, bell-shaped normal distribution." That claim is false.
+It is common to hear that standardizing data makes it normal, or bell-shaped. It does not.
 
 [CALLOUT]
 id: shape-preservation
@@ -133,7 +142,7 @@ tone: caution
 Because \(z_i = (x_i - \bar{x}) / s\) is a positive linear rescaling (\(a = 1/s > 0\)), it shifts the origin and stretches or shrinks the horizontal axis uniformly. It never alters the shape of a distribution: a right-skewed dataset stays equally right-skewed after standardization, a bimodal dataset stays equally bimodal, and a uniform dataset stays uniform. Only the center (now \(0\)) and standard deviation (now \(1\)) change.
 [/CALLOUT]
 
-Look at the interactive graph below. The curve represents a strongly right-skewed distribution (such as waiting times or household incomes). Drag the scale slider \(a\) and shift slider \(b\) to transform \(x \mapsto a x + b\). Notice that shifting \(b\) translates the entire curve rigidly, and stretching \(a\) widens or narrows it horizontally (adjusting height by \(1/a\) to keep total area equal to \(1\)), yet the long right tail never disappears and never becomes symmetric.
+The curve in the graph below is strongly right-skewed, like waiting times or incomes. The sliders \(a\) and \(b\) transform it by \(x \mapsto a x + b\). Changing \(b\) slides the curve, and changing \(a\) widens or narrows it (the height changes by \(1/a\) so that the area stays \(1\)). Try to make it symmetric: no choice of \(a\) and \(b\) removes the long right tail.
 
 [GRAPH]
 type: function2d
@@ -150,11 +159,11 @@ slider: a | range: 0.5, 2.5 | init: 1.5 | step: 0.25
 slider: b | range: -3, 4 | init: 1 | step: 0.5
 [/GRAPH]
 
-This shape-invariance fact immediately clarifies how \(z\)-scores behave as outlier detectors compared with Tukey's IQR fences. On roughly symmetric, bell-shaped data, rules of thumb such as \(|z_i| > 2\) (unusual) or \(|z_i| > 3\) (strongly unusual) align nicely with IQR fences. On strongly skewed data or small datasets with a single huge outlier, however, \(z\)-score heuristics suffer from two weaknesses:
+This matters when \(z\)-scores are used to look for outliers. On roughly symmetric, bell-shaped data, rules such as \(|z_i| > 2\) (unusual) or \(|z_i| > 3\) (very unusual) work well and tend to agree with Tukey's fences. On skewed data, or in a small dataset with one huge value, they have two weaknesses:
 1. Masking by non-resistance: Because both \(\bar{x}\) and \(s\) are non-resistant, a single massive outlier pulls \(\bar{x}\) toward itself and inflates \(s\), shrinking its own \(z\)-score. In fact, in a dataset of size \(n\), it is algebraically impossible for any observation's sample \(z\)-score to exceed \((n - 1) / \sqrt{n}\); for \(n = 9\), even an observation equal to \(1{,}000{,}000\) next to eight zeros can reach at most \(z = 8 / 3 \approx 2.67\), never triggering \(|z| > 3\).
 2. Asymmetric tails: In a heavily right-skewed distribution, many valid observations in the long right tail have \(z > 2\) or \(z > 3\), while even the smallest possible value near \(0\) might only reach \(z \approx -0.8\).
 
-For comparing relative standing on roughly symmetric distributions, \(z\)-scores are sharp and convenient; for flagging outliers on skewed or small samples, resistant Tukey IQR fences are far more reliable.
+So use \(z\)-scores to compare relative standing when the distributions are roughly symmetric, and use Tukey's fences to flag outliers when the data are skewed or few.
 
 [TABLE]
 Criterion | Formula | Resistant to outliers? | Best setting
@@ -171,6 +180,9 @@ A dataset of \(n = 500\) annual household incomes is strongly right-skewed and b
 (C) It retains its original mean and standard deviation, but its skewness is reduced to \(0\).
 (D) It has mean \(0\) and standard deviation \(1\), and its two modes merge into one mode at \(z = 0\).
 (E) It cannot be standardized unless the data are first transformed to be symmetric.
+[WHY]
+Subtracting \(\bar{x}\) and dividing by \(s\) moves and rescales every value in the same way, so the mean becomes \(0\), the standard deviation becomes \(1\), and [REF: shape-preservation | the shape does not change]: the long right tail and the two peaks are still there. The bell-shaped answer is tempting because \(z\)-scores are often used with normal curves, but standardizing does not make data normal.
+[/WHY]
 [/QUESTION]
 
 [QUESTION 5]
@@ -182,6 +194,9 @@ A lab records \(n = 8\) chemical concentrations: seven readings cluster tightly 
 (C) Because subtracting the mean always divides the largest observation in half.
 (D) Because \(|z| > 3\) only flags negative outliers on the left tail.
 (E) Because the extreme point itself inflated both \(\bar{x}\) and \(s\)—and in a sample of size \(n = 8\), no single observation can ever reach \(|z| > 3\)—masking its own extremeness.
+[WHY]
+The reading of \(500\) pulls the mean toward itself and inflates \(s\), so it is judged with a ruler it has stretched. In a sample of size \(n\), no \(z\)-score can exceed \(\frac{n - 1}{\sqrt{n}}\), and for \(n = 8\) that is \(\frac{7}{\sqrt{8}} \approx 2.47\). The rule \(|z| > 3\) could never flag anything here. Tukey's fences would, because the quartiles stay near \(10\).
+[/WHY]
 [/QUESTION]
 
 [BONUS 1]
@@ -193,6 +208,9 @@ In a dataset of test scores with mean \(\bar{x} = 76\) and sample standard devia
 (C) \(66\)
 (D) \(86\)
 (E) \(74.75\)
+[WHY]
+Undo the standardization: \(z = \frac{x - 76}{8}\), so \(x = 76 + 8(-1.25) = 76 - 10 = 66\). The value \(86\) loses the negative sign, but a negative \(z\) means the score is below the mean. The value \(74.75\) subtracts \(1.25\) points instead of \(1.25\) standard deviations.
+[/WHY]
 [/BONUS]
 
 [BONUS 2]
@@ -204,6 +222,9 @@ Suppose every observation in a dataset \(x_1, \dots, x_n\) (with \(s_x > 0\)) is
 (C) \(z_{y,i} = |a| z_{x,i} + b\)
 (D) \(z_{y,i} = -z_{x,i}\)
 (E) \(z_{y,i} = -a z_{x,i}\)
+[WHY]
+The deviation becomes \(y_i - \bar{y} = a(x_i - \bar{x})\) and the standard deviation becomes \(s_y = |a| s_x\), so \(z_{y,i} = \frac{a}{|a|} z_{x,i}\). For \(a < 0\) the fraction is \(-1\). It is tempting to keep a factor of \(a\) in the answer, but its size cancels and only its sign survives: whoever was above the mean by some amount is now below it by the same amount.
+[/WHY]
 [/BONUS]
 
 [BONUS 3]
@@ -215,4 +236,7 @@ An instrument outputs raw values \(x_i\) with median \(M_x = 24\) and sample sta
 (C) \(a = 3\), \(b = +12\)
 (D) \(a = 45\), \(b = -1020\)
 (E) \(a = 2.5\), \(b = 0\)
+[WHY]
+Start with the spread, because \(b\) does not affect it. The new standard deviation is \(\sqrt{225} = 15 = a(5)\), so \(a = 3\). Then the median gives \(60 = 3(24) + b\), so \(b = -12\). The value \(a = 45\) divides the variance \(225\) by the standard deviation \(5\), which compares two different kinds of quantity.
+[/WHY]
 [/BONUS]
