@@ -82,7 +82,7 @@ PLAN FIRST
 - Read CONTEXT as a goal and a boundary. Name the ability the lesson is for, order the listed content into a progression that builds it, give central ideas more room than supporting cases, and leave out excluded methods and later topics.
 - Sort every central statement into a definition (explain what it means and what it is for), a supplied fact (state it as given), or a consequence (derive it). For each consequence, plan the bridge: the choice made, why it helps, the operation performed, and the intermediate relation that leads to the conclusion.
 - Choose the opening case: the simplest one in which the central idea is already visible, and which later sections can use again.
-- List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little. Everyday words used in a technical sense count as terms too: they look harmless, so they are the ones that slip in unexplained.
+- List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little. Everyday words used in a technical sense count as terms too, and so do names the lesson makes up for parts of its own example: they look harmless, so they are the ones that slip in unexplained. Give each a short "meaning ..." at first use, even if a reader could guess it, and when the general idea arrives, say which part of the example each formal term names.
 - Solve every planned question yourself, wrong options included, before writing it.
 
 
