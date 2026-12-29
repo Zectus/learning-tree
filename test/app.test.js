@@ -545,8 +545,8 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   const alpha = nodeIdByLabel(app, 'Alpha');
   const beta = nodeIdByLabel(app, 'Beta');
   app.ev(`viewer.nodeId = ${JSON.stringify(alpha)}; loadNotesForCurrentNode()`);
-  app.document.getElementById('sv-notes-draw-tab').click();
-  assert.equal(app.document.getElementById('sv-notes-ta').hidden, true);
+  app.document.getElementById('sv-notes-draw').click();
+  assert.equal(app.document.getElementById('sv-notes-ta').readOnly, true);
   const pad = app.document.getElementById('sv-drawing-pad');
   pad.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 });
   let captured = false;
@@ -622,7 +622,7 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   app.dom.window.close();
 });
 
-test('Ctrl+Z undoes the last stroke only while the sketch is showing', () => {
+test('Ctrl+Z undoes the last stroke only while the brush is on', () => {
   const app = loadApp();
   loadTree(app, 'mini-tree.json');
   const alpha = JSON.stringify(nodeIdByLabel(app, 'Alpha'));
@@ -637,7 +637,7 @@ test('Ctrl+Z undoes the last stroke only while the sketch is showing', () => {
     return event.defaultPrevented;
   };
   assert.equal(press(app.document.body), false, 'text mode keeps the normal undo');
-  $('sv-notes-draw-tab').click();
+  $('sv-notes-draw').click();
   assert.equal(press($('sv-notes-ta')), false);
   assert.equal(press($('app-dialog-confirm')), false);
   assert.equal(press(app.document.body, { ctrlKey: true, shiftKey: true }), false);
@@ -652,6 +652,37 @@ test('Ctrl+Z undoes the last stroke only while the sketch is showing', () => {
   $('session-viewer').classList.remove('sv-open');
   assert.equal(press(app.document.body), false);
   assert.equal(count(), 1);
+  app.dom.window.close();
+});
+
+test('notes are one sheet: the brush and the T swap input and both layers stay', () => {
+  const app = loadApp();
+  loadTree(app, 'mini-tree.json');
+  const alpha = JSON.stringify(nodeIdByLabel(app, 'Alpha'));
+  const $ = id => app.document.getElementById(id);
+  app.ev(`Object.assign(state.nodes.get(${alpha}), { _notes: 'two lines', _drawing: [[[5, 5], [700, 90]]] }); viewer.nodeId = ${alpha}; toggleNotesPanel()`);
+  Object.defineProperty($('sv-drawing-scroll'), 'clientWidth', { value: 300 });
+  const both = () => {
+    assert.match($('sv-notes-ta').value, /^two lines/);
+    assert.equal($('sv-drawing-pad').querySelectorAll('polyline').length, 1);
+    assert.ok($('sv-notes-paper').contains($('sv-notes-ta')) && $('sv-notes-paper').contains($('sv-drawing-pad')));
+  };
+  assert.equal($('sv-drawing-tools').hidden, true);
+  assert.equal($('sv-notes-ta').readOnly, false);
+  assert.equal($('sv-notes-ta').selectionStart, 'two lines'.length);
+  both();
+  $('sv-notes-draw').click();
+  assert.equal($('sv-drawing-tools').hidden, false);
+  assert.equal($('sv-notes-ta').readOnly, true);
+  assert.equal($('sv-notes-draw').getAttribute('aria-pressed'), 'true');
+  assert.equal($('sv-notes-paper').style.width, '1600px');
+  both();
+  $('sv-notes-write').click();
+  assert.equal($('sv-drawing-tools').hidden, true);
+  assert.equal($('sv-notes-ta').readOnly, false);
+  assert.equal(app.document.activeElement, $('sv-notes-ta'));
+  assert.equal($('sv-notes-paper').style.width, '704px', 'ink past the panel edge can still be scrolled to');
+  both();
   app.dom.window.close();
 });
 
@@ -689,9 +720,9 @@ test('desktop notes drag independently and retain their offset when the viewer m
   app.ev('toggleNotesPanel(); toggleNotesPanel()');
   assert.equal(panel.style.left, '480px');
   assert.equal(panel.style.top, '170px');
-  // Clicking tabs, touch input, and the mobile layout must not move notes.
+  // Clicking the mode icons, touch input, and the mobile layout must not move notes.
   for (const [target, pointerType, width] of [
-    [app.document.getElementById('sv-notes-draw-tab'), 'mouse', 1280],
+    [app.document.getElementById('sv-notes-draw'), 'mouse', 1280],
     [header, 'touch', 1280], [header, 'mouse', 700],
   ]) {
     app.window.innerWidth = width;

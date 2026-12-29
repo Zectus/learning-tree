@@ -257,11 +257,12 @@ function applyProgressToActiveTree({ preserveViewer = false } = {}) {
     } else {
       const notesTa = document.getElementById('sv-notes-ta');
       if (notesTa && (openNode._notes || '') !== beforeNotes && document.activeElement !== notesTa) {
-        notesTa.value = openNode._notes || '';
+        showNotesText(openNode._notes || '');
       }
       if (JSON.stringify(openNode._drawing || null) !== beforeDrawing && typeof renderNotesDrawing === 'function') {
         renderNotesDrawing();
       }
+      if (typeof fitNotesPaper === 'function') fitNotesPaper();
     }
   } else {
     if (typeof closeViewer === 'function') closeViewer();

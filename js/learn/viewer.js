@@ -678,9 +678,40 @@ function padNotes(text) {
 
 function loadNotesForCurrentNode() {
   const node = state.nodes.get(viewer.nodeId);
-  document.getElementById('sv-notes-ta').value = padNotes(node?._notes || '');
+  showNotesText(node?._notes || '');
   drawingGesture = null;
   renderNotesDrawing();
+  fitNotesPaper();
+}
+function showNotesText(text) {
+  const ta = document.getElementById('sv-notes-ta');
+  ta.value = padNotes(text);
+  ta.setSelectionRange(text.length, text.length); // not after the padding
+}
+
+/* Text and ink share one sheet and scroll together. The text wraps to the panel;
+   the sheet is full size while drawing, and otherwise only as wide and tall as
+   what is on it, so plain notes never scroll sideways. */
+function fitNotesPaper() {
+  const scroll = document.getElementById('sv-drawing-scroll'), ta = document.getElementById('sv-notes-ta');
+  if (!scroll.clientWidth) return;
+  const { scrollTop, scrollLeft } = scroll;
+  ta.style.width = scroll.clientWidth + 'px';
+  ta.style.height = '0';
+  ta.style.height = Math.max(ta.scrollHeight, scroll.clientHeight) + 'px';
+  let right = 0, bottom = 0;
+  if (notesDrawing) [right, bottom] = [1600, 2400];
+  else for (const stroke of state.nodes.get(viewer.nodeId)?._drawing || []) {
+    if (stroke.color === 'eraser') continue;
+    for (const [x, y] of Array.isArray(stroke) ? stroke : stroke.points || []) {
+      right = Math.max(right, x + 4);
+      bottom = Math.max(bottom, y + 4);
+    }
+  }
+  const paper = document.getElementById('sv-notes-paper');
+  paper.style.width = Math.max(scroll.clientWidth, right) + 'px';
+  paper.style.height = Math.max(ta.offsetHeight, bottom) + 'px';
+  Object.assign(scroll, { scrollTop, scrollLeft });
 }
 
 function toggleNotesPanel() {
@@ -704,9 +735,10 @@ document.getElementById('sv-notes-ta').addEventListener('input', e => {
   node._notes = e.target.value.replace(/\n+$/, ''); // strip the padding before persisting
   clearTimeout(notesSaveTimer);
   notesSaveTimer = setTimeout(autoSaveProgress, 500);
+  fitNotesPaper();
 });
 document.getElementById('sv-notes-ta').addEventListener('keydown', e => {
-  if (e.key !== 'Tab') return;
+  if (e.key !== 'Tab' || notesDrawing) return;
   e.preventDefault();
   const ta = e.target;
   const start = ta.selectionStart, end = ta.selectionEnd;
@@ -719,6 +751,7 @@ document.getElementById('sv-notes-ta').addEventListener('keydown', e => {
 const drawingPad = document.getElementById('sv-drawing-pad');
 let drawingGesture = null;
 let drawingTool = 'default';
+let notesDrawing = false; // the brush is on: the sheet takes ink, not typing
 const drawingColors = { default: 'currentColor', red: '#ef4444', blue: '#38bdf8' };
 for (const button of document.querySelectorAll('[data-drawing-tool]')) {
   button.addEventListener('click', () => {
@@ -730,20 +763,23 @@ for (const button of document.querySelectorAll('[data-drawing-tool]')) {
   });
 }
 function setNotesMode(draw) {
-  document.getElementById('sv-notes-ta').hidden = draw;
-  document.getElementById('sv-notes-drawing').hidden = !draw;
-  document.getElementById('sv-notes-text-tab').setAttribute('aria-selected', String(!draw));
-  document.getElementById('sv-notes-draw-tab').setAttribute('aria-selected', String(draw));
+  const ta = document.getElementById('sv-notes-ta'), scroll = document.getElementById('sv-drawing-scroll');
+  notesDrawing = draw;
+  document.getElementById('sv-notes-panel').classList.toggle('drawing', draw);
+  document.getElementById('sv-drawing-tools').hidden = !draw;
+  document.getElementById('sv-notes-write').setAttribute('aria-pressed', String(!draw));
+  document.getElementById('sv-notes-draw').setAttribute('aria-pressed', String(draw));
+  ta.readOnly = draw;
+  ta.tabIndex = draw ? -1 : 0;
+  scroll.tabIndex = draw ? 0 : -1;
+  fitNotesPaper();
+  if (draw) ta.blur();
+  else ta.focus({ preventScroll: true });
 }
-document.getElementById('sv-notes-text-tab').addEventListener('click', () => setNotesMode(false));
-document.getElementById('sv-notes-draw-tab').addEventListener('click', () => setNotesMode(true));
-document.getElementById('sv-notes-tabs').addEventListener('keydown', e => {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-  e.preventDefault();
-  const draw = e.key === 'End' || (e.key !== 'Home' && e.target.id === 'sv-notes-text-tab');
-  setNotesMode(draw);
-  document.getElementById(draw ? 'sv-notes-draw-tab' : 'sv-notes-text-tab').focus();
-});
+document.getElementById('sv-notes-write').addEventListener('click', () => setNotesMode(false));
+document.getElementById('sv-notes-draw').addEventListener('click', () => setNotesMode(true));
+// A wider or narrower panel wraps the text differently.
+if (typeof ResizeObserver === 'function') new ResizeObserver(fitNotesPaper).observe(document.getElementById('sv-drawing-scroll'));
 function drawingElement(tag, attrs = {}) {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
@@ -840,14 +876,14 @@ for (const action of ['undo', 'clear']) {
   });
 }
 
-// Drawing never takes focus, so the shortcut is heard page-wide while the sketch shows.
+// Drawing never takes focus, so the shortcut is heard page-wide while the brush is on.
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
   if (!document.getElementById('session-viewer').classList.contains('sv-open')
       || !document.getElementById('sv-notes-panel').classList.contains('open')
-      || document.getElementById('sv-notes-drawing').hidden
+      || !notesDrawing
       || e.target.closest?.('input, textarea, [contenteditable="true"], .modal-shell')) return;
-  e.preventDefault(); // or the browser undoes typing in the hidden text note
+  e.preventDefault(); // or the browser undoes typing in the text underneath
   document.getElementById('sv-drawing-undo').click();
 });
 
