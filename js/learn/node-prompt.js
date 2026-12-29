@@ -98,7 +98,7 @@ Shown only after the reader answers.
 [/WHY]
 [/QUESTION]
 
-[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. When the correct option is a bare calculation, say where it starts, where it ends and why that settles the question, and give the reason for each step that is not plain arithmetic, even if that takes a few more sentences. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is".
+[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. When the correct option is a bare calculation, say where it starts, where it ends and why that settles the question, and give the reason for each step that is not plain arithmetic, even if that takes a few more sentences. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is". When a picture settles the question faster than words (a counterexample in the plane, a region, a crossing), put one [GRAPH] block inside the [WHY], between its sentences, and let the sentences say what to look at in it.
 
 Keep every question's particular solution and option evaluation out of all other visible prose and graphs (including later sections). Teach the general ideas on other cases before asking; only [ANSWER: X] and [WHY] may give the answer away.
 
@@ -218,7 +218,7 @@ fill: upper_expression, lower_expression | range: start, end | label: caption | 
   - Expressions (trace, fill, z, u, v, point/segment coordinates) use plain self-contained calculator notation (x^2, sin(x), sqrt(x^2 + y^2), atan2(y, x), abs(x) — no |x| bars, no LaTeX, no user-defined functions). Conditionals use condition ? true_val : false_val only for values established by the text/model (never invent values at undefined points).
   - Captions: title and trace/fill label support normal KaTeX \\( ... \\). xlabel, ylabel, point label, and segment label must each be EITHER one single \\( ... \\) span OR plain text with no math — never mix prose and \\( ... \\), and keep short. zlabel is plain text.
   - Axis scaling: use function2d with independent axes for scalar profiles of different quantities; use parametric2d (or aspect: equal) when geometric shape/angle matters.
-  - Pick purposeful bounds that show the feature cleanly, mark the points/segments the prose uses, keep curve count small, one graph per idea, and never plot or mark the specific object a nearby question tests. Explain how prose quantities map to plotted coordinates/parameters; never delete a visible interval to fake a missing point or invent unsupported syntax.
+  - Pick purposeful bounds that show the feature cleanly, mark the points/segments the prose uses, keep curve count small, one graph per idea, and never plot or mark the specific object a nearby question tests (except inside that question's own [WHY]). Explain how prose quantities map to plotted coordinates/parameters; never delete a visible interval to fake a missing point or invent unsupported syntax.
 ${languageClause}
 
 CONTEXT

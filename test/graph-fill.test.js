@@ -175,3 +175,14 @@ z: x^2 + y^2 <= 4 ? sqrt(4 - x^2 - y^2) : 0/0`;
     assert.equal(relayout['scene.xaxis.title'], undefined);
   } finally { app.window.close(); }
 });
+
+test('y = f(x) curves are plain functions, so the page security policy cannot blank them', () => {
+  const { app, objects, board } = boardApp('type: function2d\nxrange: -3, 3\ntrace: x^2');
+  board.getBoundingBox = () => [-3, 9, 3, 0];
+  const curve = objects.find(o => o.attrs.strokeWidth === 3.25);
+  assert.equal(curve.type, 'curve');
+  assert.ok(curve.parents.every(p => typeof p === 'function'), 'a string term would have to be compiled');
+  const [x, y, lo, hi] = curve.parents;
+  assert.deepEqual([x(2), y(2), lo(), hi()], [2, 4, -3, 3]);
+  app.dom.window.close();
+});

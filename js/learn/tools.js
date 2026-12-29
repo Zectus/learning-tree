@@ -1091,7 +1091,10 @@ function mountBoard2d(g, el, id) {
   curves.forEach((c, i) => {
     const color = safeColor(c.tr.color, GRAPH_PALETTE[i % GRAPH_PALETTE.length]);
     if (g.type === 'function2d') {
-      board.create('functiongraph', [x => c.f(Object.assign(base(), { x }))],
+      // Not 'functiongraph': JSXGraph compiles its x-term from a string, which the page's
+      // security policy blocks, and its fallback soon returns undefined and hides the curve.
+      board.create('curve', [x => x, x => c.f(Object.assign(base(), { x })),
+        () => board.getBoundingBox()[0], () => board.getBoundingBox()[2]],
         { strokeColor: color, strokeWidth: 3.25, lineCap: 'round', highlight: false });
     } else {
       const [lo, hi] = g.trange || [0, 2 * Math.PI];

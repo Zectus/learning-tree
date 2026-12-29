@@ -6,7 +6,7 @@
    BLOCK_TOOLS registry that TABLE/TIMELINE/GRAPH blocks go through).
 ═══════════════════════════════════════════════════════════ */
 
-const viewer = { nodeId: null, answers: new Map(), total: 0, bonusAnswers: new Map(), checkpoints: [], questions: new Map(), bonuses: new Map() };
+const viewer = { nodeId: null, answers: new Map(), total: 0, bonusAnswers: new Map(), checkpoints: [], questions: new Map(), bonuses: new Map(), pendingMounts: [] };
 let svUserPositioned = false; // set once the window is dragged; stops auto-centering on resize
 
 /* ── Session progress bar ──
@@ -59,6 +59,17 @@ function updateSessionProgress() {
   });
 }
 
+// Clicking the bar goes to that point: the same scale the dots and the fill use.
+document.getElementById('sv-progress-wrap').addEventListener('click', e => {
+  const lastTop = viewer.checkpoints.at(-1)?.top;
+  const r = e.currentTarget.getBoundingClientRect();
+  if (!lastTop || !r.width) return;
+  const dot = e.target.closest('.sv-checkpoint');
+  const top = dot ? viewer.checkpoints.find(cp => cp.qn === Number(dot.dataset.qn)).top - 24 // a little air above the card
+    : Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * lastTop;
+  document.getElementById('sv-body').scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+});
+
 /* ── Parser ──
    Each question and bonus carries its own correct answer inline
    ([ANSWER: X]). shuffleOptions (tools.js) reorders the options on screen,
@@ -75,18 +86,27 @@ function parseTxtSession(raw) {
   const blockMaps = {};
   BLOCK_TOOLS.forEach(t => { blockMaps[t.key] = new Map(); });
 
+  // Graphs inside a question or its explanation join the lesson's other graphs,
+  // leaving a token that renderChoiceProse turns back into the plot.
+  const graphTool = BLOCK_TOOLS.find(t => t.key === 'graphs');
+  const liftGraphs = body => body.replace(/\[GRAPH\]([\s\S]*?)\[\/GRAPH\]/gi, (_, spec) => {
+    const id = blockMaps.graphs.size + 1;
+    blockMaps.graphs.set(id, graphTool.parse(spec));
+    return `\n\x00G:${id}\x00\n`;
+  });
+
   let cleaned = raw.replace(/\[QUESTION\s+(\d+)\]([\s\S]*?)\[\/QUESTION\]/gi, (_, n, body) => {
-    questions.set(parseInt(n), parseQuestionBody(parseInt(n), body));
+    questions.set(parseInt(n), parseQuestionBody(parseInt(n), liftGraphs(body)));
     return `\x00Q:${n}\x00`;
   });
   cleaned = cleaned.replace(/\[BONUS\s+(\d+)\]([\s\S]*?)\[\/BONUS\]/gi, (_, n, body) => {
-    bonuses.set(parseInt(n), parseBonusBody(parseInt(n), body));
+    bonuses.set(parseInt(n), parseBonusBody(parseInt(n), liftGraphs(body)));
     return ''; // bonus blocks are pulled out of the main flow
   });
 
   // Every other block type follows the same extract / placeholder / store pattern.
   BLOCK_TOOLS.forEach(tool => {
-    let id = 0;
+    let id = blockMaps[tool.key].size;
     const re = new RegExp(`\\[${tool.tag}\\]([\\s\\S]*?)\\[/${tool.tag}\\]`, 'gi');
     cleaned = cleaned.replace(re, (_, body) => {
       id++;
@@ -264,10 +284,15 @@ function renderProse(text, { anchorPrefix = '' } = {}) {
   }).join('');
 }
 
+function renderChoiceProse(text, graphs) {
+  return text.split(/\x00G:(\d+)\x00/).map((part, i) =>
+    i % 2 ? renderGraph(graphs.get(Number(part)), part) : renderProse(part)).join('');
+}
+
 /* One card for a main question (kind 'q') or a bonus (kind 'b'). A block with
    no valid answer key is shown, disabled and flagged, but not scored and not a
    progress checkpoint (it carries no data-qn / data-bn). */
-function renderChoiceCard(kind, q) {
+function renderChoiceCard(kind, q, graphs) {
   const attr  = kind === 'q' ? 'qn' : 'bn';
   const label = kind === 'q' ? 'Question' : 'Bonus';
   const keyAttr = q.valid ? ` data-${attr}="${q.n}"` : '';
@@ -278,10 +303,10 @@ function renderChoiceCard(kind, q) {
   const note = q.valid ? '' : `<div class="q-feedback fb-wrong">${uiHTML(`This ${label.toLowerCase()} has no valid answer key, so it can't be scored.`)}</div>`;
   return `<div class="q-card${q.valid ? '' : ' q-card-invalid'}"${keyAttr}>
     <div class="q-num">${uiHTML(label+' {n}',{n:q.n})}</div>
-    <div class="q-body">${renderProse(q.text)}</div>
+    <div class="q-body">${renderChoiceProse(q.text, graphs)}</div>
     <div class="q-opts">${opts}</div>
     <div class="q-feedback" id="${kind}fb-${q.n}"></div>${note}
-    ${q.why && q.valid ? `<div class="q-why" hidden>${renderProse(q.why)}</div>` : ''}
+    ${q.why && q.valid ? `<div class="q-why" hidden>${renderChoiceProse(q.why, graphs)}</div>` : ''}
   </div>`;
 }
 
@@ -297,7 +322,7 @@ function renderSession(parsed) {
       if (plain && plain.trim()) inner += `<div class="sv-prose">${renderProse(plain.trim())}</div>`;
       const type = parts[i+1], id = parseInt(parts[i+2]);
       if (type === 'Q') {
-        const q = parsed.questions.get(id); if (q) inner += renderChoiceCard('q', q);
+        const q = parsed.questions.get(id); if (q) inner += renderChoiceCard('q', q, parsed.graphs);
       } else if (type && SV_TOOLS_BY_CODE[type]) {
         const tool = SV_TOOLS_BY_CODE[type];
         const item = parsed[tool.key].get(id);
@@ -308,10 +333,10 @@ function renderSession(parsed) {
     return `<div class="sv-section" id="sv-section-${sec.num}"><div class="sv-section-label">${uiHTML('Section {n}',{n:sec.num})}</div><div class="sv-section-title">${svEsc(sec.title)}</div>${inner}</div>`;
   }).join('');
 }
-function buildBonusSection(bonuses) {
+function buildBonusSection(bonuses, graphs) {
   if (!bonuses.size) return '';
   const nums = [...bonuses.keys()].sort((a, b) => a - b);
-  const cards = nums.map(n => renderChoiceCard('b', bonuses.get(n))).join('');
+  const cards = nums.map(n => renderChoiceCard('b', bonuses.get(n), graphs)).join('');
   return `<details id="sv-recap">
     <summary><span class="recap-arrow">▶</span> ${uiHTML(nums.length===1?'Bonus Practice — {n} extra question':'Bonus Practice — {n} extra questions',{n:nums.length})}</summary>
     <div id="sv-recap-body">${cards}</div>
@@ -332,6 +357,18 @@ function showResult(card, letter, correct) {
     fb.className = 'q-feedback ' + (letter === correct ? 'fb-correct' : 'fb-wrong');
   }
   card.querySelector('.q-why')?.removeAttribute('hidden');
+}
+
+/* Graphs must measure a laid-out element, so one inside an unanswered question's
+   explanation or the closed bonus section waits here until it is on screen. */
+function mountShownBlocks() {
+  const mounts = [];
+  viewer.pendingMounts = viewer.pendingMounts.filter(({ tool, item, id }) => {
+    if (document.getElementById(`sv-graph-${id}`)?.closest('[hidden], details:not([open])')) return true;
+    mounts.push(tool.mount(item, id));
+    return false;
+  });
+  return mounts;
 }
 
 /* ── after the last question ──
@@ -408,6 +445,7 @@ function handleOptionClick(btn) {
   // Persist by the ORIGINAL letter (see the Parser comment above).
   if (node) { if (!node._sessionAnswers) node._sessionAnswers = {}; node._sessionAnswers[qn] = q.origOf?.[letter] ?? letter; }
   applyAnswer(qn, letter, q.correct);
+  mountShownBlocks();
   // All scoreable questions answered → mark the topic done (taken in good faith).
   if (viewer.answers.size === viewer.total && node && !node.done) {
     node.done = true; updateAllStatuses();
@@ -427,6 +465,7 @@ function handleBonusClick(btn) {
   const node = state.nodes.get(viewer.nodeId);
   if (node) { if (!node._bonusAnswers) node._bonusAnswers = {}; node._bonusAnswers[bn] = origLetter; autoSaveProgress(); }
   document.querySelectorAll(`.q-card[data-bn="${bn}"]`).forEach(card => showResult(card, letter, bonus.correct));
+  mountShownBlocks();
 }
 
 /* ── Open / Close ── */
@@ -507,7 +546,7 @@ function openViewer(txtContent, nodeId) {
 
   closeRefPopover();
   const body = document.getElementById('sv-body');
-  body.innerHTML = renderSession(parsed) + '<div id="sv-finish" hidden></div>' + buildBonusSection(parsed.bonuses);
+  body.innerHTML = renderSession(parsed) + '<div id="sv-finish" hidden></div>' + buildBonusSection(parsed.bonuses, parsed.graphs);
   typesetLesson(body);
   // Any [REF] whose target doesn't exist in this lesson degrades to plain text
   // rather than showing a dead clickable trigger.
@@ -553,10 +592,10 @@ function openViewer(txtContent, nodeId) {
   body.scrollTop = node?._scrollTop || 0; // resume this node's own reading position
 
   // Tools that attach a live widget (Plotly) mount now that they can measure.
-  const mounts = [];
-  BLOCK_TOOLS.forEach(tool => {
-    if (tool.mount) parsed[tool.key].forEach((item, id) => mounts.push(tool.mount(item, id)));
-  });
+  viewer.pendingMounts = BLOCK_TOOLS.filter(tool => tool.mount)
+    .flatMap(tool => [...parsed[tool.key]].map(([id, item]) => ({ tool, item, id })));
+  const mounts = mountShownBlocks();
+  document.getElementById('sv-recap')?.addEventListener('toggle', mountShownBlocks);
 
   computeCheckpoints();
   updateSessionProgress();

@@ -92,6 +92,11 @@ The suite loads `index.html` and every app script into jsdom in page order, so i
 
 Rules are not deployed with the site. After changing them, run `npx firebase-tools@15 deploy --only database`.
 
+### Graphs in answer explanations
+
+A `[GRAPH]` block can also go inside a question's or bonus question's `[WHY]`. It is drawn
+when the explanation appears, after the reader answers.
+
 ### Filled graph regions
 
 In a lesson's `[GRAPH]` block, `function2d` supports repeatable `fill` lines:
