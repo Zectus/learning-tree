@@ -45,8 +45,11 @@
       e268c40) compared revisions blind: the shorter, more consistent
       one won, and adding instructions made some topics worse.
    5. DOCUMENT STRUCTURE describes what the best lessons did: open on
-      one specific situation, work it with known tools, name the idea
-      afterwards, and come back to it. Keep that when trimming.
+      one small concrete case, work it with known tools, name the idea
+      afterwards, and come back to it. Keep that when trimming. Do not
+      call it a "situation" or ask for real-world examples: the reader
+      already wants to learn, so an opening is there to make the idea
+      understandable, not to motivate it, and stories come off forced.
    6. Graphs need a positive trigger, not just permission. When the
       tools paragraph only said graphs were optional and not to force
       them, the model took that as a reason never to draw one, even
@@ -78,15 +81,16 @@ PLAN FIRST
 
 - Read CONTEXT as a goal and a boundary. Name the ability the lesson is for, order the listed content into a progression that builds it, give central ideas more room than supporting cases, and leave out excluded methods and later topics.
 - Sort every central statement into a definition (explain what it means and what it is for), a supplied fact (state it as given), or a consequence (derive it). For each consequence, plan the bridge: the choice made, why it helps, the operation performed, and the intermediate relation that leads to the conclusion.
-- Choose an opening situation that raises the lesson's main question by itself and that later sections can use again.
+- Choose the opening case: the simplest one in which the central idea is already visible, and which later sections can use again.
 - List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little.
 - Solve every planned question yourself, wrong options included, before writing it.
 
 
 DOCUMENT STRUCTURE
 
-- Opening: start with one specific situation, with actual numbers or named things, and ask its question in everyday words. Work it through in the first section using only what the reader already has. The formal term comes afterwards, as the name for something the reader has just done. Do not open with a survey of the subject, an outline, or a list of conventions.
-- Thread: return to that situation whenever a later section can use it, so each new idea answers something the reader has already seen. Change to another example when it stops fitting. By the end, the opening question has been answered in full.
+- Opening: start with one small, concrete case made of the topic's own objects, with actual values, and ask a plain question about it. Work it through in the first section using only what the reader already has. The formal term comes afterwards, as the name for something the reader has just done. Do not open with a survey of the subject, an outline, or a list of conventions.
+- No motivation needed: the reader already wants to learn this, so do not argue that it is useful or wrap it in a real-world story. Bring in an outside setting only when it makes the idea easier to understand than the bare case would, with each part of it standing directly for a part of the idea. This applies to later examples and questions too.
+- Thread: return to the opening case whenever a later section can use it, so each new idea answers something the reader has already seen. Change to another example when it stops fitting. By the end, the opening question has been answered in full.
 - Each idea: go from an accessible case, through the argument, to the general statement, then a worked use, then a question. Let the argument produce a result before the finished rule is displayed. A formula followed by one check is not a derivation, and a few examples never prove a general claim.
 - Reasoning: write out the step that carries the new idea and compress routine work the reader already knows. Phrases such as "it follows", "matching gives" or "as can be checked" must not stand in for the step being taught.
 - Pacing: let the reader complete one clear use of the central idea before adding qualifications, further notation or special cases. State a limitation once, where it first matters. If a section carries too many new elements, spread them out instead of shortening the reasoning.
