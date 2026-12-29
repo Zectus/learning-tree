@@ -363,7 +363,7 @@ test('CSP meta tag restricts script sources with zero inline scripts or event ha
 test('node-prompt.js stays compact while retaining all format, graph, callout, and review rules', () => {
   const promptPath = path.join(ROOT, 'js/learn/node-prompt.js');
   const size = fs.statSync(promptPath).size;
-  assert.ok(size < 28000, `Expected node-prompt.js < 28 KB, got ${size} bytes`);
+  assert.ok(size < 23000, `Expected node-prompt.js < 23 KB, got ${size} bytes`);
 
   const app = loadApp();
   try {

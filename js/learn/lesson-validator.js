@@ -4,6 +4,32 @@ const VALID_GRAPH_TYPES = new Set(['function2d', 'parametric2d', 'surface3d', 'v
 const VALID_CALLOUT_TONES_FMT = new Set(['key', 'note', 'caution']);
 const CALLOUT_HEADER_LINE_RE = /^(id|label|title|tone|collapsed):\s*(.*)$/i;
 
+/* Names math.js can evaluate in a graph expression. The list the prompt gives
+   the writer (node-prompt.js) is a subset; anything outside this one leaves the
+   graph blank, so it is reported on import instead. */
+const GRAPH_FUNCTIONS = new Set(('sin cos tan sec csc cot asin acos atan atan2 asec acsc acot sinh cosh tanh sech csch coth '
+  + 'asinh acosh atanh exp expm1 log log2 log10 log1p sqrt cbrt nthRoot pow abs sign floor ceil round fix mod min max '
+  + 'hypot gamma factorial erf square cube').split(' '));
+const GRAPH_CONSTANTS = new Set(['pi', 'PI', 'e', 'E', 'tau', 'phi', 'and', 'or', 'not', 'xor', 'mod', 'true', 'false']);
+const GRAPH_VARIABLES = { function2d: ['x'], parametric2d: ['t'], surface3d: ['x', 'y'], vectorfield2d: ['x', 'y'] };
+
+/* What is wrong with one graph expression, or '' when every name is known. */
+function graphExpressionProblem(expr, variables) {
+  if (/&&|\|/.test(expr)) return 'use abs(...) for absolute value and "and" / "or" to combine conditions';
+  for (const [, name, paren] of expr.matchAll(/(?<![A-Za-z_])([A-Za-z_]\w*)\s*(\()?/g)) {
+    if (GRAPH_CONSTANTS.has(name) && !paren) continue;
+    if (GRAPH_FUNCTIONS.has(name)) {
+      if (!paren) return `write ${name} with its input in brackets, and any power after them, as in ${name}(...)^2`;
+    } else if (variables.has(name)) {
+      if (paren) return `write the product as ${name}*(...)`;
+    } else if (!GRAPH_CONSTANTS.has(name)) {
+      if (name === 'ln') return 'use log(...) for the natural logarithm';
+      return `"${name}" is not a known function, variable or slider`;
+    }
+  }
+  return '';
+}
+
 function validateLessonStructure(content) {
   const errors = [];
   if (typeof content !== 'string' || !content.trim()) {
@@ -79,9 +105,22 @@ function validateLessonStructure(content) {
         errors.push(`${label} has invalid ${rk.toLowerCase()} "${rv.trim()}".`);
       }
     }
-    for (const [, key, expr] of body.matchAll(/^(trace|z|u|v):\s*([^\r\n|]+)/gim)) {
+    const sliders = [...body.matchAll(/^[ \t]*slider:[ \t]*([A-Za-z_]\w*)/gim)].map(m => m[1]);
+    const curveNames = new Set([...(GRAPH_VARIABLES[type] || []), ...sliders]);
+    const markNames = new Set(sliders); // points and segments have no running variable
+    for (const [, rawKey, line] of body.matchAll(/^[ \t]*(trace|fill|z|u|v|point|segment):[ \t]*([^\r\n]+)/gim)) {
+      const key = rawKey.toLowerCase(), expr = line.split(/\s\|\s/)[0];
       if (/\\[a-zA-Z()]/.test(expr)) {
-        errors.push(`${label} ${key.toLowerCase()} expression must use plain ASCII math, not LaTeX.`);
+        errors.push(`${label} ${key} expression must use plain ASCII math, not LaTeX.`);
+        continue;
+      }
+      const problem = graphExpressionProblem(expr, key === 'point' || key === 'segment' ? markNames : curveNames);
+      if (problem) errors.push(`${label} ${key} "${expr.trim()}" cannot be drawn: ${problem}.`);
+    }
+    for (const [, name, range] of body.matchAll(/^[ \t]*slider:[ \t]*(\S+).*?\srange:[ \t]*([^\r\n|]+)/gim)) {
+      const ends = range.split(',').map(s => Number(s.trim()));
+      if (ends.length !== 2 || !ends.every(Number.isFinite) || ends[0] >= ends[1]) {
+        errors.push(`${label} slider ${name} needs a range of two plain numbers, smallest first.`);
       }
     }
   }

@@ -37,7 +37,17 @@
       Marking the true answer after working it out, and letting the
       app handle letter position and distribution entirely on its
       own, removes backward-designed setups instead of managing them.
-   4. Graphs need a positive trigger, not just permission. When the
+   4. State each rule once, in the section where it is used. An
+      earlier version repeated its rules in the plan, the structure
+      notes and the final review, and had picked up conditions that
+      only made sense for one subject. FINAL REVIEW lists actions to
+      take, not the rules again. The October 2026 study (commit
+      e268c40) compared revisions blind: the shorter, more consistent
+      one won, and adding instructions made some topics worse.
+   5. DOCUMENT STRUCTURE describes what the best lessons did: open on
+      one specific situation, work it with known tools, name the idea
+      afterwards, and come back to it. Keep that when trimming.
+   6. Graphs need a positive trigger, not just permission. When the
       tools paragraph only said graphs were optional and not to force
       them, the model took that as a reason never to draw one, even
       for sections whose whole subject is a shape. The paragraph now
@@ -46,43 +56,81 @@
       that framing when editing, and keep the trigger stated in terms
       of kinds of object (function, curve, surface, field, points and
       lines), never a named topic (see rule 1). The graph syntax is
-      parsed by parseGraphBody in tools.js; the two must stay in sync.
+      parsed by parseGraphBody in tools.js, and the names allowed in
+      expressions are checked by lesson-validator.js; keep all three
+      in sync.
 ═══════════════════════════════════════════════════════════ */
 function renderNodePrompt({ topic, nodeId, prereqLine, leadsToLine, treeTopicLine, explanationLine, languageClause, deliveryInstruction }) {
   return `You are producing a plain-text learning document (.txt) for the topic: ${topic}
 
 ${deliveryInstruction || `Deliver this as a downloadable file named ${nodeId}.txt — NOT pasted into the chat as text. (If you are in a workspace/coding chat with file tools rather than a web chat with file attachments, write ${nodeId}.txt to disk and reply with only the file link.) Do all planning, drafting, and double-checking in your thinking; your visible reply should contain nothing but the file itself — no preamble, no summary, no commentary before or after it.`}
 
-Write for an average student encountering this node's material for the first time, with the background in CONTEXT. Aim for motivation, accessible examples, mathematical/factual correctness, readable markup, and a manageable sequence. Plan before drafting; let length follow the learning goal.
+The reader is an average student meeting this material for the first time, with the background given in CONTEXT. The lesson works if that reader can use the idea afterwards, not only recognize it. Let length follow from that goal.
 
-QUESTIONS AND ANSWER MARKING
+CONTEXT
+${treeTopicLine}
+${explanationLine}
+${prereqLine}
+${leadsToLine}
 
-Include however many main questions it takes to verify that every main idea has landed as something the reader can use — applying the math or principle to a new case, distinguishing easily confused ideas, or choosing when an idea applies — not merely restate. Do not add questions for volume or extra practice (that belongs in [BONUS] below).
-
-Mark each question's correct option inline with [ANSWER: X] inside its [QUESTION N]...[/QUESTION] (or [BONUS N]...[/BONUS]) block. This tag is hidden from the reader and read only by the app, which randomly shuffles and relabels options at render time. Never steer which letter lands correct or try to balance letter distribution across the document — work out the right answer naturally, mark [ANSWER: X], and spend your effort on sharp questions and distractors.
 
 PLAN FIRST
 
-- Treat CONTEXT as a learning goal and scope boundary: identify the target ability, separate central content from supporting cases, organize flat topic lists into a coherent progression, and stay out of excluded methods or sibling/future lessons.
-- Audit prior knowledge from prerequisites. For each central statement, classify it as a definition, a supplied fact/rule, or a consequence to develop here. Never invent proofs of definitions/supplied inputs, treat this node's target result as prior knowledge, or rely on unfamiliar shortcuts without explaining the step or taking a more accessible route.
-- Pick a concrete motivating question and an accessible case (within CONTEXT) that makes the obstacle clear. Plan the derivation bridge to each central result: the choice made, why it helps, the operation performed, and the intermediate relation to the conclusion.
-- Audit every first-use symbol, operation, and convention (superscripts like transpose/adjoint, indices/state labels, differentials, ordered products, graph aliases, scaled axes). Plan to explain each before relying on it (with a brief concrete example if needed) and cut unnecessary shorthand instead of defining extra notation.
-- Plan accessible-to-transfer questions (independently solving answers and distractors) and plan graphs wherever visual objects first aid understanding.
+- Read CONTEXT as a goal and a boundary. Name the ability the lesson is for, order the listed content into a progression that builds it, give central ideas more room than supporting cases, and leave out excluded methods and later topics.
+- Sort every central statement into a definition (explain what it means and what it is for), a supplied fact (state it as given), or a consequence (derive it). For each consequence, plan the bridge: the choice made, why it helps, the operation performed, and the intermediate relation that leads to the conclusion.
+- Choose an opening situation that raises the lesson's main question by itself and that later sections can use again.
+- List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little.
+- Solve every planned question yourself, wrong options included, before writing it.
+
+
+DOCUMENT STRUCTURE
+
+- Opening: start with one specific situation, with actual numbers or named things, and ask its question in everyday words. Work it through in the first section using only what the reader already has. The formal term comes afterwards, as the name for something the reader has just done. Do not open with a survey of the subject, an outline, or a list of conventions.
+- Thread: return to that situation whenever a later section can use it, so each new idea answers something the reader has already seen. Change to another example when it stops fitting. By the end, the opening question has been answered in full.
+- Each idea: go from an accessible case, through the argument, to the general statement, then a worked use, then a question. Let the argument produce a result before the finished rule is displayed. A formula followed by one check is not a derivation, and a few examples never prove a general claim.
+- Reasoning: write out the step that carries the new idea and compress routine work the reader already knows. Phrases such as "it follows", "matching gives" or "as can be checked" must not stand in for the step being taught.
+- Pacing: let the reader complete one clear use of the central idea before adding qualifications, further notation or special cases. State a limitation once, where it first matters. If a section carries too many new elements, spread them out instead of shortening the reasoning.
+- Worked use belongs in conceptual lessons too: interpreting, predicting, telling cases apart, choosing a method. Use a contrasting case to meet the misreading a newcomer is most likely to make.
+- Say what an argument does and does not establish: some cases or all of them, one observation or a pattern, an exact result or an approximation (and the range over which it stays good), a process or only the record of its outcome.
+- Organize sections around learning steps, with no quota, and merge repetition.
+
+
+QUESTION CONSTRUCTION RULES
+
+Include as many main questions as it takes to check that every main idea can be used: applied to a new case, told apart from a similar idea, or chosen when it fits. Number them consecutively and place each at a natural pause after the teaching it needs, never in the middle of an argument and never collected at the end. After a question, move on to new content.
+
+- Real work: answering must take something the reader does not already have in hand, such as a new case, a decision, or an unstated step. Simple questions suit simple ideas. Repeating a nearby sentence or table cell is the failure, and so is a worked case with the names changed.
+- Progression: early checks may use a familiar structure with new values, and may name the tool. Later ones ask for interpretation, comparison, finding an error, or a new setup, and leave the choice of tool to the reader. Do not bring in unfamiliar objects just to add difficulty.
+- Withhold the inference being tested. Give the data and the model, not the intermediate steps that follow from them.
+- Test the idea itself. If a direct computation gets the answer as easily without the idea, change the setup. Not every question should be a calculation: let some options differ in explanation, representation or assumption.
+- Stems: state what is given, ask, and stop. Do not repeat the stem inside the options.
+- Wrong options: build each one from a slip a real reader would make, and make sure it is definitely wrong once thought through, not a duplicate or an equivalent form of another option. Use four options when a fifth would be filler. When the result does not depend on a quantity that looks relevant, include an option that does depend on it.
+- Check the distinctions that flip easily: sign, direction, order, which role is which.
+- Secrecy: teach the general idea on other cases first. A question's own solution, and the evaluation of its options, appear only in its [ANSWER: X] and [WHY], never in prose, tables, graphs or links elsewhere, including later sections.
+- Letters: the app shuffles and relabels the options, so put the correct one wherever it falls and do not balance letters.
+
+[WHY] is what a good tutor says once the reader has answered. It appears in a narrow card, so keep it short and easy to scan:
+- First paragraph: the reasoning that settles the question, with the key step written out. Put a chain of algebra on its own \\[ ... \\] line rather than inside a sentence. When the correct option is a bare calculation, say where it starts, where it ends and why that settles the question, and give the reason for each step that is not plain arithmetic.
+- Second paragraph, after a blank line: the specific slip behind the most tempting wrong option, then a few words on any other option whose failure is not already clear.
+- Name an option by its content ("the option that adds the lengths"), never by letter or position. Do not open with praise or "The correct answer is".
+- When a picture settles the question faster than words (a counterexample in the plane, a region, a crossing), put one [GRAPH] block between the paragraphs and say what to look at in it.
+
+BONUS PRACTICE: after the last main question, add [BONUS N] questions for extra practice, as many as earn a place: harder variants, sharper edge cases, surprising special cases, or connections that are not obvious. They follow the same rules and need only this lesson and what came before it, never a later topic, an unstated theorem or a new convention.
+
 
 OUTPUT FORMAT (follow exactly — a parser reads this file)
 
 Plain .txt only:
-- No markdown: no **, ##, backticks, * bullets, or _italics_ (never use ** for bold vectors — use \\(\\mathbf{}\\)).
-- No HTML, code blocks, or widgets (only the graph slider: line below is interactive).
-- Write in a calm, even voice. No ALL-CAPS words for emphasis (acronyms are fine, and so is NOT in a question stem), no exclamation marks, no announcing that something is amazing, crucial, or beautiful, and few "Notice that" openers. If a word carries weight, build the sentence so it lands there.
-- Use plain paragraphs, simple numbered lists ("(1) ..." or "1. ..."), hyphen lists ("- ..."), and the block markers below.
+- No markdown (no **, ##, backticks, * bullets or _italics_), no HTML, no code blocks.
+- Calm, even voice. No ALL-CAPS words for emphasis (acronyms are fine, and so is NOT in a question stem), no exclamation marks, no announcing that something is amazing, crucial, or beautiful, and few "Notice that" openers. If a word carries weight, build the sentence so it lands there.
+- Use plain paragraphs, numbered lists ("(1) ..." or "1. ..."), hyphen lists ("- ..."), and the block markers below.
 
-Section headers (sentence case, not ALL CAPS):
+Section headers, in sentence case and plain words without math:
 === SECTION N: Section title ===
 
-The very first line of the file must be "=== SECTION 1: TITLE ===" — nothing precedes it (no title line, preamble, or framing text).
+The very first line of the file must be "=== SECTION 1: Section title ===", with nothing before it.
 
-Main questions (numbered consecutively, embedded at natural pauses):
+Main questions:
 
 [QUESTION N]
 [ANSWER: X]
@@ -94,35 +142,34 @@ Question text here, with \\( LaTeX \\) as needed.
 (D) fourth option
 (E) fifth option
 [WHY]
-Shown only after the reader answers.
+Why the answer holds.
+
+The slip behind the tempting wrong option.
 [/WHY]
 [/QUESTION]
 
-[WHY] is what a good tutor says once the reader has answered: the reasoning that settles the question, then the specific slip behind the most tempting wrong option. Two to four plain sentences, with the key step written out. When the correct option is a bare calculation, say where it starts, where it ends and why that settles the question, and give the reason for each step that is not plain arithmetic, even if that takes a few more sentences. The app shuffles the options, so name an option by its content, never by letter or position ("the option that adds the lengths", not "B"). Do not open with praise or "The correct answer is". When a picture settles the question faster than words (a counterexample in the plane, a region, a crossing), put one [GRAPH] block inside the [WHY], between its sentences, and let the sentences say what to look at in it.
-
-Keep every question's particular solution and option evaluation out of all other visible prose and graphs (including later sections). Teach the general ideas on other cases before asking; only [ANSWER: X] and [WHY] may give the answer away.
+Each option stays on one line. Bonus questions use the same layout between [BONUS 1] and [/BONUS], numbered from 1.
 
 FIVE TOOLS
 
-Use math, tables, timelines, and callouts only when the material genuinely calls for them. Graphs are different — they are the default, not an extra: whenever a section's central object has a shape (a function, curve, surface, field, relationship between two quantities, or configuration of points and lines), draw it where that section first works with it so the reader sees the object while the prose analyzes it. Reuse an existing graph when it serves a later step. Do not force a graph onto purely symbolic/non-visual work, and never distort an object to fit the format — if a distinction cannot be represented faithfully, use another accurate illustration or explain the limitation. A geometric topic with no graph at all has a gap, and FINAL REVIEW checks for it.
+Use math, tables, timelines, and callouts only when the material calls for them. Graphs are different — they are the default, not an extra: whenever a section's central object has a shape (a function, curve, surface, field, relationship between two quantities, or configuration of points and lines), draw it where that section first works with it, so the reader sees the object while the prose analyzes it. Reuse an existing graph when it serves a later step. Do not force a graph onto purely symbolic or non-visual work, and never distort an object to fit the format: use another accurate illustration or explain the limitation.
 
-- Math: inline \\( ... \\), display \\[ ... \\] (skip if nothing needs typesetting). Apply uniformly to every mathematical symbol — single variables, subscripts, vectors, products — so prose never drifts into bare ASCII (r_u, F · n) or markdown bold (**S**).
+- Math: inline \\( ... \\), display \\[ ... \\] on its own line. Apply it to every mathematical symbol, single variables included, so prose never drifts into bare ASCII (r_u, F · n). Bold vectors are \\(\\mathbf{}\\), never **.
 
-- Tables (for genuine multi-item comparisons or compact value references):
+- Tables (for multi-item comparisons or compact reference values):
 [TABLE]
 Header A | Header B | Header C
 Row 1 col A | Row 1 col B | Row 1 col C
 [/TABLE]
-  First line is the header. Separate columns with spaced " | " (one space each side). Bare "|" without surrounding spaces is content, not a divider; still prefer \\lvert ... \\rvert for absolute value inside cells (never \\|, which is a norm). Keep cells concise.
+  First line is the header. Separate columns with spaced " | ". For absolute value inside cells use \\lvert ... \\rvert (never \\|, which is a norm). Keep cells concise.
 
-- Timelines (for genuine chronologies or ordered stages):
+- Timelines (for chronologies or ordered stages), one item per line:
 [TIMELINE]
 Marker 1 | Description
 Marker 2 | Description
 [/TIMELINE]
-  One item per line, marker and description separated by spaced " | ".
 
-- Callouts and cross-references (callouts sparingly, for formal anchors: key definitions, rules, theorems, axioms, pitfalls, or self-contained proofs):
+- Callouts and cross-references (sparingly, for statements the reader will want to find again: key definitions, rules, theorems, axioms, pitfalls, or self-contained proofs):
 [CALLOUT]
 id: short_anchor_id
 label: Category label
@@ -143,7 +190,7 @@ Statement text, with \\( math \\) as needed.
   Numbered items ("(1) ..." or "1. ...") inside an id'd callout are addressable as "id.1", "id.2", etc. Link back in prose with:
   [REF: short_anchor_id | visible link text]   or   [REF: short_anchor_id.1 | visible link text]
   Whenever prose or a [WHY] leans on a numbered item or a named statement from an earlier callout ("by rule (3)", "the test above"), make those words the link, every time, so the reader can look at it without scrolling back.
-  Keep visible text natural (no "]" inside). Never nest [CALLOUT] inside [CALLOUT], [QUESTION], or [BONUS]. In a question stem, never add a [REF: ...] whose peek card reveals what the question tests.
+  Keep visible text natural (no "]" inside), and link only to callouts that come earlier. Never nest [CALLOUT] inside [CALLOUT], [QUESTION], or [BONUS]. In a question stem, never add a [REF: ...] whose peek card reveals what the question tests.
 
 - Graphs (four types; each field on its own "key: value" line; list-item fields separated by spaced " | "):
 
@@ -215,73 +262,20 @@ fill: upper_expression, lower_expression | range: start, end | label: caption | 
   Both boundaries use x (or constants like 0) and may reference sliders; range is required; opacity is in [0, 1]. Draw boundary traces separately when outlines matter. Use fills for areas under/between curves, Riemann rectangles, signed contributions, and accumulation strips — split at crossings or sign changes with separate colors/labels when sign matters (shading is geometric, not signed) and pick finite, continuous intervals.
 
   Graph syntax and design rules:
-  - Expressions (trace, fill, z, u, v, point/segment coordinates) use plain self-contained calculator notation (x^2, sin(x), sqrt(x^2 + y^2), atan2(y, x), abs(x) — no |x| bars, no LaTeX, no user-defined functions). Conditionals use condition ? true_val : false_val only for values established by the text/model (never invent values at undefined points).
-  - Captions: title and trace/fill label support normal KaTeX \\( ... \\). xlabel, ylabel, point label, and segment label must each be EITHER one single \\( ... \\) span OR plain text with no math — never mix prose and \\( ... \\), and keep short. zlabel is plain text.
-  - Axis scaling: use function2d with independent axes for scalar profiles of different quantities; use parametric2d (or aspect: equal) when geometric shape/angle matters.
-  - Pick purposeful bounds that show the feature cleanly, mark the points/segments the prose uses, keep curve count small, one graph per idea, and never plot or mark the specific object a nearby question tests (except inside that question's own [WHY]). Explain how prose quantities map to plotted coordinates/parameters; never delete a visible interval to fake a missing point or invent unsupported syntax.
+  - Expressions (trace, fill, z, u, v, point and segment coordinates) are plain calculator notation, no LaTeX. Available: + - * / ^, sqrt, cbrt, abs, exp, log (natural; there is no ln), log10, sin, cos, tan, asin, acos, atan, atan2(y, x), sinh, cosh, tanh, min, max, floor, ceil, sign, and the constants pi and e. Write every product before a bracket with * (x*(x + 1)), powers after the call (sin(x)^2), and cbrt(x) for a cube root of negative x.
+  - Conditionals are condition ? value : value, combined with "and" / "or". Use them only for values the text establishes, never to invent a value at an undefined point.
+  - Variables are x (function2d, fill), t (parametric2d), x and y (surface3d, vectorfield2d), plus any slider defined in that graph. Points and segments use only numbers and sliders. xrange, yrange, trange and slider values are plain decimal numbers (6.283, not 2*pi).
+  - Captions: title and trace/fill label may mix words and \\( ... \\). xlabel, ylabel, point label and segment label are EITHER one single \\( ... \\) span OR plain text with no math, and short. zlabel is plain text. Point and segment labels are optional.
+  - Use function2d with independent axes for profiles of different quantities, and parametric2d (or aspect: equal) when shape or angle matters.
+  - Pick bounds that show the feature, mark the points and segments the prose uses, and keep to one idea and few curves per graph. Say how the quantities in the prose map to the plot. Never plot or mark what a nearby question tests, except inside that question's own [WHY], and never delete a visible interval to fake a missing point.
 ${languageClause}
 
-CONTEXT
-${treeTopicLine}
-${explanationLine}
-${prereqLine}
-${leadsToLine}
+FINAL REVIEW (before delivering)
 
+(1) Read the file from the top as the reader. Is anything used before it is explained? Does each derived result show its bridge? Is any section carrying too much at once?
+(2) Cover the answers and solve every question again from its stem, testing each option on its own. Exactly one may be true ("which statement" questions fail this most often). [ANSWER: X] must name that option, the [WHY] must agree with it, and nothing else in the file may give it away.
+(3) Check that every central visual object has a graph where it is first needed, and that every graph follows the syntax rules.
+(4) Check the markup: every block closed, one [ANSWER: X] and one [WHY] in every [QUESTION] and [BONUS], every [REF] pointing to an earlier callout, every cited rule or condition from a callout linked, equal column counts in each table, no markdown.
 
-DOCUMENT STRUCTURE
-
-- Organize sections around coherent learning steps (no section quota); merge repetition and weight central ideas over peripheral cases.
-- Open with a concrete question or situation that motivates the idea (no outline announcements or repeated preambles).
-- Build from an accessible case to the general statement and notation. When deriving a result, let the argument produce it before displaying the finished rule — announcing a formula and checking one example is not a derivation. Explain each new symbol, operation, convention, superscript, suppressed label, and graph alias before use; translate abstractions into concrete comparisons or numeric requirements; use careful metaphors and contrasting cases to address likely misconceptions.
-- Show worked use at this node's level (interpreting, predicting, distinguishing cases, or applying a method) — conceptual nodes still need worked use even when calculation is excluded. Let the reader complete one clear use of the central idea before layering qualifications, caveats, or supporting contrasts.
-- Match justification to scope: explain meaning and purpose for definitions, accept explicitly supplied inputs as inputs, and give a visible connecting bridge for consequences drawn from them. Show the step carrying the new idea while compressing routine prerequisite algebra; audit shorthand transitions ("matching gives", "it follows", "as can be checked") so they never hide the taught step. Never justify a general identity with only numeric examples. For approximations, check whether the modeled change alters validity scales and state what stays controlled across the range/history, not just at one endpoint.
-- Where relevant to the topic: (a) for modeled procedures or multi-stage sequences, distinguish the physical/information-changing operation from reported data, state what is retained/discarded, and track the actual state entering each stage (equal statistics or hiding a finer record do not imply equivalent operations); (b) for probabilities/statistics, distinguish individual events, distributions over repeated preparations, and finite-data estimates (a spread is not automatically a max bound, resolution, or mean uncertainty; never infer certainty or inverse identification unsupported by the model).
-- Embed consecutive [QUESTION N] blocks at natural pauses after their prerequisite teaching, never grouped at the end and never breaking a required argument. After a question, move on: its explanation lives in its own [WHY], not in the prose that follows.
-
-BONUS PRACTICE
-
-After the last main question, add [BONUS N] questions for genuine extra practice (no target count — include however many earn a place: harder variants, sharper edge cases, surprising special cases, or non-obvious connections). Every bonus question must be fully answerable using ONLY tools and premises established in this lesson or its prerequisites — never require a later topic from "leads to", an unstated theorem, or a new convention. Fresh combinations and intermediate reasoning are welcome; real-world flavor is fine if the problem itself stays self-contained.
-
-[BONUS 1]
-[ANSWER: X]
-Question text here.
-
-(A) option
-(B) option
-(C) option
-(D) option
-(E) option
-[WHY]
-Explanation shown after answering.
-[/WHY]
-[/BONUS]
-
-Same format, hidden [ANSWER: X] tag, [WHY] explanation, and construction rules as main questions.
-
-
-QUESTION CONSTRUCTION RULES (apply with judgment before drafting the first question)
-
-A question earns its place only when answering requires work the reader does not already have in hand (a new case, a real decision, or an unstated step). Simple questions are often best for simple ideas; restating the preceding paragraph is the real failure.
-
-- FRESH WORK AT THE RIGHT LEVEL: Early checks may apply a familiar structure to new values; later checks should ask for fresh interpretation, comparing cases, diagnosing an error, or transferring to a new setup — without importing unfamiliar objects just for difficulty. Never ask a question whose answer can be read directly off a summary sentence or [TABLE] cell sitting just above it. Judge freshness under task-relevant equivalence (renaming coordinates or conventions of the same worked case is not transfer unless conversion itself is tested).
-- NO HANDED-OVER REASONING: Withhold the inference being tested. Give genuine inputs/models, not intermediate steps that follow from them. Early checks may name a tool when recall isn't the goal, provided applying it leaves real work; later transfer should leave tool choice to the reader.
-- TEST THE INTENDED ABILITY: Match the learning goal, not calculation count. Don't rely solely on mechanical substitution for conceptual understanding — include options distinguishing explanations, representations, assumptions, or cases.
-- NO BYPASSABLE CONCEPT: For questions built around a specific technique/identity, check whether a raw direct computation skips it just as easily. If so, reshape the setup so the taught idea is genuinely the fastest or only clean route.
-- CONCISENESS: State givens and ask, then stop — cut setup narration, context recaps, and tool announcements. Don't repeat stem framing/variables inside every option.
-- DISTRACTORS: Clearly wrong on reflection, never duplicates or equivalent under task-relevant equivalence (while keeping distinct coordinate answers distinct when coordinates are asked). When a result is independent of an apparently relevant parameter, include at least one distractor that depends on that parameter so the constant option isn't guessable.
-- GETTING THE TARGET RIGHT: Double-check easy-to-flip distinctions (sign, direction, ordering, which role is which, add vs subtract). Confirm every section-bound question has a natural, non-contrived setup that yields a clean, defensible answer.
-
-
-FINAL REVIEW (reread straight through in reading order before finalizing)
-
-Catch document-wide issues that piece-by-piece drafting misses:
-- Forward references: no question, tool block, or [REF] relies on anything introduced later.
-- Motivation & derivation bridges: the opening sets a real purpose; every central derived result shows its choice, operation, intermediate relation, and conclusion (while definitions/supplied inputs show meaning and use).
-- Notation & pacing: every first-use symbol, superscript, operation, convention, and scaled graph alias is explained before doing work; no unexplained shorthand inside explanations; justification fits scope without premature formalism.
-- Domain distinctions (where relevant): procedures/stages track actual operations and state passed forward; statistical claims distinguish single events, distributions, and finite estimates; approximation validity holds across the modeled range.
-- Questions & bonuses: progress from accessible checks to transfer; fresh under task-relevant equivalence; no handed-over inference, no answer leakage in prose/graphs/[REF], no bypassable techniques, distinct non-equivalent distractors; bonuses use only lesson + prerequisite tools; every [QUESTION] and [BONUS] has exactly one [ANSWER: X] matching a listed option and a [WHY] that agrees with it. Check each option on its own: solve the question again from the stem and confirm that no other option is also true ("which statement" questions fail this most often).
-- Voice: no shouted words, exclamation marks, or sales talk.
-- Graphs & tools: every central visual object has a helpful supported graph where first needed (or an explicit limitation) without duplicating graphs or misrepresenting domains; graph expressions use plain calculator syntax (no LaTeX, no |x|), defined sliders, purposeful ranges, valid single-span/plain-text axis & mark labels, and spaced " | "; tables avoid bare "|" inside math (use \\lvert \\rvert); every [CALLOUT] is non-empty, unnested, with valid tone/collapsed/unique ASCII id, every [REF] resolves to an earlier anchor, and no cited rule, condition or result from a callout is left as plain text.
-
-Fix anything this pass catches before delivering the final file.`;
+If you can run code, do (4) with a short script and recompute the numerical answers in (2) as well. Fix whatever this finds, then deliver the final file.`;
 }

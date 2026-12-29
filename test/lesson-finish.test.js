@@ -1,6 +1,7 @@
 // Answering: the explanation appears, and a finished lesson leads somewhere.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const math = require('mathjs');
 const { loadApp } = require('./harness');
 
 const question = (n, why) => `[QUESTION ${n}]\n[ANSWER: A]\nQuestion ${n}?\n\n(A) yes\n(B) no\n${why ? `[WHY]\n${why}\n[/WHY]\n` : ''}[/QUESTION]`;
@@ -64,6 +65,39 @@ test('the lesson checker accepts [WHY] only inside a question and never requires
   assert.deepEqual(errors(lesson), []);
   assert.match(errors(lesson + '\n\n[WHY]\nloose\n[/WHY]').join(), /inside a \[QUESTION\]/);
   assert.match(errors(lesson.replace('Because \\(1+1=2\\).', '')).join(), /empty \[WHY\]/);
+});
+
+test('the lesson checker reports graph expressions that would leave the graph blank', t => {
+  const { app } = start(t);
+  const errors = body => {
+    app.window.__l = `${lesson}\n\n[GRAPH]\n${body}\n[/GRAPH]`;
+    return JSON.parse(app.ev('JSON.stringify(validateLessonStructure(__l).errors)'));
+  };
+  const curve = expr => errors(`type: function2d\nxrange: 0, 2\ntrace: ${expr} | label: f`);
+  for (const good of ['log(x)', '2x', '3*(x + 1)', 'sin(x)^2 + pi/4', 'x > 0 and x < 1 ? e^x : 1.5e-3', 'cbrt(x)']) {
+    assert.deepEqual(curve(good), [], good);
+    assert.equal(typeof math.evaluate(good, { x: 0.5 }), 'number', good);
+  }
+  for (const [bad, hint] of [['ln(x)', /use log/], ['arctan(x)', /"arctan" is not a known/], ['x(x + 1)', /x\*\(/],
+    ['sin^2(x)', /sin\(\.\.\.\)\^2/], ['|x|', /abs/], ['x > 0 && x < 1 ? 1 : 0', /abs|and/], ['a*x', /"a" is not a known/]]) {
+    assert.match(curve(bad).join(), hint, bad);
+    assert.throws(() => math.evaluate(bad, { x: 0.5 }), undefined, bad);
+  }
+  const plot = 'type: parametric2d\ntrange: 0, 1\ntrace: a*t, t\n';
+  assert.deepEqual(errors(`${plot}point: a, 1\nslider: a | range: -2, 2 | init: 1 | step: 0.5`), []);
+  assert.match(errors(`${plot}slider: a | range: 0, 2*pi`).join(), /slider a needs a range/);
+  assert.match(errors(`${plot}point: t, 1\nslider: a | range: 0, 2`).join(), /"t" is not a known/);
+});
+
+test('every graph function the prompt offers is accepted by the lesson checker and by math.js', t => {
+  const { app } = start(t);
+  const line = app.ev("buildPrompt(1, 'English')").match(/Available: (.*?)\. Write every product/)[1];
+  const names = line.replace(/there is no ln|\(.*?\)/g, '').match(/[a-z]\w+/g).filter(n => !['and', 'the', 'constants', 'pi'].includes(n));
+  assert.ok(names.length > 15, names.join());
+  for (const name of names) {
+    assert.ok(app.ev(`GRAPH_FUNCTIONS.has('${name}')`), name);
+    assert.equal(typeof math[name], 'function', name);
+  }
 });
 
 test('graphs in explanations are drawn once, when the explanation is on screen', t => {
