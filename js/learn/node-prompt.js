@@ -82,7 +82,7 @@ PLAN FIRST
 - Read CONTEXT as a goal and a boundary. Name the ability the lesson is for, order the listed content into a progression that builds it, give central ideas more room than supporting cases, and leave out excluded methods and later topics.
 - Sort every central statement into a definition (explain what it means and what it is for), a supplied fact (state it as given), or a consequence (derive it). For each consequence, plan the bridge: the choice made, why it helps, the operation performed, and the intermediate relation that leads to the conclusion.
 - Choose the opening case: the simplest one in which the central idea is already visible, and which later sections can use again.
-- List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little.
+- List every symbol, term and convention the reader has not met. Explain each just before it is first needed, with a small example if that helps, and drop notation that saves little. Everyday words used in a technical sense count as terms too: they look harmless, so they are the ones that slip in unexplained.
 - Solve every planned question yourself, wrong options included, before writing it.
 
 
@@ -185,6 +185,7 @@ Statement text, with \\( math \\) as needed.
 (1) First numbered condition, premise, or property.
 (2) Second numbered condition, premise, or property.
 [/CALLOUT]
+  A definition must make sense read alone, since links show it out of context: name every object it talks about before referring back to it, so "the" or "its" never points to something not yet introduced.
   All header lines are optional and sit at the top before the body:
   - id: unique ASCII slug (letters, digits, "_", "-") if later prose links back; omit otherwise.
   - label: short category eyebrow in the document's language (definition, rule, theorem, proof, pitfall, etc.).
@@ -276,7 +277,7 @@ ${languageClause}
 
 FINAL REVIEW (before delivering)
 
-(1) Read the file from the top as the reader. Is anything used before it is explained? Does each derived result show its bridge? Is any section carrying too much at once?
+(1) Read the file from the top as the reader. Is anything used before it is explained, section titles included? For each "the ..." and "its ...", can the reader point to what it refers to? Does each derived result show its bridge? Is any section carrying too much at once?
 (2) Cover the answers and solve every question again from its stem, testing each option on its own. Exactly one may be true ("which statement" questions fail this most often). [ANSWER: X] must name that option, the [WHY] must agree with it, and nothing else in the file may give it away.
 (3) Check that every central visual object has a graph where it is first needed, and that every graph follows the syntax rules.
 (4) Check the markup: every block closed, one [ANSWER: X] and one [WHY] in every [QUESTION] and [BONUS], every [REF] pointing to an earlier callout, every cited rule or condition from a callout linked, equal column counts in each table, no markdown.
