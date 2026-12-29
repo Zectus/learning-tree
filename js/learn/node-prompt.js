@@ -185,7 +185,7 @@ Statement text, with \\( math \\) as needed.
 (1) First numbered condition, premise, or property.
 (2) Second numbered condition, premise, or property.
 [/CALLOUT]
-  A definition must make sense read alone, since links show it out of context: name every object it talks about before referring back to it, so "the" or "its" never points to something not yet introduced.
+  A definition must make sense read alone, since links show it out of context: name every object it talks about, and what kind of thing it is (a collection of what, a function from what to what), before referring back to it, so "the" or "its" never points to something not yet introduced.
   All header lines are optional and sit at the top before the body:
   - id: unique ASCII slug (letters, digits, "_", "-") if later prose links back; omit otherwise.
   - label: short category eyebrow in the document's language (definition, rule, theorem, proof, pitfall, etc.).
