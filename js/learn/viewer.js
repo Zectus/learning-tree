@@ -801,6 +801,17 @@ for (const action of ['undo', 'clear']) {
   });
 }
 
+// Drawing never takes focus, so the shortcut is heard page-wide while the sketch shows.
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  if (!document.getElementById('session-viewer').classList.contains('sv-open')
+      || !document.getElementById('sv-notes-panel').classList.contains('open')
+      || document.getElementById('sv-notes-drawing').hidden
+      || e.target.closest?.('input, textarea, [contenteditable="true"], .modal-shell')) return;
+  e.preventDefault(); // or the browser undoes typing in the hidden text note
+  document.getElementById('sv-drawing-undo').click();
+});
+
 /* ── Per-node scroll position ── remembered per node so switching sessions and back resumes where you were. */
 let scrollSaveTimer = null;
 document.getElementById('sv-body').addEventListener('scroll', e => {

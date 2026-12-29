@@ -622,6 +622,39 @@ test('notes drawings support pointer input, per-topic restore, undo, clear and p
   app.dom.window.close();
 });
 
+test('Ctrl+Z undoes the last stroke only while the sketch is showing', () => {
+  const app = loadApp();
+  loadTree(app, 'mini-tree.json');
+  const alpha = JSON.stringify(nodeIdByLabel(app, 'Alpha'));
+  const $ = id => app.document.getElementById(id);
+  app.ev(`state.nodes.get(${alpha})._drawing = [1, 2, 3, 4].map(n => [[n, n], [n + 9, n]]); viewer.nodeId = ${alpha}`);
+  $('session-viewer').classList.add('sv-open');
+  app.ev('toggleNotesPanel()');
+  const count = () => $('sv-drawing-pad').querySelectorAll('polyline').length;
+  const press = (target, init = { ctrlKey: true }) => {
+    const event = new app.window.KeyboardEvent('keydown', { key: 'z', bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(press(app.document.body), false, 'text mode keeps the normal undo');
+  $('sv-notes-draw-tab').click();
+  assert.equal(press($('sv-notes-ta')), false);
+  assert.equal(press($('app-dialog-confirm')), false);
+  assert.equal(press(app.document.body, { ctrlKey: true, shiftKey: true }), false);
+  assert.equal(press(app.document.body, {}), false);
+  assert.equal(count(), 4);
+  assert.equal(press(app.document.body), true);
+  assert.equal(count(), 3);
+  assert.equal(app.ev('progressCache[progressTreeKey()].a.drawing.length'), 3);
+  press($('btn-toggle-notes'));
+  press($('sv-drawing-scroll'), { metaKey: true });
+  assert.equal(count(), 1);
+  $('session-viewer').classList.remove('sv-open');
+  assert.equal(press(app.document.body), false);
+  assert.equal(count(), 1);
+  app.dom.window.close();
+});
+
 test('desktop notes drag independently and retain their offset when the viewer moves', () => {
   const app = loadApp();
   const win = app.document.getElementById('sv-window');
