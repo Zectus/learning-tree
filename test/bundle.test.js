@@ -29,6 +29,17 @@ test('buildBundle collapses ~47 local CSS/JS assets into 2 hashed bundles and bo
   assert.ok(fs.existsSync(path.join(result.outDir, 'assets', 'tree-icon.svg')));
   assert.ok(fs.existsSync(path.join(result.outDir, 'catalog', 'index.json')));
   assert.ok(fs.existsSync(path.join(result.outDir, 'js', 'persistence', 'cloud.js')));
+  // Files loaded outside index.html must reach dist/ along with everything they import.
+  for (const page of ['js/persistence/cloud.js', 'js/persistence/app-sign-in.js']) {
+    const code = fs.readFileSync(path.join(result.outDir, page), 'utf8');
+    for (const [, spec] of code.matchAll(/from '(\.\/[^']+)'/g)) {
+      assert.ok(fs.existsSync(path.join(result.outDir, path.dirname(page), spec)), `${page} imports ${spec}`);
+    }
+  }
+  const signInPage = fs.readFileSync(path.join(result.outDir, 'app-sign-in.html'), 'utf8');
+  for (const [, ref] of signInPage.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.ok(fs.existsSync(path.join(result.outDir, ref)), `app-sign-in.html uses ${ref}`);
+  }
   assert.ok(fs.existsSync(path.join(result.outDir, '.nojekyll')));
 
   const srcHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');

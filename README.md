@@ -59,6 +59,7 @@ does not regenerate lessons or reset answers, progress, or the current tree.
 ## Layout
 
 ```
+app-sign-in.html      Google sign-in page opened by the Android app (runs in the phone's browser)
 index.html            page shell, modals, and the script load order
 css/                  one stylesheet per area; theme.css holds every colour/variable
 catalog/              built-in static learning trees and lazily loaded lessons

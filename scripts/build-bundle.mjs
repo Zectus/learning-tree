@@ -252,6 +252,10 @@ export function buildBundle({ rootDir = DEFAULT_ROOT, outDir = path.join(rootDir
     }
   }
 
+  // The Android app's sign-in page stands alone; two of its modules also serve cloud.js.
+  for (const rel of ['app-sign-in.html', 'css/app-sign-in.css', 'js/persistence/app-sign-in.js',
+    'js/persistence/firebase-config.js', 'js/persistence/app-crypto.js']) discoveredAssets.add(rel);
+
   // Copy any other discovered local assets (e.g. lazy dynamic import js/persistence/cloud.js).
   for (const rel of discoveredAssets) {
     const src = path.join(rootDir, rel);

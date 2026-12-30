@@ -52,8 +52,8 @@
    account.js and library.js have already defined everything it
    calls into by the time this runs.
 
-   The apiKey/appId/etc. below are the client-side Firebase config
-   for this project — these are not secrets (Firebase's own docs
+   The apiKey/appId/etc. in firebase-config.js are the client-side Firebase
+   config for this project — these are not secrets (Firebase's own docs
    are explicit about this); access is actually controlled by the
    database's security rules, not by hiding this object.
 
@@ -87,6 +87,7 @@ import {
   GoogleAuthProvider,
   EmailAuthProvider,
   signInWithPopup,
+  signInWithCredential,
   sendPasswordResetEmail,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
@@ -100,22 +101,28 @@ import {
   update,
   runTransaction,
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyDHyxfQRjMa8-hGTuuJQvEp3qMGmqP5G20",
-  authDomain: "learning-tree-6db88.firebaseapp.com",
-  databaseURL: "https://learning-tree-6db88-default-rtdb.firebaseio.com",
-  projectId: "learning-tree-6db88",
-  storageBucket: "learning-tree-6db88.appspot.com",
-  messagingSenderId: "364662376071",
-  appId: "1:364662376071:web:f79e6eb4b6d075e216da22",
-  measurementId: "G-NT9NTSVQHC",
-};
+import { firebaseConfig } from './firebase-config.js';
+import { newAppKey, decryptFromBrowser } from './app-crypto.js';
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getDatabase(app);
 const googleProvider = new GoogleAuthProvider();
+
+/* Inside the Android app (window.AndroidApp) Google blocks its popup, so the app
+   opens app-sign-in.html in the phone's browser and passes back what that page
+   returns: Google's ID token, encrypted with a key made here for this one use.
+   An empty answer means the person came back without signing in. */
+const inAndroidApp = () => typeof window.AndroidApp?.googleSignIn === 'function';
+async function googleCredentialFromApp() {
+  const key = newAppKey();
+  const sealed = await new Promise(resolve => {
+    window.finishAppSignIn = resolve;
+    window.AndroidApp.googleSignIn(key, document.documentElement.lang || 'en');
+  });
+  if (!sealed) throw Object.assign(new Error('Sign-in cancelled'), { code: 'auth/popup-closed-by-user' });
+  return GoogleAuthProvider.credential(await decryptFromBrowser(key, sealed));
+}
 
 /* Google sign-in creates the Firebase account automatically on first use —
    there's no separate "sign up" step the way email/password has one. What
@@ -126,7 +133,9 @@ const googleProvider = new GoogleAuthProvider();
    sign-in as fully complete — same uniqueness guarantee as the
    email/password path, just triggered from a different place. */
 async function signInWithGoogle() {
-  const result = await signInWithPopup(auth, googleProvider);
+  const result = inAndroidApp()
+    ? await signInWithCredential(auth, await googleCredentialFromApp())
+    : await signInWithPopup(auth, googleProvider);
   const u = result.user;
   return { uid: u.uid, email: u.email, displayName: u.displayName || '' };
 }
@@ -169,6 +178,8 @@ window.cloud = {
     // Doing that first means nothing is erased when it fails.
     if (window.cloud.signsInWithPassword()) {
       await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    } else if (inAndroidApp()) {
+      await reauthenticateWithCredential(user, await googleCredentialFromApp());
     } else {
       await reauthenticateWithPopup(user, googleProvider);
     }
