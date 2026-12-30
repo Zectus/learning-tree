@@ -59,7 +59,7 @@ const UI_ES = {
   "Notes": "Notas",
   "Notes for this topic": "Notas de este tema",
   "Password": "Contraseña",
-  "Progress Tree": "Árbol de progreso",
+  "Learning Tree": "Árbol de aprendizaje",
   "Red ink": "Tinta roja",
   "Rotate your device back to portrait to use this app": "Vuelve a colocar el dispositivo en vertical para usar esta aplicación",
   "Saved trees": "Árboles guardados",

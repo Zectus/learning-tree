@@ -33,7 +33,7 @@ test('saved language localizes the initial page and Account switches back withou
  const app=loadApp({uiLanguage:'es'});
  try {
   assert.equal(app.document.documentElement.lang,'es');
-  assert.equal(app.document.title,'Árbol de progreso');
+  assert.equal(app.document.title,'Árbol de aprendizaje');
   assert.equal(el(app,'btn-my-trees').textContent,'Mis árboles');
   assert.equal(el(app,'btn-mode').textContent,'Estudiar');
   assert.equal(el(app,'menu-language').textContent,'English');

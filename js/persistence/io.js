@@ -226,7 +226,7 @@ async function exportToJSON(includeContent) {
   const blob = new Blob([JSON.stringify(out, null, 2)], { type:'application/json' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  const base = state.topic ? slugify(state.topic) : 'progress-tree';
+  const base = state.topic ? slugify(state.topic) : 'learning-tree';
   a.href = url;
   a.download = includeContent ? `${base}-with-content.json` : `${base}.json`;
   a.click();
